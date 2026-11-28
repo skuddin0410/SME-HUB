@@ -199,6 +199,25 @@ export default async function GroupPage({
           </div>
         ) : (
           <div className="cols">
+            {/* Update 50: host and rules on the left, so the posts column is as wide as the home feed and photos fill each post */}
+            <aside className="rail grleft" aria-label="About this group">
+              {hostRow && (
+                <div className="card">
+                  <h2>Group host</h2>
+                  <div className="row">
+                    <ZipAv name={hostRow.full_name || "M"} src={hostRow.avatar_url} />
+                    <div className="stack grow"><Link href={`/members/${hostRow.id}`} className="namebtn">{hostRow.full_name}</Link><span className="muted small">{hostRow.headline}</span></div>
+                  </div>
+                  {userId && hostRow.id !== userId && <Link href={`/messages?to=${hostRow.id}`} className="btn sm ghost" style={{ alignSelf: "flex-start" }}>Message the host</Link>}
+                </div>
+              )}
+              {tab !== "rules" && (
+                <div className="card">
+                  <h2>Group rules</h2>
+                  <p className="small" style={{ whiteSpace: "pre-line" }}>{group.rules || "This group has not set any rules yet."}</p>
+                </div>
+              )}
+            </aside>
             <section className="mid">
               <nav aria-label="Group sections" className="chips" style={{ marginBottom: 2 }}>
                 {tabs.map((t) => <Link key={t.key} href={tabLink(t.key)} className="chip" aria-current={tab === t.key ? "page" : undefined}>{t.label}</Link>)}
@@ -328,17 +347,7 @@ export default async function GroupPage({
               )}
             </section>
 
-            <aside className="rail" style={{ flex: "1 1 280px" }} aria-label="About this group">
-              {hostRow && (
-                <div className="card">
-                  <h2>Group host</h2>
-                  <div className="row">
-                    <ZipAv name={hostRow.full_name || "M"} src={hostRow.avatar_url} />
-                    <div className="stack grow"><Link href={`/members/${hostRow.id}`} className="namebtn">{hostRow.full_name}</Link><span className="muted small">{hostRow.headline}</span></div>
-                  </div>
-                  {userId && hostRow.id !== userId && <Link href={`/messages?to=${hostRow.id}`} className="btn sm ghost" style={{ alignSelf: "flex-start" }}>Message the host</Link>}
-                </div>
-              )}
+            <aside className="rail" aria-label="Members and related groups">
               <div className="card">
                 <h2>Members</h2>
                 <div className="list">
@@ -351,12 +360,6 @@ export default async function GroupPage({
                 </div>
                 {count > faces.length && <Link href={tabLink("members")} className="muted small">and {count - faces.length} more</Link>}
               </div>
-              {tab !== "rules" && (
-                <div className="card">
-                  <h2>Group rules</h2>
-                  <p className="small" style={{ whiteSpace: "pre-line" }}>{group.rules || "This group has not set any rules yet."}</p>
-                </div>
-              )}
               {relList.length > 0 && (
                 <div className="card">
                   <h2>Related groups</h2>
