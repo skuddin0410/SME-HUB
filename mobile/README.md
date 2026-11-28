@@ -53,11 +53,11 @@ Nothing is submitted to the stores without SK's approval.
 
 1. **Expo:** create an Expo account for CanadianSME, then `npx eas-cli@latest init` (fills `extra.eas.projectId` in app.json; push notifications need it). Add the three `EXPO_PUBLIC_` values in Expo > Environment variables.
 2. **Apple** (Apple Developer Program, CanadianSME as the organization, D-U-N-S number needed):
-   - Create the app record `ca.smehub.app` in App Store Connect.
+   - Create the app record `ca.canadiansme.smehub` in App Store Connect.
    - Make an App Store Connect API key for EAS, plus an In-App Purchase key (Issuer ID, Key ID, .p8) for the website's `/api/store/verify` (Amplify settings).
    - Turn on Associated Domains. Set `APPLE_TEAM_ID` on the website (Amplify) so `https://smehub.ca/.well-known/apple-app-site-association` answers.
 3. **Google** (Play Console, organization account):
-   - Create the app `ca.smehub.app`.
+   - Create the app `ca.canadiansme.smehub`.
    - Make a service account with "View financial data" and "Manage orders" for the website's `/api/store/verify`.
    - Copy the app signing SHA-256 into `ANDROID_CERT_SHA256` on the website.
    - For renewals, create a Pub/Sub topic with a push subscription to `https://smehub.ca/api/store/notify?src=google&key=<GOOGLE_RTDN_KEY>`.

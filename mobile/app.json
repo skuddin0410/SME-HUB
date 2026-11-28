@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#F4F2EE",
     "ios": {
-      "bundleIdentifier": "ca.smehub.app",
+      "bundleIdentifier": "ca.canadiansme.smehub",
       "buildNumber": "1",
       "supportsTablet": false,
       "associatedDomains": [
@@ -88,7 +88,7 @@
       }
     },
     "android": {
-      "package": "ca.smehub.app",
+      "package": "ca.canadiansme.smehub",
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
