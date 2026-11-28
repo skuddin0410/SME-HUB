@@ -339,3 +339,8 @@ html.dark .zip .errtxt,.dark .zip .errtxt,[data-theme="dark"] .zip .errtxt{color
 /* Group page (Update 50): host and rules on the left, posts in the middle at home-feed width, members on the right.
    On phones and tablets the posts come first, then the host and rules. */
 @media (max-width:1023px) { .zip .cols > .grleft { order: 2; } .zip .cols > .grleft ~ .rail { order: 3; } }
+/* Profile (Update 52): Founding Member and the SME Advisor / owner badge sit beside the name, both the size of Founding Member */
+.zip .prow .ptags { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
+.zip .prow .ptags:empty { display: none; }
+.zip .prow .ptags .tbadge { height: 20px; padding: 0 8px 0 2px; gap: 4px; font: 600 10px/1 Inter, system-ui, sans-serif; }
+.zip .prow .ptags .tbadge .tcoin { width: 16px; height: 16px; }

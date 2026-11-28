@@ -263,17 +263,18 @@ export default async function MemberPage({
                 <div className="pmain">
                   <div className="row prow" style={{ flexWrap: "wrap", gap: 8 }}>
                     <h1>{displayName(member.full_name, String(ps.dname))}</h1>
+                    {/* Update 52 (SK): the badges sit beside the name, Founding Member first, all the same size */}
+                    <span className="ptags">
+                      {member.founding_number != null && <span className="tag badge">Founding Member</span>}
+                      {ps.head.type && <TypeBadge type={member.profile_type} />}
+                      {planLabel && planLabel !== type[0] ? <span className="tag">{planLabel}</span> : plan !== type[0] && <span className="tag">{plan}</span>}
+                      {member.status === "suspended" && <span className="tag" style={{ background: "#B91C1C", color: "#fff" }}>Suspended</span>}
+                    </span>
                     {degree && <span className="deg">· {DEGREE_LABEL[degree]}</span>}
                   </div>
                   {member.headline && <span style={{ fontSize: 15 }}>{member.headline}</span>}
                   {/* Update 32: only the city. No "Contact info" link: phone and email live on the business card */}
                   {member.location && <span className="muted">{member.location}</span>}
-                  <div className="ptags">
-                    {ps.head.type && <TypeBadge type={member.profile_type} />}
-                    {planLabel && planLabel !== type[0] ? <span className="tag">{planLabel}</span> : plan !== type[0] && <span className="tag">{plan}</span>}
-                    {member.founding_number != null && <span className="tag badge">Founding Member</span>}
-                    {member.status === "suspended" && <span className="tag" style={{ background: "#B91C1C", color: "#fff" }}>Suspended</span>}
-                  </div>
                   {shown.length > 0 && <span className="recby"><Ic n="spark" s={13} />Recommended by {shown.length}</span>}
                   <span className="muted small">
                     {[ps.head.joined ? `Joined ${when(member.created_at, { year: "numeric", month: "short" })}` : null, ps.head.followers && followers !== null && followers > 0 ? `${followers} follower${followers === 1 ? "" : "s"}` : null, ps.head.last ? active?.label : null].filter(Boolean).join(" · ")}
