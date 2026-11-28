@@ -29,6 +29,7 @@ import { Suspense } from "react";
 import { ProfileStoriesSection } from "@/components/stories/sections";
 import { AdvisorSections } from "@/components/advisors/sections";
 import { TypeBadge } from "@/components/zip/type-badge";
+import { ProfileIntro } from "@/components/zip/profile-intro";
 import { EditHeaderButton } from "@/components/zip/header-editor";
 import { headerSrc, type MemberHeader } from "@/lib/header";
 import "@/styles/u31-40.css";
@@ -275,6 +276,8 @@ export default async function MemberPage({
                   {member.headline && <span style={{ fontSize: 15 }}>{member.headline}</span>}
                   {/* Update 32: only the city. No "Contact info" link: phone and email live on the business card */}
                   {member.location && <span className="muted">{member.location}</span>}
+                  {/* Update 53 (SK): the About text sits right under the city, with no heading */}
+                  {member.bio ? <ProfileIntro text={member.bio} /> : isMe && <span className="muted small">You have not written an introduction yet. Use Edit profile or Rewrite with AI to add one.</span>}
                   {shown.length > 0 && <span className="recby"><Ic n="spark" s={13} />Recommended by {shown.length}</span>}
                   <span className="muted small">
                     {[ps.head.joined ? `Joined ${when(member.created_at, { year: "numeric", month: "short" })}` : null, ps.head.followers && followers !== null && followers > 0 ? `${followers} follower${followers === 1 ? "" : "s"}` : null, ps.head.last ? active?.label : null].filter(Boolean).join(" · ")}
@@ -370,9 +373,9 @@ export default async function MemberPage({
 
             {tab === "about" && (
               <>
+                {/* Update 53: the About text moved into the header; this card keeps what they help with, look for and when they are free */}
+                {details && (details.helps_with.length > 0 || details.needs.length > 0 || details.availability.length > 0) && (
                 <div className="card psec">
-                  <h2>About</h2>
-                  {member.bio ? <p className="about" style={{ whiteSpace: "pre-wrap" }}>{member.bio}</p> : <p className="muted">{isMe ? "You have not written an introduction yet." : "No introduction yet."}</p>}
                   {details && details.helps_with.length > 0 && (
                     <div className="stack" style={{ gap: 6 }}><span className="eyebrow">Can help with</span><div className="chips">{details.helps_with.map((t) => <span key={t} className="tag offer">{t}</span>)}</div></div>
                   )}
@@ -383,6 +386,7 @@ export default async function MemberPage({
                     <div className="stack" style={{ gap: 6 }}><span className="eyebrow">Free to chat</span><span>{details.availability.join(", ")}</span></div>
                   )}
                 </div>
+                )}
 
                 {isMe && <MyTagsCard />}
 

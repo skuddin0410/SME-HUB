@@ -344,3 +344,9 @@ html.dark .zip .errtxt,.dark .zip .errtxt,[data-theme="dark"] .zip .errtxt{color
 .zip .prow .ptags:empty { display: none; }
 .zip .prow .ptags .tbadge { height: 20px; padding: 0 8px 0 2px; gap: 4px; font: 600 10px/1 Inter, system-ui, sans-serif; }
 .zip .prow .ptags .tbadge .tcoin { width: 16px; height: 16px; }
+/* Profile (Update 53): the About text under the city, no heading; 3 lines then "See more" */
+.zip .pintro { max-width: 640px; margin-top: 2px; }
+.zip .pintro p { margin: 0; font-size: 14px; line-height: 21px; color: var(--ink, #18181B); white-space: pre-wrap; overflow-wrap: anywhere; }
+.zip .pintro p.clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.zip .pintro-more { all: unset; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted, #71717A); margin-top: 2px; }
+.zip .pintro-more:hover { text-decoration: underline; }
