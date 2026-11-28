@@ -13,10 +13,13 @@
       "buildNumber": "1",
       "supportsTablet": false,
       "associatedDomains": [
+        "applinks:smehub.ca",
         "applinks:smehub.ca"
       ],
       "infoPlist": {
         "CFBundleLocalizations": [
+          "en",
+          "fr",
           "en",
           "fr"
         ],
@@ -27,6 +30,33 @@
       },
       "privacyManifests": {
         "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "CA92.1"
+            ]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "0A2A.1",
+              "3B52.1",
+              "C617.1"
+            ]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryDiskSpace",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "85F4.1",
+              "E174.1"
+            ]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategorySystemBootTime",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "35F9.1"
+            ]
+          },
           {
             "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
             "NSPrivacyAccessedAPITypeReasons": [
@@ -65,6 +95,11 @@
         "backgroundColor": "#FFFFFF"
       },
       "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.READ_CONTACTS",
+        "android.permission.WRITE_CONTACTS",
         "android.permission.CAMERA",
         "android.permission.RECORD_AUDIO",
         "android.permission.POST_NOTIFICATIONS",
@@ -151,9 +186,91 @@
             "BROWSABLE",
             "DEFAULT"
           ]
+        },
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "smehub.ca",
+              "pathPrefix": "/posts/"
+            },
+            {
+              "scheme": "https",
+              "host": "smehub.ca",
+              "pathPrefix": "/businesses/"
+            },
+            {
+              "scheme": "https",
+              "host": "smehub.ca",
+              "pathPrefix": "/members/"
+            },
+            {
+              "scheme": "https",
+              "host": "smehub.ca",
+              "pathPrefix": "/groups/"
+            },
+            {
+              "scheme": "https",
+              "host": "smehub.ca",
+              "pathPrefix": "/events"
+            },
+            {
+              "scheme": "https",
+              "host": "smehub.ca",
+              "pathPrefix": "/courses/"
+            },
+            {
+              "scheme": "https",
+              "host": "smehub.ca",
+              "pathPrefix": "/messages"
+            },
+            {
+              "scheme": "https",
+              "host": "smehub.ca",
+              "pathPrefix": "/jobs"
+            },
+            {
+              "scheme": "https",
+              "host": "smehub.ca",
+              "pathPrefix": "/c/"
+            },
+            {
+              "scheme": "https",
+              "host": "smehub.ca",
+              "pathPrefix": "/mycard"
+            },
+            {
+              "scheme": "https",
+              "host": "smehub.ca",
+              "pathPrefix": "/notifications"
+            },
+            {
+              "scheme": "https",
+              "host": "smehub.ca",
+              "pathPrefix": "/network"
+            },
+            {
+              "scheme": "https",
+              "host": "smehub.ca",
+              "pathPrefix": "/profile/edit"
+            },
+            {
+              "scheme": "https",
+              "host": "smehub.ca",
+              "pathPrefix": "/leads"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         }
       ],
       "blockedPermissions": [
+        "android.permission.READ_CONTACTS",
+        "android.permission.WRITE_CONTACTS",
         "android.permission.READ_CONTACTS",
         "android.permission.WRITE_CONTACTS"
       ]
@@ -229,6 +346,12 @@
         "projectId": "7c157856-e3c0-407a-8848-12585042d42e"
       }
     },
-    "owner": "syed-abdur-rahman24s-team"
+    "owner": "syed-abdur-rahman24s-team",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/7c157856-e3c0-407a-8848-12585042d42e"
+    }
   }
 }
