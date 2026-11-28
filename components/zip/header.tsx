@@ -53,6 +53,7 @@ const TEAM_MENU: [string, NavItem[]][] = [
       { label: "Hashtags", href: "/hashtagsettings" },
       { label: "Stories", href: "/storysettings" },
       { label: "Help Centre", href: "/helpsettings" },
+      { label: "Mobile app", href: "/mobilesettings" },
       { label: "Billing", href: "/admin/billing" },
     ],
   ],
