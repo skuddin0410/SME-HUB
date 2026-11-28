@@ -391,3 +391,19 @@ html.dark .zip .errtxt,.dark .zip .errtxt,[data-theme="dark"] .zip .errtxt{color
 .zip .aggrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 640px) { .zip .aggrid { grid-template-columns: 1fr; } }
 .dark .zip .agcard, .dark .zip .agarrow { background: var(--surface); border-color: var(--line); }
+/* Profile (Update 56): "Businesses I run" near the top of the About tab, and "+N more" beside the main business */
+.zip .pside .pmore { color: var(--muted, #71717A); font-weight: 500; white-space: nowrap; }
+.zip .runs { gap: 4px; }
+.zip .runlist { list-style: none; margin: 0; padding: 0; }
+.zip .runlist li + li { border-top: 1px solid #F0F0F2; }
+.zip .runrow { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; color: inherit; text-decoration: none; }
+.zip a.runrow:hover .runname { text-decoration: underline; }
+.zip .runlogo { width: 48px; height: 48px; border-radius: 10px; flex: none; object-fit: cover; display: inline-grid; place-items: center; color: #fff; font: 700 14px/1 Inter, system-ui, sans-serif; }
+.zip .runtxt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.zip .runname { font-weight: 600; font-size: 15px; }
+.zip .runpill { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: #ECFDF5; color: #047857; margin-left: 6px; vertical-align: 2px; }
+.zip .runrole { font-size: 13px; }
+.zip .runmeta { font-size: 12px; color: var(--muted, #71717A); }
+.zip .runblurb { font-size: 13px; color: var(--muted, #52525B); margin-top: 2px; }
+.zip .runadd { flex-direction: row; align-items: center; gap: 8px; font-weight: 600; color: var(--accent, #2563EB); text-decoration: none; }
+.dark .zip .runlist li + li { border-color: var(--line); }

@@ -1,0 +1,35 @@
+/* Update 56: "Businesses I run" editor on Edit profile */
+.vedit { display: flex; flex-direction: column; gap: 12px; }
+.vlist { list-style: none; margin: 0; padding: 0; }
+.vrow { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid #EEEEF0; }
+.vrow:first-child { border-top: 0; }
+.vlogo { border-radius: 8px; object-fit: cover; flex: none; display: inline-grid; place-items: center; color: #fff; font: 700 13px/1 Inter, system-ui, sans-serif; }
+.vtxt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.vname { font-weight: 600; font-size: 14px; }
+.vsub { font-size: 12px; color: #71717A; }
+.vpill { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 6px; margin-left: 6px; vertical-align: 1px; }
+.vpill.main { background: #EEF4FF; color: #1E3A8A; }
+.vpill.hub { background: #ECFDF5; color: #047857; }
+.vact { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.vact button, .vbtn { font: 600 12px/1 Inter, system-ui, sans-serif; padding: 8px 11px; border: 1px solid #D4D4D8; border-radius: 8px; background: #fff; cursor: pointer; white-space: nowrap; }
+.vact button:disabled, .vbtn:disabled { opacity: .45; cursor: default; }
+.vbtn.dark { background: #18181B; color: #fff; border-color: #18181B; }
+.vadd { align-self: flex-start; font: 600 13px/1 Inter, system-ui, sans-serif; padding: 10px 14px; border: 1px dashed #A1A1AA; border-radius: 10px; background: #FAFAFA; cursor: pointer; }
+.vform { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px; border: 1px dashed #A1A1AA; border-radius: 12px; background: #FAFAFA; }
+.vform label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; }
+.vform input:not([type=checkbox]):not([type=file]), .vform select { font: 400 14px Inter, system-ui, sans-serif; padding: 8px 10px; border: 1px solid #D4D4D8; border-radius: 8px; background: #fff; min-width: 0; }
+.vform input:disabled { background: #F4F4F5; }
+.vfull { grid-column: 1 / -1; }
+.vtitle { font: 600 15px Inter, system-ui, sans-serif; }
+.vhint { font-weight: 400; color: #71717A; font-size: 12px; }
+.vline { display: flex; gap: 8px; align-items: center; }
+.vline input { flex: 1; }
+.vchk { flex-direction: row !important; align-items: center; font-weight: 500 !important; font-size: 13px !important; }
+.vbtns { display: flex; gap: 8px; justify-content: flex-end; }
+.vsug { text-align: left; font: 13px Inter, system-ui, sans-serif; padding: 8px 10px; border: 1px solid #BFD3FE; border-radius: 8px; background: #EEF4FF; color: #1E3A8A; cursor: pointer; }
+.vok { margin: 0; font-size: 13px; color: #047857; }
+.verr { margin: 0; font-size: 13px; color: #B91C1C; }
+.vlink { all: unset; cursor: pointer; text-decoration: underline; color: #1E3A8A; }
+@media (max-width: 640px) { .vform { grid-template-columns: 1fr; } .vrow { flex-wrap: wrap; } .vact { width: 100%; justify-content: flex-start; } }
+.dark .vform, .dark .vadd { background: transparent; }
+.dark .vact button, .dark .vbtn:not(.dark) { background: transparent; color: inherit; }

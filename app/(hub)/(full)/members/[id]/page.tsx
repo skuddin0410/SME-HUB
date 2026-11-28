@@ -31,6 +31,7 @@ import { AdvisorSections } from "@/components/advisors/sections";
 import { TypeBadge } from "@/components/zip/type-badge";
 import { ProfileIntro } from "@/components/zip/profile-intro";
 import { ActivityGallery, GalleryCard, type GalleryPost } from "@/components/zip/activity-gallery";
+import { VENTURE_FIELDS, sortVentures, ventureColour, ventureInitials, ventureYears, type Venture } from "@/lib/ventures";
 import { EditHeaderButton } from "@/components/zip/header-editor";
 import { headerSrc, type MemberHeader } from "@/lib/header";
 import "@/styles/u31-40.css";
@@ -141,6 +142,8 @@ export default async function MemberPage({
   const pvOn = isMe && !!ps.pv.on;
   const tab: (typeof TABS)[number][0] | "views" = pvOn && sp.tab === "views" ? "views" : tab0;
 
+  // Update 56: "Businesses I run" (empty until migration 0083 adds the table)
+  const venturesP = supabase.from("profile_ventures").select(VENTURE_FIELDS).eq("user_id", id).limit(12);
   // Speed: every read below (and recording the visit) happens at the same time
   const [links, posts, listingRows, countRow, otherRows, mutualRow, detailRows, followerRow, followRow, recRows, askedRows, myRecRows, activeRow, sectionRow, candRow] = await Promise.all([
     getLinks(),
@@ -195,6 +198,18 @@ export default async function MemberPage({
     ((candRow?.data ?? []) as Candidate[]);
   const link = links.get(id) ?? "none";
   const listings = (listingRows.data ?? []) as Listing[];
+  // Update 56: the businesses this member runs, plus any business page they own that is not on the list yet
+  const ventRes = await venturesP;
+  const ventures: Venture[] = sortVentures(ventRes.error ? [] : ((ventRes.data ?? []) as unknown as Venture[]))
+    .map((v) => (v.company && v.company.status === "deleted" ? { ...v, company: null } : v));
+  const runs: (Venture & { slug: string | null })[] = [
+    ...ventures.map((v) => ({ ...v, slug: v.company?.status === "published" ? v.company.slug : null })),
+    ...listings.filter((c) => !ventures.some((v) => v.company?.slug === c.slug)).map((c) => ({
+      id: `page-${c.slug}`, company_id: null, name: c.name, role: "Owner", city: null, start_year: null, end_year: null, website: null,
+      logo_url: c.logo_url, blurb: c.category, is_main: false, sort: 999, company: null, slug: c.slug,
+    })),
+  ];
+  const mainRun = runs[0] ?? null;
   const connections = typeof countRow.data === "number" ? countRow.data : null;
   const others = ((otherRows.data ?? []) as Author[]).filter((p) => p.id !== userId).slice(0, 5);
   const degrees = await getDegrees(supabase, userId, [id, ...others.map((p) => p.id)]);
@@ -260,7 +275,7 @@ export default async function MemberPage({
               url: absolute(`/members/${id}`),
               homeLocation: member.location ? { "@type": "Place", name: member.location } : undefined,
               sameAs: site ? [site] : undefined,
-              worksFor: listings.length ? listings.map((c) => ({ "@type": "Organization", name: c.name, url: absolute(`/businesses/${c.slug}`) })) : undefined,
+              worksFor: runs.length ? runs.filter((v) => !v.end_year).map((v) => ({ "@type": "Organization", name: v.name, url: v.slug ? absolute(`/businesses/${v.slug}`) : v.website ?? undefined })) : undefined,
             },
           })}
         />
@@ -343,9 +358,11 @@ export default async function MemberPage({
                     </div>
                   )}
                 </div>
-                {listings[0] && (
-                  <Link href={`/businesses/${listings[0].slug}`} className="pside">
-                    <span className="sq"><Ic n="building" s={18} /></span>{listings[0].name}
+                {/* Update 56: the main business, and how many more this member runs */}
+                {mainRun && (
+                  <Link href={runs.length > 1 || !mainRun.slug ? `/members/${id}#businesses-run` : `/businesses/${mainRun.slug}`} className="pside">
+                    <span className="sq"><Ic n="building" s={18} /></span>
+                    <span>{mainRun.name}{runs.length > 1 && <span className="pmore"> +{runs.length - 1} more</span>}</span>
                   </Link>
                 )}
               </div>
@@ -356,6 +373,39 @@ export default async function MemberPage({
                 {pvOn && <Link href={`/members/${id}?tab=views`} aria-current={tab === "views" ? "page" : undefined}>Profile views</Link>}
               </nav>
             </div>
+            {tab === "about" && runs.length > 0 && (
+              <section className="card psec runs" id="businesses-run" aria-label="Businesses I run">
+                <div className="row">
+                  <h2 className="grow">{isMe ? "Businesses I run" : `Businesses ${first} runs`}</h2>
+                  {isMe && <Link href="/profile/edit#businesses" className="btn line sm">Add or edit</Link>}
+                </div>
+                <ul className="runlist">
+                  {runs.map((v) => {
+                    const logo = v.logo_url ?? v.company?.logo_url ?? null;
+                    const href = v.slug ? `/businesses/${v.slug}` : v.website;
+                    const body = (
+                      <>
+                        {logo ? <img src={logo} alt="" className="runlogo" /> : <span className="runlogo" style={{ background: ventureColour(v.name) }} aria-hidden="true">{ventureInitials(v.name)}</span>}
+                        <span className="runtxt">
+                          <span className="runname">{v.name}{v.slug && <span className="runpill">On SME Hub</span>}</span>
+                          <span className="runrole">{v.role}</span>
+                          <span className="runmeta">{[ventureYears(v), v.city].filter(Boolean).join(" · ")}</span>
+                          {v.blurb && <span className="runblurb">{v.blurb}</span>}
+                        </span>
+                      </>
+                    );
+                    return (
+                      <li key={v.id}>
+                        {href ? (v.slug ? <Link href={href} className="runrow">{body}</Link> : <a href={href} target="_blank" rel="noreferrer nofollow" className="runrow">{body}</a>) : <span className="runrow">{body}</span>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+            {tab === "about" && isMe && runs.length === 0 && (
+              <Link href="/profile/edit#businesses" className="card psec runadd"><Ic n="building" s={16} />Run more than one business? Add them all to your profile</Link>
+            )}
             <Suspense fallback={null}><ProfileStoriesSection memberId={member.id} name={member.full_name || "Member"} avatar={photo(member)} /></Suspense>
 
             {tab === "views" && (
@@ -453,7 +503,7 @@ export default async function MemberPage({
                 {cells && <ProfileDetails fields={ps.fields as Field[]} cells={cells} me={isMe} path={`/members/${id}`} nets={ps.nets as Record<string, boolean>} />}
                 <Suspense fallback={null}><AdvisorSections memberId={member.id} name={member.full_name || "Member"} /></Suspense>
 
-                {listings.length > 0 && (
+                {listings.length > 0 && runs.length === 0 && (
                   <div className="card psec">
                     <h2>Businesses</h2>
                     <div className="list">
