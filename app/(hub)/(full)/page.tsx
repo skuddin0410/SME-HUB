@@ -19,7 +19,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
   const viewer = await getViewer();
   if (viewer.userId) redirect("/feed");
   const fetched = await fetchPosts(viewer.supabase, null, { page: 1, limit: FEED.pageSize });
-  const posts = params.sort === "latest" ? fetched : topSignal(fetched);
+  // newest first unless "Most useful" is picked (sort=top)
+  const posts = params.sort === "top" ? topSignal(fetched) : fetched;
   const { data } = await viewer.supabase.from("groups").select("slug, name").eq("is_private", false).eq("status", "active").order("created_at", { ascending: false }).limit(4);
-  return <VisitorHome posts={posts} groups={(data ?? []) as { slug: string; name: string }[]} />;
+  return <VisitorHome posts={posts} groups={(data ?? []) as { slug: string; name: string }[]} sort={params.sort} />;
 }

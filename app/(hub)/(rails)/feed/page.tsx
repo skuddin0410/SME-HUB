@@ -1,7 +1,7 @@
 import { AnimatedList } from "@/components/zip/animated-list";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { FeedRefresh } from "@/components/feed-refresh";
+import { NewPostsPill } from "@/components/new-posts-pill";
 import { Ic } from "@/components/zip/ic";
 import { fetchPosts, getViewer } from "@/lib/hub";
 import { FEED } from "@/lib/feed-rules";
@@ -103,7 +103,8 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   const params = await searchParams;
   const page = Number(params.page) || 1;
   const kind = params.kind && params.kind in KINDS ? (params.kind as Kind) : undefined;
-  const latest = params.sort === "latest";
+  // newest first unless the member picks "Most useful" (sort=top)
+  const latest = params.sort !== "top";
   const viewer = await getViewer();
   if (!viewer.userId) redirect("/");
   const saved = params.saved === "1" && !!viewer.userId;
@@ -149,7 +150,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   ]);
   const fetched = scope === "tags" ? fetchedAll.filter((p) => extractTags(p.body, tr).some((t) => followed.includes(t))) : fetchedAll;
   const posts = latest || saved || before || scope ? fetched : topSignal(fetched);
-  const keep = { kind, scope, sort: latest ? "latest" : undefined, saved: saved ? "1" : undefined };
+  const keep = { kind, scope, sort: latest ? undefined : "top", saved: saved ? "1" : undefined };
   const last = fetched[fetched.length - 1];
   const older = fetched.length === FEED.pageSize && last ? `${last.created_at}_${last.id}` : null;
 
@@ -159,7 +160,6 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
       {!saved && !kind && page === 1 && !before && <Suspense fallback={null}><FeedStories /></Suspense>}
       {notReady && miss && !saved && !kind && page === 1 && <ReadyCard where="home" miss={miss} />}
       {week && !saved && !kind && page === 1 && <FirstWeek steps={week.steps} connections={week.count} />}
-      {fs.refresh && <FeedRefresh />}
       {mayPost && viewer.profile && (
         <PostBox
           me={viewer.profile}
@@ -184,8 +184,8 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
         <FeedTools
           show={scopes.map((f) => ({ value: f.key || "all", label: f.label, href: href({ ...keep, scope: f.key || undefined }), on: (scope ?? "") === f.key }))}
           sort={[
-            { value: "top", label: "Most useful", href: href({ ...keep, sort: undefined }), on: !latest },
-            { value: "latest", label: "Latest", href: href({ ...keep, sort: "latest" }), on: latest },
+            { value: "top", label: "Most useful", href: href({ ...keep, sort: "top" }), on: !latest },
+            { value: "latest", label: "Latest", href: href({ ...keep, sort: undefined }), on: latest },
           ]}
         />
       )}
@@ -203,6 +203,16 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
           ))
         )}
       </nav>}
+
+      {/* like Twitter: "↑ 3 new posts" when members post while the feed is open (the design's new-posts pill) */}
+      {fs.refresh && !saved && page === 1 && !before && (
+        <NewPostsPill
+          since={fetched.reduce((m, p) => (p.created_at > m ? p.created_at : m), new Date(0).toISOString())}
+          kind={kind}
+          scope={scope}
+          latestHref={href({ kind, scope })}
+        />
+      )}
 
       {posts.length === 0 && (
         <Empty title={saved ? "No saved bookmarks yet" : kind ? `No ${KINDS[kind].label.toLowerCase()} posts yet` : "The feed is quiet"}>

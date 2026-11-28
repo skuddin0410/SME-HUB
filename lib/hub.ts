@@ -151,7 +151,7 @@ type Row = Omit<Post, "likes" | "comments" | "kinds" | "myReaction" | "reposts" 
 export async function fetchPosts(
   supabase: Supabase,
   userId: string | null,
-  opts: { page?: number; before?: { createdAt: string; id: string }; mine?: boolean; reactedBy?: string; groupsOnly?: boolean; connectionsOnly?: boolean; followingOnly?: boolean; scheduledBy?: string; groupId?: string; authorId?: string; postId?: string; search?: string; kind?: string; limit?: number; savedBy?: string; businessId?: string; relevant?: boolean; tags?: string[] } = {},
+  opts: { page?: number; before?: { createdAt: string; id: string }; mine?: boolean; reactedBy?: string; groupsOnly?: boolean; connectionsOnly?: boolean; followingOnly?: boolean; scheduledBy?: string; groupId?: string; authorId?: string; postId?: string; search?: string; kind?: string; limit?: number; savedBy?: string; businessId?: string; relevant?: boolean; tags?: string[]; after?: string } = {},
 ): Promise<Post[]> {
   const page = Math.max(1, opts.page ?? 1);
   const size = opts.limit ?? PAGE_SIZE;
@@ -207,6 +207,8 @@ export async function fetchPosts(
   // hashtags: a rough match in the database; the screen then keeps only posts that really use the tag
   if (opts.tags?.length) query = query.or(opts.tags.filter((t) => /^[a-zà-ſ0-9_]+$/i.test(t)).map((t) => `body.ilike.%#${t}%`).join(","));
   if (opts.kind) query = query.eq("kind", opts.kind);
+  // only posts newer than this (the "new posts" pill)
+  if (opts.after) query = query.gt("created_at", opts.after);
   const fts = opts.search ? ftsQuery(opts.search) : "";
   if (fts) query = query.textSearch("fts", fts, { config: "english" });
   return query;
