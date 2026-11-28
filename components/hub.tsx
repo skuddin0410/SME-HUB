@@ -132,7 +132,7 @@ export async function PostCard({ post, viewer, startOpen }: { post: Post; viewer
         <PostMedia images={post.images} video={post.video_url} poster={post.video_poster} />
       ) : post.image_url && (
         <div className="rounded-xl overflow-hidden border border-[#E5E5E8] bg-zinc-100">
-          <img src={post.image_url} alt="" loading="lazy" className="mx-auto block max-h-[21.25rem] w-auto max-w-full object-contain" />
+          <img src={post.image_url} alt="" loading="lazy" className="block h-auto max-h-[min(80vh,760px)] w-full object-contain" />
         </div>
       )}
       {post.pdf && <PdfViewer pdf={post.pdf} sharedBy={post.business ? post.business.name : post.author.full_name || "a member"} />}
