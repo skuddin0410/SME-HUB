@@ -2,7 +2,7 @@
 import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AUTHOR_FIELDS, DEGREE_LABEL, fetchPosts, getDegrees, getLinks, getViewer, MEMBER_TYPES, PAGE_SIZE, type Author, type Profile } from "@/lib/hub";
+import { AUTHOR_FIELDS, DEGREE_LABEL, fetchPosts, getDegrees, getLinks, getViewer, MEMBER_TYPES, PAGE_SIZE, type Author, type Post, type Profile } from "@/lib/hub";
 import { absolute, jsonLd, pageMeta } from "@/lib/seo";
 import { DEMO_IMAGES, demoAvatar } from "@/lib/demo";
 import { Empty, Pager, PostCard } from "@/components/hub";
@@ -30,6 +30,7 @@ import { ProfileStoriesSection } from "@/components/stories/sections";
 import { AdvisorSections } from "@/components/advisors/sections";
 import { TypeBadge } from "@/components/zip/type-badge";
 import { ProfileIntro } from "@/components/zip/profile-intro";
+import { ActivityGallery, GalleryCard, type GalleryPost } from "@/components/zip/activity-gallery";
 import { EditHeaderButton } from "@/components/zip/header-editor";
 import { headerSrc, type MemberHeader } from "@/lib/header";
 import "@/styles/u31-40.css";
@@ -143,7 +144,7 @@ export default async function MemberPage({
   // Speed: every read below (and recording the visit) happens at the same time
   const [links, posts, listingRows, countRow, otherRows, mutualRow, detailRows, followerRow, followRow, recRows, askedRows, myRecRows, activeRow, sectionRow, candRow] = await Promise.all([
     getLinks(),
-    tab === "posts" ? fetchPosts(supabase, userId, { authorId: id, page }) : Promise.resolve([]),
+    tab === "posts" ? fetchPosts(supabase, userId, { authorId: id, page }) : tab === "about" ? fetchPosts(supabase, userId, { authorId: id, page: 1, limit: 10 }) : Promise.resolve([]),
     supabase.from("companies").select("slug, name, category, logo_url").eq("owner_id", id).order("created_at").limit(4),
     supabase.rpc("connection_count", { member: id }),
     supabase.from("profiles").select(AUTHOR_FIELDS).neq("id", id).order("created_at", { ascending: false }).limit(8),
@@ -164,6 +165,26 @@ export default async function MemberPage({
   const cells = (sectionRow?.data ?? null) as Record<string, DetailCell> | null;
   const details = ((detailRows.data ?? [])[0] ?? null) as (Details & { user_id: string }) | null;
   const followers = typeof followerRow.data === "number" ? followerRow.data : null;
+  // Update 55 (SK): posts on a profile show as a gallery of small cards, like LinkedIn's Activity
+  const gallery: GalleryPost[] = (posts as Post[]).filter((p) => p.status !== "scheduled").map((p) => {
+    const media = p.images[0] ?? p.image_url ?? p.video_poster ?? p.cover_url ?? null;
+    const shown = p.quoted && !p.body.trim() ? p.quoted : null;
+    return {
+      id: p.id,
+      text: (shown ? shown.body : p.body).replace(/\s+/g, " ").trim().slice(0, 400),
+      media,
+      video: !!p.video_url,
+      more: Math.max(0, p.images.length - 1),
+      created_at: (shown ?? p).created_at,
+      reactions: Object.values(p.counts).reduce<number>((a, n) => a + (n ?? 0), 0),
+      comments: p.comments,
+      reposts: p.reposts,
+      repostOf: shown ? shown.author.full_name : null,
+      author: shown
+        ? { name: shown.author.full_name || "A member", avatar: shown.author.avatar_url, headline: "" }
+        : { name: p.business ? p.business.name : p.author.full_name || "A member", avatar: p.business ? p.business.logo_url : p.author.avatar_url, headline: p.business ? "Business page" : p.author.headline || "" },
+    };
+  });
   const following = !!followRow?.data;
   const recs = ((recRows.data ?? []) as unknown as Rec[]).filter((r) => !r.hidden || isMe || r.author_id === userId);
   const shown = recs.filter((r) => !r.hidden);
@@ -391,6 +412,8 @@ export default async function MemberPage({
                 </div>
                 )}
 
+                <ActivityGallery posts={gallery} owner={first} followers={followers} isMe={isMe} allHref={`/members/${id}?tab=posts`} />
+
                 {isMe && <MyTagsCard />}
 
                 {(recs.length > 0 || (!isMe && link === "connected") || requests.length > 0) && (
@@ -450,7 +473,9 @@ export default async function MemberPage({
               <>
                 <div className="card psec" style={{ gap: 2 }}><h2>Posts</h2><span className="muted">{isMe ? "Your posts" : `Posts by ${first}`}</span></div>
                 {posts.length === 0 && <Empty title={isMe ? "You have not posted yet" : "Nothing posted yet"}>{isMe ? "Head to the feed and share your first update." : "When this member posts, it will show up here."}</Empty>}
-                {posts.map((post) => <PostCard key={post.id} post={post} viewer={viewer} />)}
+                {/* Update 55: a gallery, two cards per row (one on phones); each card opens the full post */}
+                {gallery.length > 0 && <div className="aggrid">{gallery.map((g) => <GalleryCard key={g.id} p={g} owner={first} />)}</div>}
+                {isMe && (posts as Post[]).filter((p) => p.status === "scheduled").map((post) => <PostCard key={post.id} post={post} viewer={viewer} />)}
                 <Pager page={page} hasMore={posts.length === PAGE_SIZE} base={`/members/${id}?tab=posts`} />
               </>
             )}
