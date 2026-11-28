@@ -30,6 +30,7 @@ import { MessagingDock, type DockThread } from "@/components/messaging-dock";
 import { ReadyProvider } from "@/components/ready/provider";
 import { getMyReady } from "@/lib/ready";
 import { MapleProvider } from "@/components/maple/provider";
+import { LiveProvider } from "@/components/live";
 import { MapleDockPanel, MapleTab } from "@/components/maple/dock";
 import { mapleSettings } from "@/lib/maple-server";
 
@@ -242,5 +243,7 @@ export default async function HubShell({ children }: { children: React.ReactNode
       {shell}
     </MapleProvider>
   );
-  return ready ? <ReadyProvider me={ready} website={signupSite} autoOpen={autoOpen}>{withMaple}</ReadyProvider> : withMaple;
+  // live updates: the bell, Messaging, requests and post counts change as they happen (migration 0082)
+  const live = <LiveProvider me={userId && profile ? userId : null}>{withMaple}</LiveProvider>;
+  return ready ? <ReadyProvider me={ready} website={signupSite} autoOpen={autoOpen}>{live}</ReadyProvider> : live;
 }

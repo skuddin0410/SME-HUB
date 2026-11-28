@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { execSync } from "node:child_process";
 
 // Sent with every page. They stop the hub being framed by other sites, stop browsers guessing
 // file types, keep full addresses out of outbound referrers, and switch off device features the hub never uses.
@@ -21,8 +22,22 @@ const OLD_RESOURCES: [string, string][] = [
   ["immigrant-entrepreneurs", "immigrant-entrepreneurs"],
 ];
 
+// Each build gets its own id, so open tabs know when a new version is out (components/version-watch.tsx).
+// On Amplify it's the build job; elsewhere the git commit. It must be the same in every build worker,
+// so never a time (the server and the browser code would then disagree and tabs would keep reloading).
+function buildId(): string {
+  if (process.env.AWS_JOB_ID) return `${process.env.AWS_BRANCH ?? "app"}-${process.env.AWS_JOB_ID}`;
+  try {
+    return `git-${execSync("git rev-parse --short HEAD", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim()}`;
+  } catch {
+    return "dev";
+  }
+}
+const BUILD_ID = buildId();
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  env: { NEXT_PUBLIC_BUILD_ID: BUILD_ID },
   // Speed: a page opened in the last 30 seconds is shown again at once from the browser's memory (fresh data is
   // fetched after any change a member makes), and pages that are prefetched keep their loading shape for 5 minutes.
   experimental: { staleTimes: { dynamic: 30, static: 300 } },

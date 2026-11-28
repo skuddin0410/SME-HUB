@@ -3,7 +3,7 @@ import { useListMotion } from "@/components/zip/animated-list";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { markNotificationRead, markNotificationsRead } from "@/app/(hub)/actions";
 import type { Author, LinkState } from "@/lib/hub";
 import { ZipAv } from "@/components/zip/bits";
@@ -54,6 +54,8 @@ type Tab = "all" | "posts" | "network";
 export function NotificationsList({ initial }: { initial: Note[] }) {
   const router = useRouter();
   const [notes, setNotes] = useState(initial);
+  // live: a new notification arrives with the page refresh (components/live.tsx)
+  useEffect(() => setNotes(initial), [initial]);
   const [tab, setTab] = useState<Tab>("all");
   const listRef = useListMotion<HTMLElement>();
 
