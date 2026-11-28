@@ -164,7 +164,7 @@ export function Invitations({ people }: { people: Person[] }) {
   const listRef = useListMotion<HTMLElement>();
 
   return (
-    <section ref={listRef} className="panel">
+    <section ref={listRef} className="panel" id="invitations" style={{ scrollMarginTop: 80 }}>
       <div className="flex items-center justify-between px-4 py-3">
         <h2 className="text-base font-semibold">{open.length ? `Invitations (${open.length})` : "No pending invitations"}</h2>
       </div>

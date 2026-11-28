@@ -59,7 +59,8 @@ export function NotificationsList({ initial }: { initial: Note[] }) {
 
   const shown = notes.filter((n) => tab === "all" || (tab === "posts" ? n.type === "like" || n.type === "comment" : n.type.startsWith("connection")));
   const unread = notes.filter((n) => !n.read_at).length;
-  const href = (n: Note) => (n.href ? n.href : n.post_id ? `/posts/${n.post_id}` : n.type === "connection_request" ? "/network/connections" : `/members/${n.actor.id}`);
+  // Update 57: an invitation still waiting opens your Invitations list; one already answered opens the person's profile
+  const href = (n: Note) => (n.href ? n.href : n.post_id ? `/posts/${n.post_id}` : n.type === "connection_request" && n.link === "received" ? "/network/connections#invitations" : `/members/${n.actor.id}`);
 
   const read = (id: string) => {
     setNotes((all) => all.map((n) => (n.id === id && !n.read_at ? { ...n, read_at: new Date().toISOString() } : n)));
@@ -128,10 +129,21 @@ export function NotificationsList({ initial }: { initial: Note[] }) {
                 {!n.read_at && <span className="sr"> Unread</span>}
               </p>
               {n.excerpt && <p className="muted small" style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{n.excerpt}</p>}
+              {/* Update 57: answer an invitation right here; once answered, say so instead of sending you to an empty list */}
               {n.type === "connection_request" && n.link === "received" && (
-                <div style={{ marginTop: 6 }} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} role="presentation">
+                <div className="row" style={{ marginTop: 6, gap: 8, flexWrap: "wrap" }} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} role="presentation">
                   <ConnectButton otherId={n.actor.id} initial="received" signedIn onChange={() => read(n.id)} />
+                  <Link href="/network/connections#invitations" className="small muted" style={{ alignSelf: "center" }}>See all invitations</Link>
                 </div>
+              )}
+              {n.type === "connection_request" && n.link === "connected" && (
+                <div className="row" style={{ marginTop: 6, gap: 8, alignItems: "center" }} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} role="presentation">
+                  <span className="small" style={{ color: "#047857", fontWeight: 600 }}>✓ You are connected</span>
+                  <Link href={`/messages?with=${n.actor.id}`} className="btn sm ghost"><Ic n="msg" s={14} />Message</Link>
+                </div>
+              )}
+              {n.type === "connection_request" && n.link !== "received" && n.link !== "connected" && (
+                <span className="small muted" style={{ marginTop: 4 }}>This invitation is no longer waiting.</span>
               )}
             </div>
             {!n.read_at && <span className="actdot" aria-hidden="true" style={{ marginTop: 8 }} />}
