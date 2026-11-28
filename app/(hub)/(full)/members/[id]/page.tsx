@@ -290,14 +290,17 @@ export default async function MemberPage({
                     </Link>
                   )}
                   {connections !== null && <span className="muted">{connections >= 500 ? "500+" : connections} connection{connections === 1 ? "" : "s"}{mutual > 0 ? ` · ${mutual} mutual` : ""}</span>}
-                  <div className="row prow" style={{ flexWrap: "wrap", marginTop: 8 }}>
+                  <div className={`row prow${isMe ? " pbtns" : ""}`} style={{ flexWrap: "wrap", marginTop: 8 }}>
                     {isMe ? (
                       <>
                         <Link href="/profile/edit" className="btn dark">Edit profile</Link>
                         <Link href="/mycard" className="btn line"><Ic n="qr" s={14} />Business card</Link>
                         <AiProfileButton rewrite={!!member.bio} />
-                        <Link href="/settings" className="btn ghost"><Ic n="lock" s={14} />Settings and privacy</Link>
-                        <Link href="/deadlines" className="btn ghost"><Ic n="cal2" s={14} />My deadlines</Link>
+                        {/* Update 54 (SK): My deadlines sits beside Settings and privacy, in amber so owners notice it */}
+                        <span className="pgroup">
+                          <Link href="/settings" className="btn ghost"><Ic n="lock" s={14} />Settings and privacy</Link>
+                          <Link href="/deadlines" className="btn dl"><Ic n="cal2" s={14} />My deadlines</Link>
+                        </span>
                       </>
                     ) : (
                       <>
