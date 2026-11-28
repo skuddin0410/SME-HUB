@@ -36,7 +36,7 @@ npx expo lint        # 0 errors (26 hook-dependency warnings)
 | `src/app/courses/...` | Course outline with downloads; lesson player that works offline |
 | `src/lib/offline.ts`, `src/lib/progress-core.ts` | Downloads (sizes, remove) and the offline progress queue, synced once on reconnection through `sync_lesson_progress` |
 | `src/lib/push.ts` | Permission asked only when a member turns a notification kind on; taps open the exact screen, also after a fresh launch |
-| `src/lib/store.ts` | Apple and Google purchases, checked by the `store-verify` function before anything opens |
+| `src/lib/store.ts` | Apple and Google purchases, checked by the website's server (`/api/store/verify`) before anything opens |
 | `src/lib/links.ts` | App screens use the website's own paths (`/posts/<id>`, `/businesses/<slug>`, `/events/<slug>`, `/courses/<slug>/learn/<lesson>`, `/messages?with=`) |
 | `src/i18n/strings.ts` | Every word in English and French |
 | `src/lib/api-demo.ts` | Sample data for preview builds only (`EXPO_PUBLIC_DEMO=1`) |
@@ -54,13 +54,13 @@ Nothing is submitted to the stores without SK's approval.
 1. **Expo:** create an Expo account for CanadianSME, then `npx eas-cli@latest init` (fills `extra.eas.projectId` in app.json; push notifications need it). Add the three `EXPO_PUBLIC_` values in Expo > Environment variables.
 2. **Apple** (Apple Developer Program, CanadianSME as the organization, D-U-N-S number needed):
    - Create the app record `ca.smehub.app` in App Store Connect.
-   - Make an App Store Connect API key for EAS, plus an In-App Purchase key (Issuer ID, Key ID, .p8) for `store-verify`.
+   - Make an App Store Connect API key for EAS, plus an In-App Purchase key (Issuer ID, Key ID, .p8) for the website's `/api/store/verify` (Amplify settings).
    - Turn on Associated Domains. Set `APPLE_TEAM_ID` on the website (Amplify) so `https://smehub.ca/.well-known/apple-app-site-association` answers.
 3. **Google** (Play Console, organization account):
    - Create the app `ca.smehub.app`.
-   - Make a service account with "View financial data" and "Manage orders" for `store-verify`.
+   - Make a service account with "View financial data" and "Manage orders" for the website's `/api/store/verify`.
    - Copy the app signing SHA-256 into `ANDROID_CERT_SHA256` on the website.
-   - For renewals, create a Pub/Sub topic with a push subscription to `.../functions/v1/store-notify?src=google&key=<GOOGLE_RTDN_KEY>`.
+   - For renewals, create a Pub/Sub topic with a push subscription to `https://smehub.ca/api/store/notify?src=google&key=<GOOGLE_RTDN_KEY>`.
 4. **Test builds:** `npx eas-cli@latest build --profile preview --platform all`. This gives an Android APK to install and an iPhone build for registered test devices. For TestFlight, use `--profile production` then `eas submit --platform ios`.
 5. **Store listings** (only after SK approves): screenshots, privacy answers (the app collects name, email, photos and messages, all linked to the account; no tracking), and the support URL `https://smehub.ca/help`. Then `npx eas-cli@latest submit --profile production`.
 

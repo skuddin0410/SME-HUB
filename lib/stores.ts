@@ -1,6 +1,9 @@
-// Update 49: talks to Apple's App Store Server API and Google Play's Developer API.
-// Every purchase is checked with the store itself before anything is unlocked.
-import { decodeJwt, importPKCS8, SignJWT } from "npm:jose@5";
+import "server-only";
+// Update 49: talks to Apple's App Store Server API and Google Play's Developer API (on the website's server).
+// Every purchase is checked with the store itself before anything is unlocked. Keys are Amplify settings only.
+import { decodeJwt, importPKCS8, SignJWT } from "jose";
+
+const env = (k: string) => process.env[k] ?? "";
 
 export type StoreState = {
   productId: string; transactionId: string; originalId: string; environment: "sandbox" | "production";
@@ -10,10 +13,10 @@ export type StoreState = {
 
 // ---------- Apple ----------
 async function appleToken() {
-  const key = await importPKCS8(Deno.env.get("APPLE_IAP_PRIVATE_KEY")!.replace(/\\n/g, "\n"), "ES256");
-  return await new SignJWT({ bid: Deno.env.get("APPLE_BUNDLE_ID")! })
-    .setProtectedHeader({ alg: "ES256", kid: Deno.env.get("APPLE_IAP_KEY_ID")!, typ: "JWT" })
-    .setIssuer(Deno.env.get("APPLE_IAP_ISSUER_ID")!).setIssuedAt().setExpirationTime("10m").setAudience("appstoreconnect-v1")
+  const key = await importPKCS8(env("APPLE_IAP_PRIVATE_KEY").replace(/\\n/g, "\n"), "ES256");
+  return await new SignJWT({ bid: env("APPLE_BUNDLE_ID") })
+    .setProtectedHeader({ alg: "ES256", kid: env("APPLE_IAP_KEY_ID"), typ: "JWT" })
+    .setIssuer(env("APPLE_IAP_ISSUER_ID")).setIssuedAt().setExpirationTime("10m").setAudience("appstoreconnect-v1")
     .sign(key);
 }
 
@@ -47,7 +50,7 @@ export function appleState(t: Record<string, unknown>, env?: "sandbox" | "produc
 
 // ---------- Google ----------
 async function googleToken() {
-  const sa = JSON.parse(Deno.env.get("GOOGLE_PLAY_SERVICE_ACCOUNT")!);
+  const sa = JSON.parse(env("GOOGLE_PLAY_SERVICE_ACCOUNT") || "{}");
   const key = await importPKCS8(sa.private_key, "RS256");
   const jwt = await new SignJWT({ scope: "https://www.googleapis.com/auth/androidpublisher" })
     .setProtectedHeader({ alg: "RS256", typ: "JWT" }).setIssuer(sa.client_email).setAudience("https://oauth2.googleapis.com/token")
@@ -59,7 +62,7 @@ async function googleToken() {
   if (!res.ok) throw new Error(`Google auth ${res.status}`);
   return (await res.json()).access_token as string;
 }
-const PKG = () => Deno.env.get("GOOGLE_PLAY_PACKAGE")!;
+const PKG = () => env("GOOGLE_PLAY_PACKAGE");
 const API = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications";
 
 /** A subscription (plans) or a one-time product (courses), by its purchase token. Acknowledges new purchases. */

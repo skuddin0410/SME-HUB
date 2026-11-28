@@ -1,11 +1,11 @@
 /**
  * Apple and Google in-app purchases for Hub plans and paid courses. Shown only when the Hub team turns the store on
  * in Mobile app settings and has linked store products, so no unfinished purchase screens reach members.
- * Every purchase is confirmed by the store-verify function before the plan or course opens, on this same account.
+ * Every purchase is confirmed by the website's server (/api/store/verify) before the plan or course opens, on this same account.
  */
 import { Platform } from "react-native";
 import { supabase } from "./supabase";
-import { SUPABASE_URL } from "./config";
+import { SITE_URL } from "./config";
 
 export type StoreProduct = { id: string; kind: "plan" | "course"; plan: string | null; billing_interval: string | null; course_id: string | null; apple_id: string | null; google_id: string | null };
 export type Priced = StoreProduct & { sku: string; price: string; period: "month" | "year" | null; trialDays: number | null; offerToken?: string };
@@ -41,7 +41,7 @@ export async function products(): Promise<Priced[]> {
 
 async function verify(store: "apple" | "google", productId: string, transactionId: string | null, purchaseToken: string | null) {
   const { data: s } = await supabase.auth.getSession();
-  const r = await fetch(`${SUPABASE_URL}/functions/v1/store-verify`, {
+  const r = await fetch(`${SITE_URL}/api/store/verify`, {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${s.session?.access_token ?? ""}` },
     body: JSON.stringify({ store, productId, transactionId, purchaseToken }),
