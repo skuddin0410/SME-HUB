@@ -20,7 +20,7 @@
           "en",
           "fr"
         ],
-        "NSCameraUsageDescription": "SME Hub uses the camera to scan members\u2019 business cards and when you take a photo or video for a post or Community Story.",
+        "NSCameraUsageDescription": "SME Hub uses the camera to scan members’ business cards and when you take a photo or video for a post or Community Story.",
         "NSMicrophoneUsageDescription": "SME Hub records sound with a video you take for a Community Story.",
         "NSPhotoLibraryUsageDescription": "SME Hub opens your photos when you choose one for a post or a Community Story.",
         "ITSAppUsesNonExemptEncryption": false
@@ -189,7 +189,7 @@
         "expo-image-picker",
         {
           "photosPermission": "SME Hub opens your photos when you choose one for a post or a Community Story.",
-          "cameraPermission": "SME Hub uses the camera to scan members\u2019 business cards and when you take a photo or video for a post or Community Story.",
+          "cameraPermission": "SME Hub uses the camera to scan members’ business cards and when you take a photo or video for a post or Community Story.",
           "microphonePermission": "SME Hub records sound with a video you take for a Community Story."
         }
       ],
@@ -204,7 +204,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "SME Hub uses the camera to scan members\u2019 business cards and when you take a photo or video for a post or Community Story.",
+          "cameraPermission": "SME Hub uses the camera to scan members’ business cards and when you take a photo or video for a post or Community Story.",
           "microphonePermission": "SME Hub records sound with a video you take for a Community Story.",
           "recordAudioAndroid": false
         }
@@ -218,11 +218,6 @@
     ],
     "experiments": {
       "typedRoutes": false
-    },
-    "extra": {
-      "eas": {
-        "projectId": ""
-      }
     }
   }
 }
