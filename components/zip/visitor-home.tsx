@@ -267,15 +267,6 @@ export function VisitorHome({ posts, groups }: { posts: Post[]; groups: Group[] 
             <div className="tools">
               <h2 style={{ font: "700 15px var(--display)" }}>Latest from the community</h2>
               <span className="grow" />
-              <form action="/" method="get" style={{ display: "contents" }}>
-                <label className="sr" htmlFor="sort">
-                  Sort posts
-                </label>
-                <select id="sort" name="sort" className="field" style={{ flex: "0 0 150px", width: 150 }} defaultValue="top">
-                  <option value="top">Most useful</option>
-                  <option value="latest">Latest</option>
-                </select>
-              </form>
             </div>
             <article className="card post pinned">
               <p className="eyebrow">Pinned · Question of the week</p>
