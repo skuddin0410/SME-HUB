@@ -411,3 +411,16 @@ html.dark .zip .errtxt,.dark .zip .errtxt,[data-theme="dark"] .zip .errtxt{color
 .zip .vpoll { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid #E5E5E8; border-radius: 12px; }
 .zip .vpoll .vpollopt { display: block; padding: 9px 12px; border: 1.5px solid var(--accent, #2563EB); border-radius: 20px; color: var(--accent, #2563EB); font-weight: 600; text-align: center; text-decoration: none; }
 .zip .vpoll .vpollopt:hover { background: #EEF4FF; }
+/* Profile photo tier ring (Nov 29, option B): gold for SME Advisors, blue for Business owners, ending in the badge's coin */
+.zip .tierav { position: relative; display: inline-block; line-height: 0; border-radius: 50%; }
+.zip .tierav > .av { position: relative; z-index: 1; margin-bottom: 0; }
+/* the photo's 20px space below (it also carries the .hero class) moves to the wrapper, so the ring centres on the photo */
+.zip .tierav { margin-bottom: 20px; }
+.zip .tierav .tring { position: absolute; inset: -8px; border-radius: 50%; z-index: 0; pointer-events: none; }
+.zip .tierav.adv .tring { background: conic-gradient(from 120deg, transparent 0deg, #D19A1F 12deg, #F7D774 80deg, #B57A0E 140deg, transparent 152deg, transparent 360deg); }
+.zip .tierav.own .tring { background: conic-gradient(from 120deg, transparent 0deg, #2563EB 12deg, #60A5FA 80deg, #1E40AF 140deg, transparent 152deg, transparent 360deg); }
+.zip .tierav .tmedal { position: absolute; z-index: 2; right: 3%; bottom: 9%; width: 30px; height: 30px; border: 3px solid var(--surface); box-shadow: 0 1px 3px rgba(24,24,27,.2); }
+.zip .tierav.adv .tmedal { background: linear-gradient(135deg, #F7D774, #D19A1F 60%, #B57A0E); }
+.zip .tierav.own .tmedal { background: linear-gradient(135deg, #60A5FA, #2563EB 60%, #1E40AF); }
+/* the green "active today" dot moves to the top right so it doesn't sit on the coin */
+.zip .avwrap:has(.tierav) .ondot { bottom: auto; top: 8px; }

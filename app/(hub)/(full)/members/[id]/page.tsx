@@ -28,7 +28,7 @@ import { AiProfileButton } from "@/components/ready/ai-button";
 import { Suspense } from "react";
 import { ProfileStoriesSection } from "@/components/stories/sections";
 import { AdvisorSections } from "@/components/advisors/sections";
-import { TypeBadge } from "@/components/zip/type-badge";
+import { TierAvatar, TypeBadge } from "@/components/zip/type-badge";
 import { ProfileIntro } from "@/components/zip/profile-intro";
 import { ActivityGallery, GalleryCard, type GalleryPost } from "@/components/zip/activity-gallery";
 import { VENTURE_FIELDS, sortVentures, ventureColour, ventureInitials, ventureYears, type Venture } from "@/lib/ventures";
@@ -293,7 +293,11 @@ export default async function MemberPage({
               <div className="pinfo">
                 <div className="pavrow">
                   <span className="avwrap">
-                    {isMe && !member.avatar_url ? <ReadyAv me={{ name: member.full_name || "M", avatar: null }} size="hero" /> : <ZipAv name={member.full_name || "M"} src={photo(member)} size="hero" />}
+                    {/* Nov 29: gold or blue ring for SME Advisors and Business owners, beside the same badge */}
+                    {(() => {
+                      const av = isMe && !member.avatar_url ? <ReadyAv me={{ name: member.full_name || "M", avatar: null }} size="hero" /> : <ZipAv name={member.full_name || "M"} src={photo(member)} size="hero" />;
+                      return ps.head.type ? <TierAvatar type={member.profile_type}>{av}</TierAvatar> : av;
+                    })()}
                     {ps.head.online && flags.online && active?.today && <i className="ondot" title="Active today" />}
                   </span>
                 </div>
