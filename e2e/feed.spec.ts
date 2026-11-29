@@ -194,7 +194,7 @@ test("the window suggests hashtags, shows links short and suggests marking a que
   await box.fill("Founded in 2001, we now stock video conferencing headsets. See https://www.yealink.com/en/product-list/video-conferencing?utm_source=x");
   await expect(dlg.getByText("Suggested hashtags:")).toBeVisible();
   const tags = dlg.locator(".cptag");
-  expect(await tags.count()).toBeLessThanOrEqual(6);
+  expect(await tags.count()).toBeLessThanOrEqual(8); // Update 64: up to 8 suggestions
   await expect(dlg.getByRole("button", { name: "#videoconferencing" })).toBeVisible();
   await expect(dlg.locator(".cplinks")).toContainText("Links will show short: yealink.com/en/product-list/vi…");
   await dlg.getByRole("button", { name: "#videoconferencing" }).click();
