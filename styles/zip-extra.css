@@ -565,3 +565,28 @@ html.dark .zip .errtxt,.dark .zip .errtxt,[data-theme="dark"] .zip .errtxt{color
 .zip .cbox:disabled { opacity: .6; cursor: not-allowed; }
 .zip .btn.cbtn { min-height: 38px; flex: none; }
 .zip .btn.cbtn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Update 66 follow-up: the new Resources button made the header too wide between 1241 and 1500 px.
+   Below 1700 px the About / Explore / Resources / Help buttons drop their small icons (labels stay), and below
+   1400 px the Upgrade button drops its crown, so the header never scrolls sideways. */
+@media (min-width: 1241px) and (max-width: 1700px) {
+  .zip .hright > .tbtn:not(.up) > svg:first-child { display: none; }
+  .zip .hright > .tbtn { gap: 4px; }
+}
+@media (min-width: 1241px) and (max-width: 1400px) {
+  .zip .hright > .tbtn.up > svg:first-child { display: none; }
+  .zip .hright { gap: 2px; }
+  .zip .hright > .vdiv { display: none; }
+}
+/* The Hub team's header also has the Team button: show it as an icon only (it has an aria-label), and keep the
+   other buttons icon-free up to 1920 px so the team's header fits too. */
+@media (min-width: 761px) { .zip .teambtn .tlab { display: none; } }
+@media (min-width: 1241px) and (max-width: 1920px) {
+  .zip .hright:has(.teambtn) > .tbtn:not(.up) > svg:first-child { display: none; }
+  .zip .hright:has(.teambtn) > .tbtn { gap: 4px; }
+}
+@media (min-width: 1241px) and (max-width: 1260px) {
+  .zip .hright:has(.teambtn) > .tbtn { padding-left: 6px !important; padding-right: 6px !important; }
+}
+@media (min-width: 1241px) and (max-width: 1620px) { .zip .hright:has(.teambtn) .upx { display: none; } }
+@media (min-width: 1461px) and (max-width: 1560px) { .zip .hd:has(.teambtn) .spill { width: 160px !important; flex: 0 1 160px !important; } }
