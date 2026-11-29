@@ -6,7 +6,6 @@ import { usePendingPath } from "@/components/nav-pending";
 import { useEffect, useRef, useState } from "react";
 import { Ic } from "@/components/zip/ic";
 import { CommandPalette, PALETTE_EVENT, type NavNote } from "@/components/site-nav";
-import { markNotificationsRead } from "@/app/(hub)/actions";
 import { ZipAv } from "@/components/zip/bits";
 import { SignOutButton } from "@/components/hub-client";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -86,7 +85,6 @@ export function ZipHeader({
   isStaff,
   requests,
   unread,
-  notes = [],
 }: {
   me: Me;
   isStaff: boolean;
@@ -195,38 +193,20 @@ export function ZipHeader({
           <span className="vdiv" aria-hidden="true" />
           {me ? (
             <>
-              <div className="menuwrap">
-                <button
-                  type="button"
-                  className="iconbtn"
-                  aria-label="Notifications"
-                  aria-expanded={open === "notes"}
-                  onClick={() => {
-                    const opening = open !== "notes";
-                    toggle("notes");
-                    if (opening && unreadNow > 0) {
-                      setUnreadNow(0);
-                      void markNotificationsRead();
-                    }
-                  }}
-                >
-                  <Ic n="bell" s={18} />
-                  {unreadNow > 0 && <span className="dot">{unreadNow > 99 ? "99+" : unreadNow}</span>}
-                </button>
-                {open === "notes" && (
-                  <div className="menu" style={{ minWidth: 300 }}>
-                    {notes.length === 0 && <div className="note muted">You are all caught up.</div>}
-                    {notes.map((n) => (
-                      <Link key={n.id} href={n.href} className="note" style={{ display: "block", color: "inherit", textDecoration: "none" }}>
-                        <b>{n.actor}</b> {n.text} <span className="small muted">{n.ago}</span>
-                      </Link>
-                    ))}
-                    <Link href="/notifications" className="note" style={{ display: "block", textAlign: "center", fontWeight: 600, color: "inherit", textDecoration: "none" }}>
-                      See all notifications
-                    </Link>
-                  </div>
-                )}
-              </div>
+              {/* Update 57 (SK): the bell opens the full Notifications page, like LinkedIn, instead of a small drop-down */}
+              <Link
+                href="/notifications"
+                className="iconbtn"
+                aria-label={unreadNow > 0 ? `Notifications, ${unreadNow} new` : "Notifications"}
+                aria-current={pathname === "/notifications" ? "page" : undefined}
+                onClick={() => {
+                  setOpen(null);
+                  if (unreadNow > 0) setUnreadNow(0);
+                }}
+              >
+                <Ic n="bell" s={18} />
+                {unreadNow > 0 && <span className="dot">{unreadNow > 99 ? "99+" : unreadNow}</span>}
+              </Link>
               <div className="menuwrap">
                 <button type="button" className="me" aria-expanded={open === "me"} onClick={() => toggle("me")}>
                   <ZipAv name={me.full_name} src={me.avatar_url} size="s" />

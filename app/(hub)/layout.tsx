@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { AUTHOR_FIELDS, getViewer, type Author } from "@/lib/hub";
 import { CONTACT, EVENTS } from "@/lib/site";
-import type { NavNote } from "@/components/site-nav";
 import { ZipHeader } from "@/components/zip/header";
 import { NavPending } from "@/components/nav-pending";
 import { ToastHost } from "@/components/toast";
@@ -52,13 +51,6 @@ const FOOTER_LINKS = [
   ["Accessibility", "/policies/accessibility"],
 ];
 
-const NOTE_TEXT = {
-  like: "reacted to your post.",
-  comment: "commented on your post.",
-  connection_request: "invited you to connect.",
-  connection_accepted: "accepted your invitation.",
-} as const;
-
 function shortAgo(iso: string) {
   const s = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
   if (s < 3600) return `${Math.max(1, Math.floor(s / 60))}m ago`;
@@ -72,7 +64,7 @@ export default async function HubShell({ children }: { children: React.ReactNode
   const { supabase, userId, profile, isStaff } = await getViewer();
 
   const none = Promise.resolve({ count: 0 });
-  const [unread, requests, inbox, latest, recentMsgs, ready, maple] = await Promise.all([
+  const [unread, requests, inbox, recentMsgs, ready, maple] = await Promise.all([
     userId
       ? supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).is("read_at", null)
       : none,
@@ -86,14 +78,6 @@ export default async function HubShell({ children }: { children: React.ReactNode
     userId
       ? supabase.from("messages").select("id", { count: "exact", head: true }).eq("recipient_id", userId).is("read_at", null)
       : none,
-    userId
-      ? supabase
-          .from("notifications")
-          .select(`id, type, post_id, href, note, read_at, created_at, actor:profiles!notifications_actor_id_fkey(${AUTHOR_FIELDS})`)
-          .eq("user_id", userId)
-          .order("created_at", { ascending: false })
-          .limit(5)
-      : Promise.resolve({ data: [] }),
     userId
       ? supabase
           .from("messages")
@@ -131,15 +115,7 @@ export default async function HubShell({ children }: { children: React.ReactNode
     autoOpen = (drafts.count ?? 0) === 0;
   }
 
-  type NoteRow = { id: string; type: keyof typeof NOTE_TEXT | "deadline"; post_id: string | null; href?: string | null; note?: string | null; read_at: string | null; created_at: string; actor: Author };
-  const notes: NavNote[] = ((latest.data ?? []) as unknown as NoteRow[]).map((n) => ({
-    id: n.id,
-    actor: n.type === "deadline" ? "Reminder:" : n.actor?.full_name || "A member",
-    text: n.type === "deadline" ? n.note || "a deadline is coming up" : (n.type as string) === "group_question" ? n.note || "a question in your group is waiting for an answer" : (NOTE_TEXT as Record<string, string>)[n.type] ?? "sent you an update",
-    href: n.href ? n.href : n.post_id ? `/posts/${n.post_id}` : n.type === "connection_request" ? "/network/connections" : `/members/${n.actor?.id}`,
-    ago: shortAgo(n.created_at),
-    unread: !n.read_at,
-  }));
+  // Update 57: the bell opens /notifications, so the header no longer needs the latest notes (only the unread count)
 
   const shell = (
     <div className="min-h-screen">
@@ -156,7 +132,6 @@ export default async function HubShell({ children }: { children: React.ReactNode
         requests={requests.count ?? 0}
         messages={inbox.count ?? 0}
         unread={unread.count ?? 0}
-        notes={notes}
       />
       </div>
 

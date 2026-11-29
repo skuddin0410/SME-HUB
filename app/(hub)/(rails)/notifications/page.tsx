@@ -18,6 +18,10 @@ export default async function NotificationsPage() {
       .limit(60),
     getLinks(),
   ]);
+  // Update 57: opening this page clears the bell's count, like LinkedIn. New ones still show highlighted on this visit.
+  if ((data ?? []).some((n) => !(n as { read_at: string | null }).read_at)) {
+    await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("user_id", userId).is("read_at", null);
+  }
   const notes: Note[] = ((data ?? []) as unknown as Row[]).map(({ post, ...n }) => ({
     ...n,
     excerpt: post?.body ?? null,

@@ -2,7 +2,7 @@
 import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AUTHOR_FIELDS, DEGREE_LABEL, fetchPosts, getDegrees, getLinks, getViewer, MEMBER_TYPES, PAGE_SIZE, type Author, type Profile } from "@/lib/hub";
+import { AUTHOR_FIELDS, DEGREE_LABEL, fetchPosts, getDegrees, getLinks, getViewer, MEMBER_TYPES, PAGE_SIZE, type Author, type Post, type Profile } from "@/lib/hub";
 import { absolute, jsonLd, pageMeta } from "@/lib/seo";
 import { DEMO_IMAGES, demoAvatar } from "@/lib/demo";
 import { Empty, Pager, PostCard } from "@/components/hub";
@@ -29,6 +29,9 @@ import { Suspense } from "react";
 import { ProfileStoriesSection } from "@/components/stories/sections";
 import { AdvisorSections } from "@/components/advisors/sections";
 import { TypeBadge } from "@/components/zip/type-badge";
+import { ProfileIntro } from "@/components/zip/profile-intro";
+import { ActivityGallery, GalleryCard, type GalleryPost } from "@/components/zip/activity-gallery";
+import { VENTURE_FIELDS, sortVentures, ventureColour, ventureInitials, ventureYears, type Venture } from "@/lib/ventures";
 import { EditHeaderButton } from "@/components/zip/header-editor";
 import { headerSrc, type MemberHeader } from "@/lib/header";
 import "@/styles/u31-40.css";
@@ -139,10 +142,12 @@ export default async function MemberPage({
   const pvOn = isMe && !!ps.pv.on;
   const tab: (typeof TABS)[number][0] | "views" = pvOn && sp.tab === "views" ? "views" : tab0;
 
+  // Update 56: "Businesses I run" (empty until migration 0083 adds the table)
+  const venturesP = supabase.from("profile_ventures").select(VENTURE_FIELDS).eq("user_id", id).limit(12);
   // Speed: every read below (and recording the visit) happens at the same time
   const [links, posts, listingRows, countRow, otherRows, mutualRow, detailRows, followerRow, followRow, recRows, askedRows, myRecRows, activeRow, sectionRow, candRow] = await Promise.all([
     getLinks(),
-    tab === "posts" ? fetchPosts(supabase, userId, { authorId: id, page }) : Promise.resolve([]),
+    tab === "posts" ? fetchPosts(supabase, userId, { authorId: id, page }) : tab === "about" ? fetchPosts(supabase, userId, { authorId: id, page: 1, limit: 10 }) : Promise.resolve([]),
     supabase.from("companies").select("slug, name, category, logo_url").eq("owner_id", id).order("created_at").limit(4),
     supabase.rpc("connection_count", { member: id }),
     supabase.from("profiles").select(AUTHOR_FIELDS).neq("id", id).order("created_at", { ascending: false }).limit(8),
@@ -163,6 +168,26 @@ export default async function MemberPage({
   const cells = (sectionRow?.data ?? null) as Record<string, DetailCell> | null;
   const details = ((detailRows.data ?? [])[0] ?? null) as (Details & { user_id: string }) | null;
   const followers = typeof followerRow.data === "number" ? followerRow.data : null;
+  // Update 55 (SK): posts on a profile show as a gallery of small cards, like LinkedIn's Activity
+  const gallery: GalleryPost[] = (posts as Post[]).filter((p) => p.status !== "scheduled").map((p) => {
+    const media = p.images[0] ?? p.image_url ?? p.video_poster ?? p.cover_url ?? null;
+    const shown = p.quoted && !p.body.trim() ? p.quoted : null;
+    return {
+      id: p.id,
+      text: (shown ? shown.body : p.body).replace(/\s+/g, " ").trim().slice(0, 400),
+      media,
+      video: !!p.video_url,
+      more: Math.max(0, p.images.length - 1),
+      created_at: (shown ?? p).created_at,
+      reactions: Object.values(p.counts).reduce<number>((a, n) => a + (n ?? 0), 0),
+      comments: p.comments,
+      reposts: p.reposts,
+      repostOf: shown ? shown.author.full_name : null,
+      author: shown
+        ? { name: shown.author.full_name || "A member", avatar: shown.author.avatar_url, headline: "" }
+        : { name: p.business ? p.business.name : p.author.full_name || "A member", avatar: p.business ? p.business.logo_url : p.author.avatar_url, headline: p.business ? "Business page" : p.author.headline || "" },
+    };
+  });
   const following = !!followRow?.data;
   const recs = ((recRows.data ?? []) as unknown as Rec[]).filter((r) => !r.hidden || isMe || r.author_id === userId);
   const shown = recs.filter((r) => !r.hidden);
@@ -173,6 +198,18 @@ export default async function MemberPage({
     ((candRow?.data ?? []) as Candidate[]);
   const link = links.get(id) ?? "none";
   const listings = (listingRows.data ?? []) as Listing[];
+  // Update 56: the businesses this member runs, plus any business page they own that is not on the list yet
+  const ventRes = await venturesP;
+  const ventures: Venture[] = sortVentures(ventRes.error ? [] : ((ventRes.data ?? []) as unknown as Venture[]))
+    .map((v) => (v.company && v.company.status === "deleted" ? { ...v, company: null } : v));
+  const runs: (Venture & { slug: string | null })[] = [
+    ...ventures.map((v) => ({ ...v, slug: v.company?.status === "published" ? v.company.slug : null })),
+    ...listings.filter((c) => !ventures.some((v) => v.company?.slug === c.slug)).map((c) => ({
+      id: `page-${c.slug}`, company_id: null, name: c.name, role: "Owner", city: null, start_year: null, end_year: null, website: null,
+      logo_url: c.logo_url, blurb: c.category, is_main: false, sort: 999, company: null, slug: c.slug,
+    })),
+  ];
+  const mainRun = runs[0] ?? null;
   const connections = typeof countRow.data === "number" ? countRow.data : null;
   const others = ((otherRows.data ?? []) as Author[]).filter((p) => p.id !== userId).slice(0, 5);
   const degrees = await getDegrees(supabase, userId, [id, ...others.map((p) => p.id)]);
@@ -238,7 +275,7 @@ export default async function MemberPage({
               url: absolute(`/members/${id}`),
               homeLocation: member.location ? { "@type": "Place", name: member.location } : undefined,
               sameAs: site ? [site] : undefined,
-              worksFor: listings.length ? listings.map((c) => ({ "@type": "Organization", name: c.name, url: absolute(`/businesses/${c.slug}`) })) : undefined,
+              worksFor: runs.length ? runs.filter((v) => !v.end_year).map((v) => ({ "@type": "Organization", name: v.name, url: v.slug ? absolute(`/businesses/${v.slug}`) : v.website ?? undefined })) : undefined,
             },
           })}
         />
@@ -263,17 +300,20 @@ export default async function MemberPage({
                 <div className="pmain">
                   <div className="row prow" style={{ flexWrap: "wrap", gap: 8 }}>
                     <h1>{displayName(member.full_name, String(ps.dname))}</h1>
+                    {/* Update 52 (SK): the badges sit beside the name, Founding Member first, all the same size */}
+                    <span className="ptags">
+                      {member.founding_number != null && <span className="tag badge">Founding Member</span>}
+                      {ps.head.type && <TypeBadge type={member.profile_type} />}
+                      {planLabel && planLabel !== type[0] ? <span className="tag">{planLabel}</span> : plan !== type[0] && <span className="tag">{plan}</span>}
+                      {member.status === "suspended" && <span className="tag" style={{ background: "#B91C1C", color: "#fff" }}>Suspended</span>}
+                    </span>
                     {degree && <span className="deg">· {DEGREE_LABEL[degree]}</span>}
                   </div>
                   {member.headline && <span style={{ fontSize: 15 }}>{member.headline}</span>}
                   {/* Update 32: only the city. No "Contact info" link: phone and email live on the business card */}
                   {member.location && <span className="muted">{member.location}</span>}
-                  <div className="ptags">
-                    {ps.head.type && <TypeBadge type={member.profile_type} />}
-                    {planLabel && planLabel !== type[0] ? <span className="tag">{planLabel}</span> : plan !== type[0] && <span className="tag">{plan}</span>}
-                    {member.founding_number != null && <span className="tag badge">Founding Member</span>}
-                    {member.status === "suspended" && <span className="tag" style={{ background: "#B91C1C", color: "#fff" }}>Suspended</span>}
-                  </div>
+                  {/* Update 53 (SK): the About text sits right under the city, with no heading */}
+                  {member.bio ? <ProfileIntro text={member.bio} /> : isMe && <span className="muted small">You have not written an introduction yet. Use Edit profile or Rewrite with AI to add one.</span>}
                   {shown.length > 0 && <span className="recby"><Ic n="spark" s={13} />Recommended by {shown.length}</span>}
                   <span className="muted small">
                     {[ps.head.joined ? `Joined ${when(member.created_at, { year: "numeric", month: "short" })}` : null, ps.head.followers && followers !== null && followers > 0 ? `${followers} follower${followers === 1 ? "" : "s"}` : null, ps.head.last ? active?.label : null].filter(Boolean).join(" · ")}
@@ -286,14 +326,17 @@ export default async function MemberPage({
                     </Link>
                   )}
                   {connections !== null && <span className="muted">{connections >= 500 ? "500+" : connections} connection{connections === 1 ? "" : "s"}{mutual > 0 ? ` · ${mutual} mutual` : ""}</span>}
-                  <div className="row prow" style={{ flexWrap: "wrap", marginTop: 8 }}>
+                  <div className={`row prow${isMe ? " pbtns" : ""}`} style={{ flexWrap: "wrap", marginTop: 8 }}>
                     {isMe ? (
                       <>
                         <Link href="/profile/edit" className="btn dark">Edit profile</Link>
                         <Link href="/mycard" className="btn line"><Ic n="qr" s={14} />Business card</Link>
                         <AiProfileButton rewrite={!!member.bio} />
-                        <Link href="/settings" className="btn ghost"><Ic n="lock" s={14} />Settings and privacy</Link>
-                        <Link href="/deadlines" className="btn ghost"><Ic n="cal2" s={14} />My deadlines</Link>
+                        {/* Update 54 (SK): My deadlines sits beside Settings and privacy, in amber so owners notice it */}
+                        <span className="pgroup">
+                          <Link href="/settings" className="btn ghost"><Ic n="lock" s={14} />Settings and privacy</Link>
+                          <Link href="/deadlines" className="btn dl"><Ic n="cal2" s={14} />My deadlines</Link>
+                        </span>
                       </>
                     ) : (
                       <>
@@ -315,9 +358,11 @@ export default async function MemberPage({
                     </div>
                   )}
                 </div>
-                {listings[0] && (
-                  <Link href={`/businesses/${listings[0].slug}`} className="pside">
-                    <span className="sq"><Ic n="building" s={18} /></span>{listings[0].name}
+                {/* Update 56: the main business, and how many more this member runs */}
+                {mainRun && (
+                  <Link href={runs.length > 1 || !mainRun.slug ? `/members/${id}#businesses-run` : `/businesses/${mainRun.slug}`} className="pside">
+                    <span className="sq"><Ic n="building" s={18} /></span>
+                    <span>{mainRun.name}{runs.length > 1 && <span className="pmore"> +{runs.length - 1} more</span>}</span>
                   </Link>
                 )}
               </div>
@@ -328,6 +373,39 @@ export default async function MemberPage({
                 {pvOn && <Link href={`/members/${id}?tab=views`} aria-current={tab === "views" ? "page" : undefined}>Profile views</Link>}
               </nav>
             </div>
+            {tab === "about" && runs.length > 0 && (
+              <section className="card psec runs" id="businesses-run" aria-label="Businesses I run">
+                <div className="row">
+                  <h2 className="grow">{isMe ? "Businesses I run" : `Businesses ${first} runs`}</h2>
+                  {isMe && <Link href="/profile/edit#businesses" className="btn line sm">Add or edit</Link>}
+                </div>
+                <ul className="runlist">
+                  {runs.map((v) => {
+                    const logo = v.logo_url ?? v.company?.logo_url ?? null;
+                    const href = v.slug ? `/businesses/${v.slug}` : v.website;
+                    const body = (
+                      <>
+                        {logo ? <img src={logo} alt="" className="runlogo" /> : <span className="runlogo" style={{ background: ventureColour(v.name) }} aria-hidden="true">{ventureInitials(v.name)}</span>}
+                        <span className="runtxt">
+                          <span className="runname">{v.name}{v.slug && <span className="runpill">On SME Hub</span>}</span>
+                          <span className="runrole">{v.role}</span>
+                          <span className="runmeta">{[ventureYears(v), v.city].filter(Boolean).join(" · ")}</span>
+                          {v.blurb && <span className="runblurb">{v.blurb}</span>}
+                        </span>
+                      </>
+                    );
+                    return (
+                      <li key={v.id}>
+                        {href ? (v.slug ? <Link href={href} className="runrow">{body}</Link> : <a href={href} target="_blank" rel="noreferrer nofollow" className="runrow">{body}</a>) : <span className="runrow">{body}</span>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+            {tab === "about" && isMe && runs.length === 0 && (
+              <Link href="/profile/edit#businesses" className="card psec runadd"><Ic n="building" s={16} />Run more than one business? Add them all to your profile</Link>
+            )}
             <Suspense fallback={null}><ProfileStoriesSection memberId={member.id} name={member.full_name || "Member"} avatar={photo(member)} /></Suspense>
 
             {tab === "views" && (
@@ -369,9 +447,9 @@ export default async function MemberPage({
 
             {tab === "about" && (
               <>
+                {/* Update 53: the About text moved into the header; this card keeps what they help with, look for and when they are free */}
+                {details && (details.helps_with.length > 0 || details.needs.length > 0 || details.availability.length > 0) && (
                 <div className="card psec">
-                  <h2>About</h2>
-                  {member.bio ? <p className="about" style={{ whiteSpace: "pre-wrap" }}>{member.bio}</p> : <p className="muted">{isMe ? "You have not written an introduction yet." : "No introduction yet."}</p>}
                   {details && details.helps_with.length > 0 && (
                     <div className="stack" style={{ gap: 6 }}><span className="eyebrow">Can help with</span><div className="chips">{details.helps_with.map((t) => <span key={t} className="tag offer">{t}</span>)}</div></div>
                   )}
@@ -382,6 +460,9 @@ export default async function MemberPage({
                     <div className="stack" style={{ gap: 6 }}><span className="eyebrow">Free to chat</span><span>{details.availability.join(", ")}</span></div>
                   )}
                 </div>
+                )}
+
+                <ActivityGallery posts={gallery} owner={first} followers={followers} isMe={isMe} allHref={`/members/${id}?tab=posts`} />
 
                 {isMe && <MyTagsCard />}
 
@@ -422,7 +503,7 @@ export default async function MemberPage({
                 {cells && <ProfileDetails fields={ps.fields as Field[]} cells={cells} me={isMe} path={`/members/${id}`} nets={ps.nets as Record<string, boolean>} />}
                 <Suspense fallback={null}><AdvisorSections memberId={member.id} name={member.full_name || "Member"} /></Suspense>
 
-                {listings.length > 0 && (
+                {listings.length > 0 && runs.length === 0 && (
                   <div className="card psec">
                     <h2>Businesses</h2>
                     <div className="list">
@@ -442,7 +523,9 @@ export default async function MemberPage({
               <>
                 <div className="card psec" style={{ gap: 2 }}><h2>Posts</h2><span className="muted">{isMe ? "Your posts" : `Posts by ${first}`}</span></div>
                 {posts.length === 0 && <Empty title={isMe ? "You have not posted yet" : "Nothing posted yet"}>{isMe ? "Head to the feed and share your first update." : "When this member posts, it will show up here."}</Empty>}
-                {posts.map((post) => <PostCard key={post.id} post={post} viewer={viewer} />)}
+                {/* Update 55: a gallery, two cards per row (one on phones); each card opens the full post */}
+                {gallery.length > 0 && <div className="aggrid">{gallery.map((g) => <GalleryCard key={g.id} p={g} owner={first} />)}</div>}
+                {isMe && (posts as Post[]).filter((p) => p.status === "scheduled").map((post) => <PostCard key={post.id} post={post} viewer={viewer} />)}
                 <Pager page={page} hasMore={posts.length === PAGE_SIZE} base={`/members/${id}?tab=posts`} />
               </>
             )}
