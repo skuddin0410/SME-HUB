@@ -532,5 +532,25 @@
   "lists": [],
   "list_fields": [],
   "size_kb": 9
+ },
+ {
+  "id": "verify-work-email",
+  "category": "Account and security",
+  "name": "Confirm your work email",
+  "trigger": "When a member asks to verify their work email in Settings (Verifications)",
+  "sender": "SME Hub Security <security@smehub.ca>",
+  "subject": "Your SME Hub verification code: {{verify_code}}",
+  "preheader": "Enter this code in Settings to get your verified badge. It expires in 15 minutes.",
+  "type": "Security (always sent)",
+  "preview_subject": "Your SME Hub verification code: 482 913",
+  "preview_preheader": "Enter this code in Settings to get your verified badge. It expires in 15 minutes.",
+  "variables": [
+   "verify_code",
+   "work_domain",
+   "work_email"
+  ],
+  "lists": [],
+  "list_fields": [],
+  "size_kb": 6.6
  }
 ]

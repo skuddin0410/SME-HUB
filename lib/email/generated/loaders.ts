@@ -113,4 +113,5 @@ export const LOADERS: Record<string, () => Promise<{ html: string; text: string 
   "job-referral": () => import("./job-referral"),
   "job-recommended": () => import("./job-recommended"),
   "job-closing-soon": () => import("./job-closing-soon"),
+  "verify-work-email": () => import("./verify-work-email"),
 };

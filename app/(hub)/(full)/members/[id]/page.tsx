@@ -165,6 +165,8 @@ export default async function MemberPage({
     // visiting someone else's profile counts as a view (the database skips private browsers and blocked pairs)
     userId && !isMe && ps.pv.on ? supabase.rpc("record_profile_view", { p_id: id }) : null,
   ]);
+  // Update 61: the verified work-email badge (Settings › Verifications); nothing shows until migration 0084 is applied
+  const verifiedDomain = ((await supabase.from("work_verifications").select("domain").eq("member_id", id).maybeSingle()).data as { domain?: string } | null)?.domain ?? null;
   const cells = (sectionRow?.data ?? null) as Record<string, DetailCell> | null;
   const details = ((detailRows.data ?? [])[0] ?? null) as (Details & { user_id: string }) | null;
   const followers = typeof followerRow.data === "number" ? followerRow.data : null;
@@ -304,6 +306,7 @@ export default async function MemberPage({
                     <span className="ptags">
                       {member.founding_number != null && <span className="tag badge">Founding Member</span>}
                       {ps.head.type && <TypeBadge type={member.profile_type} />}
+                      {verifiedDomain && <span className="tag vf" title={`Verified work email at ${verifiedDomain}`}><Ic n="check" s={11} />Verified · {verifiedDomain}</span>}
                       {planLabel && planLabel !== type[0] ? <span className="tag">{planLabel}</span> : plan !== type[0] && <span className="tag">{plan}</span>}
                       {member.status === "suspended" && <span className="tag" style={{ background: "#B91C1C", color: "#fff" }}>Suspended</span>}
                     </span>

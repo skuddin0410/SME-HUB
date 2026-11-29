@@ -1,8 +1,9 @@
 /** The Settings and privacy section list: [id, label, icon]. Plan and billing (Update 34) is second; Advisors also get
- *  Connected apps and Free consultations (Update 36) before My data. */
+ *  Connected apps and Free consultations (Update 36) before My data. Update 61: Verifications after Account. */
 export function settingsSections(advisor: boolean): [string, string, string][] {
   const s: [string, string, string][] = [
     ["account", "Account", "user"],
+    ["verify", "Verifications", "shield"],
     ["billing", "Plan and billing", "crown"],
     ["privacy", "Profile privacy", "eye"],
     ["contact", "Messages and connections", "msg"],

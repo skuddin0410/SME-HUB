@@ -12,6 +12,9 @@ import { saveCard } from "@/app/(hub)/card-actions";
 import { CARD_STYLES, cardLink, type CardStyle } from "@/lib/business-card";
 import { useMaple } from "@/components/maple/provider";
 import { MapleDeleteDialog } from "@/components/maple/pages";
+import { applyTheme, readAutoplay, readTheme, saveAutoplay, type ThemeChoice } from "@/lib/display-prefs";
+import { confirmWorkVerification, removeWorkVerification, startWorkVerification } from "@/app/(hub)/verify-actions";
+import { isFreeEmail } from "@/lib/work-email";
 import { DEFAULT_SETTINGS, PRESETS, PRESET_LABEL, VIS_LONG, VIS_SHORT, type MemberSettings, type PresetKey } from "@/lib/settings";
 
 /**
@@ -40,9 +43,13 @@ export type SxData = {
   profilePath: string;
   /** Update 46: how many messages the member has with Maple */
   mapleHistory: number;
+  /** Update 61: the verified work-email badge (undefined until migration 0084 is applied) */
+  verified?: { domain: string; at: string } | null;
+  /** Update 61: how many people the member unfollowed (null until migration 0084 is applied) */
+  unfollowed?: number | null;
 };
 
-type SecId = "account" | "privacy" | "contact" | "notif" | "maple" | "card" | "data" | "close" | "apps" | "consult";
+type SecId = "account" | "verify" | "privacy" | "contact" | "notif" | "maple" | "card" | "data" | "close" | "apps" | "consult";
 
 function Sw({ on, onClick, title, sub, disabled }: { on: boolean; onClick: () => void; title: string; sub?: string; disabled?: boolean }) {
   return (
@@ -93,7 +100,7 @@ const ago = (d: string) => {
 export function SettingsX({ data, initial, extra }: { data: SxData; initial: string; extra?: { id: "apps" | "consult"; node: React.ReactNode } }) {
   const router = useRouter();
   const ready = data.settings !== null;
-  const [sec, setSec] = useState<SecId>(extra ? extra.id : ((["account", "privacy", "contact", "notif", "maple", "card", "data", "close"].includes(initial) ? initial : "account") as SecId));
+  const [sec, setSec] = useState<SecId>(extra ? extra.id : ((["account", "verify", "privacy", "contact", "notif", "maple", "card", "data", "close"].includes(initial) ? initial : "account") as SecId));
   const [s, setS] = useState<MemberSettings>(data.settings ?? DEFAULT_SETTINGS);
   const [vis, setVis] = useState<Record<string, string>>(data.vis);
   const [twoStep, setTwoStep] = useState(data.twoStep);
@@ -106,6 +113,15 @@ export function SettingsX({ data, initial, extra }: { data: SxData; initial: str
   const [forsale, setForsale] = useState(data.forsaleEmails);
   const [delOk, setDelOk] = useState(false);
   const [closing, setClosing] = useState(false);
+  // Update 61: Display (saved on this device) and Verifications
+  const [theme, setTheme] = useState<ThemeChoice>("device");
+  const [autoplay, setAutoplay] = useState(true);
+  useEffect(() => { setTheme(readTheme()); setAutoplay(readAutoplay()); }, []);
+  const [verified, setVerified] = useState(data.verified ?? null);
+  const [workEmail, setWorkEmail] = useState(isFreeEmail(data.email) ? "" : data.email);
+  const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
+  const [vcode, setVcode] = useState("");
+  const [vbusy, setVbusy] = useState(false);
 
   // keep the address bar in step, so a section can be linked to and the Back button works
   useEffect(() => {
@@ -237,6 +253,18 @@ export function SettingsX({ data, initial, extra }: { data: SxData; initial: str
       <Row title="Language" sub="Menus, emails and the Help Centre">
         <Seg opts={[["en", "English"], ["fr", "Français"]]} cur={s.language} label="Language" onPick={(v) => put("language", v, { language: v }, v === "fr" ? "Saved. SME Hub in French is coming soon." : "Saved")} />
       </Row>
+      <div className="sxsub">
+        <h3>Display</h3>
+        <Row title="Dark mode" sub="Saved on this device. “Device” follows your phone or computer’s setting.">
+          <Seg opts={[["light", "Off"], ["dark", "On"], ["device", "Device"]]} cur={theme} label="Dark mode" onPick={(v) => { setTheme(v); applyTheme(v); }} />
+        </Row>
+        <Sw
+          on={autoplay}
+          title="Autoplay videos"
+          sub="Videos in posts start playing silently as you scroll past. Saved on this device. Never on when your device asks for reduced motion or data saving."
+          onClick={() => { const next = !autoplay; setAutoplay(next); saveAutoplay(next); toast(next ? "Videos will play as you scroll" : "Videos wait until you press play"); }}
+        />
+      </div>
       <Row title="Membership" sub={`${data.planLabel}${data.founding ? " · Founding Member" : ""}`}><Link className="btn sm ghost" href="/billing"><Ic n="crown" s={14} />Plan and billing</Link></Row>
       <div className="sxsub">
         <h3>Where you are signed in</h3>
@@ -341,6 +369,11 @@ export function SettingsX({ data, initial, extra }: { data: SxData; initial: str
       <Row title="Blocked members" sub="Blocked members cannot see your profile or message you.">
         {data.blocked ? <Link className="btn sm ghost" href="/blocked">See {data.blocked} blocked</Link> : <span className="small muted">None</span>}
       </Row>
+      {data.unfollowed !== null && (
+        <Row title="People you unfollowed" sub="Follow someone again, or clear them from the list. Only you see it.">
+          {data.unfollowed ? <Link className="btn sm ghost" href="/unfollowed">See {data.unfollowed}</Link> : <span className="small muted">None</span>}
+        </Row>
+      )}
       {notReady}
     </Sec>
   );
@@ -384,6 +417,87 @@ export function SettingsX({ data, initial, extra }: { data: SxData; initial: str
       </div>
       <p className="small muted sxnote">Security, billing and legal emails are always sent, because they are about your account.</p>
       {notReady}
+    </Sec>
+  );
+
+  const verifySec = (
+    <Sec id="verify" title="Verifications" intro="Show members that you really work where you say you do.">
+      {data.verified === undefined ? (
+        <p className="small muted sxnote">Verifications are almost ready and will work very soon.</p>
+      ) : verified ? (
+        <>
+          <div className="vfok">
+            <Ic n="check" s={18} />
+            <span><b>Verified · {verified.domain}</b><small>Confirmed {date(verified.at)}. Your profile shows this badge next to your name.</small></span>
+          </div>
+          <Row title="Changed jobs or businesses?" sub="Remove the badge, then verify your new work email.">
+            <button
+              type="button"
+              className="btn sm ghost"
+              onClick={async () => {
+                const r = await removeWorkVerification().catch(() => ({ ok: false as const, error: "Could not remove it. Try again." }));
+                if (!r.ok) return toast(r.error);
+                setVerified(null);
+                toast("Badge removed");
+              }}
+            >
+              Remove badge
+            </button>
+          </Row>
+        </>
+      ) : (
+        <>
+          <div className="sxsub">
+            <h3>Work email</h3>
+            {codeSentTo ? (
+              <form
+                className="vfform"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setVbusy(true);
+                  const r = await confirmWorkVerification(vcode).catch(() => ({ ok: false as const, error: "Could not check the code. Try again." }));
+                  setVbusy(false);
+                  if (!r.ok) return toast(r.error);
+                  if (r.verified) { setVerified(r.verified); setCodeSentTo(null); setVcode(""); toast(`Verified · ${r.verified.domain}`); }
+                }}
+              >
+                <label htmlFor="vf-code"><b>Enter the 6-digit code</b><small>We sent it to {codeSentTo}. It works for 15 minutes.</small></label>
+                <span className="row" style={{ gap: 8 }}>
+                  <input id="vf-code" className="field" inputMode="numeric" autoComplete="one-time-code" maxLength={7} value={vcode} onChange={(e) => setVcode(e.target.value)} placeholder="123 456" />
+                  <button type="submit" className="btn sm dark" disabled={vbusy}>{vbusy ? "Checking…" : "Verify"}</button>
+                  <button type="button" className="btn sm ghost" onClick={() => { setCodeSentTo(null); setVcode(""); }}>Use another email</button>
+                </span>
+              </form>
+            ) : (
+              <form
+                className="vfform"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setVbusy(true);
+                  const r = await startWorkVerification(workEmail).catch(() => ({ ok: false as const, error: "Could not send the code. Try again." }));
+                  setVbusy(false);
+                  if (!r.ok) return toast(r.error);
+                  if (r.verified) { setVerified(r.verified); toast(`Verified · ${r.verified.domain}`); }
+                  else if (r.sent) { setCodeSentTo(r.sent); toast(`We sent a code to ${r.sent}`); }
+                }}
+              >
+                <label htmlFor="vf-email"><b>Your business email</b><small>For example you@yourbusiness.ca. Gmail, Outlook and other personal email can’t show where you work.</small></label>
+                <span className="row" style={{ gap: 8 }}>
+                  <input id="vf-email" className="field" type="email" value={workEmail} onChange={(e) => setWorkEmail(e.target.value)} placeholder="you@yourbusiness.ca" maxLength={254} />
+                  <button type="submit" className="btn sm dark" disabled={vbusy}>{vbusy ? "Sending…" : workEmail.trim().toLowerCase() === data.email.toLowerCase() ? "Verify" : "Send code"}</button>
+                </span>
+              </form>
+            )}
+          </div>
+          <div className="sxsub">
+            <h3>What members see</h3>
+            <ul className="sxlist">
+              <li><Ic n="check" s={14} />A “Verified” badge with your business’s web address (for example canadiansme.ca), never your email</li>
+              <li><Ic n="check" s={14} />Members trust verified profiles more when you connect, sell or offer advice</li>
+            </ul>
+          </div>
+        </>
+      )}
     </Sec>
   );
 
@@ -498,7 +612,7 @@ export function SettingsX({ data, initial, extra }: { data: SxData; initial: str
     </Sec>
   );
 
-  const body: Record<SecId, React.ReactNode> = { account, privacy, contact: contactSec, notif, maple: <MapleSec history={data.mapleHistory} />, card: cardSec, data: dataSec, close: closeSec, apps: extra?.node, consult: extra?.node };
+  const body: Record<SecId, React.ReactNode> = { account, verify: verifySec, privacy, contact: contactSec, notif, maple: <MapleSec history={data.mapleHistory} />, card: cardSec, data: dataSec, close: closeSec, apps: extra?.node, consult: extra?.node };
 
   return (
     <div className="sxpage">
