@@ -25,27 +25,16 @@ export function TypeBadge({ type, size }: { type: string | null | undefined; siz
   return <span className="tag ptype" style={{ background: bg, color: fg }}>{label}</span>;
 }
 
-/** "adv" for SME Advisors, "own" for Business owners (the badge's default), null for every other type. */
-export function tierOf(type: string | null | undefined): "adv" | "own" | null {
-  const key = type && TYPES[type] ? type : "owner";
-  return key === "advisor" ? "adv" : key === "owner" ? "own" : null;
-}
-
 /**
- * The profile photo's tier ring (Nov 29, option B): a gold (SME Advisor) or blue (Business owner) arc sweeping round
- * the lower half of the photo, ending in the same coin as the badge. Other types get the plain photo.
+ * The profile photo's ring (Nov 29): SME Advisors get a gold arc sweeping round the lower half of the photo.
+ * Every other type gets the plain photo.
  */
 export function TierAvatar({ type, children }: { type: string | null | undefined; children: React.ReactNode }) {
-  const tier = tierOf(type);
-  if (!tier) return <>{children}</>;
-  const adv = tier === "adv";
+  if (type !== "advisor") return <>{children}</>;
   return (
-    <span className={`tierav ${tier}`}>
+    <span className="tierav adv">
       <i className="tring" aria-hidden="true" />
       {children}
-      <span className="tcoin tmedal" title={adv ? "SME Advisor" : "Business owner"} aria-hidden="true">
-        <svg viewBox="0 0 24 24" width={14} height={14} fill={adv ? "currentColor" : "none"} stroke="currentColor" strokeWidth={adv ? 1.4 : 2.2} strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: adv ? CROWN : STORE }} />
-      </span>
     </span>
   );
 }
