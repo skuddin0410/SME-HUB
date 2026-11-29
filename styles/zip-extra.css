@@ -417,7 +417,17 @@ html.dark .zip .errtxt,.dark .zip .errtxt,[data-theme="dark"] .zip .errtxt{color
 /* the photo's 20px space below (it also carries the .hero class) moves to the wrapper, so the ring centres on the photo */
 .zip .tierav { margin-bottom: 20px; }
 .zip .tierav .tring { position: absolute; inset: -8px; border-radius: 50%; z-index: 0; pointer-events: none; }
-.zip .tierav.adv .tring { background: conic-gradient(from 120deg, transparent 0deg, #D19A1F 12deg, #F7D774 80deg, #B57A0E 140deg, transparent 152deg, transparent 360deg); }
+/* Nov 29, option B: when the profile opens the arc draws itself round the photo, then a light runs along it once */
+@property --pzarc { syntax: '<angle>'; inherits: false; initial-value: 152deg; }
+@property --pzsh { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.zip .tierav.adv .tring { background: conic-gradient(from 120deg, transparent 0deg, #D19A1F 8deg, #F7D774 calc(var(--pzarc, 152deg) * .5), #B57A0E calc(var(--pzarc, 152deg) - 4deg), transparent var(--pzarc, 152deg), transparent 360deg); }
+.zip .tierav.adv .tring::after { content: ""; position: absolute; inset: 0; border-radius: 50%; opacity: 0; background: conic-gradient(from calc(110deg + var(--pzsh, 0deg)), transparent 0deg, rgba(255,255,255,.95) 8deg, transparent 18deg); -webkit-mask: conic-gradient(from 120deg, #000 0 152deg, transparent 152deg); mask: conic-gradient(from 120deg, #000 0 152deg, transparent 152deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .zip .tierav.adv .tring { animation: pzdraw 1.3s cubic-bezier(.2,.8,.2,1) .3s both; }
+  .zip .tierav.adv .tring::after { animation: pzshine 1.1s ease-in-out 1.7s both; }
+}
+@keyframes pzdraw { from { --pzarc: 0deg; } to { --pzarc: 152deg; } }
+@keyframes pzshine { 0% { --pzsh: 0deg; opacity: 1; } 90% { opacity: 1; } 100% { --pzsh: 160deg; opacity: 0; } }
 /* Profile photo opens full size (Nov 29) */
 .zip .pzbtn { all: unset; display: inline-flex; border-radius: 50%; cursor: zoom-in; line-height: 0; }
 /* the photo's 20px space below moves to the button, so the layout and the advisor ring stay where they were */
