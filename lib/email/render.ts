@@ -28,6 +28,16 @@ export function commonVars(siteUrl: string, firstName?: string | null): Record<s
   };
 }
 
+/**
+ * A picture address an email can show: email apps open it from outside SME Hub, so a site path such as
+ * /sample/p-priya.jpg needs the full https address. Anything that isn't https is dropped.
+ */
+export function emailImage(siteUrl: string, url: string | null | undefined): string | null {
+  if (!url) return null;
+  const full = url.startsWith("/") && !url.startsWith("//") ? `${siteUrl.replace(/\/$/, "")}${url}` : url;
+  return /^https:\/\/[^\s"'<>]+$/i.test(full) ? full : null;
+}
+
 const html = Handlebars.create();
 const text = Handlebars.create();
 
