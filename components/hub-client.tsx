@@ -25,7 +25,7 @@ import {
   type FormState,
 } from "@/app/(hub)/actions";
 import type { CommentRow, Profile } from "@/lib/hub";
-import { REACTION_LABEL, type ReactionKind } from "@/lib/reactions";
+import { REACTION_LABEL, reactionLabel, reactionOrder, type ReactionKind } from "@/lib/reactions";
 import { splitTags, type TagRules } from "@/lib/zip/hashtags";
 import { splitLinks } from "@/lib/zip/post-text";
 import { ShortLink } from "@/components/zip/short-link";
@@ -767,15 +767,16 @@ export function PostMenu({ postId, canDelete, canReport, canEdit = false }: { po
 // ---------- post actions (design: docs/design/feed.html) ----------
 // One reaction per member, LinkedIn style. Stored kinds keep their database names:
 // like = Helpful, love = Insightful, celebrate = Celebrate.
+// Update 65 (review item 3): business reactions, each with its name always shown in the picker
 const REACTIONS: { kind: ReactionKind; emoji: string; label: string; on: string; color: string }[] = [
-  { kind: "like", emoji: "👍", label: REACTION_LABEL.like, on: "bg-blue-50 text-blue-700 border-blue-200", color: "#2563EB" },
-  { kind: "celebrate", emoji: "🎉", label: REACTION_LABEL.celebrate, on: "bg-emerald-50 text-emerald-700 border-emerald-200", color: "#059669" },
-  { kind: "support", emoji: "🤝", label: REACTION_LABEL.support, on: "bg-violet-50 text-violet-700 border-violet-200", color: "#7C3AED" },
-  { kind: "love", emoji: "❤️", label: REACTION_LABEL.love, on: "bg-rose-50 text-rose-700 border-rose-200", color: "#E11D48" },
+  { kind: "like", emoji: "💎", label: REACTION_LABEL.like, on: "bg-blue-50 text-blue-700 border-blue-200", color: "#2563EB" },
   { kind: "insight", emoji: "💡", label: REACTION_LABEL.insight, on: "bg-amber-50 text-amber-800 border-amber-200", color: "#B45309" },
-  { kind: "funny", emoji: "😄", label: REACTION_LABEL.funny, on: "bg-orange-50 text-orange-700 border-orange-200", color: "#C2410C" },
+  { kind: "interested", emoji: "👀", label: REACTION_LABEL.interested, on: "bg-cyan-50 text-cyan-800 border-cyan-200", color: "#0E7490" },
+  { kind: "support", emoji: "🤝", label: REACTION_LABEL.support, on: "bg-emerald-50 text-emerald-700 border-emerald-200", color: "#059669" },
+  { kind: "collaborate", emoji: "🔁", label: REACTION_LABEL.collaborate, on: "bg-orange-50 text-orange-700 border-orange-200", color: "#C2410C" },
+  { kind: "celebrate", emoji: "🎉", label: REACTION_LABEL.celebrate, on: "bg-rose-50 text-rose-700 border-rose-200", color: "#B91C1C" },
 ];
-const ICON_CLASS: Record<ReactionKind, string> = { like: "react-like", celebrate: "react-celebrate", support: "react-like", love: "react-like", insight: "react-love", funny: "react-like" };
+const ICON_CLASS: Record<ReactionKind, string> = { like: "react-like", celebrate: "react-celebrate", support: "react-like", interested: "react-like", collaborate: "react-like", insight: "react-love" };
 
 /**
  * One reaction pill. Turning a reaction on plays that emotion's own moment: the thumb nods and
@@ -850,8 +851,8 @@ function ReactionButton({
       type="button"
       onClick={click}
       aria-pressed={active}
-      aria-label={pick ? label : main ? (active ? `Remove your ${label} reaction, ${count} reactions` : `Like, ${count} reactions`) : `${label}, ${count}`}
-      title={main ? (active ? label : "Like") : label}
+      aria-label={pick ? label : main ? (active ? `Remove your ${label} reaction, ${count} reactions` : `React, ${count} reactions`) : `${label}, ${count}`}
+      title={main ? (active ? label : "React: hold for Valuable, Insightful, I can help and more") : label}
       className={pick ? "rx3 rxpick" : main ? "rx3 rxmain" : "rx3"}
       style={{ "--rxc": color } as React.CSSProperties}
     >
@@ -901,7 +902,7 @@ function ReactionButton({
  * pointer on it for a moment, or a long press on a touch screen, opens all six reactions in a floating row; the picked
  * reaction plays its animation there before the row closes. Escape or a click elsewhere closes it.
  */
-function ReactionPicker({ mine, total, onPick }: { mine: ReactionKind | null; total: number; onPick: (k: ReactionKind) => void }) {
+function ReactionPicker({ mine, total, onPick, postKind }: { mine: ReactionKind | null; total: number; onPick: (k: ReactionKind) => void; postKind?: string | null }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -931,8 +932,11 @@ function ReactionPicker({ mine, total, onPick }: { mine: ReactionKind | null; to
       <ReactionButton reaction={current} main active={!!mine} count={total} onToggle={() => { window.clearTimeout(timer.current); setOpen(false); onPick(mine ?? "like"); }} />
       {open && (
         <div className="rxtray" role="group" aria-label="Choose a reaction">
-          {REACTIONS.map((r) => (
-            <ReactionButton key={r.kind} reaction={r} pick active={mine === r.kind} count={0} onToggle={() => { onPick(r.kind); later(() => setOpen(false), 650); }} />
+          {reactionOrder(postKind).map((k) => REACTIONS.find((r) => r.kind === k)!).map((r) => (
+            <span key={r.kind} className="rxopt">
+              <ReactionButton reaction={{ ...r, label: reactionLabel(r.kind, postKind) }} pick active={mine === r.kind} count={0} onToggle={() => { onPick(r.kind); later(() => setOpen(false), 650); }} />
+              <span className="rxname" aria-hidden="true">{reactionLabel(r.kind, postKind)}</span>
+            </span>
           ))}
         </div>
       )}
@@ -953,7 +957,10 @@ export function PostActions({
   commentsClosed = false,
   rules,
   canQuote = false,
+  postKind,
 }: {
+  /** Update 65: the post's type, for contextual reactions ("Refer someone" on Hiring) */
+  postKind?: string | null;
   postId: string;
   /** shows the Quote icon; it opens the quote form under the post (QuoteButton in post-extras) */
   canQuote?: boolean;
@@ -1045,7 +1052,7 @@ export function PostActions({
     <>
       <div className="acts rxrow" ref={actsRef}>
         {/* LinkedIn style: React (with the total), comment, repost, quote, send; the reactions used stack on the right */}
-        <ReactionPicker mine={mine} total={REACTIONS.reduce((n, r) => n + (tally[r.kind] ?? 0), 0)} onPick={(k) => react(k)} />
+        <ReactionPicker mine={mine} total={REACTIONS.reduce((n, r) => n + (tally[r.kind] ?? 0), 0)} onPick={(k) => react(k)} postKind={postKind} />
         {rules?.comments !== false && <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`Comments, ${commentCount}`} className="act plain">
           <Ic n="msg" s={17} />
           {commentCount}
@@ -1088,10 +1095,14 @@ export function PostActions({
         {(() => {
           const used = REACTIONS.filter((r) => (tally[r.kind] ?? 0) > 0).sort((x, y) => (tally[y.kind] ?? 0) - (tally[x.kind] ?? 0));
           if (!used.length) return null;
-          const said = used.map((r) => `${r.label} ${tally[r.kind]}`).join(", ");
+          const said = used.map((r) => `${tally[r.kind]} ${reactionLabel(r.kind, postKind)}`).join(", ");
+          // Update 65 (review item 3): the summary says what people meant, e.g. "7 Valuable · 3 I can help"
           return (
-            <span className="rxstack" role="img" aria-label={`Reactions: ${said}`} title={said}>
-              {used.slice(0, 3).map((r) => <RxIcon key={r.kind} kind={r.kind} size={20} />)}
+            <span className="rxsumwrap" title={said}>
+              <span className="rxstack" role="img" aria-label={`Reactions: ${said}`}>
+                {used.slice(0, 3).map((r) => <RxIcon key={r.kind} kind={r.kind} size={20} />)}
+              </span>
+              <span className="rxsum" aria-hidden="true">{used.slice(0, 2).map((r) => `${tally[r.kind]} ${reactionLabel(r.kind, postKind)}`).join(" · ")}</span>
             </span>
           );
         })()}

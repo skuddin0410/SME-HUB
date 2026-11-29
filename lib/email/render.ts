@@ -16,7 +16,7 @@ export function catalogueEntry(id: string): CatalogueEntry {
 }
 
 /** Values every email uses (the handoff's "variables every email uses"). */
-export function commonVars(siteUrl: string, firstName?: string | null): Record<string, unknown> {
+export function commonVars(siteUrl: string, firstName?: string | null, who: { fullName?: string | null; headline?: string | null } = {}): Record<string, unknown> {
   const site = siteUrl.replace(/\/$/, "");
   return {
     hub_url: site,
@@ -25,8 +25,18 @@ export function commonVars(siteUrl: string, firstName?: string | null): Record<s
     assets_url: `${site}/email-assets`,
     preferences_url: `${site}/settings`,
     first_name: firstName?.trim().split(/\s+/)[0] || "there",
+    // Update 60 footer: "This email was intended for {{full_name}} ({{headline}})", "Learn why we included this", © {{year}}.
+    // Without a name the footer names the address it was sent to (filled in by sendEmail).
+    full_name: who.fullName?.trim() || RECIPIENT,
+    headline: who.headline?.trim() || "",
+    recipient_email: RECIPIENT,
+    why_url: `${site}/help/why-emails`,
+    year: new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric" }).format(new Date()),
   };
 }
+
+/** Stands in for the recipient's address until sendEmail knows it (lib/email/footer.ts). */
+export const RECIPIENT = "__RECIPIENT__";
 
 /**
  * A picture address an email can show: email apps open it from outside SME Hub, so a site path such as

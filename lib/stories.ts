@@ -78,6 +78,21 @@ async function shape(supabase: SupabaseClient, userId: string | null, rows: Row[
     });
 }
 
+/** Update 64 (review item 19): the author's order: the pinned story first, then the order they chose, then oldest first.
+ *  Read on its own so stories keep working before migration 0093 is applied. */
+async function arrange(supabase: SupabaseClient, list: Story[]): Promise<Story[]> {
+  if (!list.length) return list;
+  const { data, error } = await supabase.from("stories").select("id, pinned_at, sort").in("id", list.map((s) => s.id));
+  if (error || !data) return list;
+  const by = new Map((data as { id: string; pinned_at: string | null; sort: number }[]).map((r) => [r.id, r]));
+  const out = list.map((s) => ({ ...s, pinned: !!by.get(s.id)?.pinned_at }));
+  return out.sort((a, b) => {
+    if (a.authorId !== b.authorId) return 0;
+    const x = by.get(a.id), y = by.get(b.id);
+    return Number(!!y?.pinned_at) - Number(!!x?.pinned_at) || (x?.sort ?? 0) - (y?.sort ?? 0) || a.publishedAt.localeCompare(b.publishedAt);
+  });
+}
+
 /** The feed row: everyone's live stories this viewer may see (unseen first, then newest), and the viewer's own. */
 export async function getFeedStories(viewer: Viewer, hours: number): Promise<{ authors: StoryAuthor[]; mine: Story[] }> {
   const { supabase, userId } = viewer;
@@ -86,7 +101,7 @@ export async function getFeedStories(viewer: Viewer, hours: number): Promise<{ a
     supabase.from("stories").select(SELECT).eq("status", "published").gt("published_at", since).order("published_at", { ascending: true }).limit(300),
     userId ? supabase.from("stories").select(SELECT).eq("author_id", userId).eq("status", "pending").order("created_at").limit(20) : Promise.resolve({ data: [] }),
   ]);
-  const all = await shape(supabase, userId, [...((live.data ?? []) as unknown as Row[]), ...((own.data ?? []) as unknown as Row[])], hours);
+  const all = await arrange(supabase, await shape(supabase, userId, [...((live.data ?? []) as unknown as Row[]), ...((own.data ?? []) as unknown as Row[])], hours));
   const mine = all.filter((s) => s.mine && (s.status === "pending" || s.live));
   const by = new Map<string, Story[]>();
   // a business's stories sit under the business, a member's under the member
@@ -120,7 +135,7 @@ export async function getProfileStories(viewer: Viewer, memberId: string, hours:
     const ok = (id: string | null) => !!id && items.some((x) => x.itemId === id);
     return { id: h.id, name: h.name, cover: ok(h.cover_item) ? h.cover_item : items[0]?.itemId ?? null, items };
   });
-  const live = stories.filter((s) => s.live).sort((a, b) => a.publishedAt.localeCompare(b.publishedAt));
+  const live = await arrange(supabase, stories.filter((s) => s.live).sort((a, b) => a.publishedAt.localeCompare(b.publishedAt)));
   return { live, highlights: owner ? highlights : highlights.filter((h) => h.items.length), all: owner ? stories : [], stories };
 }
 

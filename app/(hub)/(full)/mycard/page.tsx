@@ -33,7 +33,11 @@ export default async function Page() {
   if (!handle || !card || card.error || !card.data) {
     return (
       <div className="zip"><div className="wrap" style={{ paddingTop: 16, paddingBottom: 40 }}>
-        <div className="card bcgone"><h1>My business card is almost ready</h1><p className="muted" style={{ margin: 0 }}>You’ll be able to make your free card very soon.</p></div>
+        <div className="card bcgone">
+          <h1>{!handle ? "Add your name to make your card" : "We couldn’t open your card"}</h1>
+          <p className="muted" style={{ margin: 0 }}>{!handle ? "Your card’s link is made from your name. Add it in Edit profile, then come back." : "Please refresh the page. If it keeps happening, contact the Hub team."}</p>
+          <Link className="btn sm dark" style={{ alignSelf: "center", marginTop: 10 }} href={!handle ? "/profile/edit" : "/mycard"}>{!handle ? "Edit profile" : "Try again"}</Link>
+        </div>
       </div></div>
     );
   }
@@ -62,6 +66,7 @@ export default async function Page() {
       website: (profile as { website?: string } | null)?.website ?? "",
     },
     stats: (stats.data as { opens: number; saves: number } | null) ?? { opens: 0, saves: 0 },
+    scans: { front: (c.front_url as string | null) ?? null, back: (c.back_url as string | null) ?? null },
   };
   return (
     <div className="zip"><div className="wrap" style={{ paddingTop: 16, paddingBottom: 40 }}>

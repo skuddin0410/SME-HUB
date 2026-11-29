@@ -9,35 +9,43 @@ import { CommandPalette, PALETTE_EVENT, type NavNote } from "@/components/site-n
 import { ZipAv } from "@/components/zip/bits";
 import { SignOutButton } from "@/components/hub-client";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { ABOUT_MENU, POLICY_MENU, PROVINCE_MENU, RESOURCES_MENU, type NavItem } from "@/lib/site";
+import { PROVINCE_MENU, RESOURCES_MENU, type NavItem } from "@/lib/site";
 
 type Me = { id: string; full_name: string; avatar_url: string | null; headline?: string | null } | null;
 
-/** The guide's "Explore the Hub" list, limited to the pages this site has built. */
-const HUB_MENU: NavItem[] = [
-  { label: "Groups", href: "/groups" },
+/** Update 66 (review item 17): Explore is for discovery only; personal tools moved to Me, resources to Resources. */
+const DISCOVER_MENU: NavItem[] = [
   { label: "Members", href: "/members" },
-  { label: "Your network, live", href: "/network/live" },
+  { label: "Groups", href: "/groups" },
   { label: "Hashtags", href: "/hashtags" },
+  { label: "Your network, live", href: "/network/live" },
   { label: "Business Directory", href: "/businesses" },
-  { label: "Grant Finder", href: "/grants" },
-  { label: "Business tools", href: "/tools" },
-  { label: "My deadlines", href: "/deadlines" },
-  { label: "My Businesses", href: "/businesses/mine" },
-  { label: "My leads", href: "/leads" },
-  { label: "My business card", href: "/mycard" },
   { label: "Businesses for Sale", href: "/for-sale" },
-  { label: "Jobs", href: "/jobs" },
-  { label: "Events", href: "/events" },
-  { label: "Ask Maple (AI)", href: "/ask" },
-  { label: "Member blogs", href: "/member-blogs" },
   { label: "SME Advisors", href: "/smb-advisor" },
   { label: "Member Spotlight", href: "/spotlight" },
-  { label: "Membership plans", href: "/membership-plans" },
-  { label: "Blog", href: "/blog" },
-  { label: "News", href: "/news" },
+];
+const HAPPENING_MENU: NavItem[] = [
+  { label: "Events", href: "/events" },
+  { label: "Jobs", href: "/jobs" },
   { label: "Courses", href: "/courses" },
+  { label: "Member blogs", href: "/member-blogs" },
+  { label: "News", href: "/news" },
   { label: "Small Business Podcast", href: "/podcast" },
+  { label: "Ask Maple (AI)", href: "/ask" },
+];
+const ABOUT_LINKS: NavItem[] = [
+  { label: "About SME Hub", href: "/about" },
+  { label: "How SME Hub works", href: "/how-sme-hub-works" },
+  { label: "The CanadianSME family", href: "/about#family" },
+  { label: "The Foundation", href: "/about#foundation" },
+  { label: "Membership plans", href: "/membership-plans" },
+  { label: "Contact", href: "/contact" },
+];
+const TOOLS_MENU: NavItem[] = [
+  { label: "Business guides", href: "/guides" },
+  { label: "Grant Finder", href: "/grants" },
+  { label: "Business tools", href: "/tools" },
+  { label: "All resources", href: "/resources" },
 ];
 
 const TEAM_MENU: [string, NavItem[]][] = [
@@ -97,7 +105,7 @@ export function ZipHeader({
   const pending = usePendingPath();
   const current = usePathname();
   const pathname = pending ?? current;
-  const [open, setOpen] = useState<null | "about" | "explore" | "team" | "notes" | "me">(null);
+  const [open, setOpen] = useState<null | "about" | "explore" | "resources" | "team" | "notes" | "me">(null);
   const [palette, setPalette] = useState(false);
   const [unreadNow, setUnreadNow] = useState(unread);
   const bar = useRef<HTMLDivElement>(null);
@@ -179,6 +187,11 @@ export function ZipHeader({
             Explore
             <Chev />
           </button>
+          <button type="button" className="tbtn" aria-expanded={open === "resources"} onClick={() => toggle("resources")}>
+            <Ic n="book" />
+            Resources
+            <Chev />
+          </button>
           {me && isStaff && (
             <button type="button" className="tbtn teambtn" aria-label="Team menu" aria-expanded={open === "team"} onClick={() => toggle("team")}>
               <Ic n="lock" />
@@ -225,7 +238,11 @@ export function ZipHeader({
                     <Link href="/settings">Settings &amp; privacy</Link>
                     <Link href="/blocked">Blocked members</Link>
                     <Link href="/feed?saved=1">Saved bookmarks</Link>
-                    <Link href="/businesses/mine">My business listings</Link>
+                    {/* Update 66 (review item 17): personal tools live here now */}
+                    <Link href="/businesses/mine">My businesses</Link>
+                    <Link href="/leads">My leads</Link>
+                    <Link href="/deadlines">My deadlines</Link>
+                    <Link href="/mycard">My business card</Link>
                     {isStaff && <Link href="/admin">Admin panel</Link>}
                     <Link href="/billing">Plan and billing</Link>
                     <ThemeToggle label className="themerow" />
@@ -252,25 +269,32 @@ export function ZipHeader({
         </div>
 
         {open === "about" && (
-          <div className="mega">
-            <Col title="About SME Hub" items={ABOUT_MENU} />
-            <Col title="SMB resources" items={RESOURCES_MENU} />
-            <Col title="Province-wide resources" items={PROVINCE_MENU} />
-          </div>
-        )}
-        {open === "explore" && (
-          <div className="mega">
-            <Col title="Explore the Hub" items={HUB_MENU} />
+          <div className="mega mega2">
+            <Col title="About SME Hub" items={ABOUT_LINKS} />
             <div className="col">
-              <h3>Policies &amp; help</h3>
-              {POLICY_MENU.map((l) => (
-                <Link key={l.href} href={l.href} className="mlink">
-                  {l.label}
-                </Link>
-              ))}
               <Link href="/membership-plans" className="promo">
                 <b>Membership plans</b>More connections, company pages and featured offers.
               </Link>
+              <Link href="/help" className="mlink">FAQs and support</Link>
+            </div>
+          </div>
+        )}
+        {open === "explore" && (
+          <div className="mega mega2">
+            <Col title="Discover" items={DISCOVER_MENU} />
+            <Col title="What’s on" items={HAPPENING_MENU} />
+          </div>
+        )}
+        {open === "resources" && (
+          <div className="mega">
+            <Col title="Tools and funding" items={TOOLS_MENU} />
+            <Col title="Resources for" items={RESOURCES_MENU} />
+            <div className="col">
+              <h3>Province and territory guides</h3>
+              <div className="mcols">
+                {PROVINCE_MENU.map((l) => <Link key={l.href} href={l.href} className="mlink">{l.label}</Link>)}
+              </div>
+              <Link href="/resources" className="mlink" style={{ fontWeight: 700 }}>View all resources →</Link>
             </div>
           </div>
         )}

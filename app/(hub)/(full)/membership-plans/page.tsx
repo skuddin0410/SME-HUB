@@ -18,6 +18,11 @@ const FAQ: [string, React.ReactNode][] = [
   ["Can I change or cancel my plan?", "Yes. Cancel at any time in Settings, under Plan and billing, or email support@smehub.ca before your renewal date. You keep your paid features until the end of the period you paid for, then move to Free. Your profile stays. Plan changes start at your next billing date unless you approve an earlier change."],
   ["Can I get a refund?", <>If you cancel after a month or year has started, that payment isn’t refunded. If we charge you twice, bill you after you cancelled on time, or can’t deliver something you paid for, we fix it. Read the <Link href="/policies/membership-terms" className="font-semibold text-primary underline-offset-2 hover:underline">Membership, cancellation and refund terms</Link>.</>],
   ["How do I pay?", "By card, online, through Stripe. We never see your card number."],
+  // Update 63 (review item 18): what each Advisor benefit means, and how media benefits are delivered
+  ["Who can become an SME Advisor?", "Professionals who serve small businesses, such as accountants, lawyers, consultants and coaches. Apply on this page; the Hub team checks your business and experience before your Advisor badge goes live, and tells you by email."],
+  ["What are AI leads?", "When members ask questions or post requests that match the specialty on your Advisor profile, we send them to you, so you can answer or offer a free consultation. You choose your specialties in your Advisor profile."],
+  ["How do free consultations work?", "Members book a short free call with you from your profile, at times you choose. Each booking gets its own Zoom meeting, and both of you get an email with the details."],
+  ["When do I get my podcast interview and advertorial?", "After you join the Advisor plan, our editorial team contacts you to agree a topic and a date for both. They are part of each year of your plan."],
   ["What is the Founding Member offer?", "The first 250 members who upgrade get Plus for $99 in their first year. After that they keep the founding price of $19 a month (or $190 a year) for as long as they stay on Plus, instead of the regular $25. The Founding Member badge stays on your profile."],
 ];
 

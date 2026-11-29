@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/hub";
 import { getBusinessSettings } from "@/lib/business-server";
-import { draftFromSite } from "@/lib/ready-reader";
+import { draftFromSite, rewriteTone, type Tone } from "@/lib/ready-reader";
 import { MAX_HELPS, directoryCategory, draftFromAnswers, readyCount, type Draft, type ReadyItems } from "@/lib/ready-shared";
 
 export type ReadyResult = { error?: string; ok?: true; count?: number; ready?: boolean; slug?: string };
@@ -95,6 +95,15 @@ export async function draftFromQuestions(a: { title: string; biz: string; city: 
   return { draft, id: await keepDraft("questions", "", draft) };
 }
 
+/** Update 64 (review item 11): "Rewrite" in a chosen tone. At most 10 rewrites an hour per member. */
+export async function rewriteDraft(d: Draft, tone: Tone): Promise<{ error?: string; about?: string; desc?: string }> {
+  const { supabase, userId } = await requireUser();
+  const { data: allowed } = await supabase.rpc("rate_hit", { p_key: `rewrite:${userId}`, p_max: 10, p_window: "1 hour" });
+  if (allowed === false) return { error: "That’s a lot of rewrites. Please wait a little and try again." };
+  const r = await rewriteTone({ about: clean(d.about, 1000), desc: clean(d.desc, 1000), biz: clean(d.biz, 100), title: clean(d.title, 60) }, tone);
+  return r ?? { error: "We couldn’t rewrite it right now. You can edit the text yourself." };
+}
+
 /** "Looks good, save": the profile fields and tags, and (when ticked) the business page as a draft with its services. */
 export async function saveDraft(id: string, d: Draft, makeBusiness: boolean): Promise<ReadyResult> {
   const { supabase } = await requireUser();
@@ -122,11 +131,30 @@ export async function saveDraft(id: string, d: Draft, makeBusiness: boolean): Pr
 
 const CONSENT = "CanadianSME can use my photo, business name and these answers in the magazine, newsletter and on social media.";
 
-export async function applySpotlight(a: { q1: string; q2: string; q3: string; ok: boolean }): Promise<ReadyResult> {
+/** Update 66 (review item 6): the fuller Spotlight application. The extra answers live in the same answers object. */
+export type SpotlightInput = {
+  q1: string; q2: string; q3: string; ok: boolean;
+  business?: string; angle?: string; whyNow?: string; cta?: string; support?: string[]; media?: string[]; more?: boolean;
+};
+const ANGLES = ["Founder story", "Business win", "Innovation", "Community impact", "New launch"];
+const CTAS = ["Visit website", "Book a consultation", "Connect on SME Hub"];
+const SUPPORT = ["Customers", "Suppliers", "Funding", "Partnerships", "Employees", "Referrals", "Media exposure"];
+export async function applySpotlight(a: SpotlightInput): Promise<ReadyResult> {
   const { supabase, userId } = await requireUser();
   if (!clean(a.q1, 1500) || !clean(a.q2, 1500)) return { error: "Answer the first two questions" };
   if (!a.ok) return { error: "Tick the box so CanadianSME can feature you" };
-  const { error } = await supabase.from("spotlight_applications").insert({ member_id: userId, answers: { q1: clean(a.q1, 1500), q2: clean(a.q2, 1500), q3: clean(a.q3, 1500) }, consent_wording: CONSENT });
+  const mine = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/media/${userId}/`;
+  const answers = {
+    q1: clean(a.q1, 1500), q2: clean(a.q2, 1500), q3: clean(a.q3, 1500),
+    business: clean(a.business, 120),
+    angle: ANGLES.includes(String(a.angle)) ? a.angle : "",
+    why_now: clean(a.whyNow, 600),
+    cta: CTAS.includes(String(a.cta)) ? a.cta : "",
+    support: (a.support ?? []).filter((x) => SUPPORT.includes(x)),
+    media: (a.media ?? []).filter((u) => typeof u === "string" && u.startsWith(mine)).slice(0, 3),
+    more_channels: a.more === true,
+  };
+  const { error } = await supabase.from("spotlight_applications").insert({ member_id: userId, answers, consent_wording: CONSENT });
   if (error) {
     if (error.code === "23505") return { error: "You already have an application open." };
     return { error: "Finish your profile to apply." };
@@ -179,4 +207,32 @@ export async function logDirectorySearch(q: string, category: string, city: stri
   } catch {
     /* ignore */
   }
+}
+
+/** Update 66 (review item 6): nominate another member for the Spotlight. */
+export async function nominateMember(nomineeId: string, reason: string): Promise<ReadyResult> {
+  if (!isId(nomineeId)) return { error: "Choose a member." };
+  const { supabase, userId } = await requireUser();
+  if (nomineeId === userId) return { error: "Apply for yourself above instead." };
+  const r = clean(reason, 600);
+  if (r.length < 10) return { error: "Say in a sentence why they should be featured." };
+  const { error } = await supabase.from("spotlight_nominations").insert({ nominator_id: userId, nominee_id: nomineeId, reason: r });
+  if (error) return { error: error.code === "23505" ? "You already nominated this member." : "Nominations are almost ready. Please try again soon." };
+  return { ok: true };
+}
+
+/** "Fill from my profile": a first draft of the answers from the member's own profile (no AI, no cost). */
+export async function spotlightPrefill(): Promise<{ q1: string; business: string; whyNow: string } | { error: string }> {
+  const { supabase, userId, profile } = await requireUser();
+  const [v, d] = await Promise.all([
+    supabase.from("profile_ventures").select("name, blurb, is_main").eq("user_id", userId).order("is_main", { ascending: false }).limit(3),
+    supabase.from("profile_details").select("helps_with").eq("user_id", userId).maybeSingle(),
+  ]);
+  const ventures = (v.error ? [] : (v.data ?? [])) as { name: string; blurb: string | null; is_main: boolean }[];
+  const main = ventures[0];
+  const helps = ((d.data as { helps_with?: string[] } | null)?.helps_with ?? []).slice(0, 4);
+  const who = profile?.headline ? `${profile.full_name}, ${profile.headline}` : profile?.full_name ?? "";
+  const q1 = [main ? `${main.name}${main.blurb ? `: ${main.blurb}` : ""}.` : "", (profile as { bio?: string } | null)?.bio?.slice(0, 600) ?? "", helps.length ? `We help with ${helps.join(", ")}.` : ""].filter(Boolean).join(" ");
+  if (!q1 && !who) return { error: "Add a little to your profile first, then try again." };
+  return { q1: q1 || who, business: main?.name ?? "", whyNow: "" };
 }

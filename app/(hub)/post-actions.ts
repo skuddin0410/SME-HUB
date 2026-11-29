@@ -106,3 +106,16 @@ export async function aiHashtags(body: string): Promise<string[]> {
     return [];
   }
 }
+
+/** Update 62: how many published posts arrived after the newest one on screen (for the "N new posts" button). */
+export async function countNewerPosts(since: string): Promise<number> {
+  if (Number.isNaN(Date.parse(since))) return 0;
+  const { supabase, userId } = await requireUser();
+  const { count } = await supabase
+    .from("posts")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "published")
+    .gt("created_at", since)
+    .neq("author_id", userId);
+  return Math.min(count ?? 0, 99);
+}

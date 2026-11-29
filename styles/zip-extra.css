@@ -411,6 +411,100 @@ html.dark .zip .errtxt,.dark .zip .errtxt,[data-theme="dark"] .zip .errtxt{color
 .zip .vpoll { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid #E5E5E8; border-radius: 12px; }
 .zip .vpoll .vpollopt { display: block; padding: 9px 12px; border: 1.5px solid var(--accent, #2563EB); border-radius: 20px; color: var(--accent, #2563EB); font-weight: 600; text-align: center; text-decoration: none; }
 .zip .vpoll .vpollopt:hover { background: #EEF4FF; }
+/* Update 59 (SK): room around the industry buttons on the Business directory (and the For sale and Courses pages that share them):
+   space under the green "Businesses for sale" banner, between the two rows of buttons, and before the listings */
+.zip .bfsale { margin-bottom: 28px; }
+.zip nav.bdcats { row-gap: 12px; column-gap: 8px; padding: 2px 2px 0; margin-top: 0; margin-bottom: 28px; }
+.zip .newposts,.newposts{position:sticky;top:72px;z-index:6;display:flex;justify-content:center;height:0;overflow:visible}.newposts .btn{box-shadow:0 6px 18px rgba(0,0,0,.18);margin-top:6px}
+
+/* Update 63 (review item 2): comments with photos, threaded replies, visible Reply / Report */
+.cmrow .cmav{flex:none;margin-top:2px;text-decoration:none}
+.cmrow.cmreply,.cmreplyform{margin-left:22px;padding-left:12px;border-left:2px solid #E5E5E8}
+.cmacts{display:flex;gap:14px;margin:4px 0 0 4px;font-size:12px;color:#71717A}
+.cmacts button{display:inline-flex;align-items:center;gap:4px;background:none;border:0;padding:0;font:inherit;font-weight:600;color:#52525B;cursor:pointer}
+.cmacts button:hover{color:#18181B}
+.cmreport{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 0 4px;font-size:12px;color:#52525B}
+.cmreport button{border:1px solid #E5E5E8;background:#fff;border-radius:999px;padding:2px 10px;font:inherit;cursor:pointer}
+.cmreport button:hover{border-color:#A1A1AA}
+.dark .cmrow.cmreply,.dark .cmreplyform{border-color:#2C3240}
+
+/* Update 63 (review item 5): up to three businesses in the profile header */
+.zip .pruns{flex:0 1 300px;display:flex;flex-direction:column;gap:6px;padding-top:6px;min-width:0}
+.zip .prun{display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;font-size:13.5px;font-weight:500;min-width:0}
+.zip .prun>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zip .prun.main{font-weight:700;font-size:14px}
+.zip .prun:hover>span:last-child{text-decoration:underline}
+.zip .prun .sq{flex:none;width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--muted)}
+.zip .prun.main .sq{width:32px;height:32px}
+.zip .pallruns{font-size:13px;font-weight:600;color:var(--link);text-decoration:none;margin-left:36px}
+.zip .pallruns:hover{text-decoration:underline}
+@media (max-width:760px){
+ .zip .pruns{flex:1 1 100%;flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:8px;padding-bottom:2px}
+ .zip .prun{flex:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 3px}
+ .zip .prun .sq{width:24px;height:24px;border-radius:50%}
+ .zip .pallruns{flex:none;margin:0;align-self:center}
+}
+
+/* Update 63 (review item 8): the left column scrolls on its own, with a visible scrollbar and a "Scroll for more" cue */
+@media (min-width:1024px){
+ .zip .cols>.rail.lrail{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#B8BCC6 transparent;padding-right:4px}
+ .zip .lrail::-webkit-scrollbar{width:6px}
+ .zip .lrail::-webkit-scrollbar-thumb{background:#B8BCC6;border-radius:3px}
+ .zip .lrail::-webkit-scrollbar-track{background:transparent}
+ .zip .lrcue{position:sticky;bottom:0;z-index:2;flex-shrink:0;margin-top:-64px;padding:44px 0 6px;display:flex;justify-content:center;background:linear-gradient(rgba(244,243,239,0),var(--bg) 70%);pointer-events:none}
+ .zip .lrmore{pointer-events:auto;display:inline-flex;gap:4px;align-items:center;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 12.5px var(--body);box-shadow:0 4px 12px rgba(0,0,0,.12);cursor:pointer}
+}
+@media (max-width:1023px){
+ .zip .lrcue{display:none}
+ .zip .cols>.rail.lrail{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:12px;padding-bottom:4px}
+ .zip .cols>.rail.lrail>*{flex:0 0 min(86%,340px);scroll-snap-align:start}
+}
+
+/* Update 64 (review item 16): the post type on every post; it opens the feed filtered to that type */
+.zip .tag.ptype{text-decoration:none;font-weight:700}
+.zip .tag.pt-question{background:#E2E9FF;color:#1B3690}.zip .tag.pt-win{background:#FFF0D1;color:#6B4300}.zip .tag.pt-offer{background:#DDF3E4;color:#17552F}
+.zip .tag.pt-hiring{background:#EFE3FA;color:#55237F}.zip .tag.pt-intro{background:#E0F2FE;color:#075985}.zip .tag.pt-update{background:#ECEAE4;color:#3A3F4A}
+.dark .zip .tag.pt-question{background:var(--q-bg);color:var(--q-ink)}.dark .zip .tag.pt-win{background:var(--win-bg);color:var(--win-ink)}.dark .zip .tag.pt-offer{background:var(--offer-bg);color:var(--offer-ink)}
+.dark .zip .tag.pt-hiring{background:var(--hire-bg);color:var(--hire-ink)}.dark .zip .tag.pt-intro,.dark .zip .tag.pt-update{background:var(--intro-bg);color:var(--intro-ink)}
+
+/* Update 65 (review item 3): business reactions show their names in the picker and in the summary */
+.zip .rxtray{gap:4px;padding:8px 10px 6px;border-radius:16px}
+.zip .rxopt{display:flex;flex-direction:column;align-items:center;gap:2px;width:62px}
+.zip .rxname{font:600 10.5px/1.15 var(--body);color:var(--muted);text-align:center;white-space:nowrap}
+.zip .rxsumwrap{display:inline-flex;align-items:center;gap:6px}
+.zip .rxsum{font-size:12px;color:var(--muted);white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:520px){.zip .rxsum{display:none}.zip .rxopt{width:50px}.zip .rxname{font-size:9.5px}}
+
+/* Update 65: active requests on profiles (item 1) and vouching on recommendations (item 20) */
+.zip .mreq{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
+.zip .mreq b{flex:1 1 200px}
+.zip .vouch{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.zip .vouchsum{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.zip .vouchavs{display:inline-flex}
+.zip .vouchavs a{margin-left:-6px;border-radius:50%;box-shadow:0 0 0 2px var(--surface)}
+.zip .vouchavs a:first-child{margin-left:0}
+.zip .vouchnote{margin:0}
+.zip .vouchacts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.zip .vouchform{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;padding:10px;border:1px solid var(--line);border-radius:8px}
+.zip .vouchform label{display:flex;flex-direction:column;gap:3px;font-weight:600}
+.zip .vouchform .grow{flex:1 1 220px}
+.zip .dirtrust{display:inline-flex;flex-wrap:wrap;gap:4px}
+
+/* Update 66 (review item 17): menus fit inside the screen; province guides in two short columns */
+.zip .mega{max-height:calc(100vh - 80px);overflow-y:auto;max-width:min(860px,calc(100vw - 32px))}
+.zip .mega .mcols{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+.zip .mega .mcols a.mlink{padding:4px 0;white-space:nowrap}
+
+/* Update 66: the Resources hub */
+.zip .rhub{display:flex;flex-direction:column;gap:14px;margin-bottom:8px}
+.zip .rhubtools{display:flex;flex-direction:column;gap:10px}
+.zip .rhubtools .field{max-width:480px}
+.zip .rhubgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.zip .rhubcard{display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);text-decoration:none}
+.zip .rhubcard:hover{border-color:var(--muted)}
+.zip .rhubkind{font:700 10.5px var(--body);letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+.zip .rhubrev{margin-top:auto;font-size:11.5px;color:var(--muted)}
+.zip .vouchavs a{text-decoration:none}
 /* Profile photo ring (Nov 29): a gold arc round the lower half of an SME Advisor's photo */
 .zip .tierav { position: relative; display: inline-block; line-height: 0; border-radius: 50%; }
 .zip .tierav > .av { position: relative; z-index: 1; margin-bottom: 0; }

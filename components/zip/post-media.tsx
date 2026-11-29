@@ -2,9 +2,11 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from "react";
 import { Ic } from "@/components/zip/ic";
+import { readAutoplay } from "@/lib/display-prefs";
 
 /**
- * A post's video and photos (Update 10). The video plays inline with controls and never starts on its own.
+ * A post's video and photos (Update 10). The video plays inline with controls. Update 61: with Settings › Autoplay
+ * videos on (the default), it starts silently when most of it is on screen and pauses when you scroll away.
  * 1 photo is full width, 2 side by side, 3 one large and two stacked, 4 or more a 2 × 2 grid with +N on the last.
  * Selecting a photo opens it large; arrows, swiping and the Previous / Next buttons go through all of them.
  */
@@ -12,6 +14,24 @@ export function PostMedia({ images, video, poster }: { images: string[]; video: 
   const [open, setOpen] = useState<number | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   const touch = useRef<number | null>(null);
+  const vid = useRef<HTMLVideoElement | null>(null);
+  useEffect(() => {
+    const v = vid.current;
+    if (!v || !readAutoplay() || typeof IntersectionObserver === "undefined") return;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let byUser = false; // once someone presses pause or play themselves, leave the video alone
+    const mark = () => { byUser = true; };
+    v.addEventListener("pointerdown", mark);
+    v.addEventListener("keydown", mark);
+    const io = new IntersectionObserver(([e]) => {
+      if (byUser) return;
+      if (e.isIntersecting && e.intersectionRatio >= 0.6) { v.muted = true; void v.play().catch(() => {}); }
+      else if (!v.paused) v.pause();
+    }, { threshold: [0, 0.6] });
+    io.observe(v);
+    return () => { io.disconnect(); v.removeEventListener("pointerdown", mark); v.removeEventListener("keydown", mark); };
+  }, [video]);
   const n = images.length;
   const go = (by: number) => setOpen((i) => (i === null ? i : (i + by + n) % n));
   const close = () => { setOpen(null); setTimeout(() => opener.current?.focus(), 0); };
@@ -30,7 +50,7 @@ export function PostMedia({ images, video, poster }: { images: string[]; video: 
     <>
       {video && (
         <div className="cpvpost">
-          <video src={video} poster={poster ?? undefined} controls playsInline preload="metadata" aria-label="Video in this post" />
+          <video ref={vid} src={video} poster={poster ?? undefined} controls playsInline preload="metadata" aria-label="Video in this post" />
         </div>
       )}
       {n > 0 && (

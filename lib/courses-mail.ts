@@ -24,7 +24,7 @@ export async function memberEmail(id: string): Promise<{ email: string; name: st
 export async function courseMail(id: string, to: { email: string; name?: string | null } | null, vars: Record<string, unknown>, key?: string, replyTo?: string) {
   if (!to?.email) return;
   try {
-    const msg = await renderEmail(id, { ...commonVars(siteUrl(), to.name), ...vars });
+    const msg = await renderEmail(id, { ...commonVars(siteUrl(), to.name, { fullName: to.name }), ...vars });
     await sendEmail({ to: to.email, idempotencyKey: key, replyTo, ...msg });
   } catch (e) {
     console.error(`course email ${id}:`, (e as Error).message);

@@ -11,5 +11,11 @@ Reply by email: mailto:{{ct_email}}
 Open the Hub admin: {{admin_url}}
 
 --
-%%TO_TEXT%%You’re getting this because this inbox handles contact page messages for this topic. Internal: not sent to members.
-%%APPS_TEXT%%© %%YEAR%% CanadianSME (Cmarketing Inc.), 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SME Hub team alerts. Internal only. Please don’t forward.
+Change team alerts ({{preferences_url}})  ·  Help ({{help_url}})
+
+© {{year}} CanadianSME (Cmarketing Inc.),
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
+SME Hub and the SME Hub logo are trademarks of Cmarketing Inc.

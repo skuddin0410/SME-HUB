@@ -80,7 +80,8 @@ export function suggestTags(body: string, known: string[], ok: (tag: string) => 
   known.slice(0, 40).forEach((h) => { if (words.some((w) => w.length > 3 && (h === w || h === `${w}s` || w === `${h}s`))) add(h); });
   const freq: Record<string, number> = {};
   words.forEach((w) => { if (w.length > 5 && !STOP.has(w) && !/\d/.test(w)) freq[w] = (freq[w] ?? 0) + 1; });
-  Object.keys(freq).sort((a, b) => freq[b] - freq[a] || b.length - a.length).slice(0, 3).forEach(add);
+  Object.keys(freq).sort((a, b) => freq[b] - freq[a] || b.length - a.length).slice(0, 5).forEach(add);
   add("smallbusiness");
-  return out.slice(0, 6);
+  // Update 64 (review item 4): up to 8 suggestions (was 6)
+  return out.slice(0, 8);
 }

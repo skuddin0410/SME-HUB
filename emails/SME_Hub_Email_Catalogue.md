@@ -1,6 +1,8 @@
 # SME Hub emails and sign-in pages
 
-6 sign-in and password pages and 90 emails (updated Nov 23, 2026). Preview: “SME Hub emails and sign-in pages” artifact. Files: SMB_Hub_Emails_and_Signin_Pages.zip.
+6 sign-in and password pages and 97 emails (updated Nov 29, 2026). Preview: “SME Hub emails and sign-in pages” artifact.
+
+Every email ends with the same footer, modelled on LinkedIn’s: who it was meant for, “Learn why we included this.”, what kind of email it is, Unsubscribe (where members can turn it off) and Help, the SME Hub logo, and three lines: “© {{year}} CanadianSME (Cmarketing Inc.),” / “6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.” / “SME Hub and the SME Hub logo are trademarks of Cmarketing Inc.”
 
 ## Sign-in and password pages
 
@@ -30,6 +32,7 @@
 |Reset requested, no account|When someone asks to reset a password for an email that has no SME Hub account|SME Hub Security &lt;security@smehub.ca&gt;|SME Hub password reset request|Security (always sent)|
 |Too many sign-in attempts|After 5 wrong passwords in a row|SME Hub Security &lt;security@smehub.ca&gt;|We paused sign-ins to your SME Hub account|Security (always sent)|
 |Account permanently deleted|30 days after an account is closed, once data is erased|SME Hub &lt;hello@smehub.ca&gt;|Your SME Hub data has been deleted|Account (always sent)|
+|Confirm your work email|When a member asks to verify their work email in Settings (Verifications)|SME Hub Security &lt;security@smehub.ca&gt;|Your SME Hub verification code: {{verify_code}}|Security (always sent)|
 
 ## Connections and messages
 
@@ -139,7 +142,7 @@
 
 |Email|When it is sent|Sender|Subject|Type|
 |---|---|---|---|---|
-|Plan upgraded and receipt|When a member upgrades or a yearly plan renews|SME Hub Billing &lt;billing@smehub.ca&gt;|Welcome to SME Hub {{plan_name}}: your receipt|Billing (always sent)|
+|Plan upgraded and receipt|When a member upgrades (from Free, or to a higher plan). Renewals use “Renewal receipt”|SME Hub Billing &lt;billing@smehub.ca&gt;|Welcome to SME Hub {{plan_name}}: your receipt|Billing (always sent)|
 |Payment failed|When a renewal payment is declined|SME Hub Billing &lt;billing@smehub.ca&gt;|Your payment didn’t go through|Billing (always sent)|
 |Renewal reminder|14 days before a yearly plan renews|SME Hub Billing &lt;billing@smehub.ca&gt;|Your {{plan_name}} plan renews on {{renew_date}}|Billing (always sent)|
 |Plan cancelled|When a member cancels a paid plan|SME Hub Billing &lt;billing@smehub.ca&gt;|Your {{plan_name}} plan has been cancelled|Billing (always sent)|
@@ -147,6 +150,14 @@
 |Card expiring|30 days before the card on file expires (paid plans only)|SME Hub Billing &lt;billing@smehub.ca&gt;|Your card on file expires soon|Billing (always sent)|
 |Offer ending soon|2 days before a member’s Offer post expires|SME Hub &lt;hello@smehub.ca&gt;|Your offer ends on {{offer_ends}}|Notification (member can turn off)|
 |Course purchase receipt|Right after a member buys a paid course|SME Hub Billing &lt;billing@smehub.ca&gt;|Your receipt: {{paid_course}}|Billing (always sent)|
+|Renewal receipt|Every time a paid plan renews, monthly or yearly, after the payment goes through|SME Hub Billing &lt;billing@smehub.ca&gt;|Your SME Hub receipt: {{plan_name}}, {{month_paid}}|Billing (always sent)|
+|Moved to a lower paid plan|When a member moves from a higher paid plan to a lower one (for example, SME Advisor to Plus)|SME Hub Billing &lt;billing@smehub.ca&gt;|Your plan is changing to {{new_plan}} on {{change_date}}|Billing (always sent)|
+
+## Deadlines and reminders
+
+|Email|When it is sent|Sender|Subject|Type|
+|---|---|---|---|---|
+|Deadline reminder|7 days and 1 day before a deadline in My deadlines (member chooses 14, 7 and/or 1 day)|SME Hub &lt;hello@smehub.ca&gt;|Reminder: {{dl_title}} is due {{dl_when}}|Notification (member can turn off)|
 
 ## Hub team (internal)
 
@@ -155,6 +166,9 @@
 |Moderation queue alert|To the Hub team when 10 or more reports are waiting, or the oldest is over 24 hours|SME Hub Community Team &lt;community@smehub.ca&gt;|{{queue_count}} reports are waiting in Moderation|Hub team alert (internal)|
 |Weekly community health|Every Monday at 7 am ET, to the Hub team|SME Hub Community Team &lt;community@smehub.ca&gt;|SME Hub this week: {{week_new}} new members, {{week_reply_rate}} of questions answered|Hub team alert (internal)|
 |Publish request (Hub team)|When an instructor asks the Hub team to publish a course|SME Hub Community Team &lt;community@smehub.ca&gt;|{{ask_instructor}} asked to publish “{{pub_course}}”|Hub team alert (internal)|
+|Payment received (Hub team)|To the Hub team’s billing inbox every time a member pays: upgrade, monthly or yearly renewal, or a course|SME Hub Billing &lt;billing@smehub.ca&gt;|Payment received: {{member_name}} paid {{total}} ({{pay_type}})|Hub team alert (internal)|
+|Plan changed (Hub team)|To the Hub team’s billing inbox when a member upgrades, moves to a lower plan, cancels, or is moved to Free|SME Hub Billing &lt;billing@smehub.ca&gt;|{{member_name}} {{change_word}}: {{old_plan}} to {{new_plan}}|Hub team alert (internal)|
+|Payment failed (Hub team)|To the Hub team’s billing inbox when a member’s renewal payment is declined|SME Hub Billing &lt;billing@smehub.ca&gt;|Payment failed: {{member_name}}, {{fail_amount}}|Hub team alert (internal)|
 
 ## Legal and privacy
 
@@ -162,4 +176,3 @@
 |---|---|---|---|---|
 |Terms or privacy policy updated|At least 30 days before updated terms or privacy policy take effect|SME Hub &lt;hello@smehub.ca&gt;|We’re updating our Terms and Privacy Policy|Legal notice (always sent)|
 |Security incident notice|Only if a breach creates a real risk of significant harm (required by PIPEDA); content is confirmed with legal counsel before sending|SME Hub Security &lt;security@smehub.ca&gt;|Important: a security incident involving your SME Hub information|Legal notice (always sent)|
-

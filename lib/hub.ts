@@ -76,8 +76,8 @@ export type CommentRow = { id: string; body: string; created_at: string; edited_
 
 export const MEMBER_TYPES: Record<Profile["member_type"], string> = {
   owner: "Business Owner",
-  plus: "SMB Plus",
-  elite: "SMB Elite",
+  plus: "Plus member",
+  elite: "Plus member", // Update 63 (review item 18): one name per plan: Free, Plus, Advisor
   advisor: "SME Advisor",
 };
 

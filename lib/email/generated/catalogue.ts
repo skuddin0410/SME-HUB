@@ -29,7 +29,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   "list_fields": [
    "photo_url"
   ],
-  "size_kb": 11.8
+  "size_kb": 12
  },
  {
   "id": "verify-email",
@@ -50,7 +50,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.7
+  "size_kb": 7.9
  },
  {
   "id": "password-reset",
@@ -73,7 +73,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 9.1
+  "size_kb": 9.3
  },
  {
   "id": "password-changed",
@@ -95,7 +95,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 9.5
+  "size_kb": 9.7
  },
  {
   "id": "new-signin",
@@ -117,7 +117,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.8
+  "size_kb": 9
  },
  {
   "id": "email-changed",
@@ -138,7 +138,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.7
+  "size_kb": 8.9
  },
  {
   "id": "data-export",
@@ -157,7 +157,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 6.8
+  "size_kb": 7.1
  },
  {
   "id": "account-closed",
@@ -177,7 +177,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.6
+  "size_kb": 7.8
  },
  {
   "id": "signin-code",
@@ -199,7 +199,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.4
+  "size_kb": 8.6
  },
  {
   "id": "confirm-new-email",
@@ -219,7 +219,27 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.3
+  "size_kb": 7.5
+ },
+ {
+  "id": "verify-work-email",
+  "category": "Account and security",
+  "name": "Confirm your work email",
+  "trigger": "When a member asks to verify their work email in Settings (Verifications)",
+  "sender": "SME Hub Security <security@smehub.ca>",
+  "subject": "Your SME Hub verification code: {{verify_code}}",
+  "preheader": "Enter this code in Settings to get your verified badge. It expires in 15 minutes.",
+  "type": "Security (always sent)",
+  "preview_subject": "Your SME Hub verification code: 482 913",
+  "preview_preheader": "Enter this code in Settings to get your verified badge. It expires in 15 minutes.",
+  "variables": [
+   "verify_code",
+   "work_domain",
+   "work_email"
+  ],
+  "lists": [],
+  "list_fields": [],
+  "size_kb": 6.6
  },
  {
   "id": "reset-no-account",
@@ -234,11 +254,12 @@ export const CATALOGUE: CatalogueEntry[] = [
   "preview_preheader": "We couldn’t find an account for this email address.",
   "variables": [
    "email",
-   "forgot_url"
+   "forgot_url",
+   "recipient_email"
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.1
+  "size_kb": 8.3
  },
  {
   "id": "account-locked",
@@ -260,7 +281,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.4
+  "size_kb": 8.6
  },
  {
   "id": "account-deleted",
@@ -278,7 +299,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 6.8
+  "size_kb": 7
  },
  {
   "id": "connection-request",
@@ -303,7 +324,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.6
+  "size_kb": 8.7
  },
  {
   "id": "connection-accepted",
@@ -325,7 +346,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.4
+  "size_kb": 7.5
  },
  {
   "id": "new-message",
@@ -349,7 +370,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.6
+  "size_kb": 7.7
  },
  {
   "id": "intro-request",
@@ -374,7 +395,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.9
+  "size_kb": 9
  },
  {
   "id": "intro-made",
@@ -398,7 +419,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.9
+  "size_kb": 9
  },
  {
   "id": "recommendation-received",
@@ -423,7 +444,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.5
+  "size_kb": 8.7
  },
  {
   "id": "recommendation-request",
@@ -446,7 +467,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.6
+  "size_kb": 7.8
  },
  {
   "id": "post-activity",
@@ -469,7 +490,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.6
+  "size_kb": 7.7
  },
  {
   "id": "member-invite",
@@ -489,6 +510,7 @@ export const CATALOGUE: CatalogueEntry[] = [
    "inviter_name",
    "inviter_photo_url",
    "member_count",
+   "recipient_email",
    "founding_open"
   ],
   "lists": [
@@ -497,7 +519,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   "list_fields": [
    "photo_url"
   ],
-  "size_kb": 8.8
+  "size_kb": 9
  },
  {
   "id": "mention",
@@ -520,7 +542,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.7
+  "size_kb": 7.9
  },
  {
   "id": "comment-reply",
@@ -542,7 +564,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.8
+  "size_kb": 8
  },
  {
   "id": "new-follower",
@@ -564,7 +586,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.4
+  "size_kb": 8.5
  },
  {
   "id": "post-trending",
@@ -587,7 +609,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 9.3
+  "size_kb": 9.4
  },
  {
   "id": "poll-closed",
@@ -607,7 +629,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 9.8
+  "size_kb": 9.9
  },
  {
   "id": "badge-earned",
@@ -627,7 +649,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.8
+  "size_kb": 7.9
  },
  {
   "id": "connections-milestone",
@@ -647,7 +669,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.5
+  "size_kb": 8.7
  },
  {
   "id": "anniversary",
@@ -671,7 +693,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 10.1
+  "size_kb": 10.2
  },
  {
   "id": "spotlight-chosen",
@@ -692,7 +714,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 10.1
+  "size_kb": 10.4
  },
  {
   "id": "weekly-digest",
@@ -729,7 +751,7 @@ export const CATALOGUE: CatalogueEntry[] = [
    "url",
    "why"
   ],
-  "size_kb": 13.9
+  "size_kb": 14
  },
  {
   "id": "people-to-meet",
@@ -756,7 +778,7 @@ export const CATALOGUE: CatalogueEntry[] = [
    "url",
    "why"
   ],
-  "size_kb": 7.9
+  "size_kb": 8.1
  },
  {
   "id": "we-miss-you",
@@ -784,7 +806,7 @@ export const CATALOGUE: CatalogueEntry[] = [
    "text",
    "url"
   ],
-  "size_kb": 9.3
+  "size_kb": 9.4
  },
  {
   "id": "profile-photo",
@@ -807,7 +829,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   "list_fields": [
    "photo_url"
   ],
-  "size_kb": 7.8
+  "size_kb": 7.9
  },
  {
   "id": "profile-business",
@@ -834,7 +856,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 12
+  "size_kb": 12.1
  },
  {
   "id": "profile-viewers",
@@ -864,7 +886,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   "list_fields": [
    "photo_url"
   ],
-  "size_kb": 10.9
+  "size_kb": 11
  },
  {
   "id": "welcome-day3",
@@ -883,7 +905,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 9.2
+  "size_kb": 9.3
  },
  {
   "id": "welcome-day7",
@@ -905,7 +927,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 9.8
+  "size_kb": 9.9
  },
  {
   "id": "group-approved",
@@ -926,7 +948,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.5
+  "size_kb": 8.7
  },
  {
   "id": "public-group-approved",
@@ -945,7 +967,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.6
+  "size_kb": 8.7
  },
  {
   "id": "event-registered",
@@ -970,7 +992,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.8
+  "size_kb": 9
  },
  {
   "id": "event-reminder",
@@ -994,7 +1016,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.7
+  "size_kb": 7.9
  },
  {
   "id": "advisor-call-booked",
@@ -1018,7 +1040,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 9.8
+  "size_kb": 9.9
  },
  {
   "id": "group-invite",
@@ -1041,7 +1063,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.3
+  "size_kb": 7.4
  },
  {
   "id": "event-changed",
@@ -1066,7 +1088,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 9.2
+  "size_kb": 9.3
  },
  {
   "id": "advisor-new-booking",
@@ -1091,7 +1113,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 9.9
+  "size_kb": 10
  },
  {
   "id": "group-digest",
@@ -1119,7 +1141,7 @@ export const CATALOGUE: CatalogueEntry[] = [
    "text",
    "url"
   ],
-  "size_kb": 7.9
+  "size_kb": 8
  },
  {
   "id": "organiser-join-request",
@@ -1143,7 +1165,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.6
+  "size_kb": 7.7
  },
  {
   "id": "organiser-new-members",
@@ -1172,7 +1194,7 @@ export const CATALOGUE: CatalogueEntry[] = [
    "url",
    "why"
   ],
-  "size_kb": 7.7
+  "size_kb": 7.8
  },
  {
   "id": "event-cancelled",
@@ -1197,7 +1219,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.4
+  "size_kb": 8.6
  },
  {
   "id": "event-recording",
@@ -1219,7 +1241,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 9.1
+  "size_kb": 9.2
  },
  {
   "id": "course-enrolled",
@@ -1243,7 +1265,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 9.4
+  "size_kb": 9.5
  },
  {
   "id": "course-lesson-open",
@@ -1263,7 +1285,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 6.6
+  "size_kb": 6.8
  },
  {
   "id": "course-reminder",
@@ -1286,7 +1308,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8
+  "size_kb": 8.1
  },
  {
   "id": "course-feedback",
@@ -1311,7 +1333,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.3
+  "size_kb": 8.4
  },
  {
   "id": "course-completed",
@@ -1332,7 +1354,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.9
+  "size_kb": 9
  },
  {
   "id": "course-submission",
@@ -1356,7 +1378,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.6
+  "size_kb": 7.7
  },
  {
   "id": "course-published",
@@ -1376,7 +1398,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.3
+  "size_kb": 7.4
  },
  {
   "id": "business-submitted",
@@ -1396,7 +1418,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.6
+  "size_kb": 8.7
  },
  {
   "id": "business-approved",
@@ -1415,7 +1437,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.8
+  "size_kb": 8.9
  },
  {
   "id": "business-changes",
@@ -1435,7 +1457,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.7
+  "size_kb": 7.8
  },
  {
   "id": "claim-approved",
@@ -1455,7 +1477,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7
+  "size_kb": 7.1
  },
  {
   "id": "business-inquiry",
@@ -1479,7 +1501,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.6
+  "size_kb": 7.7
  },
  {
   "id": "business-review",
@@ -1505,7 +1527,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.8
+  "size_kb": 7.9
  },
  {
   "id": "business-team-invite",
@@ -1528,7 +1550,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.4
+  "size_kb": 8.6
  },
  {
   "id": "business-monthly",
@@ -1553,7 +1575,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 12.2
+  "size_kb": 12.3
  },
  {
   "id": "business-follower",
@@ -1575,7 +1597,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.2
+  "size_kb": 7.3
  },
  {
   "id": "review-reply-response",
@@ -1598,7 +1620,99 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.9
+  "size_kb": 8
+ },
+ {
+  "id": "sale-listing-live",
+  "category": "Businesses for sale",
+  "name": "Business listing is live",
+  "trigger": "Right after a Plus member or Advisor publishes a business for sale",
+  "sender": "SME Hub Business <business@smehub.ca>",
+  "subject": "Your business is listed for sale: {{sale_title}}",
+  "preheader": "Buyers can see it now. Here’s how to get your first enquiries.",
+  "type": "Notification (member can turn off)",
+  "preview_subject": "Your business is listed for sale: Kitchen and bath renovation company in Mississauga",
+  "preview_preheader": "Buyers can see it now. Here’s how to get your first enquiries.",
+  "variables": [
+   "manage_url",
+   "sale_area",
+   "sale_name_status",
+   "sale_price",
+   "sale_title",
+   "sale_url"
+  ],
+  "lists": [],
+  "list_fields": [],
+  "size_kb": 11.4
+ },
+ {
+  "id": "sale-new-enquiry",
+  "category": "Businesses for sale",
+  "name": "New buyer enquiry",
+  "trigger": "When a member contacts the seller of a business for sale",
+  "sender": "SME Hub Business <business@smehub.ca>",
+  "subject": "{{buyer_name}} is interested in your business",
+  "preheader": "{{buyer_fund}} · {{buyer_when}}",
+  "type": "Notification (member can turn off)",
+  "preview_subject": "Ravi Patel is interested in your business",
+  "preview_preheader": "Has the money ready · Wants to buy within 3 months",
+  "variables": [
+   "buyer_fund",
+   "buyer_msg",
+   "buyer_name",
+   "buyer_photo_url",
+   "buyer_role",
+   "buyer_when",
+   "manage_url",
+   "reply_url",
+   "sale_title"
+  ],
+  "lists": [],
+  "list_fields": [],
+  "size_kb": 10.4
+ },
+ {
+  "id": "sale-enquiry-sent",
+  "category": "Businesses for sale",
+  "name": "Buyer enquiry sent",
+  "trigger": "Right after a member contacts the seller of a business for sale",
+  "sender": "SME Hub Business <business@smehub.ca>",
+  "subject": "Your enquiry was sent: {{buy_title}}",
+  "preheader": "The seller replies in your Hub messages.",
+  "type": "Notification (member can turn off)",
+  "preview_subject": "Your enquiry was sent: Established bakery-café in Toronto’s west end",
+  "preview_preheader": "The seller replies in your Hub messages.",
+  "variables": [
+   "buy_price",
+   "buy_title",
+   "buy_url",
+   "for_sale_url"
+  ],
+  "lists": [],
+  "list_fields": [],
+  "size_kb": 8.9
+ },
+ {
+  "id": "sale-saved-update",
+  "category": "Businesses for sale",
+  "name": "Saved listing changed",
+  "trigger": "When the price or status of a business a member saved changes",
+  "sender": "SME Hub Business <business@smehub.ca>",
+  "subject": "Price drop on a business you saved",
+  "preheader": "{{saved_change}}.",
+  "type": "Notification (member can turn off)",
+  "preview_subject": "Price drop on a business you saved",
+  "preview_preheader": "The asking price dropped from $195,000 to $179,000.",
+  "variables": [
+   "saved_change",
+   "saved_new",
+   "saved_old",
+   "saved_title",
+   "saved_url"
+  ],
+  "lists": [],
+  "list_fields": [],
+  "size_kb": 8
  },
  {
   "id": "blog-published",
@@ -1617,7 +1731,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 6.9
+  "size_kb": 7
  },
  {
   "id": "report-outcome",
@@ -1637,7 +1751,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 6.8
+  "size_kb": 6.9
  },
  {
   "id": "content-removed",
@@ -1658,7 +1772,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.7
+  "size_kb": 8.9
  },
  {
   "id": "account-suspended",
@@ -1679,13 +1793,13 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 9.9
+  "size_kb": 10.1
  },
  {
   "id": "upgrade-receipt",
   "category": "Billing",
   "name": "Plan upgraded and receipt",
-  "trigger": "When a member upgrades or a yearly plan renews",
+  "trigger": "When a member upgrades (from Free, or to a higher plan). Renewals use “Renewal receipt”",
   "sender": "SME Hub Billing <billing@smehub.ca>",
   "subject": "Welcome to SME Hub {{plan_name}}: your receipt",
   "preheader": "Receipt {{invoice_no}} for {{total}}.",
@@ -1712,7 +1826,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 13.3
+  "size_kb": 13.5
  },
  {
   "id": "payment-failed",
@@ -1734,7 +1848,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.7
+  "size_kb": 7.9
  },
  {
   "id": "renewal-reminder",
@@ -1757,7 +1871,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.3
+  "size_kb": 8.5
  },
  {
   "id": "plan-cancelled",
@@ -1777,7 +1891,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.2
+  "size_kb": 8.4
  },
  {
   "id": "plan-downgraded",
@@ -1797,7 +1911,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8
+  "size_kb": 8.2
  },
  {
   "id": "card-expiring",
@@ -1821,7 +1935,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.9
+  "size_kb": 8.1
  },
  {
   "id": "offer-ending",
@@ -1844,7 +1958,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 9.2
+  "size_kb": 9.3
  },
  {
   "id": "course-receipt",
@@ -1872,7 +1986,87 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
+  "size_kb": 11.1
+ },
+ {
+  "id": "renewal-receipt",
+  "category": "Billing",
+  "name": "Renewal receipt",
+  "trigger": "Every time a paid plan renews, monthly or yearly, after the payment goes through",
+  "sender": "SME Hub Billing <billing@smehub.ca>",
+  "subject": "Your SME Hub receipt: {{plan_name}}, {{month_paid}}",
+  "preheader": "Receipt {{month_invoice}} for {{month_total}}. Thank you.",
+  "type": "Billing (always sent)",
+  "preview_subject": "Your SME Hub receipt: Plus, November 28, 2026",
+  "preview_preheader": "Receipt SME-2026-004388 for $21.47. Thank you.",
+  "variables": [
+   "billing_url",
+   "card",
+   "gst_no",
+   "invoice_url",
+   "month_invoice",
+   "month_paid",
+   "month_period",
+   "month_price",
+   "month_tax",
+   "month_total",
+   "next_charge",
+   "plan_name",
+   "tax_label"
+  ],
+  "lists": [],
+  "list_fields": [],
+  "size_kb": 11.1
+ },
+ {
+  "id": "plan-changed-down",
+  "category": "Billing",
+  "name": "Moved to a lower paid plan",
+  "trigger": "When a member moves from a higher paid plan to a lower one (for example, SME Advisor to Plus)",
+  "sender": "SME Hub Billing <billing@smehub.ca>",
+  "subject": "Your plan is changing to {{new_plan}} on {{change_date}}",
+  "preheader": "You keep {{old_plan}} until {{change_date}}.",
+  "type": "Billing (always sent)",
+  "preview_subject": "Your plan is changing to Plus on December 21, 2026",
+  "preview_preheader": "You keep SME Advisor until December 21, 2026.",
+  "variables": [
+   "billing_url",
+   "change_date",
+   "keep_list",
+   "lose_list",
+   "new_plan",
+   "new_price",
+   "old_plan",
+   "resume_url"
+  ],
+  "lists": [],
+  "list_fields": [],
   "size_kb": 10.9
+ },
+ {
+  "id": "deadline-reminder",
+  "category": "Deadlines and reminders",
+  "name": "Deadline reminder",
+  "trigger": "7 days and 1 day before a deadline in My deadlines (member chooses 14, 7 and/or 1 day)",
+  "sender": "SME Hub <hello@smehub.ca>",
+  "subject": "Reminder: {{dl_title}} is due {{dl_when}}",
+  "preheader": "Due {{dl_date}}. Here’s what to do and where.",
+  "type": "Notification (member can turn off)",
+  "preview_subject": "Reminder: GST/HST return and payment is due in 7 days",
+  "preview_preheader": "Due Monday, February 1, 2027. Here’s what to do and where.",
+  "variables": [
+   "dl_date",
+   "dl_detail",
+   "dl_done_url",
+   "dl_settings_url",
+   "dl_title",
+   "dl_url",
+   "dl_when",
+   "dl_where"
+  ],
+  "lists": [],
+  "list_fields": [],
+  "size_kb": 9.6
  },
  {
   "id": "team-moderation-alert",
@@ -1893,7 +2087,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 11.7
+  "size_kb": 11.9
  },
  {
   "id": "team-weekly-health",
@@ -1917,7 +2111,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 12.3
+  "size_kb": 12.5
  },
  {
   "id": "team-course-publish",
@@ -1938,7 +2132,97 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.9
+  "size_kb": 8.1
+ },
+ {
+  "id": "team-payment-received",
+  "category": "Hub team (internal)",
+  "name": "Payment received (Hub team)",
+  "trigger": "To the Hub team’s billing inbox every time a member pays: upgrade, monthly or yearly renewal, or a course",
+  "sender": "SME Hub Billing <billing@smehub.ca>",
+  "subject": "Payment received: {{member_name}} paid {{total}} ({{pay_type}})",
+  "preheader": "{{plan_name}} · receipt {{invoice_no}}",
+  "type": "Hub team alert (internal)",
+  "preview_subject": "Payment received: Alex Morgan paid $214.70 (Yearly renewal)",
+  "preview_preheader": "Plus · receipt SME-2026-004217",
+  "variables": [
+   "card",
+   "invoice_no",
+   "member_admin_url",
+   "member_email",
+   "member_name",
+   "member_photo_url",
+   "member_role",
+   "month_revenue",
+   "paid_date",
+   "pay_type",
+   "paying_members",
+   "plan_name",
+   "plan_period",
+   "plan_price",
+   "stripe_url",
+   "tax",
+   "tax_label",
+   "total"
+  ],
+  "lists": [],
+  "list_fields": [],
+  "size_kb": 11.5
+ },
+ {
+  "id": "team-plan-change",
+  "category": "Hub team (internal)",
+  "name": "Plan changed (Hub team)",
+  "trigger": "To the Hub team’s billing inbox when a member upgrades, moves to a lower plan, cancels, or is moved to Free",
+  "sender": "SME Hub Billing <billing@smehub.ca>",
+  "subject": "{{member_name}} {{change_word}}: {{old_plan}} to {{new_plan}}",
+  "preheader": "Takes effect {{change_date}}.",
+  "type": "Hub team alert (internal)",
+  "preview_subject": "Alex Morgan downgraded: SME Advisor to Plus",
+  "preview_preheader": "Takes effect December 21, 2026.",
+  "variables": [
+   "change_date",
+   "change_reason",
+   "change_word",
+   "member_admin_url",
+   "member_email",
+   "member_name",
+   "member_photo_url",
+   "member_role",
+   "new_plan",
+   "old_plan",
+   "stripe_url"
+  ],
+  "lists": [],
+  "list_fields": [],
+  "size_kb": 10.7
+ },
+ {
+  "id": "team-payment-failed",
+  "category": "Hub team (internal)",
+  "name": "Payment failed (Hub team)",
+  "trigger": "To the Hub team’s billing inbox when a member’s renewal payment is declined",
+  "sender": "SME Hub Billing <billing@smehub.ca>",
+  "subject": "Payment failed: {{member_name}}, {{fail_amount}}",
+  "preheader": "We try again on {{retry_date}}.",
+  "type": "Hub team alert (internal)",
+  "preview_subject": "Payment failed: Alex Morgan, $21.47",
+  "preview_preheader": "We try again on November 24, 2026.",
+  "variables": [
+   "card",
+   "fail_amount",
+   "member_admin_url",
+   "member_email",
+   "member_name",
+   "member_photo_url",
+   "member_role",
+   "plan_name",
+   "retry_date",
+   "stripe_url"
+  ],
+  "lists": [],
+  "list_fields": [],
+  "size_kb": 11.2
  },
  {
   "id": "terms-update",
@@ -1958,7 +2242,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 9.9
+  "size_kb": 10.1
  },
  {
   "id": "data-breach-notice",
@@ -1981,99 +2265,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 10.4
- },
- {
-  "id": "sale-listing-live",
-  "category": "Businesses for sale",
-  "name": "Business listing is live",
-  "trigger": "Right after a Plus member or Advisor publishes a business for sale",
-  "sender": "SME Hub Business <business@smehub.ca>",
-  "subject": "Your business is listed for sale: {{sale_title}}",
-  "preheader": "Buyers can see it now. Here’s how to get your first enquiries.",
-  "type": "Notification (member can turn off)",
-  "preview_subject": "Your business is listed for sale: {{sale_title}}",
-  "preview_preheader": "Buyers can see it now. Here’s how to get your first enquiries.",
-  "variables": [
-   "manage_url",
-   "sale_area",
-   "sale_name_status",
-   "sale_price",
-   "sale_title",
-   "sale_url"
-  ],
-  "lists": [],
-  "list_fields": [],
-  "size_kb": 11.3
- },
- {
-  "id": "sale-new-enquiry",
-  "category": "Businesses for sale",
-  "name": "New buyer enquiry",
-  "trigger": "When a member contacts the seller of a business for sale",
-  "sender": "SME Hub Business <business@smehub.ca>",
-  "subject": "{{buyer_name}} is interested in your business",
-  "preheader": "{{buyer_fund}} · {{buyer_when}}",
-  "type": "Notification (member can turn off)",
-  "preview_subject": "{{buyer_name}} is interested in your business",
-  "preview_preheader": "{{buyer_fund}} · {{buyer_when}}",
-  "variables": [
-   "buyer_fund",
-   "buyer_msg",
-   "buyer_name",
-   "buyer_photo_url",
-   "buyer_role",
-   "buyer_when",
-   "manage_url",
-   "reply_url",
-   "sale_title"
-  ],
-  "lists": [],
-  "list_fields": [],
-  "size_kb": 10.2
- },
- {
-  "id": "sale-enquiry-sent",
-  "category": "Businesses for sale",
-  "name": "Buyer enquiry sent",
-  "trigger": "Right after a member contacts the seller of a business for sale",
-  "sender": "SME Hub Business <business@smehub.ca>",
-  "subject": "Your enquiry was sent: {{buy_title}}",
-  "preheader": "The seller replies in your Hub messages.",
-  "type": "Notification (member can turn off)",
-  "preview_subject": "Your enquiry was sent: {{buy_title}}",
-  "preview_preheader": "The seller replies in your Hub messages.",
-  "variables": [
-   "buy_price",
-   "buy_title",
-   "buy_url",
-   "for_sale_url"
-  ],
-  "lists": [],
-  "list_fields": [],
-  "size_kb": 8.8
- },
- {
-  "id": "sale-saved-update",
-  "category": "Businesses for sale",
-  "name": "Saved listing changed",
-  "trigger": "When the price or status of a business a member saved changes",
-  "sender": "SME Hub Business <business@smehub.ca>",
-  "subject": "Price drop on a business you saved",
-  "preheader": "{{saved_change}}.",
-  "type": "Notification (member can turn off)",
-  "preview_subject": "Price drop on a business you saved",
-  "preview_preheader": "{{saved_change}}.",
-  "variables": [
-   "saved_change",
-   "saved_new",
-   "saved_old",
-   "saved_title",
-   "saved_url"
-  ],
-  "lists": [],
-  "list_fields": [],
-  "size_kb": 7.9
+  "size_kb": 10.6
  },
  {
   "id": "approve-email-change",
@@ -2114,31 +2306,6 @@ export const CATALOGUE: CatalogueEntry[] = [
   "lists": [],
   "list_fields": [],
   "size_kb": 7.3
- },
- {
-  "id": "deadline-reminder",
-  "category": "Deadlines and reminders",
-  "name": "Deadline reminder",
-  "trigger": "7 days and 1 day before a deadline in My deadlines (member chooses 14, 7 and/or 1 day)",
-  "sender": "SME Hub <hello@smehub.ca>",
-  "subject": "Reminder: {{dl_title}} is due {{dl_when}}",
-  "preheader": "Due {{dl_date}}. Here’s what to do and where.",
-  "type": "Notification (member can turn off)",
-  "preview_subject": "Reminder: GST/HST return and payment is due in 7 days",
-  "preview_preheader": "Due Monday, February 1, 2027. Here’s what to do and where.",
-  "variables": [
-   "dl_date",
-   "dl_detail",
-   "dl_done_url",
-   "dl_settings_url",
-   "dl_title",
-   "dl_url",
-   "dl_when",
-   "dl_where"
-  ],
-  "lists": [],
-  "list_fields": [],
-  "size_kb": 9.5
  },
  {
   "id": "contact-copy",

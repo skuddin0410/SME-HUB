@@ -31,6 +31,9 @@ export type MemberSettings = {
   /** Update 45: marketing email is opt-in, and each list is separate */
   alert_mag: boolean;
   alert_partner: boolean;
+  /** Update 64 (review item 16): new posts by type */
+  alert_questions: boolean;
+  alert_hiring: boolean;
   paused_at: string | null;
   close_at: string | null;
 };
@@ -51,6 +54,8 @@ export const DEFAULT_SETTINGS: MemberSettings = {
   alert_events: true,
   alert_mag: false,
   alert_partner: false,
+  alert_questions: false,
+  alert_hiring: false,
   paused_at: null,
   close_at: null,
 };

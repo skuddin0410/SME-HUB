@@ -19,6 +19,9 @@ export type CardPatch = Partial<{
   website: string | null;
   searchable: boolean;
   active: boolean;
+  /** Update 62: photos of the member's printed card (null removes one) */
+  front_url: string | null;
+  back_url: string | null;
 }>;
 
 const BOOL = ["show_title", "show_business", "show_city", "show_phone", "show_email", "show_website", "searchable", "active"] as const;
@@ -47,6 +50,12 @@ export async function saveCard(patch: CardPatch): Promise<Result> {
     const w = text(patch.website, 200);
     if (w && /[\s<>"]/.test(w)) return { ok: false, error: "That website doesn’t look right." };
     row.website = w;
+  }
+  for (const k of ["front_url", "back_url"] as const) {
+    if (patch[k] === undefined) continue;
+    const u = patch[k];
+    if (u !== null && !String(u).startsWith(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/media/${userId}/card-`)) return { ok: false, error: "That picture could not be used. Please upload it again." };
+    row[k] = u;
   }
   const { error } = await supabase.from("business_cards").upsert(row, { onConflict: "member_id" });
   if (error) return { ok: false, error: error.message.includes("business_cards") ? "Business cards are almost ready. Please try again later." : "Could not save that. Try again." };

@@ -118,3 +118,8 @@
 @media (max-width:1000px){.zip .xfamrow,.zip .xsis ul{grid-template-columns:1fr 1fr}}
 @media (max-width:600px){.zip .xfamrow,.zip .xsis ul{grid-template-columns:1fr}}
 .zip .xabwhy{margin-bottom:72px}@media (max-width:600px){.zip .xabwhy{margin-bottom:48px}}
+
+/* Update 63 (review item 7): five cards in the CanadianSME family, the Foundation in green */
+.zip .xfamrow{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.zip .xfamcard.c4{--acc:#15803D;--accbg:#F0FDF4}
+.zip .xfamlink{margin-top:auto;font-size:14px;font-weight:600;color:var(--link);text-decoration:none}

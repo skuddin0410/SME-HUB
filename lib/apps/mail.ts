@@ -39,7 +39,7 @@ export async function mail(id: string, to: Person | undefined | null, vars: Reco
     if (error) return false; // already sent (or the table isn't there yet)
   }
   try {
-    const msg = await renderEmail(id, { ...commonVars(siteUrl(), to.name), ...vars });
+    const msg = await renderEmail(id, { ...commonVars(siteUrl(), to.name, { fullName: to.name, headline: to.headline }), ...vars });
     await sendEmail({
       to: to.email,
       idempotencyKey: opts.key ?? opts.once,

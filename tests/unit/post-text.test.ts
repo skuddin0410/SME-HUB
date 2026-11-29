@@ -22,9 +22,9 @@ describe("short links", () => {
 });
 
 describe("hashtag suggestions", () => {
-  it("suggests from keywords, the community's hashtags and strong words, at most 6, never ones already used", () => {
+  it("suggests from keywords, the community's hashtags and strong words, at most 8 (Update 64), never ones already used", () => {
     const s = suggestTags("We now sell video conferencing headsets for remote teams across Ontario. #tech", ["headsets", "remotework"]);
-    expect(s.length).toBeLessThanOrEqual(6);
+    expect(s.length).toBeLessThanOrEqual(8);
     expect(s).toContain("videoconferencing");
     expect(s).toContain("remotework");
     expect(s).not.toContain("tech");

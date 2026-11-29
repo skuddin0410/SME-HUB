@@ -1,0 +1,26 @@
+Your plan is changing to {{new_plan}} on {{change_date}}
+
+YOUR PLAN IS CHANGING TO {{new_plan}}
+Hi {{first_name}}, we’ve noted your change from {{old_plan}} to {{new_plan}}. Nothing changes until your current period ends.
+
+From: SME Hub {{old_plan}}
+To: SME Hub {{new_plan}}
+Takes effect: {{change_date}}
+New price: {{new_price}}
+
+You keep: {{keep_list}}
+No longer included: {{lose_list}}
+
+Keep {{old_plan}}: {{resume_url}}
+Manage billing: {{billing_url}}
+Changed your mind? Keep your current plan any time before {{change_date}}.
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SME Hub billing emails. Keep this one for your records.
+Help ({{help_url}})
+
+© {{year}} CanadianSME (Cmarketing Inc.),
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
+SME Hub and the SME Hub logo are trademarks of Cmarketing Inc.

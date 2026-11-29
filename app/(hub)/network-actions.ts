@@ -126,7 +126,27 @@ export async function toggleFollow(otherId: string, following: boolean) {
   if (!following && !(await getHubSettings("profiles")).follow) throw new Error("Following is turned off.");
   if (following) fail((await supabase.from("follows").delete().eq("follower_id", userId).eq("followee_id", otherId)).error);
   else fail((await supabase.from("follows").insert({ follower_id: userId, followee_id: otherId })).error);
+  // Update 61: Settings › People you unfollowed (best effort: the list is a convenience, never blocks following)
+  if (following) await supabase.from("unfollows").upsert({ follower_id: userId, followee_id: otherId, unfollowed_at: new Date().toISOString() }, { onConflict: "follower_id,followee_id" });
+  else await supabase.from("unfollows").delete().eq("follower_id", userId).eq("followee_id", otherId);
   revalidatePath(`/members/${otherId}`);
+}
+
+/** Update 61: from Settings › People you unfollowed. */
+export async function followAgain(otherId: string) {
+  uuid(otherId);
+  const { supabase, userId } = await requireUser();
+  if (!(await getHubSettings("profiles")).follow) throw new Error("Following is turned off.");
+  const { error } = await supabase.from("follows").upsert({ follower_id: userId, followee_id: otherId }, { ignoreDuplicates: true });
+  fail(error);
+  await supabase.from("unfollows").delete().eq("follower_id", userId).eq("followee_id", otherId);
+  revalidatePath("/unfollowed");
+}
+export async function forgetUnfollow(otherId: string) {
+  uuid(otherId);
+  const { supabase, userId } = await requireUser();
+  await supabase.from("unfollows").delete().eq("follower_id", userId).eq("followee_id", otherId);
+  revalidatePath("/unfollowed");
 }
 
 export async function writeRecommendation(subjectId: string, relationship: string, body: string): Promise<NetState> {
@@ -207,4 +227,14 @@ export async function deleteAccount(_prev: NetState, form: FormData): Promise<Ne
   if (error) return { error: error.message };
   await (await createClient()).auth.signOut();
   redirect("/?deleted=1");
+}
+
+/** Update 64 (review item 15): remind someone about a pending invitation (once, after 7 days). */
+export async function remindInvite(otherId: string): Promise<{ ok?: true; error?: string }> {
+  uuid(otherId);
+  const { supabase } = await requireUser();
+  const { data, error } = await supabase.rpc("remind_invitation", { p_addressee: otherId });
+  if (error) return { error: "Reminders are almost ready. Please try again soon." };
+  if (data === "ok") return { ok: true };
+  return { error: data === "already" ? "You already sent a reminder for this invitation." : data === "early" ? "You can send a reminder 7 days after inviting." : "This invitation is no longer pending." };
 }

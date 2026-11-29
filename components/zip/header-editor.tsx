@@ -9,6 +9,7 @@ import { removeHeader, saveHeader } from "@/app/(hub)/header-actions";
 import { HEADER_COLOURS, headerColourSrc, headerSrc, type HeaderCrop, type MemberHeader } from "@/lib/header";
 import { uploadBlob, uploadImage } from "@/lib/upload";
 import { toast } from "@/components/toast";
+import { isStaleAction, STALE_TEXT } from "@/lib/stale-action";
 
 /**
  * Update 39: "Edit your header". Every member (Free, Plus, Advisor) can use a photo (drag, zoom and move to choose the
@@ -20,7 +21,10 @@ const H = 396;
 const MAX = 8 * 1024 * 1024;
 
 type Me = { name: string; headline: string | null; avatar: string | null };
-type Draft = { mode: "photo" | "colour"; col: number; img: string | null; w: number; h: number; x: number; y: number; z: number; err: string; warn: string };
+type Draft = { mode: "photo" | "colour"; col: number; img: string | null; w: number; h: number; x: number; y: number; z: number; err: string; warn: string; stale?: boolean };
+/** Update 62: a header already uploaded but not saved because the site was updated; saved after the refresh. */
+const PENDING = "smbhub.pendingHeader";
+type Pending = { kind: "photo"; url: string; src: string; crop: { x: number; y: number; z: number } } | { kind: "colour"; colour: number };
 
 function layout(d: Draft): React.CSSProperties {
   if (!d.img) return {};
@@ -130,19 +134,30 @@ export function HeaderEditor({ me, current, onClose }: { me: Me; current: Member
   const save = useCallback(async () => {
     setBusy(true);
     try {
-      let r;
-      if (d.mode === "colour") r = await saveHeader({ kind: "colour", colour: d.col });
+      let input: Pending;
+      if (d.mode === "colour") input = { kind: "colour", colour: d.col };
       else if (d.img) {
         const crop = await bake(d);
         const [url, src] = await Promise.all([uploadBlob(crop, "header"), file ? uploadImage(file, "header") : Promise.resolve(current.header_src!)]);
-        r = await saveHeader({ kind: "photo", url, src, crop: { x: d.x, y: d.y, z: d.z } });
+        input = { kind: "photo", url, src, crop: { x: d.x, y: d.y, z: d.z } };
       } else return onClose();
+      let r;
+      try {
+        r = await saveHeader(input);
+      } catch (e) {
+        // the photo is already uploaded: keep it, and save it straight after the refresh
+        if (isStaleAction(e)) {
+          try { sessionStorage.setItem(PENDING, JSON.stringify(input)); } catch {}
+          return setD((v) => ({ ...v, stale: true, err: `${STALE_TEXT} Your photo and crop are kept. Select Refresh and save to finish.` }));
+        }
+        throw e;
+      }
       if (!r.ok) return setD((v) => ({ ...v, err: r.error }));
       onClose();
       router.refresh();
       toast("Your new header is on your profile");
-    } catch (e) {
-      setD((v) => ({ ...v, err: e instanceof Error ? e.message : "Could not save your header. Try again." }));
+    } catch {
+      setD((v) => ({ ...v, err: "We couldn’t save your header. Please try again in a minute." }));
     } finally {
       setBusy(false);
     }
@@ -263,7 +278,11 @@ export function HeaderEditor({ me, current, onClose }: { me: Me; current: Member
           )}
           <span className="grow" />
           <button type="button" className="btn ghost" onClick={onClose} disabled={busy}>Cancel</button>
-          <button type="button" className="btn dark" onClick={save} disabled={!canSave}>{busy ? "Saving…" : "Save header"}</button>
+          {d.stale ? (
+            <button type="button" className="btn dark" onClick={() => window.location.reload()}>Refresh and save</button>
+          ) : (
+            <button type="button" className="btn dark" onClick={save} disabled={!canSave}>{busy ? "Saving…" : "Save header"}</button>
+          )}
         </div>
       </div>
     </div>,
@@ -271,9 +290,25 @@ export function HeaderEditor({ me, current, onClose }: { me: Me; current: Member
   );
 }
 
+/** Update 62: saves a header that was waiting when the page was refreshed after a site update. */
+function useFinishPending() {
+  const router = useRouter();
+  useEffect(() => {
+    let raw: string | null = null;
+    try { raw = sessionStorage.getItem(PENDING); sessionStorage.removeItem(PENDING); } catch {}
+    if (!raw) return;
+    let input: Pending;
+    try { input = JSON.parse(raw) as Pending; } catch { return; }
+    saveHeader(input)
+      .then((r) => { if (r.ok) { router.refresh(); toast("Your new header is on your profile"); } else toast(r.error); })
+      .catch(() => toast("We couldn’t save your header. Please try again."));
+  }, [router]);
+}
+
 /** The "Edit header" button in the top-right corner of the member's own header (just the camera on phones). */
 export function EditHeaderButton({ me, current }: { me: Me; current: MemberHeader }) {
   const [open, setOpen] = useState(false);
+  useFinishPending();
   return (
     <>
       <button type="button" className="hdedit" onClick={() => setOpen(true)} aria-label="Edit your header image">
@@ -288,6 +323,7 @@ export function EditHeaderButton({ me, current }: { me: Me; current: MemberHeade
 /** The "Header image" row in Edit profile. */
 export function HeaderRow({ me, current }: { me: Me; current: MemberHeader }) {
   const [open, setOpen] = useState(false);
+  useFinishPending();
   const st = headerStyle(current);
   return (
     <div className="hdrow">

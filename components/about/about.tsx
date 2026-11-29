@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Ic } from "@/components/zip/ic";
 import { BriefingForm } from "@/components/about/briefing-form";
+import { FOUNDATION } from "@/lib/foundation";
 
 const HELP: [string, string, string, string, string][] = [
   ["users", "Network", "Meet owners, suppliers and advisors near you. Ask for warm introductions and referrals.", "/network", "Find people →"],
@@ -90,12 +91,24 @@ export function AboutPage({ member }: { member: boolean }) {
           <div><h3>Our mission</h3><p>Connect Canada’s small businesses with each other and with the tools, funding and people that help them grow, in every province and territory.</p></div>
         </div>
       </section>
-      <section className="xfam">
+      <section className="xfam" id="family">
         <div className="xabhead">
-          <div><p className="pgkick2">What we run</p><h2>The CanadianSME family</h2><p className="xfamsub">Live events, national awards and a podcast that have brought Canadian owners together since 2018.</p></div>
+          <div><p className="pgkick2">What we run</p><h2>The CanadianSME family</h2><p className="xfamsub">Live events, national awards, a podcast and a foundation: media visibility and practical education for Canadian owners since 2018.</p></div>
           <Link href="/events" className="btn ghost">All events →</Link>
         </div>
-        <div className="xfamrow">{RUNS.map((r, i) => <article key={r[0]} className={`xfamcard c${i}`}><div className="xfamtop"><span className="xfamico"><Ic n={r[2]} s={22} /></span><span className="xfamkind">{r[3]}</span></div><h3>{r[0]}</h3><p>{r[1]}</p></article>)}</div>
+        <div className="xfamrow">{RUNS.map((r, i) => <article key={r[0]} className={`xfamcard c${i}`}><div className="xfamtop"><span className="xfamico"><Ic n={r[2]} s={22} /></span><span className="xfamkind">{r[3]}</span></div><h3>{r[0]}</h3><p>{r[1]}</p></article>)}
+          {/* Update 63 (review item 7): the Foundation, as a formal part of the family */}
+          <article id="foundation" className="xfamcard c4">
+            <div className="xfamtop">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <span className="xfamico">{FOUNDATION.logo ? <img src={FOUNDATION.logo} alt="" width={22} height={22} /> : <Ic n="cap" s={22} />}</span>
+              <span className="xfamkind">{FOUNDATION.kind}</span>
+            </div>
+            <h3>{FOUNDATION.name}</h3>
+            <p>{FOUNDATION.mission}</p>
+            {FOUNDATION.url ? <a className="xfamlink" href={FOUNDATION.url} target="_blank" rel="noopener">Visit the Foundation →</a> : <span className="xfamlink muted">Website coming soon</span>}
+          </article>
+        </div>
       </section>
       <section className="xabnews">
         <div><h2>Get the weekly Hub briefing</h2><ul>{["New funding and grant deadlines", "CRA dates for your province", "New members to meet near you", "Events and magazine issues"].map((t) => <li key={t}><Ic n="check" s={14} />{t}</li>)}</ul></div>

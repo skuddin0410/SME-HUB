@@ -6,7 +6,9 @@ import { useListMotion } from "@/components/zip/animated-list";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Loader2, Pencil, Reply, Trash2 } from "lucide-react";
-import { addComment, deleteComment, editComment } from "@/app/(hub)/actions";
+import { addComment, deleteComment, editComment, reportComment } from "@/app/(hub)/actions";
+import { ZipAv } from "@/components/zip/bits";
+import { toast } from "@/components/toast";
 import type { CommentRow, Profile } from "@/lib/hub";
 import { canEdit } from "@/lib/feed-rules";
 import { LinkedText } from "@/components/zip/short-link";
@@ -89,7 +91,20 @@ export function CommentThread({
   const [replyTo, setReplyTo] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [text, setText] = useState("");
+  const [reporting, setReporting] = useState<string | null>(null);
+  const [reported, setReported] = useState<Set<string>>(new Set());
   const [busy, start] = useTransition();
+  // Update 63 (review item 2): report a comment, with a reason
+  const report = async (id: string, reason: string) => {
+    setReporting(null);
+    try {
+      await reportComment(id, reason);
+      setReported((s) => new Set(s).add(id));
+      toast("Thanks. The Hub team will review it.");
+    } catch {
+      toast("Could not send the report. Try again.");
+    }
+  };
   const listRef = useListMotion<HTMLDivElement>();
 
   const { tops, replies } = useMemo(() => {
@@ -151,7 +166,14 @@ export function CommentThread({
     const sending = c.id.startsWith("tmp-");
     const own = c.author.id === me?.id && !sending;
     return (
-      <div key={c.id} aria-busy={sending || undefined} style={sending ? { opacity: 0.7 } : undefined} className={`cin group p-2.5 rounded-xl bg-[#F5F5F6]/75 border border-[#E5E5E8]/70 ${isReply ? "ml-6" : ""}`}>
+      // Update 63 (review item 2): the member's photo beside every comment and reply (photo and name open the profile);
+      // replies sit under a thin line; Reply and Report are always visible.
+      <div key={c.id} aria-busy={sending || undefined} style={sending ? { opacity: 0.7 } : undefined} className={`cmrow flex items-start gap-2 ${isReply ? "cmreply" : ""}`}>
+      <Link href={`/members/${c.author.id}`} className="cmav" aria-label={`${c.author.full_name || "Member"}'s profile`} tabIndex={-1}>
+        <ZipAv name={c.author.full_name || "M"} src={c.author.avatar_url} size="s" />
+      </Link>
+      <div className="min-w-0 flex-1">
+      <div className="cin group p-2.5 rounded-xl bg-[#F5F5F6]/75 border border-[#E5E5E8]/70">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-1.5">
             <Link href={`/members/${c.author.id}`} className="truncate text-xs font-bold text-zinc-900 hover:underline">
@@ -182,11 +204,28 @@ export function CommentThread({
         ) : (
           <p className="text-xs text-zinc-800 mt-1 leading-relaxed whitespace-pre-wrap break-words"><LinkedText text={c.body} /></p>
         )}
-        {!flat && !isReply && me && !closed && !sending && (
-          <button type="button" onClick={() => { setReplyTo(replyTo === c.id ? null : c.id); setDraft(""); }} className="mt-1.5 inline-flex items-center gap-1 text-[0.75rem] font-medium text-zinc-500 hover:text-zinc-900">
-            <Reply className="h-3 w-3" /> Reply
-          </button>
+      </div>
+        {me && !sending && (
+          <div className="cmacts">
+            {!flat && !isReply && !closed && (
+              <button type="button" onClick={() => { setReplyTo(replyTo === c.id ? null : c.id); setDraft(""); }}>
+                <Reply className="h-3 w-3" /> Reply
+              </button>
+            )}
+            {c.author.id !== me.id && (reported.has(c.id) ? <span>Reported</span> : (
+              <button type="button" onClick={() => setReporting(reporting === c.id ? null : c.id)} aria-expanded={reporting === c.id}>Report</button>
+            ))}
+          </div>
         )}
+        {reporting === c.id && (
+          <div className="cmreport" role="group" aria-label="Why are you reporting this comment?">
+            <span>Why?</span>
+            {[["spam", "Spam"], ["harassment", "Harassment"], ["inappropriate", "Inappropriate"], ["misinformation", "False information"], ["other", "Something else"]].map(([k, l]) => (
+              <button key={k} type="button" onClick={() => report(c.id, k)}>{l}</button>
+            ))}
+          </div>
+        )}
+      </div>
       </div>
     );
   };
@@ -206,7 +245,7 @@ export function CommentThread({
             {(replies.get(c.id) ?? []).map((r) => one(r, true))}
             {replyTo === c.id && me && (
               <form
-                className="ml-6 flex items-end gap-2"
+                className="cmreplyform flex items-end gap-2"
                 onSubmit={(e) => {
                   e.preventDefault();
                   send(draft, c.id, () => { setDraft(""); setReplyTo(null); });

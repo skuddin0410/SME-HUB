@@ -18,7 +18,7 @@ const EXTRA_GROUP: Record<string, string> = { location: "Business", helps_with: 
 export async function loadSettingsData(): Promise<SxData> {
   const { supabase, userId } = await requireUser();
   const ps = await getHubSettings("profiles");
-  const [details, sessions, auth, me, sec, ms, card, off, blocked, mh] = await Promise.all([
+  const [details, sessions, auth, me, sec, ms, card, off, blocked, mh, wv, unf] = await Promise.all([
     loadOwnDetails(supabase, userId),
     listSessions(),
     supabase.auth.getUser(),
@@ -29,6 +29,9 @@ export async function loadSettingsData(): Promise<SxData> {
     supabase.from("email_opt_out").select("grp").eq("member_id", userId),
     supabase.from("blocks").select("blocked_id", { count: "exact", head: true }).eq("blocker_id", userId),
     supabase.from("maple_messages").select("id", { count: "exact", head: true }).eq("user_id", userId),
+    // Update 61: Verifications and People you unfollowed (null / 0 until migration 0089 is applied)
+    supabase.from("work_verifications").select("domain, verified_at").eq("member_id", userId).maybeSingle(),
+    supabase.from("unfollows").select("followee_id", { count: "exact", head: true }).eq("follower_id", userId),
   ]);
   const handle = ((await supabase.from("profiles").select("handle").eq("id", userId).maybeSingle()).data as { handle?: string } | null)?.handle;
   const plan = (((me.data as { plan?: string } | null)?.plan as PlanKey) ?? "free") as PlanKey;
@@ -66,6 +69,8 @@ export async function loadSettingsData(): Promise<SxData> {
     closeRule: (ps.del as "all" | "free" | "none") ?? "free",
     sections: settingsSections((me.data as { profile_type?: string } | null)?.profile_type === "advisor" || plan === "advisor"),
     profilePath: `/members/${userId}`,
+    verified: wv.error ? undefined : wv.data ? { domain: (wv.data as { domain: string }).domain, at: (wv.data as { verified_at: string }).verified_at } : null,
+    unfollowed: unf.error ? null : unf.count ?? 0,
     // Update 46: messages with Maple (the earlier Ask the Hub history before migration 0081)
     mapleHistory: mh.error ? ((await supabase.from("ai_asks").select("id", { count: "exact", head: true }).eq("user_id", userId)).count ?? 0) * 2 : mh.count ?? 0,
   };

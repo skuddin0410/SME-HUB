@@ -1,0 +1,17 @@
+Your SME Hub verification code: {{verify_code}}
+
+CONFIRM YOUR WORK EMAIL
+Enter this code in Settings › Verifications to confirm that {{work_email}} is your work email. Your profile then shows a verified badge for {{work_domain}}.
+
+Your code: {{verify_code}}
+The code expires in 15 minutes. Didn’t ask for this? Ignore this email. Nothing changes until the code is entered.
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SME Hub account security emails. We always send these, even if you’ve turned off other emails.
+Help ({{help_url}})
+
+© {{year}} CanadianSME (Cmarketing Inc.),
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
+SME Hub and the SME Hub logo are trademarks of Cmarketing Inc.

@@ -57,7 +57,7 @@ export function StoryHost({ meId, me, staff, rules, postAs, active, children }: 
   const newDraft = useCallback((): Draft => ({ caption: "", aud: rules.defAud, as: "", items: [] }), [rules.defAud]);
   const newStory = useCallback(() => {
     if (!meId) return router.push("/auth/sign-up");
-    if (!rules.canPost) return toast(rules.publish === "team" ? "Only the Hub team can post stories right now" : "Stories are for SMB Plus members and Advisors right now");
+    if (!rules.canPost) return toast(rules.publish === "team" ? "Only the Hub team can post stories right now" : "Stories are for Plus members and Advisors right now");
     if (!staff && active >= rules.perMember) return setModal({ type: "limit", n: active });
     setDraft((d) => d ?? newDraft());
     setModal({ type: "story" });

@@ -405,10 +405,20 @@ export function PostBox({
                   <button type="button" className="btn sm ghost" onClick={() => setKind("question")}>Make it a question</button>
                 </div>
               )}
-              {tags.length > 0 && (
+              {/* Update 64 (review item 4): "N of max used", up to 8 suggestions, and "Add all" (only as many as still fit) */}
+              {tagRules && (have.size > 0 || tags.length > 0) && (
                 <div className="cptags">
-                  <span className="small muted">Suggested hashtags:</span>
-                  {tags.map((x) => <button key={x} type="button" className="cptag" onClick={() => addTag(x)}>#{x}</button>)}
+                  <span className="small muted">{have.size} of {tagRules.per} hashtags used{tags.length > 0 && have.size < tagRules.per ? " · Suggested:" : ""}</span>
+                  {have.size < tagRules.per && tags.slice(0, 8).map((x) => <button key={x} type="button" className="cptag" onClick={() => addTag(x)}>#{x}</button>)}
+                  {have.size < tagRules.per && tags.length > 1 && (
+                    <button type="button" className="cptag cpall" onClick={() => {
+                      const room = tagRules.per - have.size;
+                      const add = tags.slice(0, Math.min(8, room));
+                      const x = body.replace(/\s+$/, "");
+                      setBody(`${x}${x ? (/#\w+$/.test(x) ? " " : "\n\n") : ""}${add.map((t) => `#${t}`).join(" ")} `);
+                      focusText();
+                    }}>Add {Math.min(tags.length, 8, tagRules.per - have.size)}</button>
+                  )}
                 </div>
               )}
               {urls.length > 0 && (

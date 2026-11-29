@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { usePathname, useRouter } from "next/navigation";
 import { Ic } from "@/components/zip/ic";
 import { uploadImage } from "@/lib/upload";
-import { draftFromQuestions, readWebsite, saveCity, saveDraft, saveGate, saveHeadline, saveHelps, savePhoto, type ReadyResult } from "@/app/(hub)/ready-actions";
+import { draftFromQuestions, readWebsite, rewriteDraft, saveCity, saveDraft, saveGate, saveHeadline, saveHelps, savePhoto, type ReadyResult } from "@/app/(hub)/ready-actions";
 import { CITY_CHOICES, HELP_CHOICES, MAX_HELPS, READY_ROWS, logoInitials, roleParts, type Draft, type ReadyItems } from "@/lib/ready-shared";
 
 export type ReadyMe = { id: string; name: string; avatar: string | null; headline: string; city: string; helps: string[]; items: ReadyItems; count: number; canReach: boolean };
@@ -335,7 +335,14 @@ function AiBody(p: {
   return (
     <>
       <h2 id="mt" style={{ fontSize: 20 }}>Here’s your draft. Does it look right?</h2>
-      <p className="muted small">{d.src === "web" ? <>Found on <strong>{d.dom}</strong>. </> : "Written from your answers. "}Change anything, then save. Nothing is public until you save.</p>
+      <p className="muted small">{d.src === "web" ? <>Made from <strong>{d.dom}</strong>. </> : "Written from your answers. "}Every field can be changed. Nothing is public until you save.</p>
+      {/* Update 64 (review item 11): which sections were filled in, and the tone of the writing */}
+      <div className="pcfilled" aria-label="Filled in">
+        {([["Role", !!d.title], ["Business", !!d.biz], ["City", !!d.city], ["Introduction", !!d.about], ["Can help with", d.helps.length > 0], ["Business page", p.mkBiz && !!d.desc]] as [string, boolean][]).map(([l, ok]) => (
+          <span key={l} className={ok ? "ok" : ""}>{ok ? "✓" : "○"} {l}</span>
+        ))}
+      </div>
+      {d.src === "web" && <ToneRow d={d} onDone={(about, desc) => set({ about, desc })} />}
       <div className="pcrev">
         <section className="pcbox">
           <p className="eyebrow">Your profile</p>
@@ -496,5 +503,38 @@ function GateBody({ me, label, onClose, upload, onGo }: { me: ReadyMe; label: "c
         <button type="button" className="btn ghost" onClick={onClose}>Not now</button>
       </div>
     </>
+  );
+}
+
+/** Update 64 (review item 11): rewrite the introduction and description as Professional, Approachable or Concise. */
+function ToneRow({ d, onDone }: { d: Draft; onDone: (about: string, desc: string) => void }) {
+  const [tone, setTone] = useState<"professional" | "approachable" | "concise">("professional");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  return (
+    <div className="pctone">
+      <span className="small muted">Tone</span>
+      <div className="chips" role="radiogroup" aria-label="Tone of your introduction">
+        {([["professional", "Professional"], ["approachable", "Approachable"], ["concise", "Concise"]] as const).map(([k, l]) => (
+          <button key={k} type="button" className="chip" role="radio" aria-checked={tone === k} onClick={() => setTone(k)}>{l}</button>
+        ))}
+      </div>
+      <button
+        type="button"
+        className="btn sm ghost"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          setErr("");
+          const r = await rewriteDraft(d, tone).catch(() => ({ error: "We couldn’t rewrite it right now." }) as { error?: string; about?: string; desc?: string });
+          setBusy(false);
+          if (r.error || !r.about) return setErr(r.error ?? "We couldn’t rewrite it right now.");
+          onDone(r.about, r.desc ?? d.desc);
+        }}
+      >
+        <Ic n="spark" s={13} />{busy ? "Rewriting…" : "Rewrite"}
+      </button>
+      {err && <span className="small" role="status" style={{ color: "#B45309" }}>{err}</span>}
+    </div>
   );
 }

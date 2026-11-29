@@ -8,7 +8,8 @@ import { LiveForm } from "@/components/zip/live-form";
 import { LiveTowerButton } from "@/components/zip/live-tower";
 import { DirectoryBody, type DirMember } from "@/components/zip/directory-client";
 import { TYPES } from "@/lib/zip/types";
-import { AVAILABILITY, PROFILE_TYPES, PROVINCES } from "@/lib/profile-extra";
+import { AVAILABILITY, INDUSTRIES, PROFILE_TYPES, PROVINCES } from "@/lib/profile-extra";
+import { STAGES, WAYS } from "@/lib/matching";
 import "@/styles/zip.css";
 import "@/styles/zip-extra.css";
 
@@ -40,6 +41,13 @@ export async function Directory({ searchParams, base }: { searchParams: Record<s
   const help = one(searchParams.help).trim().slice(0, 60);
   const avail = one(searchParams.avail);
   const founding = one(searchParams.founding) === "1";
+  // Update 65 (review item 14): finer member filters
+  const industry = one(searchParams.industry);
+  const stage = one(searchParams.stage);
+  const way = one(searchParams.way);
+  const needs = one(searchParams.needs).trim().slice(0, 60).toLowerCase();
+  const meet = one(searchParams.meet).trim().slice(0, 60).toLowerCase();
+  const refer = one(searchParams.refer) === "1";
   const { supabase, userId } = await getViewer();
 
   const args = {
@@ -70,10 +78,32 @@ export async function Directory({ searchParams, base }: { searchParams: Record<s
   else if (plan === "plus") rows = rows.filter((r) => r.member_type === "plus" || r.member_type === "elite");
   else if (plan === "free") rows = rows.filter((r) => r.member_type === "owner");
   if (founding) rows = rows.filter((r) => r.founding_number != null);
+  if (needs) rows = rows.filter((r) => (r.needs ?? []).some((n) => n.toLowerCase().includes(needs)));
+  // matching answers, industry (through the privacy-aware details read) and the verified badge, for filters and trust signals
+  const ids = rows.map((r) => r.id);
+  const [mmRes, wvRes, pdRes] = ids.length
+    ? await Promise.all([
+        supabase.from("member_matching").select("member_id, ways, want_to_meet, stage, open_referrals").in("member_id", ids),
+        supabase.from("work_verifications").select("member_id, domain").in("member_id", ids),
+        industry ? supabase.rpc("get_profile_details", { p_ids: ids }) : Promise.resolve({ data: null, error: null }),
+      ])
+    : [{ data: [], error: null }, { data: [], error: null }, { data: null, error: null }];
+  const mm = new Map(((mmRes.error ? [] : mmRes.data ?? []) as { member_id: string; ways: string[]; want_to_meet: string; stage: string | null; open_referrals: boolean }[]).map((m) => [m.member_id, m]));
+  const vf = new Map(((wvRes.error ? [] : wvRes.data ?? []) as { member_id: string; domain: string }[]).map((w) => [w.member_id, w.domain]));
+  if (stage) rows = rows.filter((r) => mm.get(r.id)?.stage === stage);
+  if (way) rows = rows.filter((r) => mm.get(r.id)?.ways.includes(way));
+  if (meet) rows = rows.filter((r) => (mm.get(r.id)?.want_to_meet ?? "").toLowerCase().includes(meet));
+  if (refer) rows = rows.filter((r) => mm.get(r.id)?.open_referrals);
+  if (industry && !pdRes.error) {
+    const ind = new Map(((pdRes.data ?? []) as { user_id: string; core?: { industry?: string } }[]).map((d) => [d.user_id, d.core?.industry ?? ""]));
+    rows = rows.filter((r) => ind.get(r.id) === industry);
+  }
 
   const members: DirMember[] = rows.map((r) => {
     const a = activity(r.last_active);
-    return { id: r.id, name: r.full_name, headline: r.headline, city: r.location, avatar: r.avatar_url, type: r.profile_type, recs: r.recommended_by ?? 0, active: a.label, today: a.today, helps: r.helps_with ?? [], needs: r.needs ?? [] };
+    // Update 65 (review item 14): trust signals: verified work email and how complete the profile is
+    const complete = Math.round((([r.avatar_url, r.headline, r.location, (r.helps_with ?? []).length > 0, mm.has(r.id)] as unknown[]).filter(Boolean).length / 5) * 100);
+    return { id: r.id, name: r.full_name, headline: r.headline, city: r.location, avatar: r.avatar_url, type: r.profile_type, recs: r.recommended_by ?? 0, active: a.label, today: a.today, helps: r.helps_with ?? [], needs: r.needs ?? [], verified: vf.get(r.id) ?? null, complete, referrals: !!mm.get(r.id)?.open_referrals };
   });
   if (sort === "active") {
     const rank = (m: DirMember) => (m.today ? 0 : m.active === "Active this week" ? 1 : m.active === "Active this month" ? 2 : 3);
@@ -86,7 +116,7 @@ export async function Directory({ searchParams, base }: { searchParams: Record<s
     ? (((await supabase.from("connections").select("requester_id, addressee_id").eq("status", "accepted").or(`requester_id.eq.${userId},addressee_id.eq.${userId}`).limit(1000)).data ?? []) as { requester_id: string; addressee_id: string }[]).map((c) => (c.requester_id === userId ? c.addressee_id : c.requester_id))
     : [];
   const follows = userId && members.length ? ((await supabase.from("follows").select("followee_id").eq("follower_id", userId).in("followee_id", members.map((m) => m.id))).data ?? []).map((f) => f.followee_id as string) : [];
-  const nf = (plan ? 1 : 0) + (founding ? 1 : 0) + (help ? 1 : 0) + (avail ? 1 : 0);
+  const nf = (plan ? 1 : 0) + (founding ? 1 : 0) + (help ? 1 : 0) + (avail ? 1 : 0) + (industry ? 1 : 0) + (stage ? 1 : 0) + (way ? 1 : 0) + (needs ? 1 : 0) + (meet ? 1 : 0) + (refer ? 1 : 0);
   const filtered = nf > 0 || q || province || type;
 
   const form = (
@@ -119,6 +149,37 @@ export async function Directory({ searchParams, base }: { searchParams: Record<s
                   <option value="">Any time</option>
                   {AVAILABILITY.map((a) => <option key={a} value={a}>{a}</option>)}
                 </select>
+              </label>
+            </div>
+            <div className="row" style={{ flexWrap: "wrap" }}>
+              <label className="stack small" style={{ gap: 4, flex: "1 1 180px", fontWeight: 600 }}>Industry
+                <select name="industry" className="field" defaultValue={industry}>
+                  <option value="">Any industry</option>
+                  {INDUSTRIES.map((x) => <option key={x} value={x}>{x}</option>)}
+                </select>
+              </label>
+              <label className="stack small" style={{ gap: 4, flex: "1 1 180px", fontWeight: 600 }}>Business stage
+                <select name="stage" className="field" defaultValue={stage}>
+                  <option value="">Any stage</option>
+                  {STAGES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                </select>
+              </label>
+              <label className="stack small" style={{ gap: 4, flex: "1 1 180px", fontWeight: 600 }}>Offers
+                <select name="way" className="field" defaultValue={way}>
+                  <option value="">Anything</option>
+                  {WAYS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                </select>
+              </label>
+            </div>
+            <div className="row" style={{ flexWrap: "wrap" }}>
+              <label className="stack small" style={{ gap: 4, flex: "1 1 200px", fontWeight: 600 }}>Needs
+                <input name="needs" className="field" defaultValue={needs} placeholder="For example, suppliers" />
+              </label>
+              <label className="stack small" style={{ gap: 4, flex: "1 1 200px", fontWeight: 600 }}>Wants to meet
+                <input name="meet" className="field" defaultValue={meet} placeholder="For example, marketing directors" />
+              </label>
+              <label className="chip" style={{ cursor: "pointer", alignSelf: "flex-end" }}>
+                <input type="checkbox" name="refer" value="1" defaultChecked={refer} style={{ marginRight: 6 }} />Open to referrals
               </label>
             </div>
             <div className="stack" style={{ gap: 6 }}>

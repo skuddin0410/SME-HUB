@@ -1,6 +1,7 @@
 import { AnimatedList } from "@/components/zip/animated-list";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { FeedMore } from "@/components/feed-more";
 import { NewPostsPill } from "@/components/new-posts-pill";
 import { Ic } from "@/components/zip/ic";
 import { fetchPosts, getViewer } from "@/lib/hub";
@@ -35,7 +36,7 @@ const FILTERS: { key: string; label: string }[] = [
 ];
 
 
-type Params = { tag?: string; page?: string; before?: string; scope?: string; kind?: string; sort?: string; saved?: string; compose?: string; text?: string; as?: string };
+type Params = { tag?: string; page?: string; n?: string; before?: string; scope?: string; kind?: string; sort?: string; saved?: string; compose?: string; text?: string; as?: string };
 
 // the "Show:" choices, worded as in the design (Update 9)
 const SCOPES: { key: string; label: string }[] = [
@@ -60,6 +61,8 @@ function href(p: Params) {
 }
 
 const NEW_MEMBER_DAYS = 30;
+/** Update 62: the most posts one feed page grows to before "Show older posts" takes over. */
+const SHOW_MAX = 100;
 
 /** Groups the member belongs to, for "Post to" in the post window. */
 async function myGroups(viewer: Awaited<ReturnType<typeof getViewer>>): Promise<{ id: string; name: string }[]> {
@@ -74,8 +77,14 @@ async function firstWeekSteps(viewer: Awaited<ReturnType<typeof getViewer>>): Pr
   if (!userId || !profile) return null;
   const age = Date.now() - new Date(profile.created_at).getTime();
   if (age > NEW_MEMBER_DAYS * 86_400_000) return null;
-  const { data: connections } = await supabase.rpc("connection_count", { member: userId });
+  const [{ data: connections }, mm] = await Promise.all([
+    supabase.rpc("connection_count", { member: userId }),
+    // "Who you want to meet" lives in Edit profile (Update 65). If migration 0094 isn't applied yet, the step stays hidden.
+    supabase.from("member_matching").select("want_to_meet").eq("member_id", userId).maybeSingle(),
+  ]);
   const count = (connections as number | null) ?? 0;
+  const meetReady = !mm.error;
+  const meetDone = !!(mm.data as { want_to_meet?: string } | null)?.want_to_meet?.trim();
   const steps: WeekStep[] = [
     {
       key: "profile",
@@ -85,7 +94,15 @@ async function firstWeekSteps(viewer: Awaited<ReturnType<typeof getViewer>>): Pr
       href: "/profile/edit",
       done: !!(profile.headline && profile.location && profile.bio),
     },
-    { key: "meet", title: "Say who you want to meet", text: "Pick your ideal customers and the businesses that send you work.", cta: "Choose", href: "/feed", done: false, soon: true },
+    {
+      key: "meet",
+      title: "Say who you want to meet",
+      text: "Pick your ideal customers and the businesses that send you work.",
+      cta: "Choose",
+      href: "/profile/edit#looking",
+      done: meetDone,
+      soon: !meetReady,
+    },
     {
       key: "connect",
       title: "Connect with people you already know",
@@ -112,6 +129,9 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   const scopes = SCOPES.filter((x) => !x.key || (x.key === "tags" ? tr.on && tr.follow : (fs.filters as Record<string, boolean>)[x.key] !== false));
   const scope = viewer.userId && scopes.some((x) => x.key && x.key === params.scope) ? params.scope : undefined;
   const before = parseCursor(params.before);
+  // Update 62 (review item 13): "n" = how many posts are on screen. More posts are added below on the same page,
+  // so the member never loses their place. After 100 the older "Show older posts" pages take over.
+  const shown = Math.min(SHOW_MAX, Math.max(FEED.pageSize, Math.round((Number(params.n) || FEED.pageSize) / FEED.pageSize) * FEED.pageSize));
   const followedP = scope === "tags" ? getMyTags(viewer.supabase, viewer.userId) : Promise.resolve([] as string[]);
   const postsP = followedP.then((followed) => {
     const aliases = followed.flatMap((t) => aliasesOf(t, tr.merge));
@@ -127,7 +147,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
       followingOnly: scope === "follow",
       relevant: !!fs.relevant && !scope && !saved && !kind,
       tags: scope === "tags" ? aliases : undefined,
-      limit: FEED.pageSize,
+      limit: before ? FEED.pageSize : shown,
     });
   });
   const readyP = getMyReady().then(async (mine) => {
@@ -151,7 +171,9 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   const posts = saved || before || scope ? fetched : pinnedThenLatest(fetched);
   const keep = { kind, scope, saved: saved ? "1" : undefined };
   const last = fetched[fetched.length - 1];
-  const older = fetched.length === FEED.pageSize && last ? `${last.created_at}_${last.id}` : null;
+  const full = fetched.length === (before ? FEED.pageSize : shown);
+  const grow = full && !before && shown < SHOW_MAX ? href({ ...keep, n: String(shown + FEED.pageSize) }) : null;
+  const older = full && !grow && last ? `${last.created_at}_${last.id}` : null;
 
   return (
     <>
@@ -222,6 +244,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
           <PostCard key={post.id} post={post} viewer={viewer} />
         ))}
       </AnimatedList>
+      {grow && <FeedMore next={grow} />}
       {older && (
         <div className="flex justify-center">
           <Link href={href({ ...keep, before: older })} rel="next" className="btn ghost">

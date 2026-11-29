@@ -9,6 +9,7 @@ import { toast } from "@/components/toast";
 import { saveCard, type CardPatch } from "@/app/(hub)/card-actions";
 import { CARD_FIELDS, CARD_STYLES, cardBg, cardLink, cardUrl, type CardData, type CardField, type CardStyle } from "@/lib/business-card";
 import { cardPdf, cardPng, download } from "@/lib/card-draw";
+import { uploadImage } from "@/lib/upload";
 
 /**
  * Update 31: My business card. The live card and its 4 actions on the left; style, what to show and who can see
@@ -23,6 +24,8 @@ export type StudioInit = {
   own: { title: string; phone: string; email: string; website: string };
   profile: Record<CardField, string>;
   stats: { opens: number; saves: number };
+  /** Update 62: photos of the member's printed card */
+  scans?: { front: string | null; back: string | null };
 };
 
 const COL: Record<CardField, keyof CardPatch> = { title: "show_title", business: "show_business", city: "show_city", phone: "show_phone", email: "show_email", website: "show_website" };
@@ -165,6 +168,7 @@ export function CardStudio({ init, qr, qrBig }: { init: StudioInit; qr: string; 
               </button>
             )}
           </section>
+          <Scans init={init.scans ?? { front: null, back: null }} />
           <section className="card bcsec bcwho">
             <h2>Who can see it</h2>
             <ul className="small">
@@ -239,5 +243,62 @@ function QrModal({ name, handle, qr, onClose }: { name: string; handle: string; 
       </div>
     </div>,
     root,
+  );
+}
+
+/** Update 62 (review item 10): "Upload my existing card", front and back, kept with the member's SME Hub card. */
+function Scans({ init }: { init: { front: string | null; back: string | null } }) {
+  const [v, setV] = useState(init);
+  const [busy, setBusy] = useState<"" | "front" | "back">("");
+  const pick = async (side: "front" | "back", f: File | undefined) => {
+    if (!f) return;
+    if (!/^image\/(jpeg|png|webp|heic|heif)$/.test(f.type)) return toast("Please choose a photo (JPG, PNG or WebP).");
+    if (f.size > 15 * 1024 * 1024) return toast("That photo is over 15 MB. Please choose a smaller one.");
+    setBusy(side);
+    try {
+      const url = await uploadImage(f, "card");
+      const r = await saveCard(side === "front" ? { front_url: url } : { back_url: url });
+      if (!r.ok) return toast(r.error);
+      setV((x) => ({ ...x, [side]: url }));
+      toast(side === "front" ? "Front of your card saved" : "Back of your card saved");
+    } catch {
+      toast("We couldn’t upload that photo. Please try again.");
+    } finally {
+      setBusy("");
+    }
+  };
+  const remove = async (side: "front" | "back") => {
+    const r = await saveCard(side === "front" ? { front_url: null } : { back_url: null }).catch(() => ({ ok: false as const, error: "Could not remove it. Try again." }));
+    if (!r.ok) return toast(r.error);
+    setV((x) => ({ ...x, [side]: null }));
+  };
+  return (
+    <section className="card bcsec bcscan" aria-labelledby="bcscan-h">
+      <h2 id="bcscan-h">Upload my existing card</h2>
+      <p className="small muted">Already have a printed card? Add a photo of the front and the back. Only you can see them here, and you can download them any time.</p>
+      <div className="bcscans">
+        {(["front", "back"] as const).map((side) => (
+          <div key={side} className="bcscanbox">
+            {v[side] ? (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={v[side]!} alt={`The ${side} of my printed card`} />
+                <span className="row" style={{ gap: 6 }}>
+                  <a className="btn sm ghost" href={v[side]!} download><Ic n="dl" s={13} />Download</a>
+                  <button type="button" className="btn sm ghost" onClick={() => remove(side)}>Remove</button>
+                </span>
+              </>
+            ) : (
+              <label className="bcscanadd">
+                <input type="file" accept="image/*" hidden onChange={(e) => pick(side, e.target.files?.[0])} disabled={!!busy} />
+                <Ic n="camera" s={18} />
+                <b>{busy === side ? "Uploading…" : side === "front" ? "Add the front" : "Add the back"}</b>
+                <small>JPG, PNG or WebP</small>
+              </label>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }

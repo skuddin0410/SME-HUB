@@ -43,8 +43,8 @@ export const PLAN_FEATURES: Record<PlanKey, string[]> = {
     "Post 4 offers a month",
     "Host 3 private groups, such as a client circle",
     "Host events on your own Zoom and sell courses",
-    "One podcast interview and one advertorial a year",
-    "AI leads: members asking about your specialty",
+    "One podcast interview and one advertorial a year: our team contacts you to schedule both after you join",
+    "AI leads: we send you members whose questions match your specialty",
   ],
 };
 

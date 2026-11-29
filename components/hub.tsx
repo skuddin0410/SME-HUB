@@ -10,6 +10,7 @@ import { PollView, PostManage, QuoteButton, QuoteEmbed } from "@/components/post
 import { ConnectButton } from "@/components/network-client";
 import { SaveButton } from "@/components/feed-client";
 import { ZipAv } from "@/components/zip/bits";
+import { KINDS, type Kind } from "@/lib/demo";
 import { PostMedia } from "@/components/zip/post-media";
 import { PdfViewer } from "@/components/zip/post-pdf";
 import { EditPostWindow } from "@/components/zip/edit-post";
@@ -94,8 +95,9 @@ export async function PostCard({ post, viewer, startOpen }: { post: Post; viewer
               post.author.headline || "SME Hub member"
             )}
           </span>
-          {/* badges first, then when it was posted (and where); the post kind is not shown as a chip */}
+          {/* badges first, then when it was posted (and where). Update 64 (review item 16): the post type is shown too */}
           <span className="row phmeta" style={{ gap: 6, flexWrap: "wrap", marginTop: 3, alignItems: "center" }}>
+            {post.kind in KINDS && <Link href={`/feed?kind=${post.kind}`} className={`tag ptype pt-${post.kind}`}>{KINDS[post.kind as Kind].label === "Intro" ? "Introduction" : KINDS[post.kind as Kind].label}</Link>}
             {anon && <span className="tag ccanontag"><Ic n="lock" s={11} />Anonymous</span>}
             {post.author.member_type === "advisor" && !post.business && <TypeBadge type="advisor" size="sm" />}
             {post.author.member_type !== "advisor" && post.author.member_type !== "owner" && !post.business && <TierBadge type={post.author.member_type} always />}
@@ -142,6 +144,7 @@ export async function PostCard({ post, viewer, startOpen }: { post: Post; viewer
       )}
       <PostActions
         postId={post.id}
+        postKind={post.kind}
         comments={post.comments}
         counts={post.counts}
         myReaction={post.myReaction}
