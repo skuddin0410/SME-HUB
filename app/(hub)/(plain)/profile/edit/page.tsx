@@ -12,6 +12,8 @@ import "@/styles/u31-40.css";
 import "@/styles/ventures.css";
 import { VenturesEditor } from "@/components/ventures-editor";
 import { VENTURE_FIELDS, type Venture } from "@/lib/ventures";
+import { MatchingForm, RequestsEditor } from "@/components/matching-editor";
+import { EMPTY_MATCHING, type Matching, type MemberRequest } from "@/lib/matching";
 
 export default async function EditProfilePage() {
   const { profile, supabase, userId } = await requireUser();
@@ -27,6 +29,13 @@ export default async function EditProfilePage() {
     supabase.from("companies").select("id, name, slug").eq("owner_id", userId).neq("status", "deleted").limit(20),
     supabase.from("business_team").select("company:companies(id, name, slug, status)").eq("user_id", userId).limit(20),
   ]);
+  // Update 65 (review item 1): matching answers and active requests (hidden until migration 0089 is applied)
+  const [mm, mr] = await Promise.all([
+    supabase.from("member_matching").select("who_i_help, ways, want_to_meet, service_area, languages, connect_by, stage, open_referrals").eq("member_id", userId).maybeSingle(),
+    supabase.from("member_requests").select("id, title, category, location, needed_by, status, created_at").eq("member_id", userId).eq("status", "open").order("created_at", { ascending: false }),
+  ]);
+  const matching = mm.error ? null : ({ ...EMPTY_MATCHING, ...((mm.data ?? {}) as Partial<Matching>) } as Matching);
+  const requests = mr.error ? [] : ((mr.data ?? []) as MemberRequest[]);
   const ventures = vr.error ? null : ((vr.data ?? []) as unknown as Venture[]);
   const pageMap = new Map<string, { id: string; name: string; slug: string }>();
   for (const c of (own.data ?? []) as { id: string; name: string; slug: string }[]) pageMap.set(c.id, c);
@@ -51,8 +60,28 @@ export default async function EditProfilePage() {
           <VenturesEditor initial={ventures} pages={[...pageMap.values()]} city={profile.location ?? ""} />
         </section>
       )}
-      <section className="panel mt-3 p-6">
-        <h2 className="mb-1 text-xl font-semibold">How you can help</h2>
+      {matching && (
+        <>
+          {/* Update 65 (review item 1): the parts of a profile that power search, referrals and introductions */}
+          <nav className="panel mt-3 flex flex-wrap gap-2 p-3 text-sm" aria-label="Profile parts">
+            {[["#help", "How you can help"], ["#looking", "What you’re looking for"], ["#availability", "Availability"], ["#details", "Business details"], ["#details", "Social links"]].map(([h, l]) => (
+              <a key={l} href={h} className="rounded-full border px-3 py-1 font-semibold hover:bg-muted">{l}</a>
+            ))}
+          </nav>
+          <section className="panel mt-3 p-6">
+            <h2 className="mb-1 text-xl font-semibold">Help, needs and connecting</h2>
+            <p className="mb-5 text-sm text-muted-foreground">Members find you by these answers in search and the directory, and SME Hub uses them to suggest introductions and referrals.</p>
+            <MatchingForm initial={matching} />
+          </section>
+          <section className="panel mt-3 p-6" id="requests">
+            <h2 className="mb-1 text-xl font-semibold">Active requests</h2>
+            <p className="mb-4 text-sm text-muted-foreground">Shown on your profile so members can help. Up to 3 at a time; mark one as fulfilled when you’ve found it.</p>
+            <RequestsEditor initial={requests} />
+          </section>
+        </>
+      )}
+      <section className="panel mt-3 p-6 scroll-mt-24" id="details">
+        <h2 className="mb-1 text-xl font-semibold">{matching ? "Business details and social links" : "How you can help"}</h2>
         <p className="mb-5 text-sm text-muted-foreground">
           This is what members search for in the directory. You choose who sees each part in <Link href="/settings" className="font-semibold text-primary hover:underline">privacy settings</Link>.
         </p>

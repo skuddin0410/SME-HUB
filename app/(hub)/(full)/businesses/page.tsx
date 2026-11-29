@@ -12,6 +12,7 @@ import { getBusinessSettings } from "@/lib/business-server";
 import { PROVINCES } from "@/lib/profile-extra";
 import { pageMeta } from "@/lib/seo";
 import { CATSUBN, TAXO, catTerms } from "@/lib/categories";
+import { didYouMean, relatedCategories } from "@/lib/search-help";
 import { ReadyBanner } from "@/components/ready/card";
 import { logDirectorySearch } from "@/app/(hub)/ready-actions";
 import "@/styles/zip.css";
@@ -383,7 +384,25 @@ export default async function BusinessesPage({ searchParams }: { searchParams: P
             {rows.length === 0 ? (
               <div className="card bdempty">
                 <span className="sq big"><Ic n="search" s={22} /></span>
-                <strong>No businesses match.</strong>
+                <strong>{q ? `No businesses match “${q}”.` : "No businesses match."}</strong>
+                {/* Update 65 (review item 14): a spelling suggestion, related categories, and one-click filter removal */}
+                {q && didYouMean(q) && <p>Did you mean <Link href={href({ q: didYouMean(q)!, page: "" })} style={{ fontWeight: 700 }}>{didYouMean(q)}</Link>?</p>}
+                {q && relatedCategories(q, settings.categories).length > 0 && (
+                  <div className="row" style={{ flexWrap: "wrap", justifyContent: "center", gap: 6 }}>
+                    <span className="muted small">Related:</span>
+                    {relatedCategories(q, settings.categories).map((c) => <Link key={c} className="chip" href={href({ q: "", category: c, page: "" })}>{c}</Link>)}
+                  </div>
+                )}
+                {(category || province || city || kind || open) && (
+                  <div className="row" style={{ flexWrap: "wrap", justifyContent: "center", gap: 6 }}>
+                    <span className="muted small">Remove a filter:</span>
+                    {category && <Link className="chip" href={href({ category: "", page: "" })}>{category} ✕</Link>}
+                    {city && <Link className="chip" href={href({ city: "", page: "" })}>{city} ✕</Link>}
+                    {province && <Link className="chip" href={href({ province: "", city: "", page: "" })}>{province} ✕</Link>}
+                    {kind && <Link className="chip" href={href({ kind: "", page: "" })}>{kind} ✕</Link>}
+                    {open && <Link className="chip" href={href({ open: "", page: "" })}>Open now ✕</Link>}
+                  </div>
+                )}
                 <p className="muted">Try fewer words, another city, or all of Canada.</p>
                 <Link className="btn" href="/businesses">Clear search and filters</Link>
               </div>

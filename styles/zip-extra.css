@@ -466,3 +466,26 @@ html.dark .zip .errtxt,.dark .zip .errtxt,[data-theme="dark"] .zip .errtxt{color
 .zip .tag.pt-hiring{background:#EFE3FA;color:#55237F}.zip .tag.pt-intro{background:#E0F2FE;color:#075985}.zip .tag.pt-update{background:#ECEAE4;color:#3A3F4A}
 .dark .zip .tag.pt-question{background:var(--q-bg);color:var(--q-ink)}.dark .zip .tag.pt-win{background:var(--win-bg);color:var(--win-ink)}.dark .zip .tag.pt-offer{background:var(--offer-bg);color:var(--offer-ink)}
 .dark .zip .tag.pt-hiring{background:var(--hire-bg);color:var(--hire-ink)}.dark .zip .tag.pt-intro,.dark .zip .tag.pt-update{background:var(--intro-bg);color:var(--intro-ink)}
+
+/* Update 65 (review item 3): business reactions show their names in the picker and in the summary */
+.zip .rxtray{gap:4px;padding:8px 10px 6px;border-radius:16px}
+.zip .rxopt{display:flex;flex-direction:column;align-items:center;gap:2px;width:62px}
+.zip .rxname{font:600 10.5px/1.15 var(--body);color:var(--muted);text-align:center;white-space:nowrap}
+.zip .rxsumwrap{display:inline-flex;align-items:center;gap:6px}
+.zip .rxsum{font-size:12px;color:var(--muted);white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:520px){.zip .rxsum{display:none}.zip .rxopt{width:50px}.zip .rxname{font-size:9.5px}}
+
+/* Update 65: active requests on profiles (item 1) and vouching on recommendations (item 20) */
+.zip .mreq{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
+.zip .mreq b{flex:1 1 200px}
+.zip .vouch{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.zip .vouchsum{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.zip .vouchavs{display:inline-flex}
+.zip .vouchavs a{margin-left:-6px;border-radius:50%;box-shadow:0 0 0 2px var(--surface)}
+.zip .vouchavs a:first-child{margin-left:0}
+.zip .vouchnote{margin:0}
+.zip .vouchacts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.zip .vouchform{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;padding:10px;border:1px solid var(--line);border-radius:8px}
+.zip .vouchform label{display:flex;flex-direction:column;gap:3px;font-weight:600}
+.zip .vouchform .grow{flex:1 1 220px}
+.zip .dirtrust{display:inline-flex;flex-wrap:wrap;gap:4px}

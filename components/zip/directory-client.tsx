@@ -28,7 +28,23 @@ export type DirMember = {
   today: boolean;
   helps: string[];
   needs: string[];
+  /** Update 65 (review item 14): trust signals */
+  verified?: string | null;
+  complete?: number;
+  referrals?: boolean;
 };
+
+/** Verified work email, profile completeness and "open to referrals" on every card. */
+function Trust({ m }: { m: DirMember }) {
+  if (!m.verified && m.complete === undefined && !m.referrals) return null;
+  return (
+    <span className="dirtrust">
+      {m.verified && <span className="tag vf" title={`Verified work email at ${m.verified}`}><Ic n="check" s={11} />Verified</span>}
+      {m.complete !== undefined && m.complete >= 60 && <span className="tag">Profile {m.complete}%</span>}
+      {m.referrals && <span className="tag" style={{ background: "#DCFCE7", color: "#14532D" }}>Open to referrals</span>}
+    </span>
+  );
+}
 
 const TypeTag = ({ type }: { type: string }) => <TypeBadge type={type} />;
 
@@ -71,6 +87,7 @@ export function DirectoryBody({ members: all, signedIn, links, following, form, 
               const meta = (
                 <>
                   {m.recs > 0 && <span className="recby"><Ic n="spark" s={13} />Recommended by {m.recs}</span>}
+                  <Trust m={m} />
                   {card.last && m.active && <span className="muted small">{m.active}</span>}
                 </>
               );
@@ -83,6 +100,7 @@ export function DirectoryBody({ members: all, signedIn, links, following, form, 
                     <span className="row" style={{ gap: 8, flexWrap: "wrap" }}><span className="muted small">{m.city}{card.last && m.active ? ` · ${m.active}` : ""}</span>{card.type && <TypeTag type={m.type} />}</span>
                     <span>{m.headline}</span>
                     {m.recs > 0 && <span className="recby"><Ic n="spark" s={13} />Recommended by {m.recs}</span>}
+                    <Trust m={m} />
                   </span>
                 </button>
               ) : (

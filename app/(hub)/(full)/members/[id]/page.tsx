@@ -13,6 +13,8 @@ import { IntroButton, RecActions, RecommendForm, RequestRecButton, type Candidat
 import { PROFILE_TYPES, RELATIONSHIPS } from "@/lib/profile-extra";
 import { ConnectBtn, FollowBtn, MoreMenu } from "@/components/zip/member-actions";
 import { Ic } from "@/components/zip/ic";
+import { VouchBar, type Voucher } from "@/components/zip/vouch-bar";
+import { CONNECT_BY, REQUEST_CATEGORIES, STAGES, WAYS, label as mlabel, type Matching, type MemberRequest } from "@/lib/matching";
 import { ProfileDetails, type DetailCell } from "@/components/zip/profile-details";
 import type { Field } from "@/lib/zip/settings";
 import { ZipAv } from "@/components/zip/bits";
@@ -167,6 +169,16 @@ export default async function MemberPage({
   ]);
   // Update 61: the verified work-email badge (Settings › Verifications); nothing shows until migration 0084 is applied
   const verifiedDomain = ((await supabase.from("work_verifications").select("domain").eq("member_id", id).maybeSingle()).data as { domain?: string } | null)?.domain ?? null;
+  // Update 65 (review items 1 and 20): matching answers, open requests, vouches and the pinned recommendation.
+  // Each read is on its own so the page works before migration 0089 is applied.
+  const [mmRes, mrRes] = userId
+    ? await Promise.all([
+        supabase.from("member_matching").select("who_i_help, ways, want_to_meet, service_area, languages, connect_by, stage, open_referrals").eq("member_id", id).maybeSingle(),
+        supabase.from("member_requests").select("id, title, category, location, needed_by, status, created_at").eq("member_id", id).eq("status", "open").order("created_at", { ascending: false }).limit(3),
+      ])
+    : [{ data: null, error: null }, { data: null, error: null }];
+  const matching = (mmRes.error ? null : mmRes.data) as Matching | null;
+  const openRequests = (mrRes.error ? [] : (mrRes.data ?? [])) as MemberRequest[];
   const cells = (sectionRow?.data ?? null) as Record<string, DetailCell> | null;
   const details = ((detailRows.data ?? [])[0] ?? null) as (Details & { user_id: string }) | null;
   const followers = typeof followerRow.data === "number" ? followerRow.data : null;
@@ -191,7 +203,23 @@ export default async function MemberPage({
     };
   });
   const following = !!followRow?.data;
-  const recs = ((recRows.data ?? []) as unknown as Rec[]).filter((r) => !r.hidden || isMe || r.author_id === userId);
+  const recs0 = ((recRows.data ?? []) as unknown as Rec[]).filter((r) => !r.hidden || isMe || r.author_id === userId);
+  // Update 65 (review item 20): who vouched for each recommendation, and the pinned one first
+  const recIds = recs0.map((r) => r.id);
+  const [vRes, pinRes] = recIds.length && userId
+    ? await Promise.all([
+        supabase.from("recommendation_vouches").select(`recommendation_id, relationship, note, voucher:profiles!recommendation_vouches_voucher_id_fkey(id, full_name, avatar_url)`).in("recommendation_id", recIds).order("created_at"),
+        supabase.from("recommendations").select("id, pinned_at").in("id", recIds),
+      ])
+    : [{ data: [], error: null }, { data: [], error: null }];
+  const vouchesBy = new Map<string, Voucher[]>();
+  for (const v of (vRes.error ? [] : (vRes.data ?? [])) as unknown as { recommendation_id: string; relationship: string; note: string; voucher: { id: string; full_name: string; avatar_url: string | null } | null }[]) {
+    if (!v.voucher) continue;
+    vouchesBy.set(v.recommendation_id, [...(vouchesBy.get(v.recommendation_id) ?? []), { id: v.voucher.id, name: v.voucher.full_name || "Member", avatar: v.voucher.avatar_url, relationship: v.relationship, note: v.note }]);
+  }
+  const pinnedRec = ((pinRes.error ? [] : (pinRes.data ?? [])) as { id: string; pinned_at: string | null }[]).find((r) => r.pinned_at)?.id ?? null;
+  const recs = [...recs0].sort((a, b) => Number(b.id === pinnedRec) - Number(a.id === pinnedRec));
+  const iAmVerified = !!userId && !!((await supabase.from("work_verifications").select("member_id").eq("member_id", userId).maybeSingle()).data);
   const shown = recs.filter((r) => !r.hidden);
   const alreadyAsked = !!myRecRows?.data;
   const requests = ((askedRows?.data ?? []) as unknown as { requester_id: string; requester: { full_name: string } | null }[]);
@@ -457,8 +485,34 @@ export default async function MemberPage({
             {tab === "about" && (
               <>
                 {/* Update 53: the About text moved into the header; this card keeps what they help with, look for and when they are free */}
-                {details && (details.helps_with.length > 0 || details.needs.length > 0 || details.availability.length > 0) && (
+                {((details && (details.helps_with.length > 0 || details.needs.length > 0 || details.availability.length > 0)) || (matching && (matching.ways.length > 0 || matching.who_i_help || matching.want_to_meet)) || openRequests.length > 0) && (
                 <div className="card psec">
+                  {/* Update 65 (review item 1): how they help, who they want to meet, and what they need right now */}
+                  {matching && matching.ways.length > 0 && (
+                    <div className="stack" style={{ gap: 6 }}><span className="eyebrow">How I can help</span><div className="chips">{matching.ways.map((w) => <span key={w} className="tag offer">{mlabel(WAYS, w)}</span>)}{matching.open_referrals && <span className="tag" style={{ background: "#DCFCE7", color: "#14532D" }}>Open to referrals</span>}</div></div>
+                  )}
+                  {matching?.who_i_help && <div className="stack" style={{ gap: 2 }}><span className="eyebrow">Who I help</span><span>{matching.who_i_help}</span></div>}
+                  {matching?.want_to_meet && <div className="stack" style={{ gap: 2 }}><span className="eyebrow">Wants to meet</span><span>{matching.want_to_meet}</span></div>}
+                  {openRequests.length > 0 && (
+                    <div className="stack" style={{ gap: 6 }}>
+                      <span className="eyebrow">Looking for right now</span>
+                      {openRequests.map((r) => (
+                        <div key={r.id} className="mreq">
+                          <b>{r.title}</b>
+                          <span className="muted small">{[mlabel(REQUEST_CATEGORIES, r.category), r.location, r.needed_by ? `needed by ${new Date(`${r.needed_by}T12:00:00`).toLocaleDateString("en-CA", { month: "short", day: "numeric" })}` : ""].filter(Boolean).join(" · ")}</span>
+                          {!isMe && userId && <Link className="btn sm ghost" href={`/messages?with=${id}&text=${encodeURIComponent(`Hi ${first}, I can help with "${r.title}".`)}`}>I can help</Link>}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {matching && (matching.service_area || matching.languages.length > 0 || matching.stage) && (
+                    <div className="stack small" style={{ gap: 2 }}>
+                      {matching.service_area && <span><span className="muted">Serves:</span> {matching.service_area}</span>}
+                      {matching.languages.length > 0 && <span><span className="muted">Languages:</span> {matching.languages.join(", ")}</span>}
+                      {matching.stage && <span><span className="muted">Stage:</span> {mlabel(STAGES, matching.stage)}</span>}
+                      <span><span className="muted">Best way to connect:</span> {mlabel(CONNECT_BY, matching.connect_by)}</span>
+                    </div>
+                  )}
                   {details && details.helps_with.length > 0 && (
                     <div className="stack" style={{ gap: 6 }}><span className="eyebrow">Can help with</span><div className="chips">{details.helps_with.map((t) => <span key={t} className="tag offer">{t}</span>)}</div></div>
                   )}
@@ -494,6 +548,11 @@ export default async function MemberPage({
                             </span>
                             <span className="muted small">{r.author?.headline ? `${r.author.headline} · ` : ""}{when(r.created_at, { year: "numeric", month: "short" })}</span>
                             <p className="rectext">“{r.body}”</p>
+                            {r.id === pinnedRec && <span className="tag" style={{ alignSelf: "flex-start" }}>Pinned</span>}
+                            {!r.hidden && (
+                              <VouchBar recId={r.id} me={userId} vouchers={vouchesBy.get(r.id) ?? []} canVouch={!!userId && !isMe && r.author_id !== userId && (link === "connected" || iAmVerified)}
+                                isSubject={isMe} pinned={r.id === pinnedRec} authorId={r.author_id} authorName={r.author?.full_name || "A member"} quote={r.body} />
+                            )}
                           </div>
                           <RecActions id={r.id} subjectId={id} hidden={r.hidden} isSubject={isMe} isAuthor={r.author_id === userId} />
                         </div>

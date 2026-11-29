@@ -144,6 +144,7 @@ export async function PostCard({ post, viewer, startOpen }: { post: Post; viewer
       )}
       <PostActions
         postId={post.id}
+        postKind={post.kind}
         comments={post.comments}
         counts={post.counts}
         myReaction={post.myReaction}
