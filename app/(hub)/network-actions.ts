@@ -228,3 +228,13 @@ export async function deleteAccount(_prev: NetState, form: FormData): Promise<Ne
   await (await createClient()).auth.signOut();
   redirect("/?deleted=1");
 }
+
+/** Update 64 (review item 15): remind someone about a pending invitation (once, after 7 days). */
+export async function remindInvite(otherId: string): Promise<{ ok?: true; error?: string }> {
+  uuid(otherId);
+  const { supabase } = await requireUser();
+  const { data, error } = await supabase.rpc("remind_invitation", { p_addressee: otherId });
+  if (error) return { error: "Reminders are almost ready. Please try again soon." };
+  if (data === "ok") return { ok: true };
+  return { error: data === "already" ? "You already sent a reminder for this invitation." : data === "early" ? "You can send a reminder 7 days after inviting." : "This invitation is no longer pending." };
+}

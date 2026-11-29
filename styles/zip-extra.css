@@ -459,3 +459,10 @@ html.dark .zip .errtxt,.dark .zip .errtxt,[data-theme="dark"] .zip .errtxt{color
  .zip .cols>.rail.lrail{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:12px;padding-bottom:4px}
  .zip .cols>.rail.lrail>*{flex:0 0 min(86%,340px);scroll-snap-align:start}
 }
+
+/* Update 64 (review item 16): the post type on every post; it opens the feed filtered to that type */
+.zip .tag.ptype{text-decoration:none;font-weight:700}
+.zip .tag.pt-question{background:#E2E9FF;color:#1B3690}.zip .tag.pt-win{background:#FFF0D1;color:#6B4300}.zip .tag.pt-offer{background:#DDF3E4;color:#17552F}
+.zip .tag.pt-hiring{background:#EFE3FA;color:#55237F}.zip .tag.pt-intro{background:#E0F2FE;color:#075985}.zip .tag.pt-update{background:#ECEAE4;color:#3A3F4A}
+.dark .zip .tag.pt-question{background:var(--q-bg);color:var(--q-ink)}.dark .zip .tag.pt-win{background:var(--win-bg);color:var(--win-ink)}.dark .zip .tag.pt-offer{background:var(--offer-bg);color:var(--offer-ink)}
+.dark .zip .tag.pt-hiring{background:var(--hire-bg);color:var(--hire-ink)}.dark .zip .tag.pt-intro,.dark .zip .tag.pt-update{background:var(--intro-bg);color:var(--intro-ink)}

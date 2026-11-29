@@ -5,10 +5,14 @@ import { AvatarImg } from "@/components/hub-client";
 import { ConnectButton, Invitations, Suggestions, type Person } from "@/components/network-client";
 import { GroupsCard, SocialCard } from "@/components/rails";
 import { IntroAnswer } from "@/components/profile-extras";
+import { InviteActions } from "@/components/zip/invite-actions";
 
 export const metadata = { title: "My connections", robots: { index: false } };
 
-type Row = { requester_id: string; addressee_id: string; status: "pending" | "accepted"; requester: Author; addressee: Author };
+type Row = { requester_id: string; addressee_id: string; status: "pending" | "accepted"; created_at: string; reminded_at?: string | null; requester: Author; addressee: Author };
+type Ended = { addressee_id: string; outcome: "accepted" | "declined" | "withdrawn"; sent_at: string; ended_at: string; addressee: Author | null };
+const day = (d: string) => new Date(d).toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
+const OUTCOME: Record<Ended["outcome"], [string, string]> = { accepted: ["Accepted", "bg-emerald-100 text-emerald-800"], declined: ["Declined", "bg-rose-100 text-rose-800"], withdrawn: ["Withdrawn", "bg-zinc-200 text-zinc-700"] };
 
 export default async function NetworkPage() {
   const { supabase, userId, profile } = await requireUser();
@@ -16,7 +20,7 @@ export default async function NetworkPage() {
     supabase
       .from("connections")
       .select(
-        `requester_id, addressee_id, status, requester:profiles!connections_requester_id_fkey(${AUTHOR_FIELDS}), addressee:profiles!connections_addressee_id_fkey(${AUTHOR_FIELDS})`,
+        `requester_id, addressee_id, status, created_at, reminded_at, requester:profiles!connections_requester_id_fkey(${AUTHOR_FIELDS}), addressee:profiles!connections_addressee_id_fkey(${AUTHOR_FIELDS})`,
       )
       .order("created_at", { ascending: false }),
     supabase.from("profiles").select(`${AUTHOR_FIELDS}, location`).neq("id", userId).order("created_at", { ascending: false }).limit(60),
@@ -33,7 +37,18 @@ export default async function NetworkPage() {
       .order("created_at", { ascending: false })
   ).data as unknown as { id: string; note: string; requester: { id: string; full_name: string }; target: { id: string; full_name: string } }[] | null;
   const incoming = rows.filter((r) => r.status === "pending" && r.addressee_id === userId).map((r) => r.requester);
-  const sent = rows.filter((r) => r.status === "pending" && r.requester_id === userId).map((r) => r.addressee);
+  const sentRows = rows.filter((r) => r.status === "pending" && r.requester_id === userId);
+  const sent = sentRows.map((r) => r.addressee);
+  // Update 64 (review item 15): invitations that ended in the last 90 days (empty until migration 0086 is applied)
+  const endedRes = await supabase
+    .from("invitation_log")
+    .select(`addressee_id, outcome, sent_at, ended_at, addressee:profiles!invitation_log_addressee_id_fkey(${AUTHOR_FIELDS})`)
+    .eq("requester_id", userId)
+    .gte("ended_at", new Date(Date.now() - 90 * 86_400_000).toISOString())
+    .order("ended_at", { ascending: false })
+    .limit(50);
+  const ended = (endedRes.error ? [] : (endedRes.data ?? [])) as unknown as Ended[];
+  const pendingIds = new Set(sentRows.map((r) => r.addressee_id));
   const connected = rows.filter((r) => r.status === "accepted").map((r) => (r.requester_id === userId ? r.addressee : r.requester));
 
   const linked = new Set(rows.map((r) => (r.requester_id === userId ? r.addressee_id : r.requester_id)));
@@ -104,21 +119,41 @@ export default async function NetworkPage() {
         {nearby.length > 0 && <Suggestions title={`People you may know in ${city}`} people={nearby} signedIn visible={4} />}
         <Suggestions title={nearby.length ? "More people on SME Hub" : "People you may know"} people={others} signedIn />
 
-        {sent.length > 0 && (
+        {(sent.length > 0 || ended.length > 0) && (
           <section id="sent" className="panel scroll-mt-24">
-            <h2 className="px-4 py-3 text-base font-semibold">Invitations you sent ({sent.length})</h2>
-            {sent.map((p) => (
-              <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3">
-                <Link href={`/members/${p.id}`} className="flex min-w-0 items-center gap-3">
-                  <AvatarImg person={p} size={48} />
+            <h2 className="px-4 py-3 text-base font-semibold">Invitations you sent ({sent.length} pending)</h2>
+            {sentRows.map((r) => {
+              const p = r.addressee;
+              return (
+                <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3">
+                  <Link href={`/members/${p.id}`} className="flex min-w-0 items-center gap-3">
+                    <AvatarImg person={p} size={48} />
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold hover:underline">{p.full_name}</span>
+                      <span className="block truncate text-xs text-muted-foreground">Sent {day(r.created_at)}{p.headline ? ` · ${p.headline}` : ""}</span>
+                    </span>
+                  </Link>
+                  <InviteActions id={p.id} name={p.full_name.split(" ")[0] || "them"} canRemind={Date.parse(r.created_at) < Date.now() - 7 * 86_400_000} reminded={!!r.reminded_at} />
+                </div>
+              );
+            })}
+            {ended.filter((e) => e.addressee && !pendingIds.has(e.addressee_id)).map((e) => (
+              <div key={`${e.addressee_id}-${e.ended_at}`} className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 opacity-90">
+                <Link href={`/members/${e.addressee_id}`} className="flex min-w-0 items-center gap-3">
+                  <AvatarImg person={e.addressee!} size={48} />
                   <span className="min-w-0">
-                    <span className="block truncate text-sm font-semibold hover:underline">{p.full_name}</span>
-                    <span className="block truncate text-xs text-muted-foreground">{p.headline}</span>
+                    <span className="block truncate text-sm font-semibold hover:underline">{e.addressee!.full_name}</span>
+                    <span className="block truncate text-xs text-muted-foreground">Sent {day(e.sent_at)} · {OUTCOME[e.outcome][0].toLowerCase()} {day(e.ended_at)}</span>
                   </span>
                 </Link>
-                <ConnectButton otherId={p.id} initial="sent" signedIn />
+                <span className="flex items-center gap-2">
+                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${OUTCOME[e.outcome][1]}`}>{OUTCOME[e.outcome][0]}</span>
+                  {e.outcome === "accepted" && <Link href={`/messages?with=${e.addressee_id}`} className="text-xs font-semibold text-blue-700 hover:underline">Message</Link>}
+                  {e.outcome === "withdrawn" && !linked.has(e.addressee_id) && <ConnectButton otherId={e.addressee_id} initial="none" signedIn />}
+                </span>
               </div>
             ))}
+            <p className="border-t px-4 py-2 text-xs text-muted-foreground">One reminder per invitation, 7 days after you send it. You can’t send a second invitation to someone while one is pending.</p>
           </section>
         )}
 

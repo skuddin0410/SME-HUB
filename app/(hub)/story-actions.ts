@@ -30,6 +30,9 @@ export async function createStory(input: { caption: string; audience: string; co
       seconds: typeof i.seconds === "number" && Number.isFinite(i.seconds) ? Math.round(i.seconds * 10) / 10 : null,
     }));
     if (!items.length) return { error: "Add a photo or video." };
+    // Update 64 (review item 19): a short wait after 5 new stories in an hour, so more stories never means spam
+    const { data: allowed } = await v.supabase.rpc("rate_hit", { p_key: `story:${v.userId}`, p_max: 5, p_window: "1 hour" });
+    if (allowed === false) return { error: "You’ve shared 5 stories in the last hour. Please wait a little before the next one." };
     const { data, error } = await v.supabase.rpc("story_create", {
       p_caption: String(input.caption ?? "").slice(0, 220),
       p_audience: input.audience,
@@ -69,6 +72,17 @@ export async function deleteStory(storyId: string): Promise<StoryResult> {
   const v = await member();
   const { error } = await v.supabase.rpc("story_delete", { p_story: storyId });
   if (error) return { error: storyError(error.message) };
+  revalidatePath("/feed");
+  return { ok: true };
+}
+
+/** Update 64 (review item 19): pin a live story first, or move it earlier or later in your stories. */
+export async function arrangeStory(storyId: string, action: "pin" | "unpin" | "up" | "down"): Promise<StoryResult> {
+  if (!isId(storyId) || !["pin", "unpin", "up", "down"].includes(action)) return { error: "Unknown story." };
+  const v = await member();
+  const { data, error } = await v.supabase.rpc("story_arrange", { p_story: storyId, p_action: action });
+  if (error) return { error: "Ordering stories is almost ready. Please try again soon." };
+  if (data === "none") return { error: "Only stories in the feed can be moved or pinned." };
   revalidatePath("/feed");
   return { ok: true };
 }

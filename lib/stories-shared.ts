@@ -22,6 +22,8 @@ export type Story = {
   seen: string[];
   mine: boolean;
   live: boolean;
+  /** Update 64: pinned first among the author's stories */
+  pinned?: boolean;
 };
 
 /** One circle in the feed row: an author and their stories, oldest first. */

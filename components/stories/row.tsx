@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ZipAv } from "@/components/zip/bits";
 import { Ic } from "@/components/zip/ic";
 import { toast } from "@/components/toast";
-import { deleteStory, moderateStory } from "@/app/(hub)/story-actions";
+import { arrangeStory, deleteStory, moderateStory } from "@/app/(hub)/story-actions";
 import { AUDS, durLabel, mediaUrl, stAgo, type Story, type StoryAuthor, type StoryHighlight } from "@/lib/stories-shared";
 import { useStories } from "./host";
 import { firstUnseen, stepsOf } from "./viewer";
@@ -136,18 +136,27 @@ export function ProfileStories({ person, owner, live, highlights, all, counts }:
         )}
       </div>
       {owner && <p className="muted small">Stories leave the feed after {durLabel(rules.hours)}. Highlights stay on your profile after that, and each photo or video keeps the audience you first chose for it.</p>}
-      {owner && manage && <ManageList all={all} counts={counts} />}
+      {owner && manage && <ManageList all={all} counts={counts} live={live} limit={rules.perMember} />}
     </div>
   );
 }
 
-function ManageList({ all, counts }: { all: Story[]; counts: Record<string, { views: number; likes: number }> }) {
+function ManageList({ all, counts, live, limit }: { all: Story[]; counts: Record<string, { views: number; likes: number }>; live: Story[]; limit: number }) {
   const { view } = useStories();
   const router = useRouter();
   if (!all.length) return <div className="list"><p className="muted small">You have not posted a story yet.</p></div>;
+  // Update 64 (review item 19): how many are live out of the limit, the order they show in, and Pin / move
+  const pinned = new Set(live.filter((s) => s.pinned).map((s) => s.id));
+  const order = new Map(live.map((s, i) => [s.id, i]));
+  const rows = [...all].sort((a, b) => (order.has(a.id) ? order.get(a.id)! : 999) - (order.has(b.id) ? order.get(b.id)! : 999));
+  const act = async (id: string, a: "pin" | "unpin" | "up" | "down") => {
+    const r = await arrangeStory(id, a);
+    if (r.error) toast(r.error); else router.refresh();
+  };
   return (
     <div className="list">
-      {all.map((s) => {
+      <p className="small"><strong>{live.length} of {limit} active</strong> <span className="muted">· Each story leaves the feed after a day. Pin one to show it first. Keep favourites in a highlight.</span></p>
+      {rows.map((s) => {
         const it = s.items[0];
         const th = it ? (it.kind === "video" ? (it.poster ? mediaUrl(it.id, true) : "") : mediaUrl(it.id)) : "";
         const pill = s.status === "pending" ? <span className="pill warn">Pending review</span>
@@ -163,6 +172,13 @@ function ManageList({ all, counts }: { all: Story[]; counts: Record<string, { vi
               <span className="muted small">{stAgo(s.publishedAt)} · {s.items.length} item{s.items.length === 1 ? "" : "s"} · {AUDS[s.audience]} · {counts[s.id]?.views ?? 0} views</span>
             </span>
             {pill}
+            {s.live && s.status === "published" && (
+              <span className="row" style={{ gap: 4 }}>
+                <button type="button" className="btn sm ghost" onClick={() => act(s.id, pinned.has(s.id) ? "unpin" : "pin")}>{pinned.has(s.id) ? "Unpin" : "Pin"}</button>
+                {live.length > 1 && <button type="button" className="btn sm ghost" aria-label="Show earlier" onClick={() => act(s.id, "up")}>↑</button>}
+                {live.length > 1 && <button type="button" className="btn sm ghost" aria-label="Show later" onClick={() => act(s.id, "down")}>↓</button>}
+              </span>
+            )}
             <DeleteBtn id={s.id} onDone={() => router.refresh()} />
           </div>
         );

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/hub";
 import { getBusinessSettings } from "@/lib/business-server";
-import { draftFromSite } from "@/lib/ready-reader";
+import { draftFromSite, rewriteTone, type Tone } from "@/lib/ready-reader";
 import { MAX_HELPS, directoryCategory, draftFromAnswers, readyCount, type Draft, type ReadyItems } from "@/lib/ready-shared";
 
 export type ReadyResult = { error?: string; ok?: true; count?: number; ready?: boolean; slug?: string };
@@ -93,6 +93,15 @@ export async function draftFromQuestions(a: { title: string; biz: string; city: 
   if (!clean(a.biz, 100) || !clean(a.city, 80)) return { error: "Add your business name and city" };
   const draft = draftFromAnswers({ firstName: (profile?.full_name ?? "").split(" ")[0] || "I", title: clean(a.title, 60), biz: clean(a.biz, 100), city: clean(a.city, 80), helps: clean(a.helps, 300), src: "questions" });
   return { draft, id: await keepDraft("questions", "", draft) };
+}
+
+/** Update 64 (review item 11): "Rewrite" in a chosen tone. At most 10 rewrites an hour per member. */
+export async function rewriteDraft(d: Draft, tone: Tone): Promise<{ error?: string; about?: string; desc?: string }> {
+  const { supabase, userId } = await requireUser();
+  const { data: allowed } = await supabase.rpc("rate_hit", { p_key: `rewrite:${userId}`, p_max: 10, p_window: "1 hour" });
+  if (allowed === false) return { error: "That’s a lot of rewrites. Please wait a little and try again." };
+  const r = await rewriteTone({ about: clean(d.about, 1000), desc: clean(d.desc, 1000), biz: clean(d.biz, 100), title: clean(d.title, 60) }, tone);
+  return r ?? { error: "We couldn’t rewrite it right now. You can edit the text yourself." };
 }
 
 /** "Looks good, save": the profile fields and tags, and (when ticked) the business page as a draft with its services. */

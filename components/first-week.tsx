@@ -8,7 +8,10 @@ export type WeekStep = { key: string; title: string; text: string; cta: string; 
 const KEY = "smbhub.firstweek.hidden";
 
 /** "Your first week": a short checklist for new members. Steps tick themselves from real activity. */
-export function FirstWeek({ steps, connections = 0 }: { steps: WeekStep[]; connections?: number }) {
+export function FirstWeek({ steps: all, connections = 0 }: { steps: WeekStep[]; connections?: number }) {
+  // Update 64 (review item 12): steps that aren't ready yet are hidden from new members instead of "Coming soon"
+  const steps = all.filter((s) => !s.soon);
+  const meetLive = steps.some((s) => s.key === "meet");
   const [hidden, setHidden] = useState(true);
   useEffect(() => {
     try {
@@ -58,9 +61,9 @@ export function FirstWeek({ steps, connections = 0 }: { steps: WeekStep[]; conne
         </ol>
         <div className="gsval">
           <span className="eyebrow">Value, not vanity</span>
-          <span className="gsnum"><span className="n">?</span><span className="small">Potential customers</span></span>
+          {meetLive && <span className="gsnum"><span className="n">?</span><span className="small">Potential customers</span></span>}
           <Link className="gsnum" href="/network/connections"><span className="n">{connections}</span><span className="small">Connections</span></Link>
-          <span className="muted small">Say who you want to meet and we count your potential customers.</span>
+          <span className="muted small">{meetLive ? "Say who you want to meet and we count your potential customers." : "Owners who connect in their first week get more introductions."}</span>
         </div>
       </div>
     </section>
