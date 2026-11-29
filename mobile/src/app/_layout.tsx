@@ -11,6 +11,7 @@ import { useColorScheme } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { SheetHost } from "@/components/SheetHost";
 import { AuthProvider, useAuth } from "@/lib/auth";
+import { needsFinish } from "@/lib/social";
 import { useT } from "@/lib/i18n";
 import { MobileSettingsProvider } from "@/lib/mobile-context";
 import { loadOffline, syncProgress } from "@/lib/offline";
@@ -38,6 +39,12 @@ function Gate() {
     SplashScreen.hideAsync().catch(() => {});
     if (!session && segments[0] !== "sign-in" && segments[0] !== "browse") router.replace("/sign-in");
   }, [ready, session]);
+  // Google, LinkedIn and Apple members give the sign-up form's details once before using the Hub (as on the website)
+  const top = segments[0];
+  useEffect(() => {
+    if (!ready || !session || !needsFinish(session.user)) return;
+    if (top !== "finish" && top !== "auth") router.replace("/finish");
+  }, [ready, session, top]);
   // taps on notifications (including the one that opened the app) wait until the session is back,
   // so the screen they open loads under the member's own access rules
   useEffect(() => {
@@ -54,6 +61,8 @@ function Gate() {
       <Stack screenOptions={header}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="sign-in" options={{ headerShown: false, animation: "fade" }} />
+        <Stack.Screen name="finish" options={{ headerShown: false, animation: "fade", gestureEnabled: false }} />
+        <Stack.Screen name="auth/callback" options={{ headerShown: false, animation: "none" }} />
         <Stack.Screen name="compose" options={{ presentation: "fullScreenModal", headerShown: false, title: t("compose.title") }} />
         <Stack.Screen name="search" options={{ title: t("top.search") }} />
         <Stack.Screen name="messages/index" options={{ title: t("msg.title") }} />

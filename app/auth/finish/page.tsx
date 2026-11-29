@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { AuthFrame } from "@/components/sa/frame";
 import { FinishForm } from "@/components/sa/finish-form";
 import { createClient } from "@/lib/supabase/server";
-import { needsFinish, providerName } from "@/lib/auth/oauth-profile";
+import { needsFinish, providerLabel, providerName } from "@/lib/auth/oauth-profile";
 import { safeNext } from "@/lib/auth/safe-next";
 
 export const metadata = { title: "Finish your profile", robots: { index: false, follow: false } };
@@ -20,7 +20,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
   const name = providerName(user);
   const first = String(m.first_name || m.given_name || name.split(" ")[0] || "").slice(0, 40);
   const last = String(m.last_name || m.family_name || name.split(" ").slice(1).join(" ") || "").slice(0, 40);
-  const via = (user.app_metadata?.providers as string[] | undefined)?.includes("linkedin_oidc") ? "LinkedIn" : "Google";
+  const via = providerLabel(user);
 
   return (
     <AuthFrame>

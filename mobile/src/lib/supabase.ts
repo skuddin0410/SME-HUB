@@ -34,6 +34,8 @@ export const supabase = createClient(SUPABASE_URL || "https://not-configured.inv
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: false,
+    // Google and LinkedIn return a one-time code (PKCE), never the session itself in the link
+    flowType: "pkce",
   },
 });
 

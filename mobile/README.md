@@ -45,7 +45,7 @@ Screens never decide access themselves. They load through the database's row rul
 
 ## What stays on the website (opened in the browser from the app)
 
-Joining and password reset, account and privacy settings, paid event registration (Stripe), graded quizzes and assignments, job applications, and the certificate page. These have server-side steps on the website; the app links to them rather than duplicating them.
+Joining with email and password, password reset, account and privacy settings, paid event registration (Stripe), graded quizzes and assignments, job applications, and the certificate page. These have server-side steps on the website; the app links to them rather than duplicating them.
 
 ## Release steps (CanadianSME's own Apple and Google accounts)
 
@@ -65,3 +65,11 @@ Nothing is submitted to the stores without SK's approval.
 5. **Store listings** (only after SK approves): screenshots, privacy answers (the app collects name, email, photos and messages, all linked to the account; no tracking), and the support URL `https://smehub.ca/help`. Then `npx eas-cli@latest submit --profile production`.
 
 Before the store versions: the app icon here is upscaled from the website's 243 px mark. Supply a 1024×1024 master of the SME Hub mark.
+
+## Google, LinkedIn and Apple sign-in
+
+`src/lib/social.ts`, `src/app/sign-in.tsx`, `src/app/finish.tsx`, `src/app/auth/callback.tsx`.
+- Google and LinkedIn open in the phone's secure sign-in sheet and return to `smehub://auth/callback` with a one-time code (PKCE). Apple uses the iPhone's own Sign in with Apple (`signInWithIdToken` with a nonce).
+- Buttons show only for providers switched on in Supabase. On iPhone, Google and LinkedIn show only when Apple is on too (App Review 4.8).
+- After sign-in the app calls the website's `/api/mobile/auth/after` (name, photo, welcome email once). New Google, LinkedIn or Apple members fill in "Finish your profile" once; it saves through `/api/mobile/auth/finish`, the same checks as the website (`lib/auth/finish.ts`).
+- Setup: Supabase → Authentication → URL Configuration → add `smehub://auth/callback` to Redirect URLs. Supabase → Providers → Apple: on, with `ca.canadiansme.smehub` in Client IDs. Google and LinkedIn as for the website.

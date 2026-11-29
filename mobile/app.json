@@ -85,7 +85,8 @@
             ]
           }
         ]
-      }
+      },
+      "usesAppleSignIn": true
     },
     "android": {
       "package": "ca.canadiansme.smehub",
@@ -333,7 +334,8 @@
         {
           "contactsPermission": "SME Hub opens a New contact form when you save a member's business card. It never reads your contacts."
         }
-      ]
+      ],
+      "expo-apple-authentication"
     ],
     "experiments": {
       "typedRoutes": false
