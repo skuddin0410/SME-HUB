@@ -61,9 +61,8 @@ export function FirstWeek({ steps: all, connections = 0 }: { steps: WeekStep[]; 
         </ol>
         <div className="gsval">
           <span className="eyebrow">Value, not vanity</span>
-          {meetLive && <span className="gsnum"><span className="n">?</span><span className="small">Potential customers</span></span>}
           <Link className="gsnum" href="/network/connections"><span className="n">{connections}</span><span className="small">Connections</span></Link>
-          <span className="muted small">{meetLive ? "Say who you want to meet and we count your potential customers." : "Owners who connect in their first week get more introductions."}</span>
+          <span className="muted small">{meetLive && !steps.find((s) => s.key === "meet")?.done ? "Say who you want to meet, so we can suggest the right introductions." : "Owners who connect in their first week get more introductions."}</span>
         </div>
       </div>
     </section>

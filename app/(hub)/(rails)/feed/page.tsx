@@ -77,8 +77,14 @@ async function firstWeekSteps(viewer: Awaited<ReturnType<typeof getViewer>>): Pr
   if (!userId || !profile) return null;
   const age = Date.now() - new Date(profile.created_at).getTime();
   if (age > NEW_MEMBER_DAYS * 86_400_000) return null;
-  const { data: connections } = await supabase.rpc("connection_count", { member: userId });
+  const [{ data: connections }, mm] = await Promise.all([
+    supabase.rpc("connection_count", { member: userId }),
+    // "Who you want to meet" lives in Edit profile (Update 65). If migration 0094 isn't applied yet, the step stays hidden.
+    supabase.from("member_matching").select("want_to_meet").eq("member_id", userId).maybeSingle(),
+  ]);
   const count = (connections as number | null) ?? 0;
+  const meetReady = !mm.error;
+  const meetDone = !!(mm.data as { want_to_meet?: string } | null)?.want_to_meet?.trim();
   const steps: WeekStep[] = [
     {
       key: "profile",
@@ -88,7 +94,15 @@ async function firstWeekSteps(viewer: Awaited<ReturnType<typeof getViewer>>): Pr
       href: "/profile/edit",
       done: !!(profile.headline && profile.location && profile.bio),
     },
-    { key: "meet", title: "Say who you want to meet", text: "Pick your ideal customers and the businesses that send you work.", cta: "Choose", href: "/feed", done: false, soon: true },
+    {
+      key: "meet",
+      title: "Say who you want to meet",
+      text: "Pick your ideal customers and the businesses that send you work.",
+      cta: "Choose",
+      href: "/profile/edit#looking",
+      done: meetDone,
+      soon: !meetReady,
+    },
     {
       key: "connect",
       title: "Connect with people you already know",
