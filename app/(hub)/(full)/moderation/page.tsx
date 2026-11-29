@@ -108,9 +108,9 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
       <TeamHead title="Moderation" text="Members block and report. The Hub hides and suspends at the limits you set. You review everything here and can reverse any of it." />
       <SafetyKpis o={overview} reports={totalContent} />
       <nav className="autabs" aria-label="Moderation sections">
-        {tabs.map(([k, l]) => <Link key={k} className="chip" href={`/moderation?tab=${k}`} aria-current={tab === k ? "true" : undefined}>{l}</Link>)}
+        {tabs.map(([k, l]) => <Link key={k} className="chip" href={`?tab=${k}`} aria-current={tab === k ? "true" : undefined}>{l}</Link>)}
         {SAFETY_TABS.map(([k, l, icon]) => (
-          <Link key={k} className="chip sfchip" href={`/moderation?tab=${k}`} aria-current={tab === k ? "true" : undefined}>
+          <Link key={k} className="chip sfchip" href={`?tab=${k}`} aria-current={tab === k ? "true" : undefined}>
             <Ic n={icon} s={13} />{l}{k === "held" && overview?.held ? ` (${overview.held})` : ""}
           </Link>
         ))}
@@ -132,8 +132,8 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
               <Bulk opts={[["hide", "Hide"], ["show", "Unhide"], ["dismiss", "Dismiss reports"]]} />
               <span className="grow" />
               <span className="row" style={{ gap: 6, flexWrap: "wrap" }}>
-                <Link className="chip" href="/moderation?tab=content" aria-current={!cf ? "true" : undefined}>All content types</Link>
-                <Link className="chip" href="/moderation?tab=content&cf=hidden" aria-current={cf === "hidden" ? "true" : undefined}>Currently hidden</Link>
+                <Link className="chip" href="?tab=content" aria-current={!cf ? "true" : undefined}>All content types</Link>
+                <Link className="chip" href="?tab=content&cf=hidden" aria-current={cf === "hidden" ? "true" : undefined}>Currently hidden</Link>
               </span>
             </div>
           </div>
@@ -206,7 +206,7 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
               <span className="grow" />
               <span className="row" style={{ gap: 6, flexWrap: "wrap" }}>
                 {[["", "All flagged members"], ["blocked", "Blocked by someone"], ["reported", "Reported"], ["suspended", "Suspended"]].map(([v, l]) => (
-                  <Link key={v} className="chip" href={`/moderation?tab=members${v ? `&mf=${v}` : ""}`} aria-current={mf === v ? "true" : undefined}>{l}</Link>
+                  <Link key={v} className="chip" href={`?tab=members${v ? `&mf=${v}` : ""}`} aria-current={mf === v ? "true" : undefined}>{l}</Link>
                 ))}
               </span>
             </div>

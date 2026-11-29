@@ -15,6 +15,10 @@ import {
   MessagesSquare,
   ScrollText,
   Search,
+  Settings,
+  Library,
+  Inbox,
+  Gavel,
   ShieldCheck,
   Star,
   Users,
@@ -56,6 +60,7 @@ export default async function CmsLayout({ children }: { children: React.ReactNod
         { href: "/cms/posts", label: "Posts", icon: <FileText className={ic} /> },
         { href: "/cms/comments", label: "Comments", icon: <MessageSquare className={ic} /> },
         { href: "/cms/groups", label: "Groups", icon: <UsersRound className={ic} /> },
+        { href: "/cms/content", label: "More content", icon: <Library className={ic} /> },
       ],
     },
     {
@@ -70,6 +75,14 @@ export default async function CmsLayout({ children }: { children: React.ReactNod
       items: [
         { href: "/cms/reports", label: "Reports", icon: <Flag className={ic} />, badge: openReports ?? 0 },
         { href: "/cms/blocks", label: "Blocks", icon: <Ban className={ic} /> },
+      ],
+    },
+    {
+      title: "Settings",
+      items: [
+        { href: "/cms/settings", label: "All settings", icon: <Settings className={ic} /> },
+        { href: "/cms/settings/moderation", label: "Moderation", icon: <Gavel className={ic} /> },
+        { href: "/cms/settings/contact", label: "Contact messages", icon: <Inbox className={ic} /> },
       ],
     },
     {

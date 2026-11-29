@@ -59,7 +59,10 @@ export function CmsNav({ groups }: { groups: { title: string; items: NavItem[] }
   const path = usePathname();
   // on cms.smbhub.ca the address has no /cms prefix; links still use it and the middleware maps them
   const here = path.startsWith("/cms") ? path : `/cms${path === "/" ? "" : path}`;
-  const active = (href: string) => (href === "/cms" ? here === "/cms" : here === href || here.startsWith(href + "/"));
+  const matches = (href: string) => (href === "/cms" ? here === "/cms" : here === href || here.startsWith(href + "/"));
+  // the most specific item wins (Settings › Moderation, not also All settings)
+  const best = groups.flatMap((g) => g.items.map((i) => i.href)).filter(matches).sort((a, b) => b.length - a.length)[0];
+  const active = (href: string) => href === best;
   return (
     <nav aria-label="CMS" className="flex flex-col gap-4">
       {groups.map((g) => (
