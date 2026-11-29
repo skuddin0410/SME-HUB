@@ -236,14 +236,17 @@ export async function fetchPosts(
   // Speed: reactions, connections, quoted posts, polls and my poll votes are asked for in one round
   const ids = rows.map((r) => r.id);
   const quotedIds = [...new Set(rows.map((r) => r.quoted_post_id).filter((x): x is string => !!x))];
-  const [{ data: extraRows }, links, quoted, { data: pollRows }, mine] = await Promise.all([
+  const [{ data: extraRows }, links, quoted, { data: pollRows }, mine, { data: optionRows }] = await Promise.all([
     supabase.rpc("post_extras", { ids }),
     getLinks(),
     quotedIds.length
       ? supabase.from("posts").select(`id, body, title, created_at, author:profiles!posts_author_id_fkey(id, full_name, avatar_url)`).in("id", quotedIds)
       : Promise.resolve({ data: [] }),
-    supabase.from("polls").select("post_id, closes_at, poll_options(id, label, votes, position)").in("post_id", ids),
+    // Update 58: the poll and its answers are read separately. poll_options is linked to posts, not to polls, so
+    // asking for polls with poll_options(...) inside failed (PGRST200) and no poll ever showed.
+    supabase.from("polls").select("post_id, closes_at").in("post_id", ids),
     userId ? supabase.from("poll_votes").select("post_id, option_id").in("post_id", ids) : Promise.resolve({ data: [] }),
+    supabase.from("poll_options").select("id, post_id, label, votes, position").in("post_id", ids),
   ]);
   const extras = new Map(((extraRows ?? []) as Extra[]).map((e) => [e.post_id, e]));
   const quotedMap = new Map<string, QuotedPost>();
@@ -251,8 +254,13 @@ export async function fetchPosts(
   const pollMap = new Map<string, PollData>();
   if (pollRows?.length) {
     const myVotes = new Map(((mine.data ?? []) as { post_id: string; option_id: string }[]).map((v) => [v.post_id, v.option_id]));
-    for (const p of pollRows as unknown as { post_id: string; closes_at: string; poll_options: { id: string; label: string; votes: number; position: number }[] }[]) {
-      pollMap.set(p.post_id, { closesAt: p.closes_at, options: [...p.poll_options].sort((a, b) => a.position - b.position).map(({ id, label, votes }) => ({ id, label, votes })), myVote: myVotes.get(p.post_id) ?? null });
+    const optionsOf = new Map<string, { id: string; label: string; votes: number; position: number }[]>();
+    for (const o of (optionRows ?? []) as { id: string; post_id: string; label: string; votes: number; position: number }[]) {
+      optionsOf.set(o.post_id, [...(optionsOf.get(o.post_id) ?? []), o]);
+    }
+    for (const p of pollRows as { post_id: string; closes_at: string }[]) {
+      const options = (optionsOf.get(p.post_id) ?? []).sort((a, b) => a.position - b.position).map(({ id, label, votes }) => ({ id, label, votes }));
+      if (options.length >= 2) pollMap.set(p.post_id, { closesAt: p.closes_at, options, myVote: myVotes.get(p.post_id) ?? null });
     }
   }
   return rows.map(({ pdf_path, pdf_name, pdf_size, pdf_pages, ...r }) => {

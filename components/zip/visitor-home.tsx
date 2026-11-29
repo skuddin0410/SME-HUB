@@ -220,6 +220,15 @@ function VisitorPost({ p }: { p: Post }) {
         // eslint-disable-next-line @next/next/no-img-element
         <img className="pic" src={(p.cover_url || p.image_url)!} alt={`Photo added by ${p.author.full_name}`} />
       )}
+      {/* Update 58: polls show for visitors too; voting asks them to join */}
+      {p.poll && (
+        <div className="vpoll" role="group" aria-label="Poll">
+          {p.poll.options.map((o) => (
+            <Join key={o.id} className="vpollopt" label={`Join to vote: ${o.label}`}>{o.label}</Join>
+          ))}
+          <span className="small muted">{p.poll.options.reduce((n, o) => n + o.votes, 0)} votes · Join SME Hub to vote</span>
+        </div>
+      )}
       {p.kind === "question" && p.comments === 0 && (
         <p className="small" style={{ fontWeight: 600, color: "var(--brand-ink)" }}>
           No answers yet. Can you help?

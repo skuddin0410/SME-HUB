@@ -407,3 +407,7 @@ html.dark .zip .errtxt,.dark .zip .errtxt,[data-theme="dark"] .zip .errtxt{color
 .zip .runblurb { font-size: 13px; color: var(--muted, #52525B); margin-top: 2px; }
 .zip .runadd { flex-direction: row; align-items: center; gap: 8px; font-weight: 600; color: var(--accent, #2563EB); text-decoration: none; }
 .dark .zip .runlist li + li { border-color: var(--line); }
+/* Update 58: a poll on the public home page (visitors) */
+.zip .vpoll { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid #E5E5E8; border-radius: 12px; }
+.zip .vpoll .vpollopt { display: block; padding: 9px 12px; border: 1.5px solid var(--accent, #2563EB); border-radius: 20px; color: var(--accent, #2563EB); font-weight: 600; text-align: center; text-decoration: none; }
+.zip .vpoll .vpollopt:hover { background: #EEF4FF; }
