@@ -247,7 +247,7 @@ function VisitorPost({ p }: { p: Post }) {
 }
 
 /** The guide's visitor home: the welcome hero, then the feed with a join prompt where the composer would be. */
-export function VisitorHome({ posts, groups, sort }: { posts: Post[]; groups: Group[]; sort?: string }) {
+export function VisitorHome({ posts, groups }: { posts: Post[]; groups: Group[] }) {
   return (
     <div className="zip">
       <div className="wrap" style={{ paddingTop: 20, paddingBottom: 40 }}>
@@ -267,15 +267,6 @@ export function VisitorHome({ posts, groups, sort }: { posts: Post[]; groups: Gr
             <div className="tools">
               <h2 style={{ font: "700 15px var(--display)" }}>Latest from the community</h2>
               <span className="grow" />
-              <form action="/" method="get" style={{ display: "contents" }}>
-                <label className="sr" htmlFor="sort">
-                  Sort posts
-                </label>
-                <select id="sort" name="sort" className="field" style={{ flex: "0 0 150px", width: 150 }} defaultValue={sort === "top" ? "top" : "latest"}>
-                  <option value="top">Most useful</option>
-                  <option value="latest">Latest</option>
-                </select>
-              </form>
             </div>
             <article className="card post pinned">
               <p className="eyebrow">Pinned · Question of the week</p>

@@ -5,7 +5,7 @@ import { NewPostsPill } from "@/components/new-posts-pill";
 import { Ic } from "@/components/zip/ic";
 import { fetchPosts, getViewer } from "@/lib/hub";
 import { FEED } from "@/lib/feed-rules";
-import { topSignal } from "@/lib/feed";
+import { pinnedThenLatest } from "@/lib/feed";
 import { KINDS, type Kind } from "@/lib/demo";
 import { Empty, PostCard } from "@/components/hub";
 import { PostBox } from "@/components/zip/post-box";
@@ -103,8 +103,6 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   const params = await searchParams;
   const page = Number(params.page) || 1;
   const kind = params.kind && params.kind in KINDS ? (params.kind as Kind) : undefined;
-  // newest first unless the member picks "Most useful" (sort=top)
-  const latest = params.sort !== "top";
   const viewer = await getViewer();
   if (!viewer.userId) redirect("/");
   const saved = params.saved === "1" && !!viewer.userId;
@@ -149,8 +147,9 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
     tr.on && tr.auto ? getTagIndex(viewer.supabase) : Promise.resolve([]),
   ]);
   const fetched = scope === "tags" ? fetchedAll.filter((p) => extractTags(p.body, tr).some((t) => followed.includes(t))) : fetchedAll;
-  const posts = latest || saved || before || scope ? fetched : topSignal(fetched);
-  const keep = { kind, scope, sort: latest ? undefined : "top", saved: saved ? "1" : undefined };
+  // Update 50 (SK): members always see the newest posts first; there is no "Most useful" order any more
+  const posts = saved || before || scope ? fetched : pinnedThenLatest(fetched);
+  const keep = { kind, scope, saved: saved ? "1" : undefined };
   const last = fetched[fetched.length - 1];
   const older = fetched.length === FEED.pageSize && last ? `${last.created_at}_${last.id}` : null;
 
@@ -183,17 +182,13 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
       ) : (
         <FeedTools
           show={scopes.map((f) => ({ value: f.key || "all", label: f.label, href: href({ ...keep, scope: f.key || undefined }), on: (scope ?? "") === f.key }))}
-          sort={[
-            { value: "top", label: "Most useful", href: href({ ...keep, sort: "top" }), on: !latest },
-            { value: "latest", label: "Latest", href: href({ ...keep, sort: undefined }), on: latest },
-          ]}
         />
       )}
       {(fs.topics || saved) && <nav className="chips" aria-label="Filter the feed">
         {saved ? (
           <>
             <span className="chip" aria-current="true">Saved bookmarks</span>
-            <Link href={href({ sort: keep.sort })} className="chip">Back to everything</Link>
+            <Link href={href({})} className="chip">Back to everything</Link>
           </>
         ) : (
           FILTERS.map((f) => (
