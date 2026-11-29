@@ -15,6 +15,7 @@ const SETTINGS = {
   cover: { side: 1600, type: "image/jpeg" },
   header: { side: 2400, type: "image/jpeg" }, // Update 39: the original header photo, kept so the member can re-crop it
   logo: { side: 512, type: "image/png" }, // PNG keeps a logo's transparent background
+  card: { side: 1600, type: "image/jpeg" }, // Update 62: photos of a member's printed business card (front and back)
 } as const;
 export type ImageKind = keyof typeof SETTINGS;
 

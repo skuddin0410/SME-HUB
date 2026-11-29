@@ -5,6 +5,7 @@ import type { NavNote } from "@/components/site-nav";
 import { ZipHeader } from "@/components/zip/header";
 import { NavPending } from "@/components/nav-pending";
 import { ToastHost } from "@/components/toast";
+import { StaleActionWatch } from "@/components/stale-action-watch";
 import { SafetyHost } from "@/components/safety/host";
 import { CookieButton, CookieHost } from "@/components/policies/client";
 import { safetyCfg } from "@/lib/safety/server";
@@ -171,6 +172,7 @@ export default async function HubShell({ children }: { children: React.ReactNode
         {children}
       </NavPending>
       <ToastHost />
+      <StaleActionWatch />
       <SafetyHost leave={(await safetyCfg()).leave} member={!!userId} />
       <CookieHost member={!!userId} />
       <StayWarm />
