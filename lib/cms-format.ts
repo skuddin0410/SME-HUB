@@ -231,6 +231,29 @@ export function cmsRewrite(host: string | null, path: string): string | null {
   return path === "/" ? "/cms" : `/cms${path}`;
 }
 
+const U = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+/** Every page the CMS has, as the address reads on the CMS subdomain (without /cms). */
+const CMS_ROUTES = new RegExp(
+  `^/(|login|activity|audit|audit/export|blocks|businesses|comments|connections|emails(/[^/]+)?|messages|notifications|reports|reviews|staff` +
+    `|members(/${U})?|posts(/${U})?|groups(/${U})?|content(/[a-z-]+(/new|/[^/]+)?)?|settings(/[a-z-]+)?)/?$`,
+  "i",
+);
+
+/**
+ * On the CMS subdomain, a link to a hub page (for example "Preview" on a business, or "Go to the feed" on a team
+ * page shown inside the CMS) belongs on the hub, not in the CMS. Returns the hub address to send it to, or null.
+ * The hub is NEXT_PUBLIC_SITE_URL, or the same domain without "cms.".
+ */
+export function cmsHubRedirect(host: string | null, path: string, search = "", hubUrl = ""): string | null {
+  const name = (host ?? "").toLowerCase().split(":")[0];
+  if (!name.startsWith("cms.")) return null;
+  if (path === "/cms" || path.startsWith("/cms/")) return null;
+  if (/^\/(api|auth|_next|brand)(\/|$)/.test(path) || /\.[a-z0-9]{2,5}$/i.test(path)) return null;
+  if (CMS_ROUTES.test(path)) return null;
+  const hub = (hubUrl || `https://${name.slice(4)}`).replace(/\/$/, "");
+  return `${hub}${path}${search}`;
+}
+
 // ---------- Audit log (team actions) ----------
 
 /** Names for the tables the audit log can mention, as the team knows them. */
