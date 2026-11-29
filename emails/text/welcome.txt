@@ -17,6 +17,6 @@ You’re one of our first 500 members, so your profile carries a permanent Found
 {{/if}}Questions? Just reply to this email. A real person on the CanadianSME team in Mississauga reads every reply.
 
 --
-You’re getting this email about your SME Hub account.
-Help Centre: {{help_url}}
-CanadianSME (Cmarketing Inc.) · 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada
+%%TO_TEXT%%You’re getting this email about your SME Hub account.
+Help Centre: {{help_url}} · Privacy: {{privacy_url}} · Support: support@smehub.ca
+%%APPS_TEXT%%© %%YEAR%% CanadianSME (Cmarketing Inc.), 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada

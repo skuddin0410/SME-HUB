@@ -11,5 +11,5 @@ Reply by email: mailto:{{ct_email}}
 Open the Hub admin: {{admin_url}}
 
 --
-You’re getting this because this inbox handles contact page messages for this topic. Internal: not sent to members.
-CanadianSME (Cmarketing Inc.) · 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada
+%%TO_TEXT%%You’re getting this because this inbox handles contact page messages for this topic. Internal: not sent to members.
+%%APPS_TEXT%%© %%YEAR%% CanadianSME (Cmarketing Inc.), 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada
