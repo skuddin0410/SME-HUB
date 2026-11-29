@@ -10,6 +10,6 @@ Hi {{first_name}}, the owners who get the most from SME Hub usually do these thr
 Open SME Hub: {{hub_url}}
 
 --
-You’re getting this digest because you’re an SME Hub member. Change how often ({{preferences_url}}) or unsubscribe from digests ({{unsubscribe_url}}).
-Help Centre: {{help_url}}
-CanadianSME (Cmarketing Inc.) · 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada
+%%TO_TEXT%%You’re getting this digest because you’re an SME Hub member. Change how often ({{preferences_url}}) or unsubscribe from digests ({{unsubscribe_url}}).
+Help Centre: {{help_url}} · Privacy: {{privacy_url}} · Support: support@smehub.ca
+%%APPS_TEXT%%© %%YEAR%% CanadianSME (Cmarketing Inc.), 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada

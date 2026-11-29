@@ -307,7 +307,7 @@ export function StoriesBody({ stats = { live: 0, pending: 0, kept: 0 } }: { stat
           <Note>Off by default. Files saved in a highlight are always kept.</Note></div>
         <div className="card"><h2>Files</h2><Small>Allowed types</Small>
           <div className="chips">{STTYPES.map(([k, l]) => <Chip key={k} on={!!get(`types.${k}`)} onClick={() => set(`types.${k}`, !get(`types.${k}`))}>{l}</Chip>)}</div>
-          <Small>Largest file</Small><Radio path="maxMB" label="Largest file" opts={[["10", "10 MB"], ["25", "25 MB"], ["50", "50 MB"], ["100", "100 MB"]]} />
+          <Small>Largest file</Small><Radio path="maxMB" label="Largest file" opts={[["25", "25 MB"], ["50", "50 MB"], ["100", "100 MB"], ["250", "250 MB"], ["500", "500 MB"]]} />
           <Small>Longest video</Small><Radio path="maxVid" label="Longest video" opts={[["15", "15 sec"], ["30", "30 sec"], ["60", "60 sec"]]} /></div>
         <div className="card"><h2>Limits</h2><Small>Active stories per member</Small><Radio path="perMember" label="Active stories per member" opts={[["1", "1"], ["3", "3"], ["5", "5"], ["10", "10"]]} />
           <Small>Photos or videos in one story</Small><Radio path="perStory" label="Photos or videos in one story" opts={[["3", "3"], ["5", "5"], ["10", "10"]]} /></div>

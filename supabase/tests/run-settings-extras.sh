@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Update 61: every migration (0084_settings_extras.sql included), then the settings-extras tests, on a throwaway local Postgres.
+# Update 61: every migration (0089_settings_extras.sql included), then the settings-extras tests, on a throwaway local Postgres.
 # Needs the Postgres server binaries (initdb, pg_ctl, psql). Nothing here touches the live database.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

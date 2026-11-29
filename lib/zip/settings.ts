@@ -78,7 +78,7 @@ export const DEFAULTS = {
   stories: {
     publish: "all", aud: { public: false, members: true, conn: true } as Record<string, boolean>, defAud: "members", approval: false, dur: "24",
     types: { jpg: true, png: true, webp: true, gif: false, mp4: true, mov: true, webm: true } as Record<string, boolean>,
-    maxMB: "25", maxVid: "30", perMember: "3", perStory: "5", showViewers: true, likes: true, cleanup: false,
+    maxMB: "500", maxVid: "60", perMember: "3", perStory: "5", showViewers: true, likes: true, cleanup: false,
   },
   /** Help home (Update 8): the popular-search buttons, and which articles show under "Most asked questions" (empty = the articles marked popular). */
   help: { chips: ["reset password", "add my business", "sell my business", "connect", "upgrade", "report"], popular: [] as string[] },

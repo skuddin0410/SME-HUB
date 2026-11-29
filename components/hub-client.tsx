@@ -8,7 +8,8 @@ import Link from "next/link";
 import { Ic } from "@/components/zip/ic";
 import { ZipAv } from "@/components/zip/bits";
 import { usePathname, useRouter } from "next/navigation";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useCallback, useEffect, useRef, useState } from "react";
+import { usePostLive, type PostCounts } from "@/components/live";
 import { createPortal, useFormStatus } from "react-dom";
 import { CircleHelp, ImagePlus, Loader2, Megaphone, Trophy, X, Banknote, Bot, Factory, Ship, ShieldCheck, Store, UsersRound, MapPin, House } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -986,6 +987,22 @@ export function PostActions({
   const [commentCount, setCommentCount] = useState(comments);
   const [note, setNote] = useState<string | null>(null);
 
+  // live: other members' reactions and comments show as they happen (while the post is on screen)
+  const actsRef = useRef<HTMLDivElement>(null);
+  const openRef = useRef(open);
+  useEffect(() => {
+    openRef.current = open;
+  }, [open]);
+  const onLive = useCallback(
+    (c: PostCounts) => {
+      setTally(c.counts as typeof counts);
+      setCommentCount(c.comments);
+      if (c.kind === "comments" && openRef.current) loadComments(postId).then(setList).catch(() => {});
+    },
+    [postId],
+  );
+  usePostLive(postId, actsRef, onLive);
+
   useEffect(() => {
     if (open && list === null) loadComments(postId).then(setList);
   }, [open, list, postId]);
@@ -1033,7 +1050,7 @@ export function PostActions({
 
   return (
     <>
-      <div className="acts rxrow">
+      <div className="acts rxrow" ref={actsRef}>
         {/* LinkedIn style: React (with the total), comment, repost, quote, send; the reactions used stack on the right */}
         <ReactionPicker mine={mine} total={REACTIONS.reduce((n, r) => n + (tally[r.kind] ?? 0), 0)} onPick={(k) => react(k)} postKind={postKind} />
         {rules?.comments !== false && <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`Comments, ${commentCount}`} className="act plain">

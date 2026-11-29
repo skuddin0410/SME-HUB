@@ -20,7 +20,7 @@ export default async function TeamContactPage({ searchParams }: { searchParams: 
     id: m.id, name: m.name, email: m.email, business: m.business ?? "", topic: m.topic ?? "other", topicLabel: topicLabel(m.topic ?? "other"), inbox: topicInbox(m.topic ?? "other"),
     message: m.message, created_at: m.created_at, handled_at: m.handled_at, team_note: m.team_note ?? "", member: m.user_id,
   }));
-  const href = (p: Params) => { const u = new URLSearchParams(Object.entries({ show, topic, ...p }).filter(([, v]) => v) as [string, string][]); return `/team/contact?${u}`; };
+  const href = (p: Params) => { const u = new URLSearchParams(Object.entries({ show, topic, ...p }).filter(([, v]) => v) as [string, string][]); return `?${u}`; };
   return (
     <TeamWrap>
       <TeamHead title="Contact messages" text="Messages from the Contact us page. Each one is also emailed to the topic's inbox; replying goes straight to the sender. Mark a message handled when it is done." />

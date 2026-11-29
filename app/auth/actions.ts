@@ -8,13 +8,13 @@ import { MAX_PASSWORD, isBreached, passwordOk } from "@/lib/auth/password";
 import { siteOrigin } from "@/lib/auth/site";
 import { PROVINCES } from "@/lib/auth/provinces";
 import { sendWelcomeOnce } from "@/lib/auth/welcome";
-import { serviceClient } from "@/lib/supabase/service";
 import { whoIs, type Who } from "@/lib/auth/who";
 import { checkChallenge, DEVICE_COOKIE, gateReady, isTrusted, spaced, startChallenge, TRUST_DAYS, trustDevice } from "@/lib/auth/device-gate";
 import { sendEmail } from "@/lib/email/send";
 import { commonVars, renderEmail } from "@/lib/email/render";
 import { deviceFromUserAgent, maskIp, NOT_KNOWN, whenET } from "@/lib/email/context";
 import { POL_UPDATED } from "@/lib/policies";
+import { finishFor, NEWSLETTER_WORDING, TERMS_WORDING } from "@/lib/auth/finish";
 import { countryOf, humanOk, isThrowaway, logSignup, protectedName, safetyCfg } from "@/lib/safety/server";
 
 /**
@@ -72,9 +72,6 @@ export type SignUpResult = { ok: true } | { ok: false; fields?: Fields; form?: s
 const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
 const NOT_HUMAN = "The human check didn’t pass. Please try again in a few minutes.";
 
-const NEWSLETTER_WORDING = "Email me the SME Hub newsletter. Optional. Unsubscribe any time.";
-// Update 45: the agreement is kept with its date and the version of the Terms
-const TERMS_WORDING = "I agree to the Terms and Community guidelines, and I’ve reached the age of majority where I live.";
 
 export async function signUp(input: SignUpInput): Promise<SignUpResult> {
   const first = String(input.first ?? "").trim().slice(0, 40);
@@ -458,58 +455,10 @@ export type FinishInput = { first: string; last: string; business: string; websi
  * the same fields and checks as the form, minus email and password. Stored where sign-up stores them.
  */
 export async function finishProfile(input: FinishInput): Promise<{ ok: true } | { ok: false; fields?: Fields; form?: string }> {
-  const first = String(input.first ?? "").trim().slice(0, 40);
-  const last = String(input.last ?? "").trim().slice(0, 40);
-  const business = String(input.business ?? "").trim().slice(0, 120);
-  let website = String(input.website ?? "").trim().slice(0, 200);
-  const province = String(input.province ?? "");
-  const fields: Fields = {};
-  if (!first) fields.fn = "Enter your first name.";
-  if (!last) fields.ln = "Enter your last name.";
-  if (!business) fields.bn = "Enter your business name.";
-  if (!PROVINCES.includes(province)) fields.pr = "Choose your province or territory.";
-  if (!input.terms) fields.tm = "Please tick the box to agree to the Terms and Community guidelines.";
-  if (website && !/^(https?:\/\/)?[^\s/$.?#][^\s]*\.[^\s]{2,}$/i.test(website)) fields.ws = "Check the website address. It should look like yourbusiness.ca.";
-  if (Object.keys(fields).length) return { ok: false, fields };
-  if (website && !/^https?:\/\//i.test(website)) website = `https://${website}`;
-  // Update 41: nobody can pretend to be the SME Hub team (Google and LinkedIn sign-ups too)
-  const [nameTaken, bizTaken] = await Promise.all([protectedName(`${first} ${last}`), protectedName(business)]);
-  if (nameTaken) return { ok: false, fields: { fn: `Names can’t include “${nameTaken}”, so nobody can pretend to be the SME Hub team.` } };
-  if (bizTaken) return { ok: false, fields: { bn: `Business names can’t include “${bizTaken}”, so nobody can pretend to be the SME Hub team.` } };
-
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   const user = auth.user;
   if (!user) return { ok: false, form: "Your session has ended. Log in again." };
-
-  const { error } = await supabase.auth.updateUser({
-    data: {
-      first_name: first,
-      last_name: last,
-      full_name: `${first} ${last}`,
-      business_name: business,
-      website,
-      province,
-      terms_at: new Date().toISOString(),
-      terms_version: POL_UPDATED,
-      terms_wording: TERMS_WORDING,
-      ...(input.newsletter ? { newsletter: "true", newsletter_wording: NEWSLETTER_WORDING } : {}),
-    },
-  });
-  if (error) return { ok: false, form: "We couldn’t save that. Try again in a moment." };
-  await supabase.from("profiles").update({ full_name: `${first} ${last}`.slice(0, 80), ...(website ? { website } : {}) }).eq("id", user.id);
-  // the province fills the profile's location only when the member hasn't set one (new profiles store an empty location)
-  await supabase.from("profiles").update({ location: province }).eq("id", user.id).or("location.is.null,location.eq.");
-
-  // the newsletter list is written only by the server, as at sign-up
-  if (input.newsletter) {
-    const admin = serviceClient();
-    if (admin) {
-      const { data: had } = await admin.from("newsletter_consents").select("user_id").eq("user_id", user.id).maybeSingle();
-      if (!had) await admin.from("newsletter_consents").insert({ user_id: user.id, wording: NEWSLETTER_WORDING });
-    }
-    // Update 45: the newsletter switch in Settings starts on only for members who ticked the box
-    await supabase.from("member_settings").upsert({ member_id: user.id, alert_news: true }, { onConflict: "member_id" });
-  }
-  return { ok: true };
+  // the same checks and saving as the mobile app (lib/auth/finish.ts)
+  return finishFor(supabase, user.id, input, async (data) => !(await supabase.auth.updateUser({ data })).error);
 }

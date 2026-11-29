@@ -68,7 +68,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     <TeamWrap>
       <TeamHead title="Business Profiles" text="Review new listings, claims, reviews and reports. Manage categories and the rules for business pages." />
       <div className="autabs" role="tablist">
-        {tabs.map(([k, l]) => <Link key={k} role="tab" className="chip" aria-selected={tab === k} aria-current={tab === k ? "page" : undefined} href={`/bizadmin?tab=${k}`}>{l}</Link>)}
+        {tabs.map(([k, l]) => <Link key={k} role="tab" className="chip" aria-selected={tab === k} aria-current={tab === k ? "page" : undefined} href={`?tab=${k}`}>{l}</Link>)}
       </div>
 
       {tab === "queues" && (

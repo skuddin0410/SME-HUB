@@ -30,7 +30,8 @@ import { AiProfileButton } from "@/components/ready/ai-button";
 import { Suspense } from "react";
 import { ProfileStoriesSection } from "@/components/stories/sections";
 import { AdvisorSections } from "@/components/advisors/sections";
-import { TypeBadge } from "@/components/zip/type-badge";
+import { TierAvatar, TypeBadge } from "@/components/zip/type-badge";
+import { PhotoZoom } from "@/components/zip/photo-zoom";
 import { ProfileIntro } from "@/components/zip/profile-intro";
 import { ActivityGallery, GalleryCard, type GalleryPost } from "@/components/zip/activity-gallery";
 import { VENTURE_FIELDS, sortVentures, ventureColour, ventureInitials, ventureYears, type Venture } from "@/lib/ventures";
@@ -144,7 +145,7 @@ export default async function MemberPage({
   const pvOn = isMe && !!ps.pv.on;
   const tab: (typeof TABS)[number][0] | "views" = pvOn && sp.tab === "views" ? "views" : tab0;
 
-  // Update 56: "Businesses I run" (empty until migration 0083 adds the table)
+  // Update 56: "Businesses I run" (empty until migration 0085 adds the table)
   const venturesP = supabase.from("profile_ventures").select(VENTURE_FIELDS).eq("user_id", id).limit(12);
   // Speed: every read below (and recording the visit) happens at the same time
   const [links, posts, listingRows, countRow, otherRows, mutualRow, detailRows, followerRow, followRow, recRows, askedRows, myRecRows, activeRow, sectionRow, candRow] = await Promise.all([
@@ -167,13 +168,13 @@ export default async function MemberPage({
     // visiting someone else's profile counts as a view (the database skips private browsers and blocked pairs)
     userId && !isMe && ps.pv.on ? supabase.rpc("record_profile_view", { p_id: id }) : null,
   ]);
-  // Update 61: the verified work-email badge (Settings › Verifications); nothing shows until migration 0084 is applied
-  // Update 66 (review item 6): Featured Member badge after a published Spotlight (none before migration 0090)
+  // Update 61: the verified work-email badge (Settings › Verifications); nothing shows until migration 0089 is applied
+  // Update 66 (review item 6): Featured Member badge after a published Spotlight (none before migration 0095)
   const featuredRes = await supabase.rpc("featured_members", { p_ids: [id] });
   const featured = !featuredRes.error && ((featuredRes.data ?? []) as unknown[]).length > 0;
   const verifiedDomain = ((await supabase.from("work_verifications").select("domain").eq("member_id", id).maybeSingle()).data as { domain?: string } | null)?.domain ?? null;
   // Update 65 (review items 1 and 20): matching answers, open requests, vouches and the pinned recommendation.
-  // Each read is on its own so the page works before migration 0089 is applied.
+  // Each read is on its own so the page works before migration 0094 is applied.
   const [mmRes, mrRes] = userId
     ? await Promise.all([
         supabase.from("member_matching").select("who_i_help, ways, want_to_meet, service_area, languages, connect_by, stage, open_referrals").eq("member_id", id).maybeSingle(),
@@ -326,7 +327,14 @@ export default async function MemberPage({
               <div className="pinfo">
                 <div className="pavrow">
                   <span className="avwrap">
-                    {isMe && !member.avatar_url ? <ReadyAv me={{ name: member.full_name || "M", avatar: null }} size="hero" /> : <ZipAv name={member.full_name || "M"} src={photo(member)} size="hero" />}
+                    {/* Nov 29: gold or blue ring for SME Advisors and Business owners, beside the same badge */}
+                    {(() => {
+                      const pic = isMe && !member.avatar_url ? null : photo(member);
+                      const plain = pic ? <ZipAv name={member.full_name || "M"} src={pic} size="hero" /> : isMe ? <ReadyAv me={{ name: member.full_name || "M", avatar: null }} size="hero" /> : <ZipAv name={member.full_name || "M"} src={null} size="hero" />;
+                      // Nov 29: a real photo opens full size when clicked
+                      const av = pic ? <PhotoZoom src={pic} name={member.full_name || "Member"}>{plain}</PhotoZoom> : plain;
+                      return ps.head.type ? <TierAvatar type={member.profile_type}>{av}</TierAvatar> : av;
+                    })()}
                     {ps.head.online && flags.online && active?.today && <i className="ondot" title="Active today" />}
                   </span>
                 </div>

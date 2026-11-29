@@ -43,9 +43,9 @@ export type SxData = {
   profilePath: string;
   /** Update 46: how many messages the member has with Maple */
   mapleHistory: number;
-  /** Update 61: the verified work-email badge (undefined until migration 0084 is applied) */
+  /** Update 61: the verified work-email badge (undefined until migration 0089 is applied) */
   verified?: { domain: string; at: string } | null;
-  /** Update 61: how many people the member unfollowed (null until migration 0084 is applied) */
+  /** Update 61: how many people the member unfollowed (null until migration 0089 is applied) */
   unfollowed?: number | null;
 };
 

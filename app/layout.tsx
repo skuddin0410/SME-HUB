@@ -8,6 +8,7 @@ import "@fontsource/plus-jakarta-sans/700.css";
 import "@fontsource/plus-jakarta-sans/800.css";
 import "./globals.css";
 import { THEME_SCRIPT } from "@/lib/theme";
+import { VersionWatch } from "@/components/version-watch";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL || "http://localhost:3000"),
@@ -29,7 +30,10 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        {children}
+        <VersionWatch />
+      </body>
     </html>
   );
 }

@@ -1,5 +1,6 @@
 import "server-only";
 import { fromHeader, replyTo, type Sender } from "./senders";
+import { finishFooter } from "./footer";
 import type { Rendered } from "./render";
 
 export type SendInput = Rendered & {
@@ -41,13 +42,15 @@ export async function sendEmail(input: SendInput, fetchImpl: typeof fetch = fetc
     return { skipped: true };
   }
   if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(input.to)) throw new EmailError("Invalid recipient address");
+  // the shared footer: who it was sent to, the year, and the app store buttons once both store links are set
+  const done = finishFooter(input.html, input.text, { to: input.to, appStore: process.env.APP_STORE_URL, playStore: process.env.PLAY_STORE_URL });
 
   const body = JSON.stringify({
     from: fromHeader(input.from),
     to: [input.to],
     subject: input.subject,
-    html: input.html,
-    text: input.text,
+    html: done.html,
+    text: done.text,
     ...(input.attachments?.length
       ? { attachments: input.attachments.map((a) => ({ filename: a.filename, content: Buffer.from(a.content, "utf8").toString("base64"), ...(a.contentType ? { content_type: a.contentType } : {}) })) }
       : {}),

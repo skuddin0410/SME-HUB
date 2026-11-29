@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { serviceClient } from "@/lib/supabase/service";
 import { courseMail, siteUrl } from "@/lib/courses-mail";
+import { emailImage } from "@/lib/email/render";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -83,7 +84,7 @@ export async function GET(req: Request) {
       const r = list[0];
       const c = C.get(r.course_id);
       await courseMail("course-submission", await emailOf(inst), {
-        learner_name: r.member?.full_name ?? "A learner", learner_photo_url: r.member?.avatar_url ?? "", asg_title: r.lesson?.title ?? "", course_title: c?.title ?? "",
+        learner_name: r.member?.full_name ?? "A learner", learner_photo_url: emailImage(site, r.member?.avatar_url) ?? `${site}/email-assets/logo.png`, asg_title: r.lesson?.title ?? "", course_title: c?.title ?? "",
         sub_excerpt: r.body.slice(0, 200), to_grade: list.length, grade_url: `${site}/courses/teaching?grade=${r.id}`, reason: REASON, unsubscribe_url: `${site}/settings`,
       }, `course-submission-${inst}-${new Date().toISOString().slice(0, 10)}`);
       out.digests++;

@@ -39,7 +39,7 @@ export default async function NetworkPage() {
   const incoming = rows.filter((r) => r.status === "pending" && r.addressee_id === userId).map((r) => r.requester);
   const sentRows = rows.filter((r) => r.status === "pending" && r.requester_id === userId);
   const sent = sentRows.map((r) => r.addressee);
-  // Update 64 (review item 15): invitations that ended in the last 90 days (empty until migration 0086 is applied)
+  // Update 64 (review item 15): invitations that ended in the last 90 days (empty until migration 0091 is applied)
   const endedRes = await supabase
     .from("invitation_log")
     .select(`addressee_id, outcome, sent_at, ended_at, addressee:profiles!invitation_log_addressee_id_fkey(${AUTHOR_FIELDS})`)

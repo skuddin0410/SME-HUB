@@ -19,7 +19,7 @@ insert into auth.users (id, email, created_at) values
  ('00000000-0000-0000-0000-0000000000c1', 'c@x.ca', now()), ('00000000-0000-0000-0000-0000000000d1', 'd@x.ca', now());
 update profiles set full_name = 'Member ' || left(id::text, 4), headline = 'Owner', avatar_url = 'https://kjxbjqcmtjopamxyojzs.supabase.co/storage/v1/object/public/media/' || id || '/a.jpg';
 
--- ---------- Update 64: invitation history (0086) ----------
+-- ---------- Update 64: invitation history (0091) ----------
 set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
 insert into connections (requester_id, addressee_id) values ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000b1'), ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000c1'), ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000d1');
 select t.expect('a reminder waits 7 days', remind_invitation('00000000-0000-0000-0000-0000000000b1') = 'early');
@@ -38,7 +38,7 @@ select t.expect('declined and accepted are logged too', (select string_agg(outco
 select t.expect_denied('members cannot write the history themselves', $q$insert into invitation_log (requester_id, addressee_id, outcome, sent_at) values ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000b1', 'accepted', now())$q$);
 reset role;
 
--- ---------- Update 64: post-type alerts (0087) ----------
+-- ---------- Update 64: post-type alerts (0092) ----------
 insert into member_settings (member_id, alert_hiring, alert_questions) values ('00000000-0000-0000-0000-0000000000b1', true, true), ('00000000-0000-0000-0000-0000000000c1', false, true)
   on conflict (member_id) do update set alert_hiring = excluded.alert_hiring, alert_questions = excluded.alert_questions;
 insert into profile_details (user_id, core) values ('00000000-0000-0000-0000-0000000000a1', '{"industry":"Media"}'), ('00000000-0000-0000-0000-0000000000b1', '{"industry":"Media"}'), ('00000000-0000-0000-0000-0000000000c1', '{"industry":"Retail"}')
@@ -50,7 +50,7 @@ select t.expect('hiring alert reaches members who asked for it', (select count(*
 select t.expect('question alert only in the same industry', (select count(*) = 1 from notifications where type = 'post_type' and note = 'New question in Media'));
 select t.expect('updates and the author get no alerts', (select count(*) = 2 from notifications where type = 'post_type') and not exists (select 1 from notifications where type = 'post_type' and user_id = '00000000-0000-0000-0000-0000000000a1'));
 
--- ---------- Update 65: requests, vouching, reactions (0089) ----------
+-- ---------- Update 65: requests, vouching, reactions (0094) ----------
 set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
 insert into member_requests (member_id, title, category) values ('00000000-0000-0000-0000-0000000000a1', 'Packaging suppliers', 'suppliers'), ('00000000-0000-0000-0000-0000000000a1', 'A bookkeeper', 'advice'), ('00000000-0000-0000-0000-0000000000a1', 'Funding leads', 'funding');
 select t.expect_denied('at most 3 open requests', $q$insert into member_requests (member_id, title, category) values ('00000000-0000-0000-0000-0000000000a1', 'A fourth one', 'other')$q$);
@@ -76,7 +76,7 @@ select t.expect('the subject pins it', pin_recommendation('00000000-0000-0000-00
 reset role;
 select t.expect('heart and funny reactions are gone from the allowed list', (select pg_get_constraintdef(oid) from pg_constraint where conname = 'reactions_kind_check') not like '%love%');
 
--- ---------- Update 66: Spotlight nominations and the Featured badge (0090) ----------
+-- ---------- Update 66: Spotlight nominations and the Featured badge (0095) ----------
 set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
 insert into spotlight_nominations (nominator_id, nominee_id, reason) values ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000b1', 'Runs a great logistics business');
 select t.expect_denied('cannot nominate yourself', $q$insert into spotlight_nominations (nominator_id, nominee_id, reason) values ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a1', 'I am great at this')$q$);
@@ -89,7 +89,7 @@ set role anon;
 select t.expect('the Featured badge shows only for published Spotlights', (select array_agg(x) from featured_members(array['00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000a1']::uuid[]) x) = array['00000000-0000-0000-0000-0000000000c1']::uuid[]);
 reset role;
 
--- ---------- Update 64: story order and pin (0088) ----------
+-- ---------- Update 64: story order and pin (0093) ----------
 insert into stories (id, author_id, published_at) values ('00000000-0000-0000-0000-00000000f001', '00000000-0000-0000-0000-0000000000a1', now() - interval '3 hours'), ('00000000-0000-0000-0000-00000000f002', '00000000-0000-0000-0000-0000000000a1', now() - interval '2 hours'), ('00000000-0000-0000-0000-00000000f003', '00000000-0000-0000-0000-0000000000b1', now());
 set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
 select t.expect('pin your own story', story_arrange('00000000-0000-0000-0000-00000000f002', 'pin') = 'ok');

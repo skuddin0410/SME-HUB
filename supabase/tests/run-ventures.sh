@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Update 56: every migration (0083_profile_ventures.sql included), then the ventures tests, on a throwaway local Postgres.
+# Update 56: every migration (0085_profile_ventures.sql included), then the ventures tests, on a throwaway local Postgres.
 # Needs the Postgres server binaries (initdb, pg_ctl, psql). Nothing here touches the live database.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

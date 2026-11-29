@@ -23,13 +23,13 @@ export default async function EditProfilePage() {
   // Update 39: the header row (hidden until migration 0069 adds the header columns)
   const hd = await supabase.from("profiles").select("header_url, header_src, header_crop, header_colour").eq("id", userId).maybeSingle();
   const header = hd.error ? null : ((hd.data ?? {}) as MemberHeader);
-  // Update 56: "Businesses I run" (hidden until migration 0083 adds the table), and the business pages this member can link
+  // Update 56: "Businesses I run" (hidden until migration 0085 adds the table), and the business pages this member can link
   const [vr, own, team] = await Promise.all([
     supabase.from("profile_ventures").select(VENTURE_FIELDS).eq("user_id", userId).limit(12),
     supabase.from("companies").select("id, name, slug").eq("owner_id", userId).neq("status", "deleted").limit(20),
     supabase.from("business_team").select("company:companies(id, name, slug, status)").eq("user_id", userId).limit(20),
   ]);
-  // Update 65 (review item 1): matching answers and active requests (hidden until migration 0089 is applied)
+  // Update 65 (review item 1): matching answers and active requests (hidden until migration 0094 is applied)
   const [mm, mr] = await Promise.all([
     supabase.from("member_matching").select("who_i_help, ways, want_to_meet, service_area, languages, connect_by, stage, open_referrals").eq("member_id", userId).maybeSingle(),
     supabase.from("member_requests").select("id, title, category, location, needed_by, status, created_at").eq("member_id", userId).eq("status", "open").order("created_at", { ascending: false }),

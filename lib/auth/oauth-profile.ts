@@ -1,8 +1,8 @@
 import "server-only";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 
-/** Sign-in providers whose members skip the sign-up form. */
-const SOCIAL = ["google", "linkedin_oidc"];
+/** Sign-in providers whose members skip the sign-up form (Apple: the mobile app's Sign in with Apple). */
+const SOCIAL = ["google", "linkedin_oidc", "apple"];
 
 /** Where providers keep the profile picture; nothing from any other host is fetched. */
 const PICTURE_HOSTS = [/(^|\.)googleusercontent\.com$/i, /(^|\.)licdn\.com$/i];
@@ -12,6 +12,12 @@ const PICTURE_MAX = 5 * 1024 * 1024;
 export function isSocial(user: User): boolean {
   const providers = (user.app_metadata?.providers as string[] | undefined) ?? [user.app_metadata?.provider as string];
   return providers.some((p) => SOCIAL.includes(p));
+}
+
+/** The provider's name as members know it, for "You're signed in with …". */
+export function providerLabel(user: User): string {
+  const providers = (user.app_metadata?.providers as string[] | undefined) ?? [user.app_metadata?.provider as string];
+  return providers.includes("linkedin_oidc") ? "LinkedIn" : providers.includes("apple") ? "Apple" : "Google";
 }
 
 /** True until a Google or LinkedIn member has given what the sign-up form asks for. */

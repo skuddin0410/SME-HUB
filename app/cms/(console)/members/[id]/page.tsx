@@ -141,7 +141,7 @@ export default async function CmsMember({ params }: { params: Promise<{ id: stri
             )}
           </Card>
 
-          <Card flush title="Recent activity">
+          <Card flush title="Recent activity" actions={<Link href={`/cms/audit?admin=${m.id}`} className="text-[0.8125rem] font-medium text-zinc-500 hover:text-zinc-900">Their team actions in the Audit log</Link>}>
             <ActivityList events={events} people={people} compact />
           </Card>
         </div>

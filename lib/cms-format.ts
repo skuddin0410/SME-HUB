@@ -230,3 +230,144 @@ export function cmsRewrite(host: string | null, path: string): string | null {
   if (/^\/(api|auth|_next|brand)(\/|$)/.test(path) || /\.[a-z0-9]{2,5}$/i.test(path)) return null;
   return path === "/" ? "/cms" : `/cms${path}`;
 }
+
+const U = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+/** Every page the CMS has, as the address reads on the CMS subdomain (without /cms). */
+const CMS_ROUTES = new RegExp(
+  `^/(|login|activity|audit|audit/export|blocks|businesses|comments|connections|emails(/[^/]+)?|messages|notifications|reports|reviews|staff` +
+    `|members(/${U})?|posts(/${U})?|groups(/${U})?|content(/[a-z-]+(/new|/[^/]+)?)?|settings(/[a-z-]+)?)/?$`,
+  "i",
+);
+
+/**
+ * On the CMS subdomain, a link to a hub page (for example "Preview" on a business, or "Go to the feed" on a team
+ * page shown inside the CMS) belongs on the hub, not in the CMS. Returns the hub address to send it to, or null.
+ * The hub is NEXT_PUBLIC_SITE_URL, or the same domain without "cms.".
+ */
+export function cmsHubRedirect(host: string | null, path: string, search = "", hubUrl = ""): string | null {
+  const name = (host ?? "").toLowerCase().split(":")[0];
+  if (!name.startsWith("cms.")) return null;
+  if (path === "/cms" || path.startsWith("/cms/")) return null;
+  if (/^\/(api|auth|_next|brand)(\/|$)/.test(path) || /\.[a-z0-9]{2,5}$/i.test(path)) return null;
+  if (CMS_ROUTES.test(path)) return null;
+  const hub = (hubUrl || `https://${name.slice(4)}`).replace(/\/$/, "");
+  return `${hub}${path}${search}`;
+}
+
+// ---------- Audit log (team actions) ----------
+
+/** Names for the tables the audit log can mention, as the team knows them. */
+const AUDIT_NOUN: Record<string, string> = {
+  ...NOUN,
+  hub_settings: "settings",
+  mod_settings: "moderation settings",
+  safety_config: "safety settings",
+  maple_answers: "Maple answer",
+  maple_settings: "Maple settings",
+  team_roles: "team access",
+  hub_events: "event",
+  jobs: "job",
+  grant_programs: "grant program",
+  courses: "course",
+  sale_listings: "for-sale listing",
+  pavilion_listings: "Pavilion listing",
+  advisor_profiles: "advisor",
+  help_articles: "help article",
+  help_topics: "help topic",
+  help_videos: "help video",
+  member_blogs: "member blog",
+  member_of_day: "Member of the Day",
+  report_categories: "report category",
+  business_claims: "business claim",
+  business_reports: "business report",
+  spotlight_applications: "spotlight application",
+  stories: "story",
+  story_items: "story item",
+  weekly_threads: "weekly thread",
+  thread_replies: "thread reply",
+  industries: "industry",
+  specialities: "speciality",
+  allowed_sites: "allowed website",
+  blocked_sites: "blocked website",
+  held_items: "held item",
+  contact_messages: "contact message",
+  host_requests: "host request",
+  recommendations: "recommendation",
+  profile_ventures: "business on a profile",
+  store_products: "store product",
+};
+export const auditNoun = (entity: string) => AUDIT_NOUN[entity] ?? entity.replace(/_/g, " ");
+
+const AUTO_VERB: Record<string, string> = { insert: "Added", update: "Changed", delete: "Deleted" };
+
+/** One audit entry as a short line: "Suspended a member", "Changed settings: feed", "Deleted a post". */
+export function describeAudit(e: CmsEvent): string {
+  const auto = e.data.auto === true;
+  if (!auto) {
+    const name = typeof e.data.name === "string" && e.data.name ? `: ${e.data.name}` : "";
+    const [what, verb] = e.action.split(".");
+    if (verb) return `${verb.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase())} ${auditNoun(what === "member" ? "profiles" : what === "post" ? "posts" : what)}${name}`;
+    return `${e.action.replace(/_/g, " ")}${name}`;
+  }
+  const noun = auditNoun(e.entity);
+  const r = (e.data.row as Record<string, unknown>) ?? {};
+  if (e.entity === "hub_settings") return `${AUTO_VERB[e.action] ?? "Changed"} settings: ${e.entity_id ?? ""}`;
+  const label = ["full_name", "name", "title", "question", "label", "slug"].map((k) => r[k]).find((v) => typeof v === "string" && v) as string | undefined;
+  return `${AUTO_VERB[e.action] ?? e.action} ${/^[aeiou]/i.test(noun) ? "an" : "a"} ${noun}${label ? `: ${label.slice(0, 80)}` : ""}`;
+}
+
+/** What changed, as "field: before → after" lines (at most 8). */
+export function auditChanges(e: CmsEvent): string[] {
+  const c = (e.data.changed as Record<string, { from: unknown; to: unknown }> | undefined) ?? {};
+  const show = (v: unknown) => (v === null || v === undefined || v === "" ? "empty" : typeof v === "object" ? JSON.stringify(v).slice(0, 60) : String(v).slice(0, 60));
+  const lines = Object.entries(c).map(([k, v]) => (v && typeof v === "object" && "from" in v ? `${k.replace(/_/g, " ")}: ${show(v.from)} → ${show(v.to)}` : `${k.replace(/_/g, " ")}: edited`));
+  if (!lines.length && e.data.auto !== true) {
+    const rest = Object.entries(e.data).filter(([k]) => k !== "name");
+    return rest.slice(0, 8).map(([k, v]) => `${k.replace(/_/g, " ")}: ${show(v)}`);
+  }
+  return lines.slice(0, 8);
+}
+
+/** Where an audit entry's record lives in the CMS, when it still exists and has a page. */
+export function auditHref(e: CmsEvent): string | null {
+  if (e.action === "delete" || e.action.endsWith(".delete")) return null;
+  const id = e.entity_id ?? "";
+  switch (e.entity) {
+    case "profiles":
+      return isUuid(id) ? `/cms/members/${id}` : null;
+    case "posts":
+      return isUuid(id) ? `/cms/posts/${id}` : null;
+    case "groups":
+      return isUuid(id) ? `/cms/groups/${id}` : null;
+    case "hub_settings":
+      return `/cms/settings/${id}`;
+    default:
+      return eventHref({ ...e, data: { ...e.data, ...(((e.data.row as object) ?? {}) as Record<string, unknown>) } });
+  }
+}
+
+export type AuditSp = { page?: string; admin?: string; entity?: string; kind?: string; from?: string; to?: string };
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** The Audit log's filters, cleaned: only values the page offers. Shared by the page and its CSV download. */
+export function auditFilters(sp: AuditSp) {
+  return {
+    admin: isUuid(sp.admin) ? sp.admin : "",
+    entity: /^[a-z_]{2,40}$/.test(sp.entity ?? "") ? sp.entity! : "",
+    kind: ["insert", "update", "delete"].includes(sp.kind ?? "") ? sp.kind! : "",
+    from: DAY.test(sp.from ?? "") ? sp.from! : "",
+    to: DAY.test(sp.to ?? "") ? sp.to! : "",
+  };
+}
+
+/** Start and end of a calendar day in Toronto, as UTC timestamps (handles daylight saving). */
+export function torontoDayBounds(day: string): { start: string; end: string } {
+  const offset = (d: Date) => {
+    const part = new Intl.DateTimeFormat("en-US", { timeZone: "America/Toronto", timeZoneName: "longOffset" }).formatToParts(d).find((p) => p.type === "timeZoneName")?.value ?? "GMT-05:00";
+    const m = /GMT([+-])(\d{2}):?(\d{2})?/.exec(part);
+    return m ? `${m[1]}${m[2]}:${m[3] ?? "00"}` : "-05:00";
+  };
+  const noon = new Date(`${day}T12:00:00Z`);
+  const o = offset(noon);
+  return { start: new Date(`${day}T00:00:00${o}`).toISOString(), end: new Date(`${day}T23:59:59.999${o}`).toISOString() };
+}

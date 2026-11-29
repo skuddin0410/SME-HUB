@@ -23,8 +23,8 @@ export async function getStoryRules(viewer: Viewer): Promise<StoryRules> {
     defAud: audiences.includes(s.defAud as StoryAudience) ? (s.defAud as StoryAudience) : audiences[0] ?? "members",
     hours: num(s.dur, 24),
     types: Object.keys(STTYPES).filter((k) => (s.types as Record<string, boolean>)[k]),
-    maxMB: num(s.maxMB, 25),
-    maxVid: num(s.maxVid, 30),
+    maxMB: num(s.maxMB, 500),
+    maxVid: num(s.maxVid, 60),
     perMember: num(s.perMember, 3),
     perStory: num(s.perStory, 5),
     likes: !!s.likes,
@@ -79,7 +79,7 @@ async function shape(supabase: SupabaseClient, userId: string | null, rows: Row[
 }
 
 /** Update 64 (review item 19): the author's order: the pinned story first, then the order they chose, then oldest first.
- *  Read on its own so stories keep working before migration 0088 is applied. */
+ *  Read on its own so stories keep working before migration 0093 is applied. */
 async function arrange(supabase: SupabaseClient, list: Story[]): Promise<Story[]> {
   if (!list.length) return list;
   const { data, error } = await supabase.from("stories").select("id, pinned_at, sort").in("id", list.map((s) => s.id));

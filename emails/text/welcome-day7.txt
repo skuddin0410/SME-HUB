@@ -14,6 +14,6 @@ Find someone to meet: {{meet_url}}
 Plus members can post offers to every member and see everyone who viewed their profile. Compare plans
 
 --
-You’re getting this digest because you’re an SME Hub member. Change how often ({{preferences_url}}) or unsubscribe from digests ({{unsubscribe_url}}).
-Help Centre: {{help_url}}
-CanadianSME (Cmarketing Inc.) · 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada
+%%TO_TEXT%%You’re getting this digest because you’re an SME Hub member. Change how often ({{preferences_url}}) or unsubscribe from digests ({{unsubscribe_url}}).
+Help Centre: {{help_url}} · Privacy: {{privacy_url}} · Support: support@smehub.ca
+%%APPS_TEXT%%© %%YEAR%% CanadianSME (Cmarketing Inc.), 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada

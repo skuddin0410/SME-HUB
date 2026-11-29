@@ -29,7 +29,7 @@ export async function loadSettingsData(): Promise<SxData> {
     supabase.from("email_opt_out").select("grp").eq("member_id", userId),
     supabase.from("blocks").select("blocked_id", { count: "exact", head: true }).eq("blocker_id", userId),
     supabase.from("maple_messages").select("id", { count: "exact", head: true }).eq("user_id", userId),
-    // Update 61: Verifications and People you unfollowed (null / 0 until migration 0084 is applied)
+    // Update 61: Verifications and People you unfollowed (null / 0 until migration 0089 is applied)
     supabase.from("work_verifications").select("domain, verified_at").eq("member_id", userId).maybeSingle(),
     supabase.from("unfollows").select("followee_id", { count: "exact", head: true }).eq("follower_id", userId),
   ]);

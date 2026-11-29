@@ -7,6 +7,6 @@ Download my data: {{export_url}}
 For your security, the link works until {{export_expires}} and only after you sign in. If you didn’t ask for this, contact support@smehub.ca.
 
 --
-You’re getting this email about your SME Hub account.
-Help Centre: {{help_url}}
-CanadianSME (Cmarketing Inc.) · 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada
+%%TO_TEXT%%You’re getting this email about your SME Hub account.
+Help Centre: {{help_url}} · Privacy: {{privacy_url}} · Support: support@smehub.ca
+%%APPS_TEXT%%© %%YEAR%% CanadianSME (Cmarketing Inc.), 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada

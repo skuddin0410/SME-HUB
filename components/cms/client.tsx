@@ -59,7 +59,10 @@ export function CmsNav({ groups }: { groups: { title: string; items: NavItem[] }
   const path = usePathname();
   // on cms.smbhub.ca the address has no /cms prefix; links still use it and the middleware maps them
   const here = path.startsWith("/cms") ? path : `/cms${path === "/" ? "" : path}`;
-  const active = (href: string) => (href === "/cms" ? here === "/cms" : here === href || here.startsWith(href + "/"));
+  const matches = (href: string) => (href === "/cms" ? here === "/cms" : here === href || here.startsWith(href + "/"));
+  // the most specific item wins (Settings › Moderation, not also All settings)
+  const best = groups.flatMap((g) => g.items.map((i) => i.href)).filter(matches).sort((a, b) => b.length - a.length)[0];
+  const active = (href: string) => href === best;
   return (
     <nav aria-label="CMS" className="flex flex-col gap-4">
       {groups.map((g) => (
@@ -123,4 +126,17 @@ export function ConfirmSubmit({
       {children}
     </button>
   );
+}
+
+/** The CMS is always light: if the hub's dark mode came along (a link from a dark hub page), it is turned off here. */
+export function CmsLight() {
+  useEffect(() => {
+    const html = document.documentElement;
+    const had = html.classList.contains("dark");
+    html.classList.remove("dark");
+    return () => {
+      if (had) html.classList.add("dark");
+    };
+  }, []);
+  return null;
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Updates 62 to 66: every migration (0086 to 0090 included), then the review-round tests, on a throwaway local Postgres.
+# Updates 62 to 66: every migration (0091 to 0095 included), then the review-round tests, on a throwaway local Postgres.
 # Needs the Postgres server binaries (initdb, pg_ctl, psql). Nothing here touches the live database.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

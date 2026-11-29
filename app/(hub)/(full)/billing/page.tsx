@@ -1,10 +1,11 @@
 import { requireUser } from "@/lib/hub";
 import { pageMeta } from "@/lib/seo";
-import { FOUNDING, PLAN_INFO, type PlanKey } from "@/lib/billing";
+import { FOUNDING, PLAN_FEATURES, PLAN_INFO, type PlanKey } from "@/lib/billing";
 import { billingConfigured } from "@/lib/stripe";
 import { stripeView } from "@/lib/billing-live";
 import { settingsSections } from "@/lib/settings-nav";
 import { BillingX, type BlData, type BlUse } from "@/components/zip/billing-x";
+import { UpgradeDone } from "@/components/zip/upgrade-done";
 import "@/styles/zip.css";
 import "@/styles/zip-extra.css";
 import "@/styles/u31-40.css";
@@ -13,7 +14,6 @@ export const metadata = { ...pageMeta({ title: "Plan and billing", description: 
 export const dynamic = "force-dynamic";
 
 const NOTE: Record<string, string> = {
-  success: "Thank you. Your payment went through. Your plan updates in a moment; refresh this page if it still shows Free.",
   manage: "You already have a paid plan. Change it here, so you are never charged twice.",
   unavailable: "Billing is being set up. Please check back soon.",
 };
@@ -23,7 +23,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   const sp = await searchParams;
   const { supabase, userId } = await requireUser();
   const [me, sub, limits, customer, usage, details, auth, firstBiz, left] = await Promise.all([
-    supabase.from("profiles").select("plan, founding_number, location, profile_type").eq("id", userId).maybeSingle(),
+    supabase.from("profiles").select("plan, founding_number, location, profile_type, full_name").eq("id", userId).maybeSingle(),
     supabase.from("subscriptions").select("plan, billing_interval, status, current_period_end, cancel_at_period_end, stripe_subscription_id, founding_offer").eq("user_id", userId).maybeSingle(),
     supabase.from("plan_limits").select("plan, key, value"),
     supabase.from("billing_customers").select("stripe_customer_id").eq("user_id", userId).maybeSingle(),
@@ -81,12 +81,22 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
     configured: billingConfigured(),
     sections: settingsSections((me.data as { profile_type?: string } | null)?.profile_type === "advisor" || plan === "advisor"),
   };
-  const note = sp.status === "success" ? NOTE.success : sp.manage ? NOTE.manage : sp.billing === "unavailable" ? NOTE.unavailable : null;
+  const note = sp.manage ? NOTE.manage : sp.billing === "unavailable" ? NOTE.unavailable : null;
+  // back from Stripe Checkout: congratulations once the plan is confirmed, then on to the profile
+  const done = sp.status === "success" ? (
+    <UpgradeDone
+      first={String((me.data as { full_name?: string | null } | null)?.full_name ?? "").trim().split(/\s+/)[0] ?? ""}
+      profileHref={`/members/${userId}`}
+      features={PLAN_FEATURES}
+      initial={{ plan, interval: live?.billing_interval ?? null, renews: endsOn }}
+    />
+  ) : null;
   return (
     <div className="zip">
       <div className="wrap" style={{ paddingTop: 20, paddingBottom: 40 }}>
         {note && <p role="status" className="warnbox" style={{ maxWidth: 1080, margin: "0 auto 12px" }}>{note}</p>}
         <BillingX d={d} />
+        {done}
       </div>
     </div>
   );

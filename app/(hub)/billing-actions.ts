@@ -193,3 +193,18 @@ export async function saveBillingDetails(input: { business: string; address: str
   }
   return { ok: true };
 }
+
+/** The member's plan right now, for the "You're on Plus" screen after Stripe Checkout (it waits for Stripe's confirmation). */
+export async function myPlanNow(): Promise<{ plan: string; interval: string | null; renews: string | null }> {
+  const { supabase, userId } = await requireUser();
+  const [{ data: me }, { data: sub }] = await Promise.all([
+    supabase.from("profiles").select("plan").eq("id", userId).maybeSingle(),
+    supabase.from("subscriptions").select("billing_interval, status, current_period_end").eq("user_id", userId).maybeSingle(),
+  ]);
+  const live = sub && ["active", "trialing", "past_due"].includes(sub.status as string);
+  return {
+    plan: String(me?.plan ?? "free"),
+    interval: live ? ((sub!.billing_interval as string | null) ?? null) : null,
+    renews: live && sub!.current_period_end ? new Date(sub!.current_period_end as string).toLocaleDateString("en-CA", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Toronto" }) : null,
+  };
+}

@@ -11,7 +11,6 @@ export const metadata = pageMeta({
   path: "/",
 });
 
-
 // The front door: members go straight to their feed; visitors see the welcome page and the public feed.
 export default async function Home() {
   const viewer = await getViewer();

@@ -1,7 +1,7 @@
 /**
  * Update 65 (review item 3): business reactions instead of heart and "funny". Stored names stay stable where they
  * can (old "like" reactions read as Valuable, "insight" as Insightful, "support" as I can help); "love" became
- * Celebrate and "funny" became Valuable in migration 0089.
+ * Celebrate and "funny" became Valuable in migration 0094.
  */
 export const REACTION_KINDS = ["like", "insight", "interested", "support", "collaborate", "celebrate"] as const;
 export type ReactionKind = (typeof REACTION_KINDS)[number];

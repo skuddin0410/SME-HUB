@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanSearch, cmsRewrite, describeEvent, eventHref, eventPerson, pageOf, rangeOf, timeAgo, withParams, type CmsEvent } from "@/lib/cms-format";
+import { cleanSearch, cmsHubRedirect, cmsRewrite, describeEvent, eventHref, eventPerson, pageOf, rangeOf, timeAgo, withParams, type CmsEvent } from "@/lib/cms-format";
 
 const A = "00000000-0000-0000-0000-00000000000a";
 const P = "00000000-0000-0000-0000-0000000000f1";
@@ -83,5 +83,26 @@ describe("CMS subdomain routing", () => {
     expect(cmsRewrite("smbhub.ca", "/members")).toBeNull();
     expect(cmsRewrite("main.d392wpwuo9j5er.amplifyapp.com", "/")).toBeNull();
     expect(cmsRewrite(null, "/")).toBeNull();
+  });
+});
+
+describe("CMS subdomain: hub links go to the hub", () => {
+  const M = "00000000-0000-4000-8000-000000000001";
+  it("keeps CMS pages on the CMS", () => {
+    for (const p of ["/", "/members", `/members/${M}`, "/settings", "/settings/feed", "/content/events", "/content/grants/new", "/content/help-articles/getting-started", "/audit", "/audit/export", "/login"]) {
+      expect(cmsHubRedirect("cms.smehub.ca", p)).toBeNull();
+    }
+  });
+  it("sends hub pages to the hub", () => {
+    expect(cmsHubRedirect("cms.smehub.ca", "/feed")).toBe("https://smehub.ca/feed");
+    expect(cmsHubRedirect("cms.smehub.ca", "/businesses/maple-bakery", "?x=1")).toBe("https://smehub.ca/businesses/maple-bakery?x=1");
+    expect(cmsHubRedirect("cms.smehub.ca", "/groups/toronto-owners", "", "https://test.smehub.ca/")).toBe("https://test.smehub.ca/groups/toronto-owners");
+  });
+  it("leaves shared paths, files and other hosts alone", () => {
+    expect(cmsHubRedirect("cms.smehub.ca", "/cms/members")).toBeNull();
+    expect(cmsHubRedirect("cms.smehub.ca", "/api/version")).toBeNull();
+    expect(cmsHubRedirect("cms.smehub.ca", "/auth/callback")).toBeNull();
+    expect(cmsHubRedirect("cms.smehub.ca", "/brand/logo.png")).toBeNull();
+    expect(cmsHubRedirect("test.smehub.ca", "/feed")).toBeNull();
   });
 });

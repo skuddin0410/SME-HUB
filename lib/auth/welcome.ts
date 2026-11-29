@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { sendEmail } from "@/lib/email/send";
-import { commonVars, renderEmail } from "@/lib/email/render";
+import { commonVars, emailImage, renderEmail } from "@/lib/email/render";
 
 /** The handoff's rule: the first 500 members keep a Founding Member badge. */
 export const FOUNDING_LIMIT = 500;
@@ -19,9 +19,10 @@ export async function sendWelcomeOnce(supabase: SupabaseClient, user: User, site
     if (claimed !== true) return;
     const meta = user.user_metadata ?? {};
     const name = (meta.first_name ?? meta.full_name ?? meta.name ?? "") as string;
+    // real members only (no sample profiles), the same as the sign-up page
     const [{ count }, { data: faces }, { data: me }] = await Promise.all([
-      supabase.from("profiles").select("id", { count: "exact", head: true }),
-      supabase.from("profiles").select("avatar_url").not("avatar_url", "is", null).neq("id", user.id).order("created_at", { ascending: false }).limit(6),
+      supabase.from("profiles").select("id", { count: "exact", head: true }).eq("is_sample", false),
+      supabase.from("profiles").select("avatar_url").eq("is_sample", false).not("avatar_url", "is", null).neq("id", user.id).order("created_at", { ascending: false }).limit(12),
       supabase.from("profiles").select("founding_number").eq("id", user.id).maybeSingle(),
     ]);
     const site = siteUrl.replace(/\/$/, "");
@@ -30,7 +31,8 @@ export async function sendWelcomeOnce(supabase: SupabaseClient, user: User, site
       ...commonVars(site, name),
       member_count: count ?? 0,
       founding_member: typeof founding === "number" && founding <= FOUNDING_LIMIT,
-      welcome_faces: ((faces ?? []) as { avatar_url: string }[]).map((f) => ({ photo_url: f.avatar_url })),
+      // full https addresses only, so no picture shows as broken in an email app
+      welcome_faces: ((faces ?? []) as { avatar_url: string }[]).map((f) => emailImage(site, f.avatar_url)).filter((u): u is string => !!u).slice(0, 6).map((photo_url) => ({ photo_url })),
       profile_url: `${site}/profile/edit`,
       meet_url: `${site}/network`,
       group_url: `${site}/groups`,

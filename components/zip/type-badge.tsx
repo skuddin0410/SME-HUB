@@ -24,3 +24,17 @@ export function TypeBadge({ type, size }: { type: string | null | undefined; siz
   }
   return <span className="tag ptype" style={{ background: bg, color: fg }}>{label}</span>;
 }
+
+/**
+ * The profile photo's ring (Nov 29): SME Advisors get a gold arc sweeping round the lower half of the photo.
+ * Every other type gets the plain photo.
+ */
+export function TierAvatar({ type, children }: { type: string | null | undefined; children: React.ReactNode }) {
+  if (type !== "advisor") return <>{children}</>;
+  return (
+    <span className="tierav adv">
+      <i className="tring" aria-hidden="true" />
+      {children}
+    </span>
+  );
+}

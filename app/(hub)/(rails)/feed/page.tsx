@@ -1,7 +1,8 @@
 import { AnimatedList } from "@/components/zip/animated-list";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { FeedMore, NewPostsButton } from "@/components/feed-more";
+import { FeedMore } from "@/components/feed-more";
+import { NewPostsPill } from "@/components/new-posts-pill";
 import { Ic } from "@/components/zip/ic";
 import { fetchPosts, getViewer } from "@/lib/hub";
 import { FEED } from "@/lib/feed-rules";
@@ -159,7 +160,6 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   const full = fetched.length === (before ? FEED.pageSize : shown);
   const grow = full && !before && shown < SHOW_MAX ? href({ ...keep, n: String(shown + FEED.pageSize) }) : null;
   const older = full && !grow && last ? `${last.created_at}_${last.id}` : null;
-  const newest = !before && !saved ? fetched.reduce<string | null>((m, p) => (!m || p.created_at > m ? p.created_at : m), null) : null;
 
   return (
     <>
@@ -167,7 +167,6 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
       {!saved && !kind && page === 1 && !before && <Suspense fallback={null}><FeedStories /></Suspense>}
       {notReady && miss && !saved && !kind && page === 1 && <ReadyCard where="home" miss={miss} />}
       {week && !saved && !kind && page === 1 && <FirstWeek steps={week.steps} connections={week.count} />}
-      {fs.refresh && <NewPostsButton newest={newest} />}
       {mayPost && viewer.profile && (
         <PostBox
           me={viewer.profile}
@@ -207,6 +206,16 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
           ))
         )}
       </nav>}
+
+      {/* like Twitter: "↑ 3 new posts" when members post while the feed is open (the design's new-posts pill) */}
+      {fs.refresh && !saved && page === 1 && !before && (
+        <NewPostsPill
+          since={fetched.reduce((m, p) => (p.created_at > m ? p.created_at : m), new Date(0).toISOString())}
+          kind={kind}
+          scope={scope}
+          latestHref={href({ kind, scope })}
+        />
+      )}
 
       {posts.length === 0 && (
         <Empty title={saved ? "No saved bookmarks yet" : kind ? `No ${KINDS[kind].label.toLowerCase()} posts yet` : "The feed is quiet"}>
