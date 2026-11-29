@@ -29,6 +29,7 @@ import { Suspense } from "react";
 import { ProfileStoriesSection } from "@/components/stories/sections";
 import { AdvisorSections } from "@/components/advisors/sections";
 import { TierAvatar, TypeBadge } from "@/components/zip/type-badge";
+import { PhotoZoom } from "@/components/zip/photo-zoom";
 import { ProfileIntro } from "@/components/zip/profile-intro";
 import { ActivityGallery, GalleryCard, type GalleryPost } from "@/components/zip/activity-gallery";
 import { VENTURE_FIELDS, sortVentures, ventureColour, ventureInitials, ventureYears, type Venture } from "@/lib/ventures";
@@ -295,7 +296,10 @@ export default async function MemberPage({
                   <span className="avwrap">
                     {/* Nov 29: gold or blue ring for SME Advisors and Business owners, beside the same badge */}
                     {(() => {
-                      const av = isMe && !member.avatar_url ? <ReadyAv me={{ name: member.full_name || "M", avatar: null }} size="hero" /> : <ZipAv name={member.full_name || "M"} src={photo(member)} size="hero" />;
+                      const pic = isMe && !member.avatar_url ? null : photo(member);
+                      const plain = pic ? <ZipAv name={member.full_name || "M"} src={pic} size="hero" /> : isMe ? <ReadyAv me={{ name: member.full_name || "M", avatar: null }} size="hero" /> : <ZipAv name={member.full_name || "M"} src={null} size="hero" />;
+                      // Nov 29: a real photo opens full size when clicked
+                      const av = pic ? <PhotoZoom src={pic} name={member.full_name || "Member"}>{plain}</PhotoZoom> : plain;
                       return ps.head.type ? <TierAvatar type={member.profile_type}>{av}</TierAvatar> : av;
                     })()}
                     {ps.head.online && flags.online && active?.today && <i className="ondot" title="Active today" />}
