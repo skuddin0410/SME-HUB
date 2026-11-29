@@ -30,7 +30,7 @@ export default function NewStory() {
   const [aud, setAud] = useState<"members" | "conn" | "public">("members");
   const [as, setAs] = useState("me");
   const [bizs, setBizs] = useState<api.BizMini[]>([]);
-  const [rules, setRules] = useState({ hours: 24, maxVideo: 30, perStory: 5 });
+  const [rules, setRules] = useState({ hours: 24, maxVideo: 60, perStory: 5 });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ kind: "ok" | "warn"; text: string } | null>(null);
 

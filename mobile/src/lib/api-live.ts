@@ -211,7 +211,7 @@ export async function stories() {
 export async function storySettings() {
   const r = await supabase.from("hub_settings").select("value").eq("key", "stories").maybeSingle();
   const v = (r.data?.value ?? {}) as Record<string, unknown>;
-  return { hours: Number(v.dur) || 24, maxVideo: Number(v.maxVid) || 30, perStory: Number(v.perStory) || 5 };
+  return { hours: Number(v.dur) || 24, maxVideo: Number(v.maxVid) || 60, perStory: Number(v.perStory) || 5 };
 }
 export async function storyMediaUrl(item: StoryItem) {
   if (item.path.startsWith("sample/")) return `${SITE_URL}/api/story-media/${item.id}`;
