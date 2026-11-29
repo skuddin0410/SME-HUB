@@ -127,3 +127,16 @@ export function ConfirmSubmit({
     </button>
   );
 }
+
+/** The CMS is always light: if the hub's dark mode came along (a link from a dark hub page), it is turned off here. */
+export function CmsLight() {
+  useEffect(() => {
+    const html = document.documentElement;
+    const had = html.classList.contains("dark");
+    html.classList.remove("dark");
+    return () => {
+      if (had) html.classList.add("dark");
+    };
+  }, []);
+  return null;
+}

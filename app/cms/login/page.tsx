@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { CmsLight } from "@/components/cms/client";
 
 function CmsLoginForm() {
   const router = useRouter();
@@ -64,6 +65,7 @@ function CmsLoginForm() {
 export default function CmsLoginPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-zinc-100 p-6">
+      <CmsLight />
       <Suspense>
         <CmsLoginForm />
       </Suspense>

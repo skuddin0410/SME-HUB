@@ -26,7 +26,7 @@ import {
 } from "lucide-react";
 import { requireCms } from "@/lib/cms";
 import { AvatarImg, SignOutButton } from "@/components/hub-client";
-import { CmsNav, LiveSync } from "@/components/cms/client";
+import { CmsLight, CmsNav, LiveSync } from "@/components/cms/client";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: { default: "CMS", template: "%s · SME Hub CMS" }, robots: { index: false, follow: false } };
@@ -134,6 +134,7 @@ export default async function CmsLayout({ children }: { children: React.ReactNod
           </form>
           <span className="flex-1" />
           <LiveSync />
+          <CmsLight />
         </header>
         <main className="mx-auto flex w-full max-w-[80rem] flex-col gap-5 p-5 lg:p-8">{children}</main>
       </div>
