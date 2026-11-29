@@ -44,7 +44,7 @@ export async function buildAuthEmails(payload: HookPayload, siteUrl: string): Pr
   const link = (hash: string, type: string, to = next) => confirmLink(siteUrl, hash, type, to);
   const newEmail = user.new_email || user.email_new || "";
   const first = user.user_metadata?.first_name || user.user_metadata?.full_name;
-  const base = { ...commonVars(siteUrl, first), email: user.email, expires_minutes: LINK_MINUTES, changed_at: whenET(), device: NOT_KNOWN, location: NOT_KNOWN };
+  const base = { ...commonVars(siteUrl, first, { fullName: user.user_metadata?.full_name || user.user_metadata?.first_name }), email: user.email, expires_minutes: LINK_MINUTES, changed_at: whenET(), device: NOT_KNOWN, location: NOT_KNOWN };
   const one = async (id: string, to: string, vars: Record<string, unknown>): Promise<OutgoingEmail[]> => [{ to, message: await renderEmail(id, { ...base, ...vars }) }];
 
   switch (d.email_action_type) {

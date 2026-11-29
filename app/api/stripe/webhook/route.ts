@@ -4,6 +4,7 @@ import { getStripe } from "@/lib/stripe";
 import { serviceClient } from "@/lib/supabase/service";
 import { eventToArgs, type StripeSubEvent } from "@/lib/billing";
 import { enrolPaidCourse } from "@/lib/course-payments";
+import { billingEmails, teamCoursePayment } from "@/lib/billing-mail";
 
 export const runtime = "nodejs";
 
@@ -46,6 +47,8 @@ export async function POST(req: Request) {
     if (s.metadata?.kind === "course") {
       if (s.payment_status !== "paid") return NextResponse.json({ received: true, pending: true });
       const r = await enrolPaidCourse(db, stripe, s);
+      // Update 60: the Hub team's payment email (sent once per event)
+      if (r.ok) await teamCoursePayment(event, db, stripe);
       return r.ok ? NextResponse.json({ received: true, course: true }) : NextResponse.json({ error: "Could not enrol" }, { status: 500 });
     }
   }
@@ -57,6 +60,12 @@ export async function POST(req: Request) {
       const { error } = await db.from("enrolments").delete().eq("payment_id", ch.payment_intent);
       if (error) return NextResponse.json({ error: "Could not apply" }, { status: 500 });
     }
+  }
+
+  // Update 60: receipts and payment-failed notices for plan payments (the plan itself is set by the subscription events)
+  if (event.type === "invoice.paid" || event.type === "invoice.payment_failed") {
+    await billingEmails(event, stripe, db);
+    return NextResponse.json({ received: true, emailed: true });
   }
 
   const args = eventToArgs(event as unknown as StripeSubEvent, process.env);
@@ -73,5 +82,7 @@ export async function POST(req: Request) {
   const { data, error } = await db.rpc("apply_subscription", { ...args, p_user: userId });
   // a database error asks Stripe to retry later
   if (error) return NextResponse.json({ error: "Could not apply" }, { status: 500 });
+  // Update 60: plan change, cancel and moved-to-Free emails, to the member and the Hub team
+  await billingEmails(event, stripe, db);
   return NextResponse.json({ received: true, result: data });
 }

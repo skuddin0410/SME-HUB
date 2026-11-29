@@ -28,7 +28,7 @@ export async function sendWelcomeOnce(supabase: SupabaseClient, user: User, site
     const site = siteUrl.replace(/\/$/, "");
     const founding = (me as { founding_number?: number | null } | null)?.founding_number;
     const message = await renderEmail("welcome", {
-      ...commonVars(site, name),
+      ...commonVars(site, name, { fullName: (meta.full_name as string | undefined) ?? [meta.first_name, meta.last_name].filter(Boolean).join(" ") }),
       member_count: count ?? 0,
       founding_member: typeof founding === "number" && founding <= FOUNDING_LIMIT,
       // full https addresses only, so no picture shows as broken in an email app
