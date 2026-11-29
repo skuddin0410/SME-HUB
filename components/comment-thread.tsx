@@ -4,7 +4,7 @@ import { safetyPlain, showSafety } from "@/lib/safety/client";
 import { useListMotion } from "@/components/zip/animated-list";
 
 import Link from "next/link";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Loader2, Pencil, Reply, Trash2 } from "lucide-react";
 import { addComment, deleteComment, editComment } from "@/app/(hub)/actions";
 import type { CommentRow, Profile } from "@/lib/hub";
@@ -13,8 +13,48 @@ import { LinkedText } from "@/components/zip/short-link";
 
 type Me = (Pick<Profile, "id" | "full_name" | "avatar_url"> & { headline?: string | null }) | null;
 
-const INPUT = "flex-1 px-3 py-2 rounded-xl bg-[#F5F5F6]/70 border border-[#E5E5E8] text-xs text-zinc-900 focus:bg-white focus:outline-none focus:border-blue-600";
-const SEND = "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition-colors disabled:opacity-50";
+// Nov 29: zip classes (the hub's own button colours), so the button text is always readable
+const INPUT = "cbox";
+const SEND = "btn sm cbtn";
+
+/**
+ * A comment box that grows with what is written. Enter sends; Shift+Enter starts a new line (as in messages).
+ * While a language's input method is composing (Chinese, Japanese, Korean), Enter finishes the word instead.
+ */
+function CommentBox({ value, onChange, onSend, ...rest }: Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "onChange" | "value"> & { value: string; onChange: (v: string) => void; onSend?: () => void }) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  // back to one line once the comment is sent
+  useEffect(() => {
+    if (!value && ref.current) ref.current.style.height = "";
+  }, [value]);
+  return (
+    <textarea
+      {...rest}
+      ref={ref}
+      rows={1}
+      value={value}
+      className={INPUT}
+      onChange={(e) => {
+        onChange(e.target.value);
+        const t = e.currentTarget;
+        t.style.height = "auto";
+        t.style.height = `${Math.min(t.scrollHeight, 160)}px`;
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+          e.preventDefault();
+          if (onSend) onSend();
+          else {
+            // the form's own send, with its checks; not while the button is waiting (no double comments)
+            const form = e.currentTarget.form;
+            const btn = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+            if (form && !btn?.disabled) form.requestSubmit();
+          }
+        }
+      }}
+    />
+  );
+}
 
 /** Comments with one level of replies. Edit and delete follow the database's rules (a ten-minute edit window). */
 export function CommentThread({
@@ -134,8 +174,8 @@ export function CommentThread({
           </div>
         </div>
         {editing === c.id ? (
-          <div className="mt-1.5 flex items-center gap-2">
-            <input value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} aria-label="Edit your comment" className={INPUT} />
+          <div className="mt-1.5 flex items-end gap-2">
+            <CommentBox value={text} onChange={setText} onSend={() => { if (!busy && text.trim()) save(c); }} maxLength={2000} aria-label="Edit your comment" autoFocus />
             <button type="button" disabled={busy || !text.trim()} onClick={() => save(c)} className={SEND}>Save</button>
             <button type="button" onClick={() => setEditing(null)} className="text-xs text-zinc-500">Cancel</button>
           </div>
@@ -166,13 +206,13 @@ export function CommentThread({
             {(replies.get(c.id) ?? []).map((r) => one(r, true))}
             {replyTo === c.id && me && (
               <form
-                className="ml-6 flex items-center gap-2"
+                className="ml-6 flex items-end gap-2"
                 onSubmit={(e) => {
                   e.preventDefault();
                   send(draft, c.id, () => { setDraft(""); setReplyTo(null); });
                 }}
               >
-                <input autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={2000} placeholder={`Reply to ${c.author.full_name || "this comment"}`} aria-label="Write a reply" className={INPUT} />
+                <CommentBox autoFocus value={draft} onChange={setDraft} maxLength={2000} placeholder={`Reply to ${c.author.full_name || "this comment"}`} aria-label="Write a reply" />
                 <button type="submit" disabled={busy || !draft.trim()} className={SEND}>Reply</button>
               </form>
             )}
@@ -194,9 +234,9 @@ export function CommentThread({
             e.preventDefault();
             send(replyTo ? "" : draft, null, () => setDraft(""));
           }}
-          className="flex items-center gap-2"
+          className="flex items-end gap-2"
         >
-          <input value={replyTo ? "" : draft} onChange={(e) => setDraft(e.target.value)} disabled={!!replyTo} maxLength={2000} placeholder="Add a thoughtful reply..." aria-label="Add a comment" className={INPUT} />
+          <CommentBox value={replyTo ? "" : draft} onChange={setDraft} disabled={!!replyTo} maxLength={2000} placeholder="Add a thoughtful reply..." aria-label="Add a comment" />
           <button type="submit" disabled={busy || !!replyTo || !draft.trim()} className={SEND}>
             {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             Comment

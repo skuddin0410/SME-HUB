@@ -464,3 +464,10 @@ html.dark .zip .errtxt,.dark .zip .errtxt,[data-theme="dark"] .zip .errtxt{color
 @keyframes updburst { 0% { opacity: 1; transform: rotate(calc(var(--i) * 25.7deg)) translateY(0); } 100% { opacity: 0; transform: rotate(calc(var(--i) * 25.7deg + 40deg)) translateY(-130px); } }
 @media (prefers-reduced-motion: no-preference) { .zip .updone-burst i { animation: updburst 1.1s cubic-bezier(.2,.8,.2,1) .1s both; } }
 @media (prefers-reduced-motion: reduce) { .zip .updone-spin { animation-duration: 2.4s; } }
+/* Comment box (Nov 29): grows with the text; Enter sends, Shift+Enter makes a new line. The button uses the hub's blue. */
+.zip .cbox { flex: 1; min-width: 0; resize: none; overflow-y: auto; min-height: 38px; max-height: 160px; padding: 9px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-size: 13px; line-height: 18px; }
+.zip .cbox::placeholder { color: var(--muted); }
+.zip .cbox:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, .15); }
+.zip .cbox:disabled { opacity: .6; cursor: not-allowed; }
+.zip .btn.cbtn { min-height: 38px; flex: none; }
+.zip .btn.cbtn:disabled { opacity: .5; cursor: not-allowed; }
