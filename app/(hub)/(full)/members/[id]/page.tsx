@@ -258,7 +258,7 @@ export default async function MemberPage({
   const pvBy = new Map(pvPeople.map((x) => [x.id, x]));
   const pvShown = pvList.filter((v) => v.viewer_id && pvBy.has(v.viewer_id) && Date.now() - new Date(v.last_at).getTime() < pvDaysN * 86_400_000);
   const pvHidden = pvList.filter((v) => !v.shown || !v.viewer_id).length;
-  const plan = member.plan === "plus" ? "SMB Plus" : member.plan === "advisor" ? "SME Advisor" : "Free member";
+  const plan = member.plan === "plus" ? "Plus member" : member.plan === "advisor" ? "SME Advisor" : "Free member";
 
   return (
     <div className="zip">
@@ -361,12 +361,18 @@ export default async function MemberPage({
                     </div>
                   )}
                 </div>
-                {/* Update 56: the main business, and how many more this member runs */}
+                {/* Update 63 (review item 5): up to three businesses by name, main first, in the member's order; each opens
+                    its business page; "View all N businesses" instead of "+N more". On phones the names scroll sideways. */}
                 {mainRun && (
-                  <Link href={runs.length > 1 || !mainRun.slug ? `/members/${id}#businesses-run` : `/businesses/${mainRun.slug}`} className="pside">
-                    <span className="sq"><Ic n="building" s={18} /></span>
-                    <span>{mainRun.name}{runs.length > 1 && <span className="pmore"> +{runs.length - 1} more</span>}</span>
-                  </Link>
+                  <div className="pruns" aria-label="Businesses">
+                    {runs.slice(0, 3).map((r, i) => (
+                      <Link key={r.id} href={r.slug ? `/businesses/${r.slug}` : `/members/${id}#businesses-run`} className={`prun${i === 0 ? " main" : ""}`}>
+                        <span className="sq"><Ic n="building" s={i === 0 ? 16 : 14} /></span>
+                        <span>{r.name}</span>
+                      </Link>
+                    ))}
+                    {runs.length > 3 && <Link href={`/members/${id}#businesses-run`} className="pallruns">View all {runs.length} businesses</Link>}
+                  </div>
                 )}
               </div>
               <nav className="ptabs" aria-label="Profile sections">

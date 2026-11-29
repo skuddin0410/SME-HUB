@@ -398,6 +398,19 @@ export async function reportPost(postId: string, reason: string) {
   fail((await supabase.from("reports").insert({ reporter_id: userId, post_id: postId, reason: allowed.includes(reason) ? reason : "other" })).error);
 }
 
+/** Update 63 (review item 2): report a comment to the Hub team. */
+export async function reportComment(commentId: string, reason: string) {
+  uuid(commentId);
+  const { supabase, userId } = await requireUser();
+  const allowed = ["spam", "harassment", "inappropriate", "misinformation", "other"];
+  // filed against the comment's post, with the comment quoted in the note, so it appears in the existing Moderation queue
+  const { data: c } = await supabase.from("comments").select("post_id, body, author:profiles!comments_author_id_fkey(full_name)").eq("id", commentId).maybeSingle();
+  const row = c as { post_id: string; body: string; author: { full_name: string } | null } | null;
+  if (!row) throw new Error("That comment is no longer there.");
+  const note = `Comment ${commentId} by ${row.author?.full_name || "a member"}: “${row.body.slice(0, 900)}”`;
+  fail((await supabase.from("reports").insert({ reporter_id: userId, post_id: row.post_id, reason: allowed.includes(reason) ? reason : "other", note })).error);
+}
+
 // ---------- connections ----------
 export async function requestConnection(otherId: string) {
   uuid(otherId);
