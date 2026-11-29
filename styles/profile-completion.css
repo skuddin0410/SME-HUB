@@ -62,3 +62,12 @@
 .zip .pcfilled{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:var(--muted);margin:2px 0 4px}
 .zip .pcfilled .ok{color:#15803D;font-weight:600}
 .zip .pctone{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px}
+
+/* Update 66 (review item 6): Spotlight status steps and photos */
+.zip .spsteps{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:4px 0;padding:0;font-size:12.5px}
+.zip .spsteps li{display:flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:999px;background:var(--surface-2);color:var(--muted);font-weight:600}
+.zip .spsteps li span{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--ink);font-size:11px}
+.zip .spsteps li.done{background:#DCFCE7;color:#14532D}.zip .spsteps li.done span{background:#16A34A;color:#fff}
+.zip .spimg{position:relative;width:72px;height:72px}
+.zip .spimg img{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.zip .spimg .xbtn{position:absolute;top:-6px;right:-6px;background:var(--surface);border:1px solid var(--line);border-radius:50%;width:20px;height:20px;line-height:16px}

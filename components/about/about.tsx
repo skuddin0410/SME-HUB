@@ -91,7 +91,7 @@ export function AboutPage({ member }: { member: boolean }) {
           <div><h3>Our mission</h3><p>Connect Canada’s small businesses with each other and with the tools, funding and people that help them grow, in every province and territory.</p></div>
         </div>
       </section>
-      <section className="xfam">
+      <section className="xfam" id="family">
         <div className="xabhead">
           <div><p className="pgkick2">What we run</p><h2>The CanadianSME family</h2><p className="xfamsub">Live events, national awards, a podcast and a foundation: media visibility and practical education for Canadian owners since 2018.</p></div>
           <Link href="/events" className="btn ghost">All events →</Link>

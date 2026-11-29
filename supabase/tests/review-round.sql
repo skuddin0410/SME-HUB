@@ -75,3 +75,25 @@ set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
 select t.expect('the subject pins it', pin_recommendation('00000000-0000-0000-0000-0000000000e1', true) = 'ok');
 reset role;
 select t.expect('heart and funny reactions are gone from the allowed list', (select pg_get_constraintdef(oid) from pg_constraint where conname = 'reactions_kind_check') not like '%love%');
+
+-- ---------- Update 66: Spotlight nominations and the Featured badge (0090) ----------
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
+insert into spotlight_nominations (nominator_id, nominee_id, reason) values ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000b1', 'Runs a great logistics business');
+select t.expect_denied('cannot nominate yourself', $q$insert into spotlight_nominations (nominator_id, nominee_id, reason) values ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a1', 'I am great at this')$q$);
+select t.expect_denied('one open nomination per person', $q$insert into spotlight_nominations (nominator_id, nominee_id, reason) values ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000b1', 'Second time asking')$q$);
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b1';
+select t.expect('nominees and others cannot read nominations', (select count(*) = 0 from spotlight_nominations));
+reset role;
+insert into spotlight_applications (member_id, answers, consent_wording, status) values ('00000000-0000-0000-0000-0000000000c1', '{"q1":"x"}', 'ok', 'published');
+set role anon;
+select t.expect('the Featured badge shows only for published Spotlights', (select array_agg(x) from featured_members(array['00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000a1']::uuid[]) x) = array['00000000-0000-0000-0000-0000000000c1']::uuid[]);
+reset role;
+
+-- ---------- Update 64: story order and pin (0088) ----------
+insert into stories (id, author_id, published_at) values ('00000000-0000-0000-0000-00000000f001', '00000000-0000-0000-0000-0000000000a1', now() - interval '3 hours'), ('00000000-0000-0000-0000-00000000f002', '00000000-0000-0000-0000-0000000000a1', now() - interval '2 hours'), ('00000000-0000-0000-0000-00000000f003', '00000000-0000-0000-0000-0000000000b1', now());
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
+select t.expect('pin your own story', story_arrange('00000000-0000-0000-0000-00000000f002', 'pin') = 'ok');
+select t.expect('move a story earlier', story_arrange('00000000-0000-0000-0000-00000000f002', 'up') = 'ok');
+select t.expect('cannot arrange someone else''s story', story_arrange('00000000-0000-0000-0000-00000000f003', 'pin') = 'none');
+reset role;
+select t.expect('the moved story now comes first', (select id from stories where author_id = '00000000-0000-0000-0000-0000000000a1' order by sort limit 1) = '00000000-0000-0000-0000-00000000f002');

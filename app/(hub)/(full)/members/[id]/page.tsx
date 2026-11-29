@@ -168,6 +168,9 @@ export default async function MemberPage({
     userId && !isMe && ps.pv.on ? supabase.rpc("record_profile_view", { p_id: id }) : null,
   ]);
   // Update 61: the verified work-email badge (Settings › Verifications); nothing shows until migration 0084 is applied
+  // Update 66 (review item 6): Featured Member badge after a published Spotlight (none before migration 0090)
+  const featuredRes = await supabase.rpc("featured_members", { p_ids: [id] });
+  const featured = !featuredRes.error && ((featuredRes.data ?? []) as unknown[]).length > 0;
   const verifiedDomain = ((await supabase.from("work_verifications").select("domain").eq("member_id", id).maybeSingle()).data as { domain?: string } | null)?.domain ?? null;
   // Update 65 (review items 1 and 20): matching answers, open requests, vouches and the pinned recommendation.
   // Each read is on its own so the page works before migration 0089 is applied.
@@ -334,6 +337,7 @@ export default async function MemberPage({
                     <span className="ptags">
                       {member.founding_number != null && <span className="tag badge">Founding Member</span>}
                       {ps.head.type && <TypeBadge type={member.profile_type} />}
+                      {featured && <Link href="/spotlight" className="tag badge" style={{ textDecoration: "none" }}>Featured Member</Link>}
                       {verifiedDomain && <span className="tag vf" title={`Verified work email at ${verifiedDomain}`}><Ic n="check" s={11} />Verified · {verifiedDomain}</span>}
                       {planLabel && planLabel !== type[0] ? <span className="tag">{planLabel}</span> : plan !== type[0] && <span className="tag">{plan}</span>}
                       {member.status === "suspended" && <span className="tag" style={{ background: "#B91C1C", color: "#fff" }}>Suspended</span>}
