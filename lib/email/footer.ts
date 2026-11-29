@@ -18,7 +18,7 @@ export function finishFooter(html: string, text: string, f: FooterInput): { html
   let h = html.replace(/%%YEAR%%/g, year);
   h = to ? h.replace(/<!--TO-->|<!--\/TO-->/g, "").replace(/%%RECIPIENT%%/g, esc(to)) : h.replace(/<!--TO-->[\s\S]*?<!--\/TO-->\n?/g, "");
   h = apps
-    ? h.replace(/<!--APPS-->|<!--\/APPS-->/g, "").replace(/%%APP_STORE_URL%%/g, esc(app!)).replace(/%%PLAY_STORE_URL%%/g, esc(play!))
+    ? h.replace(/<!--APPS-->|<!--\/APPS-->/g, "").replace(/__APP_STORE_URL__/g, esc(app!)).replace(/__PLAY_STORE_URL__/g, esc(play!))
     : h.replace(/<!--APPS-->[\s\S]*?<!--\/APPS-->\n?/g, "");
 
   const t = text
