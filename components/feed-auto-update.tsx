@@ -33,14 +33,17 @@ export function FeedAutoUpdate({ since, kind, scope }: { since: string; kind?: s
     }
     const head = 90; // below the sticky top bar
     const cards = document.querySelectorAll<HTMLElement>("article.post[id^='post-']");
+    // the first post whose top is on screen (its own height can't shift it); else the one the screen is inside
+    let inside: Anchor = null;
     for (const el of cards) {
       const r = el.getBoundingClientRect();
-      if (r.bottom > head) {
+      if (r.top >= head) {
         anchor.current = { id: el.id, top: r.top };
         return;
       }
+      if (r.bottom > head) inside = { id: el.id, top: r.top };
     }
-    anchor.current = null;
+    anchor.current = inside;
   };
 
   const check = useCallback(async () => {

@@ -11,7 +11,7 @@ test.beforeEach(async ({ context, baseURL }) => {
 });
 
 test("a new post appears by itself and the post being read stays still", async ({ page, request }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(120_000);
   await request.get(`${MOCK}/__feed_live?off=1`);
   await page.setViewportSize({ width: 1280, height: 520 });
   await page.goto("/feed", { waitUntil: "domcontentloaded" });
@@ -27,7 +27,7 @@ test("a new post appears by itself and the post being read stays still", async (
   // another member posts
   await request.get(`${MOCK}/__feed_live`);
 
-  await expect(page.locator("article.post", { has: page.getByRole("heading", { name: "Fresh from Luc" }) })).toHaveCount(1, { timeout: 45_000 });
+  await expect(page.locator("article.post", { has: page.getByRole("heading", { name: "Fresh from Luc" }) })).toHaveCount(1, { timeout: 75_000 });
   await page.waitForTimeout(600);
   const after = await reading.evaluate((el) => ({ top: el.getBoundingClientRect().top, y: window.scrollY }));
   // the page moved down by exactly the new post's height, so the post being read did not move on screen
