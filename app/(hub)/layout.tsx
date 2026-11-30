@@ -24,6 +24,7 @@ import "@/styles/province-extra.css";
 import "@/styles/u16-25.css";
 import "@/styles/u26-29.css";
 import "@/styles/u41-48.css";
+import "@/styles/u75.css";
 import { HideOn } from "@/components/hide-on";
 import { Ic } from "@/components/zip/ic";
 import { StayWarm } from "@/components/stay-warm";
@@ -34,6 +35,7 @@ import { getMyReady } from "@/lib/ready";
 import { MapleProvider } from "@/components/maple/provider";
 import { LiveProvider } from "@/components/live";
 import { MapleDockPanel, MapleTab } from "@/components/maple/dock";
+import { MapleCompanion } from "@/components/maple/companion";
 import { mapleSettings } from "@/lib/maple-server";
 
 export const dynamic = "force-dynamic";
@@ -217,6 +219,7 @@ export default async function HubShell({ children }: { children: React.ReactNode
       {profile && userId && <MessagingDock me={{ id: profile.id, full_name: profile.full_name, avatar_url: profile.avatar_url }} threads={threads} unread={inbox.count ?? 0} />}
       <MapleDockPanel />
       <MapleTab />
+      <MapleCompanion />
     </div>
   );
   // Updates 46 to 48: Maple, the AI assistant, on every page

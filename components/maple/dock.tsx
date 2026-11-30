@@ -6,6 +6,7 @@ import { Ic } from "@/components/zip/ic";
 import { MapleLeaf, MapleTag } from "@/components/maple/leaf";
 import { useMaple } from "@/components/maple/provider";
 import { MapleComposer, MapleThread } from "@/components/maple/chat";
+import { MapleBriefStrip } from "@/components/maple/companion";
 
 const HIDE_TAB = ["/ask", "/maple"];
 
@@ -27,6 +28,7 @@ export function MapleDockPanel() {
             <Link className="dx" href="/ask" aria-label="Open full chat" onClick={() => m.closeDock()}><Ic n="expand" s={15} /></Link>
             <button type="button" className="dx" aria-label="Close Maple" onClick={() => m.closeDock()}>×</button>
           </div>
+          <MapleBriefStrip />
           <MapleThread compact id="mldock" />
           <div className="dfoot mldfoot">
             <MapleComposer id="mlqd" compact />

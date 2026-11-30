@@ -67,7 +67,7 @@ const TEAM_MENU: [string, NavItem[]][] = [
   ["Business Directory", [{ label: "Business Profiles", href: "/bizadmin" }]],
   ["Courses", [{ label: "Manage courses", href: "/courses/manage" }]],
   ["Businesses for sale", [{ label: "For-sale listings", href: "/team/for-sale" }]],
-  ["Maple (AI)", [{ label: "Answer library and tokens", href: "/mapleadmin" }]],
+  ["Maple (AI)", [{ label: "Answer library and tokens", href: "/mapleadmin" }, { label: "Hub manager", href: "/maplemanager" }]],
 ];
 
 function Chev() {

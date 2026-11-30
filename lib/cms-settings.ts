@@ -30,6 +30,7 @@ export const CMS_SETTINGS: { title: string; items: { slug: string; title: string
     items: [
       { slug: "businesses", title: "Business directory", text: "Business pages waiting for approval, claims, reviews, categories and directory settings." },
       { slug: "maple", title: "Maple answer library", text: "Approved answers, repeated questions and token use." },
+      { slug: "maple-manager", key: "manager", title: "Maple hub manager", text: "What Maple suggests to members, how often, tips by role, and whether it helps." },
     ],
   },
 ];
