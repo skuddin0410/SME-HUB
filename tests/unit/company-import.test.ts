@@ -222,3 +222,26 @@ describe("checking each row", () => {
     expect(rows.map((r) => r.rowNo)).toEqual([2, 3]);
   });
 });
+
+describe("set-up links", () => {
+  it("newSetupToken gives 43 base64url chars, its hash is sha256 hex, and 1,000 tokens are all different", async () => {
+    const { newSetupToken, hashSetupToken, SETUP_DAYS, setupUrl } = await import("@/lib/import/setup-token");
+    const { createHash } = await import("node:crypto");
+    const seen = new Set<string>();
+    for (let i = 0; i < 1000; i++) {
+      const { token, hash } = newSetupToken();
+      expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/);
+      expect(hash).toBe(createHash("sha256").update(token).digest("hex"));
+      expect(hashSetupToken(token)).toBe(hash);
+      seen.add(token);
+    }
+    expect(seen.size).toBe(1000);
+    expect(SETUP_DAYS).toBe(14);
+    expect(setupUrl("https://test.smehub.ca/", "abc")).toBe("https://test.smehub.ca/auth/setup?t=abc");
+  });
+  it("hashSetupToken refuses wrong lengths and characters", async () => {
+    const { hashSetupToken } = await import("@/lib/import/setup-token");
+    for (const bad of ["", "a".repeat(42), "a".repeat(44), "a".repeat(42) + "=", "a".repeat(42) + "/", "a".repeat(42) + " "]) expect(hashSetupToken(bad)).toBeNull();
+    expect(hashSetupToken("a".repeat(43))).toMatch(/^[0-9a-f]{64}$/);
+  });
+});
