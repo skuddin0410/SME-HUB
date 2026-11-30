@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { MapleLeaf, MapleTag } from "@/components/maple/leaf";
 import { useMaple } from "@/components/maple/provider";
+import { useReady } from "@/components/ready/provider";
 import { mapleBriefing, mapleNudge, type Briefing } from "@/app/(hub)/maple-manager-actions";
 import { buildInsights, cfgIdleMs, cfgPerDay, launchPlan, ROLE_LABEL, visibility, type Insight, type MgrRole, type NudgeAct } from "@/lib/maple-manager";
 
@@ -170,13 +171,15 @@ export function MapleCompanion() {
     if (!active || !brief || quiet || welcome || !m?.isNew || !brief.cfg.welcome) return;
     if (read<boolean>(WELCOME_KEY, false)) return;
     if (visibility(launchPlan(brief.facts)) >= 100) return;
-    const t = setTimeout(() => {
-      if (document.hidden) return;
+    const t = setInterval(() => {
+      // never on top of another window (a member who opened something themselves goes first)
+      if (document.hidden || document.querySelector('[aria-modal="true"]')) return;
+      clearInterval(t);
       setWelcome(true);
       write(WELCOME_KEY, true);
       log("welcome", brief.facts.role, "shown");
     }, 1500);
-    return () => clearTimeout(t);
+    return () => clearInterval(t);
   }, [active, brief, quiet, welcome, m?.isNew]);
 
   // 4. one suggestion on its own, a few seconds after the member starts using the page, within the daily limit
@@ -244,6 +247,7 @@ export function MapleCompanion() {
 
 /** "Hi, I'm Maple": the new member's launch plan and how ready their presence is. */
 function Welcome({ brief, onClose, onAsk }: { brief: Briefing; onClose: (how: "opened" | "dismissed") => void; onAsk: () => void }) {
+  const ready = useReady();
   const [role, setRole] = useState<MgrRole>(brief.facts.role);
   const steps = launchPlan(brief.facts, role);
   const score = visibility(steps);
@@ -294,9 +298,13 @@ function Welcome({ brief, onClose, onAsk }: { brief: Briefing; onClose: (how: "o
             ))}
           </ol>
         </div>
-        <p className="small muted">A complete presence shows properly in search and the directory, so the right people can find you. I’ll check in now and then. Turn me off any time in Settings.</p>
+        <p className="small muted">{ready && ready.me.count < 5 ? "I can draft your profile from your website or 3 quick questions. You check everything before it’s saved. " : ""}A complete presence shows properly in search and the directory. I’ll check in now and then; turn me off any time in Settings.</p>
         <div className="mgrbtns">
-          {next ? <Link className="btn" href={next.href} onClick={() => onClose("opened")}>Start: {next.label.charAt(0).toLowerCase()}{next.label.slice(1)}</Link> : null}
+          {ready && ready.me.count < 5 ? (
+            <button type="button" className="btn" onClick={() => { onClose("opened"); ready.startAi(); }}>Let Maple draft my profile</button>
+          ) : next ? (
+            <Link className="btn" href={next.href} onClick={() => onClose("opened")}>Start: {next.label.charAt(0).toLowerCase()}{next.label.slice(1)}</Link>
+          ) : null}
           <button type="button" className="btn ghost" onClick={onAsk}>Ask Maple a question</button>
           <button type="button" className="linkbtn small muted" onClick={() => onClose("dismissed")}>Later</button>
         </div>

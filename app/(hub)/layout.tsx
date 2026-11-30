@@ -36,6 +36,7 @@ import { MapleProvider } from "@/components/maple/provider";
 import { LiveProvider } from "@/components/live";
 import { MapleDockPanel, MapleTab } from "@/components/maple/dock";
 import { MapleCompanion } from "@/components/maple/companion";
+import { managerCfg } from "@/lib/maple-manager-server";
 import { mapleSettings } from "@/lib/maple-server";
 
 export const dynamic = "force-dynamic";
@@ -121,6 +122,12 @@ export default async function HubShell({ children }: { children: React.ReactNode
     ]);
     signupSite = String((claims.data?.claims?.user_metadata as { website?: string } | undefined)?.website ?? "").slice(0, 300);
     autoOpen = (drafts.count ?? 0) === 0;
+  }
+  // Update 75: in a new member's first week, Maple's welcome greets them first and offers the AI set-up itself
+  let mapleFirst = false;
+  if (autoOpen && profile && maple?.on !== false && Date.now() - new Date(profile.created_at).getTime() < 7 * 86_400_000) {
+    const mc = await managerCfg(supabase).catch(() => null);
+    mapleFirst = !!mc?.on && !!mc.welcome;
   }
 
   // Update 57: the bell opens /notifications, so the header no longer needs the latest notes (only the unread count)
@@ -236,5 +243,5 @@ export default async function HubShell({ children }: { children: React.ReactNode
   );
   // live updates: the bell, Messaging, requests and post counts change as they happen (migration 0082)
   const live = <LiveProvider me={userId && profile ? userId : null}>{withMaple}</LiveProvider>;
-  return ready ? <ReadyProvider me={ready} website={signupSite} autoOpen={autoOpen}>{live}</ReadyProvider> : live;
+  return ready ? <ReadyProvider me={ready} website={signupSite} autoOpen={autoOpen} mapleFirst={mapleFirst}>{live}</ReadyProvider> : live;
 }
