@@ -173,7 +173,8 @@ export function MapleCompanion() {
     if (visibility(launchPlan(brief.facts)) >= 100) return;
     const t = setInterval(() => {
       // never on top of another window (a member who opened something themselves goes first)
-      if (document.hidden || document.querySelector('[aria-modal="true"]')) return;
+      const busy = [...document.querySelectorAll<HTMLElement>('[aria-modal="true"]')].some((el) => (el.checkVisibility ? el.checkVisibility() : el.getClientRects().length > 0));
+      if (document.hidden || busy) return;
       clearInterval(t);
       setWelcome(true);
       write(WELCOME_KEY, true);
