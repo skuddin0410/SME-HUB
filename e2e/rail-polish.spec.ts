@@ -8,7 +8,7 @@ test("the left column scrolls without a visible scrollbar", async ({ page, conte
   await page.setViewportSize({ width: 1440, height: 700 });
   await page.goto("/feed", { waitUntil: "networkidle" });
   const rail = page.locator(".cols > .rail.lrail");
-  const s = await rail.evaluate((el) => ({ sw: getComputedStyle(el).scrollbarWidth, bar: el.offsetWidth - el.clientWidth, y: getComputedStyle(el).overflowY, tall: el.scrollHeight > el.clientHeight }));
+  const s = await rail.evaluate((el: HTMLElement) => ({ sw: getComputedStyle(el).scrollbarWidth, bar: el.offsetWidth - el.clientWidth, y: getComputedStyle(el).overflowY, tall: el.scrollHeight > el.clientHeight }));
   expect(s.sw).toBe("none");
   expect(s.bar).toBe(0);
   expect(s.y).toBe("auto"); // it still scrolls
