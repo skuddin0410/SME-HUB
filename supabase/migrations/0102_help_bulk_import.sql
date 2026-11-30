@@ -1,0 +1,14 @@
+-- Bulk company import (plan 2026-11-30, Task 8): a Help Centre article for the SME Hub team, and for the owners they add
+-- (/help/import-companies). The Help Centre is public, so it describes what each person does and sees, not how it's built.
+insert into help_articles (id, topic, title, summary, tags, popular, html, position, updated_on)
+select $h$import-companies$h$, $h$business$h$, $h$Import companies from Excel and share sign-in details$h$,
+  $h$How the SME Hub team adds up to 50 businesses at once, and how each owner sets up their account from a one-time link.$h$,
+  $h$import excel spreadsheet bulk add businesses set-up link password owner team admin$h$, false, $h$<p>The SME Hub team can add up to 50 businesses at once from an Excel file. Each owner gets a member account and a business page, and a one-time link to choose their own password. Nobody else ever sees or sets that password.</p>
+<h3>If the SME Hub team added your business</h3>
+<ul><li>You'll get a set-up link from the team, by phone, text or email. It works once and expires after 14 days.</li><li>Open it, choose a password and agree to the Terms. The newsletter is optional and starts unticked.</li><li>Then log in with your email and new password to see and edit your business page.</li><li>If the link has expired or was already used, ask the SME Hub team for a new one. Each new link replaces the old one.</li><li>You can also log in with Google using the same email. You'll be asked to finish your profile the first time.</li></ul>
+<h3>For the SME Hub team: importing</h3>
+<ol><li>Open <b>CMS › Business listings › Import from Excel</b>. Only admins can import.</li><li>Download the template and fill in one company per row. Pick the category and subcategory from the lists in the file.</li><li>Upload the file and choose whether pages are published straight away or saved as drafts.</li><li>Check the results. Fix any row marked <b>Needs fixing</b> in Excel and upload the file again. Nothing is created until every row passes.</li><li>Import. If anything goes wrong, the whole import is undone: no accounts or pages are kept.</li></ol>
+<h3>For the SME Hub team: sharing the links</h3>
+<ul><li>The set-up links are shown once, when the import finishes. Copy them, or download them as an Excel file, before you leave the page.</li><li>Send each owner only their own link. Delete the downloaded file once the links are shared.</li><li>The import sends no emails. Owners hear about their page only from you.</li><li>Lost a link? Open the owner in <b>CMS › Members</b> and use <b>Create new link</b>. It works until the owner has logged in for the first time.</li></ul>$h$, 60, current_date
+where exists (select 1 from help_topics where id = 'business') -- the Help Centre is loaded (supabase/seed/help_centre.sql)
+on conflict (id) do update set title = excluded.title, summary = excluded.summary, tags = excluded.tags, html = excluded.html, updated_on = excluded.updated_on;

@@ -7,6 +7,7 @@ import fs from "node:fs";
 import { handleCourses } from "./mock-courses.mjs";
 import { handleForsale } from "./mock-forsale.mjs";
 import { handleAsk, handleMatches, handleStories, handleTeam } from "./mock-stories.mjs";
+import { handleImport, SERVICE_KEY } from "./mock-import.mjs";
 const LIVE_PEOPLE = [
   ["11", "Priya Raman", "Founder, Maple Bakery", "Toronto, ON", "p-priya"], ["12", "Kwame Asante", "Managing Partner, Asante Legal", "Toronto, ON", "p-kwame"],
   ["21", "Daniel Okafor", "Owner, Northside Logistics", "Mississauga, ON", "p-daniel"], ["22", "Sara Haddad", "Founder, Clearwater Bookkeeping", "Ottawa, ON", "p-sara"],
@@ -187,6 +188,7 @@ http
     let claims = {};
     try { claims = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString()); } catch {}
     const staff = member && sub.endsWith("0002");
+    if (handleImport(req, res, url, { staff, sub, claims, service: token === SERVICE_KEY })) return;
     if (handleCourses(req, res, url, { member, staff, sub })) return;
     if (handleForsale(req, res, url, { member, staff, sub, claims })) return;
     if (handleStories(req, res, url, { member, staff, sub })) return;
