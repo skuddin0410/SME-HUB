@@ -97,3 +97,8 @@ do $$ begin
     grant execute on function business_of_the_day(), botd_claim_email(date) to service_role;
   end if;
 end $$;
+
+-- the new table gets the CMS Audit log triggers too (0096), where that migration has been run
+do $$ begin
+  if exists (select 1 from pg_proc where proname = 'cms_audit_attach') then perform cms_audit_attach(); end if;
+end $$;
