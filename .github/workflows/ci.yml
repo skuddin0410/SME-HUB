@@ -53,7 +53,8 @@ jobs:
   e2e:
     name: Browser tests (screen sizes)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # two test servers (the CMS import has its own, with the mock's key) and a retry per failing test
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
