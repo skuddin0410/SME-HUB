@@ -5,6 +5,7 @@ import { TrendingTags } from "@/components/zip/hashtags";
 import Link from "next/link";
 import { FundingCard } from "@/components/grants/funding-card";
 import { getViewer } from "@/lib/hub";
+import { headerSrc, type MemberHeader } from "@/lib/header";
 import { BLOG } from "@/lib/content";
 import { getMyReady } from "@/lib/ready";
 import { ReadyStrength } from "@/components/ready/card";
@@ -122,7 +123,11 @@ export async function ZipRightRail() {
       <Suspense fallback={null}><WelcomeWeekCard /></Suspense>
       <Suspense fallback={null}><DeadlineCard where="top" /></Suspense>
       <div className="card pcard">
-        <div className="pban" />
+        {/* the member's own header (photo or colour), as on their profile; the standard dark band until they choose one */}
+        {(() => {
+          const src = headerSrc(profile as unknown as MemberHeader);
+          return <div className={src ? "pban own" : "pban"} style={src ? { backgroundImage: `url("${src.replace(/"/g, "%22")}")` } : undefined} />;
+        })()}
         <div className="pbody">
           <div className="ptop">
             <div className="pfwrap">
