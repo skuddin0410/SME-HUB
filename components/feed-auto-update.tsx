@@ -67,13 +67,13 @@ export function FeedAutoUpdate({ since, kind, scope }: { since: string; kind?: s
     }
   }, [since, kind, scope, router]);
 
-  // many posts close together (a batch of scheduled posts) make one check
+  // many posts close together (a batch of scheduled posts) make one check; the short random wait keeps it within about a second
   const soon = useCallback(() => {
     if (debounce.current) window.clearTimeout(debounce.current);
     debounce.current = window.setTimeout(() => {
       debounce.current = null;
       void check();
-    }, 700);
+    }, 400 + Math.floor(Math.random() * 1100)); // spread out, so every open feed doesn't ask the server at the same moment
   }, [check]);
 
   useFeedLive(soon);
