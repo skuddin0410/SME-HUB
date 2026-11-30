@@ -1,0 +1,95 @@
+/* Update 74: the site footer on a dark navy background, with a red Canadian line on top.
+   Selectors use footer.big.sitefooter so they win over the older footer rules in zip.css and zip-extra.css. */
+.zip footer.big.sitefooter {
+  position: relative;
+  margin-top: 48px;
+  background: radial-gradient(1100px 380px at 12% 0%, #16346A 0%, rgba(22, 52, 106, 0) 70%), linear-gradient(180deg, #0D1F3F 0%, #081429 100%) !important;
+  color: #C9D4E8;
+  border-top: 0 !important;
+}
+.zip footer.big.sitefooter::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, #C8102E 0%, #E11D2E 50%, #C8102E 100%);
+}
+.zip footer.big.sitefooter .fgrid {
+  display: grid !important;
+  grid-template-columns: minmax(240px, 1.5fr) repeat(3, minmax(150px, 1fr)) minmax(220px, 1.25fr);
+  gap: 36px !important;
+  padding-top: 52px !important;
+  padding-bottom: 40px !important;
+  align-items: start;
+}
+.zip footer.big.sitefooter h3 {
+  font: 700 12px var(--display) !important;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #FFFFFF !important;
+  margin: 0 0 14px !important;
+}
+.zip footer.big.sitefooter nav,
+.zip footer.big.sitefooter .fcontact { display: flex; flex-direction: column; gap: 2px; }
+.zip footer.big.sitefooter a,
+.zip footer.big.sitefooter span,
+.zip footer.big.sitefooter .polfbtn {
+  font-size: 14px !important;
+  line-height: 20px !important;
+  padding: 5px 0 !important;
+  color: #C9D4E8 !important;
+  text-decoration: none;
+}
+.zip footer.big.sitefooter a:hover,
+.zip footer.big.sitefooter .polfbtn:hover { color: #FFFFFF !important; text-decoration: underline; text-underline-offset: 3px; }
+.zip footer.big.sitefooter a:focus-visible,
+.zip footer.big.sitefooter .polfbtn:focus-visible { outline: 2px solid #93C5FD; outline-offset: 2px; border-radius: 4px; }
+
+/* the brand column: the white logo, the line about the Hub and, for visitors, Join free */
+.zip footer.big.sitefooter .fbrand img.lgfull { display: block !important; height: 48px !important; width: auto; margin: 0 0 16px !important; }
+.zip footer.big.sitefooter .fbrand p { margin: 0 0 18px; max-width: 320px; font-size: 14px; line-height: 22px; color: #A9B8D3; }
+.zip footer.big.sitefooter a.fjoin {
+  display: inline-flex !important;
+  align-items: center;
+  padding: 9px 20px !important;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #0D1F3F !important;
+  font-weight: 700;
+}
+.zip footer.big.sitefooter a.fjoin:hover { background: #E8EEF9; text-decoration: none; }
+
+/* contact lines with a small icon */
+.zip footer.big.sitefooter .fline { display: flex !important; gap: 10px; align-items: flex-start; }
+.zip footer.big.sitefooter .fline svg { flex: none; margin-top: 2px; color: #7FA7E8; }
+
+/* the bottom line */
+.zip footer.big.sitefooter .fbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  border-top: 1px solid rgba(255, 255, 255, .12);
+  padding: 18px 0 28px;
+}
+.zip footer.big.sitefooter .fbar span { font-size: 13px !important; color: #9FB0CC !important; padding: 0 !important; }
+.zip footer.big.sitefooter .fbar .fca { display: inline-flex; gap: 8px; align-items: center; }
+
+/* dark mode: a touch deeper so it still stands apart from the dark page */
+.dark .zip footer.big.sitefooter { background: radial-gradient(1100px 380px at 12% 0%, #12295A 0%, rgba(18, 41, 90, 0) 70%), linear-gradient(180deg, #091731 0%, #050C1C 100%) !important; }
+
+/* tablets: the brand on its own row, then the four lists */
+@media (max-width: 1100px) {
+  .zip footer.big.sitefooter .fgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px !important; }
+  .zip footer.big.sitefooter .fbrand { grid-column: 1 / -1; }
+  .zip footer.big.sitefooter .fbrand p { max-width: 560px; }
+}
+/* phones: two lists side by side, contact full width */
+@media (max-width: 700px) {
+  .zip footer.big.sitefooter { margin-top: 32px; }
+  .zip footer.big.sitefooter .fgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px !important; padding-top: 36px !important; padding-bottom: 28px !important; }
+  .zip footer.big.sitefooter .fcontact { grid-column: 1 / -1; }
+  .zip footer.big.sitefooter .fbar { flex-direction: column; align-items: flex-start; padding-bottom: 96px; }
+}
+@media print { .zip footer.big.sitefooter { display: none !important; } }

@@ -16,6 +16,7 @@ import "@/styles/post-box.css";
 import "@/styles/post-box-extra.css";
 import "@/styles/motd.css";
 import "@/styles/motd-extra.css";
+import "@/styles/footer.css";
 import "@/styles/province.css";
 import "@/styles/tools.css";
 import "@/styles/grants.css";
@@ -24,6 +25,7 @@ import "@/styles/u16-25.css";
 import "@/styles/u26-29.css";
 import "@/styles/u41-48.css";
 import { HideOn } from "@/components/hide-on";
+import { Ic } from "@/components/zip/ic";
 import { StayWarm } from "@/components/stay-warm";
 import { Presence } from "@/components/presence";
 import { MessagingDock, type DockThread } from "@/components/messaging-dock";
@@ -36,13 +38,16 @@ import { mapleSettings } from "@/lib/maple-server";
 
 export const dynamic = "force-dynamic";
 
-const FOOTER_LINKS = [
+// Update 74: the footer's links, in two groups
+const FOOTER_HUB = [
   ["Home", "/feed"],
   ["About us", "/about"],
+  ["How SME Hub works", "/how-sme-hub-works"],
   ["Members", "/members"],
   ["Groups", "/groups"],
   ["Membership plans", "/membership-plans"],
-  ["How SME Hub works", "/how-sme-hub-works"],
+];
+const FOOTER_HELP = [
   ["Help", "/help"],
   ["Contact us", "/contact"],
   ["All policies", "/policies"],
@@ -156,49 +161,55 @@ export default async function HubShell({ children }: { children: React.ReactNode
 
       <HideOn paths={["/feed"]}>
         <div className="zip" style={{ display: "contents" }}>
-        <footer className="big">
-          <div className="wrap">
-            <div>
+        {/* Update 74: a dark navy footer with a red Canadian line on top */}
+        <footer className="big sitefooter">
+          <div className="wrap fgrid">
+            <div className="fbrand">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="on-light lgfull" src="/brand/sme-hub-logo-full.png" alt="SME HUB, Canada’s Small Business Network." width={234} height={60} />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="on-dark lgfull" src="/brand/sme-hub-logo-full-on-dark.png" alt="SME HUB, Canada’s Small Business Network." width={234} height={60} />
-              <span>A place for small business owners and entrepreneurs to connect and trade experience, tools and advice, from financing to expansion.</span>
+              <img className="lgfull" src="/brand/sme-hub-logo-full-on-dark.png" alt="SME HUB, Canada’s Small Business Network." width={234} height={60} />
+              <p>A place for small business owners and entrepreneurs to connect and trade experience, tools and advice, from financing to expansion.</p>
+              {!userId && <Link className="fjoin" href="/auth/sign-up">Join free</Link>}
             </div>
-            <div>
-              <h3>Explore</h3>
-              {FOOTER_LINKS.map(([label, href]) => (
-                <Link key={href} href={href}>
-                  {label}
-                </Link>
+            <nav aria-label="SME Hub">
+              <h3>SME Hub</h3>
+              {FOOTER_HUB.map(([label, href]) => (
+                <Link key={href} href={href}>{label}</Link>
+              ))}
+            </nav>
+            <nav aria-label="Help and policies">
+              <h3>Help and policies</h3>
+              {FOOTER_HELP.map(([label, href]) => (
+                <Link key={href} href={href}>{label}</Link>
               ))}
               <CookieButton />
-            </div>
-            <div>
+            </nav>
+            <nav aria-label="CanadianSME Events">
               <h3>CanadianSME Events</h3>
               {EVENTS.map((e) => (
                 <a key={e.href} href={e.href} target="_blank" rel="noreferrer">
-                  {e.label}
+                  {e.label}<span className="sr-only"> (opens in a new tab)</span>
                 </a>
               ))}
-            </div>
-            <div>
+            </nav>
+            <div className="fcontact">
               <h3>Contact</h3>
-              <span>{CONTACT.address}</span>
+              <span className="fline"><Ic n="pin" s={15} />{CONTACT.address}</span>
               {CONTACT.phones.map((p) => (
-                <a key={p} href={`tel:${p.replace(/\s/g, "")}`}>
-                  {p}
-                </a>
+                <a key={p} className="fline" href={`tel:${p.replace(/\s/g, "")}`}><Ic n="phone" s={15} />{p}</a>
               ))}
               {CONTACT.emails.map((e) => (
-                <a key={e} href={`mailto:${e}`}>
-                  {e}
-                </a>
+                <a key={e} className="fline" href={`mailto:${e}`}><Ic n="mail" s={15} />{e}</a>
               ))}
             </div>
           </div>
+          <div className="wrap"><div className="fbar">
+            <span>© {new Date().getFullYear()} Cmarketing Inc. All rights reserved. SME Hub is part of CanadianSME.</span>
+            <span className="fca">
+              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="#E11D2E" d="M12 1.5l1.7 3.6 2-1-.7 4.3 2.8-2.4.7 1.8 3-.6-1.1 3.2 1.7 1-4.6 3.8.5 1.6-4.6-.6.1 4.4h-1.6l.1-4.4-4.6.6.5-1.6L3 12.4l1.7-1-1.1-3.2 3 .6.7-1.8 2.8 2.4-.7-4.3 2 1z" /></svg>
+              Made in Canada for Canadian small businesses
+            </span>
+          </div></div>
         </footer>
-        <div className="copy">All rights reserved. © {new Date().getFullYear()} Cmarketing Inc.</div>
         </div>
       </HideOn>
 
