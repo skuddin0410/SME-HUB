@@ -13,6 +13,7 @@ import {
 } from "@/app/(hub)/story-actions";
 import { AUDL, AUDS, REPORT_REASONS, STTYPES, durLabel, mediaUrl, stAgo, storyExt, type Story, type StoryAudience, type StoryHighlight, type StoryRules } from "@/lib/stories-shared";
 import { StoryViewer, type Step, type ViewMode } from "./viewer";
+import { humanToken } from "@/components/safety/human-token";
 
 export type PostAs = { id: string; name: string; logo: string | null };
 
@@ -263,7 +264,7 @@ function Composer({ draft, setDraft, rules, postAs, meId, me, staff, onClose, on
     const items = D.items.filter((x) => x.st === "done" && x.path).map((x) => ({ path: x.path!, kind: x.kind, poster: x.posterPath ?? null, seconds: x.seconds ?? null }));
     if (!items.length) return;
     setBusy(true);
-    const r = await createStory({ caption: D.caption, audience: D.aud, company: D.as || null, items });
+    const r = await createStory({ caption: D.caption, audience: D.aud, company: D.as || null, items, human: await humanToken() });
     setBusy(false);
     if (r.error || !r.id) return toast(r.error ?? "Your story could not be published.");
     onDone(r.id, pending, D.aud);

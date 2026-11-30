@@ -10,6 +10,7 @@ import { quotePost, setCommentsClosed, setProfilePin, votePoll } from "@/app/(hu
 import { pollShares } from "@/lib/feed-rules";
 import type { PollData, QuotedPost } from "@/lib/hub";
 import { AvatarImg } from "@/components/hub-client";
+import { humanToken } from "@/components/safety/human-token";
 
 const BTN = "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-zinc-600 hover:bg-[#F5F5F6] hover:text-zinc-900";
 
@@ -98,7 +99,7 @@ export function QuoteButton({ postId, signedIn }: { postId: string; signedIn: bo
         e.preventDefault();
         start(async () => {
           try {
-            const r = await quotePost(postId, text);
+            const r = await quotePost(postId, text, await humanToken());
             if (r.error) return void (showSafety(r.error) || setError(safetyPlain(r.error) ?? r.error));
             setOpen(false);
             setText("");

@@ -75,9 +75,12 @@ const nextConfig: NextConfig = {
     const ownFrame = securityHeaders.map((h) =>
       h.key === "X-Frame-Options" ? { ...h, value: "SAMEORIGIN" } : h.key === "Content-Security-Policy" ? { ...h, value: h.value.replace("frame-ancestors 'none'", "frame-ancestors 'self'") } : h,
     );
+    // the test site (test.smehub.ca) stays out of search results, files and images included
+    const testSite = /^https?:\/\/(test|staging|stage|dev|preview|qa|uat)[.-]/i.test(process.env.NEXT_PUBLIC_SITE_URL ?? "");
+    const noindex = testSite ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] : [];
     return [
-      { source: "/email-preview/:path*", headers: ownFrame },
-      { source: "/((?!email-preview/).*)", headers: securityHeaders },
+      { source: "/email-preview/:path*", headers: [...ownFrame, ...noindex] },
+      { source: "/((?!email-preview/).*)", headers: [...securityHeaders, ...noindex] },
     ];
   },
 };

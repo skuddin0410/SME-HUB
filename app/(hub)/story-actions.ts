@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getViewer } from "@/lib/hub";
 import { getProfileStories, getStoryRules } from "@/lib/stories";
 import { REPORT_REASONS, storyError, type Story, type StoryAudience, type StoryHighlight } from "@/lib/stories-shared";
+import { humanPostOk, NOT_HUMAN_POST } from "@/lib/safety/server";
 
 export type StoryResult = { ok?: boolean; error?: string; id?: string };
 const isId = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
@@ -18,9 +19,11 @@ async function member() {
 export type NewItem = { path: string; kind: "image" | "video"; poster?: string | null; seconds?: number | null };
 
 /** Publishes (or sends for review) a story whose files are already uploaded. The database checks every rule again. */
-export async function createStory(input: { caption: string; audience: string; company: string | null; items: NewItem[] }): Promise<StoryResult> {
+export async function createStory(input: { caption: string; audience: string; company: string | null; items: NewItem[]; human?: string }): Promise<StoryResult> {
   try {
     const v = await member();
+    // a person posting on the site, not a script replaying the site's request (30 Nov 2026)
+    if (!(await humanPostOk(input.human))) return { error: NOT_HUMAN_POST };
     if (!AUD.includes(input.audience as StoryAudience)) return { error: "Choose who can see this." };
     if (input.company && !isId(input.company)) return { error: "Choose a business you post for." };
     const items = (Array.isArray(input.items) ? input.items : []).slice(0, 10).map((i) => ({

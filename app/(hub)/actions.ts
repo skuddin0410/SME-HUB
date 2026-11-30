@@ -8,6 +8,7 @@ import { canStartPost, getHubSettings } from "@/lib/zip/settings-load";
 import { extractTags, canon } from "@/lib/zip/hashtags";
 import { getTagIndex, getTagRules } from "@/lib/zip/hashtags-server";
 import { checkPdf } from "@/lib/post-pdf";
+import { humanPostOk, NOT_HUMAN_POST } from "@/lib/safety/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -82,6 +83,8 @@ async function checkNewTags(supabase: Awaited<ReturnType<typeof requireUser>>["s
 
 export async function createPost(_prev: FormState, form: FormData): Promise<FormState> {
   const { supabase, userId } = await requireUser();
+  // a person posting on the site, not a script replaying the site's request (30 Nov 2026)
+  if (!(await humanPostOk(text(form, "human")))) return { error: NOT_HUMAN_POST };
   const rules = await getHubSettings("feed");
   if (!(await canStartPost(supabase, userId))) return { error: "Posting is limited to certain members right now. You can still react, reply and vote." };
   const body = text(form, "body");
@@ -283,9 +286,10 @@ export async function rescheduleScheduled(postId: string, whenIso: string) {
 }
 
 /** Quote a post you can see, adding your own words. A plain repost stays toggleRepost. */
-export async function quotePost(postId: string, body: string) {
+export async function quotePost(postId: string, body: string, human?: string) {
   uuid(postId);
   const { supabase, userId } = await requireUser();
+  if (!(await humanPostOk(human))) return { error: NOT_HUMAN_POST };
   const clean = body.trim();
   if (!clean) throw new Error("Add your own words to quote a post.");
   const { error } = await supabase.from("posts").insert({ author_id: userId, body: clean, quoted_post_id: postId, visibility: "public" });
@@ -352,10 +356,11 @@ export async function loadComments(postId: string): Promise<CommentRow[]> {
   return (data ?? []) as unknown as CommentRow[];
 }
 
-export async function addComment(postId: string, body: string, parentId?: string | null): Promise<CommentRow | { error: string } | { held: true }> {
+export async function addComment(postId: string, body: string, parentId?: string | null, human?: string): Promise<CommentRow | { error: string } | { held: true }> {
   uuid(postId);
   if (parentId) uuid(parentId);
   const { supabase, userId } = await requireUser();
+  if (!(await humanPostOk(human))) return { error: NOT_HUMAN_POST };
   const clean = body.trim().slice(0, 2000);
   if (!clean) throw new Error("Empty comment");
   const rules = await getHubSettings("feed");

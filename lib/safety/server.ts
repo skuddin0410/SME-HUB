@@ -11,6 +11,7 @@ import { serviceClient } from "@/lib/supabase/service";
 export type SafetyCfg = {
   bot: boolean; code: boolean; throwaway: boolean; perIp: number; days: number; fast: number; links: boolean; conn: number; msgs: number;
   groups: boolean; offers: boolean; allConn: number; allMsgs: number; posts: number; dupes: number; webrisk: boolean; leave: boolean; twostep: boolean; paidLinks: boolean;
+  postBot?: boolean;
 };
 export const CFG_DEFAULT: SafetyCfg = {
   bot: true, code: true, throwaway: true, perIp: 3, days: 7, fast: 3, links: false, conn: 10, msgs: 20, groups: false, offers: false,
@@ -53,6 +54,30 @@ export async function humanOk(token: string | undefined | null, ip: string): Pro
     // Cloudflare unreachable: let real people through rather than lock everyone out; the other checks still run
     console.error("turnstile:", (e as Error).message);
     return true;
+  }
+}
+
+/**
+ * The human check on posting (30 Nov 2026): posts, comments, quotes, stories and reviews made on the website carry a
+ * fresh Turnstile token, so a script (n8n, an AI agent replaying the site's requests) can't post for a member.
+ * On by default whenever Turnstile is set up; the team can turn it off with the "postBot" Safety setting.
+ */
+export const NOT_HUMAN_POST = "We couldn’t confirm this was you. Wait a moment and try again; if it keeps happening, turn off any blocker for this site.";
+export async function humanPostOk(token: string | undefined | null): Promise<boolean> {
+  if (!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || !process.env.TURNSTILE_SECRET_KEY) return true;
+  if ((await safetyCfg()).postBot === false) return true;
+  const { headers } = await import("next/headers");
+  const ip = ((await headers()).get("x-forwarded-for") ?? "").split(",")[0]?.trim() || "unknown";
+  if (!token || token.length > 2048) return false;
+  try {
+    const body = new URLSearchParams({ secret: process.env.TURNSTILE_SECRET_KEY, response: token });
+    if (ip !== "unknown") body.set("remoteip", ip);
+    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body, signal: AbortSignal.timeout(6000), cache: "no-store" });
+    const j = (await r.json()) as { success?: boolean };
+    return j.success === true;
+  } catch (e) {
+    console.error("turnstile (post):", (e as Error).message);
+    return true; // Cloudflare unreachable: don't stop real members; the database check still applies
   }
 }
 

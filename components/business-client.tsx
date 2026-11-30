@@ -10,6 +10,7 @@ import { inviteToGroup, removeGroupInvite } from "@/app/(hub)/actions";
 import { deleteReview, removeReviewReply, replyToReview, saveReview, toggleFollow } from "@/app/(hub)/business-actions";
 import type { Author } from "@/lib/hub";
 import { AvatarImg } from "@/components/hub-client";
+import { humanToken } from "@/components/safety/human-token";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
@@ -72,7 +73,8 @@ export function Reviews({
     setError(null);
     setSaved(true);
     setReviews([{ author: me, rating, body: body.trim(), created_at: new Date().toISOString(), criteria: scores, status: mine?.status ?? "published", reply: mine?.reply ?? null }, ...reviews.filter((r) => r.author.id !== me.id)]);
-    saveReview(companyId, scores, body)
+    humanToken()
+      .then((human) => saveReview(companyId, scores, body, human))
       .then(() => router.refresh())
       .catch((e: Error) => {
         setReviews(before);

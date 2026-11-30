@@ -6,7 +6,26 @@ import type { Metadata } from "next";
  * preview address and the demo members are not indexed.
  */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
-export const INDEXABLE = SITE_URL !== "";
+/** A test or preview address (test.smehub.ca): kept out of search results, so it never competes with smehub.ca. */
+export const IS_TEST_SITE = /^https?:\/\/(test|staging|stage|dev|preview|qa|uat)[.-]/i.test(SITE_URL);
+export const INDEXABLE = SITE_URL !== "" && !IS_TEST_SITE;
+
+/**
+ * Crawlers told to stay out (robots.txt). Search engines (Google, Bing, DuckDuckGo) and AI search indexers stay
+ * allowed, so members' businesses can be found and cited. Blocked: AI training crawlers, bulk data scrapers and
+ * AI agents fetching pages for someone. Only polite bots obey robots.txt; the others are stopped by the server
+ * and the database (migration 0100) and, if switched on, AWS WAF.
+ */
+export const BLOCKED_BOTS = [
+  // AI training
+  "GPTBot", "ClaudeBot", "anthropic-ai", "Google-Extended", "Applebot-Extended", "CCBot", "cohere-ai", "cohere-training-data-crawler",
+  "meta-externalagent", "Meta-ExternalAgent", "FacebookBot", "Bytespider", "Amazonbot", "AI2Bot", "Ai2Bot-Dolma", "Diffbot",
+  "Omgilibot", "Omgili", "Timpibot", "ImagesiftBot", "img2dataset", "PanguBot", "Kangaroo Bot", "Webzio-Extended", "YouBot",
+  // AI agents fetching pages on someone's behalf
+  "ChatGPT-User", "Claude-User", "Perplexity-User", "MistralAI-User", "Gemini-Deep-Research", "Devin", "NovaAct",
+  // bulk data and SEO scrapers
+  "DataForSeoBot", "SemrushBot-BA", "Scrapy", "magpie-crawler", "Seekr", "Sidetrade indexer bot", "TurnitinBot",
+];
 export const SITE_NAME = "SME Hub";
 export const SITE_DESCRIPTION = "Canada's small business network. Connect, learn and grow with entrepreneurs, professionals and business leaders across Canada.";
 
