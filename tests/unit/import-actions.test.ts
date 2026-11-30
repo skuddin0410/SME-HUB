@@ -58,6 +58,7 @@ function setup() {
     },
     cms_import_conflicts: () => ({ data: [] }),
     cms_log: () => ({ data: null }),
+    cms_setup_status: () => ({ data: [] }),
     cms_import_companies: (a, d) => {
       const rows = d.table("import_rows").filter((r) => r.job_id === a.p_job);
       for (const r of rows) {
@@ -90,7 +91,8 @@ function setup() {
       admin: {
         createUser: async (o: { email: string; user_metadata: Record<string, unknown>; app_metadata: Record<string, unknown> }) => {
           state.created.push(o);
-          if (o.email === state.failEmail) return { data: { user: null }, error: { message: "A user with this email address has already been registered" } };
+          await new Promise((r) => setTimeout(r, 1)); // a network call: other requests run meanwhile
+          if (o.email === state.failEmail || [...state.users.values()].some((u) => u.email === o.email)) return { data: { user: null }, error: { message: "A user with this email address has already been registered" } };
           const u: User = { id: crypto.randomUUID(), email: o.email, user_metadata: o.user_metadata, app_metadata: o.app_metadata, last_sign_in_at: null };
           state.users.set(u.id, u);
           return { data: { user: u }, error: null };
@@ -246,6 +248,46 @@ describe("bulk import server actions", () => {
     expect(state.db.table("import_jobs")[0]).toMatchObject({ status: "rolled_back", error: "Row 3: this email signed up a moment ago." });
   });
 
+  it("two runImportChunk calls at once make each account only once and don't undo the import", async () => {
+    const { startImport, runImportChunk, finishImport } = await actions();
+    const id = await staged(3);
+    await startImport(id);
+    const both = await Promise.all([runImportChunk(id), runImportChunk(id)]);
+    expect(both.map((b) => b.status)).not.toContain("rolled_back");
+    for (;;) if ((await runImportChunk(id)).status === "accounts_done") break;
+    expect(state.created).toHaveLength(3);
+    expect(state.users.size).toBe(3);
+    expect((await finishImport(id)).status).toBe("done");
+  });
+
+  it("two finishImport calls at once make the pages and links once; the second says it's already finishing", async () => {
+    const { startImport, runImportChunk, finishImport } = await actions();
+    const id = await staged(2);
+    await startImport(id);
+    await runImportChunk(id);
+    const slow = state.db.rpcs.cms_import_companies;
+    state.db.rpcs.cms_import_companies = async (a, d) => { await new Promise((r) => setTimeout(r, 5)); return slow(a, d); };
+    const both = await Promise.allSettled([finishImport(id), finishImport(id)]);
+    expect(both.filter((b) => b.status === "fulfilled" && b.value.status === "done")).toHaveLength(1);
+    const other = both.find((b) => b.status === "rejected") as PromiseRejectedResult;
+    expect(String(other.reason.message)).toBe("This import is already finishing. Wait a moment, then reload the page.");
+    expect(state.db.table("companies")).toHaveLength(2);
+    expect(state.db.table("owner_setup_links")).toHaveLength(2);
+  });
+
+  it("finishImport on a finished import returns its rows without links, so new links can be made", async () => {
+    const { startImport, runImportChunk, finishImport } = await actions();
+    const id = await staged(2);
+    await startImport(id);
+    await runImportChunk(id);
+    await finishImport(id);
+    const again = await finishImport(id);
+    if (again.status !== "done") throw new Error(again.reason);
+    expect(again.signIns.map((s) => [s.rowNo, s.company, s.link, typeof s.userId])).toEqual([[2, "Maple Bakery 1", null, "string"], [3, "Maple Bakery 2", null, "string"]]);
+    expect(await runImportChunk(id)).toEqual({ status: "accounts_done" });
+    expect(state.db.table("owner_setup_links")).toHaveLength(2);
+  });
+
   it("cancelImport undoes a half-done job and leaves no users or files", async () => {
     const { startImport, runImportChunk, cancelImport } = await actions();
     const id = await staged(12, () => ({ logoUrl: "https://cdn.example/logo.png" }));
@@ -287,6 +329,15 @@ describe("bulk import server actions", () => {
     state.db.rpcs.cms_import_companies = () => ({ error: { message: "Row 3: new row violates check constraint" } });
     expect(await finishImport(id)).toEqual({ status: "rolled_back", reason: "Row 3: new row violates check constraint" });
     expect(state.users.size).toBe(0);
+    expect(state.db.table("owner_setup_links")).toEqual([]);
+  });
+
+  it("newOwnerLink refuses an owner who has already set up their account", async () => {
+    const { newOwnerLink } = await actions();
+    const u: User = { id: crypto.randomUUID(), email: "x@y.ca", user_metadata: {}, app_metadata: { imported_by_job: "j" }, last_sign_in_at: null };
+    state.users.set(u.id, u);
+    state.db.rpcs.cms_setup_status = (a) => ({ data: (a.p_users as string[]).map((id) => ({ user_id: id, state: "done", expires_at: "2026-12-14T12:00:00.000Z" })) });
+    await expect(newOwnerLink(u.id)).rejects.toThrow("This owner has already set up their account. They can reset their own password.");
     expect(state.db.table("owner_setup_links")).toEqual([]);
   });
 

@@ -32,3 +32,20 @@ export async function undoImport(db: SupabaseClient, admin: SupabaseClient, jobI
   await db.from("import_jobs").update({ status: "rolled_back", error: reason.slice(0, 500), finished_at: new Date().toISOString() }).eq("id", jobId);
   return "undone";
 }
+
+/**
+ * One server call at a time works on an import: a retry after a timeout, a second tab or a double click would
+ * otherwise make the same account twice (and undo everything) or the pages twice. The lease is a guarded update on the
+ * job, so only one caller gets it; it lapses after 2 minutes in case a server call dies holding it.
+ */
+const LEASE_MS = 120_000;
+export async function takeLease(db: SupabaseClient, jobId: string, by: string | null): Promise<boolean> {
+  const now = new Date().toISOString();
+  let q = db.from("import_jobs").update({ lease_until: new Date(Date.now() + LEASE_MS).toISOString() }).eq("id", jobId).eq("status", "importing");
+  if (by) q = q.eq("created_by", by);
+  const { data } = await q.or(`lease_until.is.null,lease_until.lt.${now}`).select("id");
+  return !!data?.length;
+}
+export async function dropLease(db: SupabaseClient, jobId: string) {
+  await db.from("import_jobs").update({ lease_until: null }).eq("id", jobId);
+}

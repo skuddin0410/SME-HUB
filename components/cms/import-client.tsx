@@ -214,6 +214,8 @@ export function ImportClient({ history, me, serverKey }: { history: HistoryJob[]
         }
         if (c.status === "accounts_done") break;
         setRun((r) => (r ? { ...r, done: Math.max(0, total - c.left), error: undefined } : r));
+        // another call (an earlier try, or another tab) is working on this import: wait for it, don't race it
+        if (c.busy) await new Promise((r) => setTimeout(r, 1500));
       }
       if (cancelRef.current) {
         await cancelImport(jobId);

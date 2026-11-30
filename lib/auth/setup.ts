@@ -25,7 +25,12 @@ async function peek(hash: string): Promise<Peeked | null> {
   if (!admin) return null;
   const { data } = await admin.rpc("setup_link_peek", { p_hash: hash });
   const row = (Array.isArray(data) ? data[0] : data) as Peeked | undefined;
-  return row?.ok ? row : null;
+  if (!row?.ok) return null;
+  // an owner who has logged in another way (a password reset, or Google) already has their account: the link would
+  // only let whoever holds it replace their password
+  const { data: got } = await admin.auth.admin.getUserById(row.user_id);
+  if (!got?.user || got.user.last_sign_in_at) return null;
+  return row;
 }
 
 /** For the page: who the link is for, or the expired message. */

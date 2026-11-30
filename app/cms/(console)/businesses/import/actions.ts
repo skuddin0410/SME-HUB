@@ -9,7 +9,7 @@ import { requireImportAdmin, importLists, withinLimit } from "@/lib/import/guard
 import { checkRows, ImportFileError, labelOf, nameKey, problemsCsv, readCompanySheet, type CompanyRow, type RawRow, type RowIssue } from "@/lib/import/companies";
 import { copyImage, probeImage } from "@/lib/import/images";
 import { newSetupToken, setupUrl } from "@/lib/import/setup-token";
-import { undoImport } from "@/lib/import/undo";
+import { dropLease, takeLease, undoImport } from "@/lib/import/undo";
 
 /**
  * The bulk company import (plan Task 5). Admins only: every action starts with requireImportAdmin().
@@ -173,60 +173,84 @@ export async function startImport(jobId: string): Promise<{ ok: true } | { error
   return { ok: true };
 }
 
-async function importingJob(supabase: SupabaseClient, jobId: string, userId: string) {
+type JobState = { state: "importing" } | { state: "done" } | { state: "stopped"; reason: string };
+
+async function importingJob(supabase: SupabaseClient, jobId: string, userId: string): Promise<JobState> {
   const { data: job } = await supabase.from("import_jobs").select("status, error, created_by").eq("id", jobId).maybeSingle();
   if (!job) throw new Error("This import couldn't be found.");
-  if (job.status === "rolled_back") return { reason: String(job.error ?? "This import was undone.") };
-  if (job.status !== "importing") return { reason: "This import isn't running." };
+  if (job.status === "rolled_back") return { state: "stopped", reason: String(job.error ?? "This import was undone.") };
+  if (job.status === "done") return { state: "done" };
+  if (job.status !== "importing") return { state: "stopped", reason: "This import hasn't started." };
   if (job.created_by !== userId) throw new Error("Only the admin who started this import can continue it.");
-  return null;
+  return { state: "importing" };
 }
 
-export async function runImportChunk(jobId: string): Promise<{ status: "running"; left: number } | { status: "accounts_done" } | { status: "rolled_back"; reason: string }> {
+const BUSY = "This import is already finishing. Wait a moment, then reload the page.";
+type Row = { row_no: number; data: CompanyRow; user_id: string; company_id: string; status: string };
+
+async function signInsFor(supabase: SupabaseClient, jobId: string): Promise<{ list: Row[]; slugOf: Map<string, string> }> {
+  const { data: rows } = await supabase.from("import_rows").select("row_no, data, user_id, company_id, status").eq("job_id", jobId).order("row_no");
+  const list = (rows ?? []) as Row[];
+  const { data: companies } = await supabase.from("companies").select("id, slug").in("id", list.map((r) => r.company_id).filter(Boolean));
+  return { list, slugOf: new Map(((companies ?? []) as { id: string; slug: string }[]).map((c) => [c.id, c.slug])) };
+}
+const signIn = (r: Row, slugOf: Map<string, string>, made: { link: string; expiresAt: string } | null): SignIn => ({
+  rowNo: r.row_no, userId: r.user_id, company: r.data?.name ?? "", companySlug: slugOf.get(r.company_id) ?? "",
+  owner: r.data ? `${r.data.ownerFirst} ${r.data.ownerLast}` : "", email: r.data?.ownerEmail ?? "", link: made?.link ?? null, expiresAt: made?.expiresAt ?? null,
+});
+
+export async function runImportChunk(jobId: string): Promise<{ status: "running"; left: number; busy?: true } | { status: "accounts_done" } | { status: "rolled_back"; reason: string }> {
   const { supabase, userId } = await requireImportAdmin();
   jobIdOrThrow(jobId);
   const admin = serviceClient();
   if (!admin) throw new Error(NO_KEY);
-  const stopped = await importingJob(supabase, jobId, userId);
-  if (stopped) return { status: "rolled_back", reason: stopped.reason };
+  const job = await importingJob(supabase, jobId, userId);
+  if (job.state === "stopped") return { status: "rolled_back", reason: job.reason };
+  if (job.state === "done") return { status: "accounts_done" };
+  const left = async () => (await supabase.from("import_rows").select("row_no", { count: "exact", head: true }).eq("job_id", jobId).is("user_id", null)).count ?? 0;
+  if (!(await takeLease(supabase, jobId, userId))) return { status: "running", left: await left(), busy: true };
 
-  const { data: rows } = await supabase.from("import_rows").select("row_no, data").eq("job_id", jobId).is("user_id", null).order("row_no").limit(CHUNK);
-  for (const r of (rows ?? []) as { row_no: number; data: CompanyRow }[]) {
-    const d = r.data;
-    const { data, error } = await admin.auth.admin.createUser({
-      email: d.ownerEmail,
-      email_confirm: true, // no confirmation email; the admin vouches for the address. No password: only the owner sets one.
-      user_metadata: { first_name: d.ownerFirst, last_name: d.ownerLast, full_name: `${d.ownerFirst} ${d.ownerLast}`, business_name: d.name, province: provinceName(d.province), website: d.website }, // the full name, as sign-up stores it
-      app_metadata: { imported_by_job: jobId },
-    });
-    if (error || !data?.user) {
-      const taken = /already (been )?registered|already exists/i.test(error?.message ?? "");
-      console.error("import: account not created", { job: jobId, row: r.row_no, code: error?.status ?? "no_user" });
-      const reason = `Row ${r.row_no}: ${taken ? "this email signed up a moment ago." : "the account couldn't be created."}`;
-      await undoImport(supabase, admin, jobId, reason);
-      return { status: "rolled_back", reason };
+  try {
+    const { data: rows } = await supabase.from("import_rows").select("row_no, data").eq("job_id", jobId).is("user_id", null).order("row_no").limit(CHUNK);
+    for (const r of (rows ?? []) as { row_no: number; data: CompanyRow }[]) {
+      const d = r.data;
+      const { data, error } = await admin.auth.admin.createUser({
+        email: d.ownerEmail,
+        email_confirm: true, // no confirmation email; the admin vouches for the address. No password: only the owner sets one.
+        user_metadata: { first_name: d.ownerFirst, last_name: d.ownerLast, full_name: `${d.ownerFirst} ${d.ownerLast}`, business_name: d.name, province: provinceName(d.province), website: d.website }, // the full name, as sign-up stores it
+        app_metadata: { imported_by_job: jobId },
+      });
+      if (error || !data?.user) {
+        const taken = /already (been )?registered|already exists/i.test(error?.message ?? "");
+        console.error("import: account not created", { job: jobId, row: r.row_no, code: error?.status ?? "no_user" });
+        const reason = `Row ${r.row_no}: ${taken ? "this email signed up a moment ago." : "the account couldn't be created."}`;
+        await undoImport(supabase, admin, jobId, reason);
+        return { status: "rolled_back", reason };
+      }
+      // saved at once, so a retry or an undo always knows about this account
+      const { error: saveError } = await supabase.from("import_rows").update({ user_id: data.user.id }).eq("job_id", jobId).eq("row_no", r.row_no);
+      if (saveError) {
+        await admin.auth.admin.deleteUser(data.user.id);
+        const reason = `Row ${r.row_no}: the account couldn't be saved.`;
+        await undoImport(supabase, admin, jobId, reason);
+        return { status: "rolled_back", reason };
+      }
+      const pics: { logo_url?: string; cover_url?: string } = {};
+      if (d.logoUrl) {
+        const res = await copyImage(admin, d.logoUrl, `companies/${jobId}/${r.row_no}-logo.png`);
+        if ("url" in res) pics.logo_url = res.url;
+      }
+      if (d.coverUrl) {
+        const res = await copyImage(admin, d.coverUrl, `companies/${jobId}/${r.row_no}-cover.png`);
+        if ("url" in res) pics.cover_url = res.url;
+      }
+      if (pics.logo_url || pics.cover_url) await supabase.from("import_rows").update(pics).eq("job_id", jobId).eq("row_no", r.row_no);
     }
-    // saved at once, so a retry or an undo always knows about this account
-    const { error: saveError } = await supabase.from("import_rows").update({ user_id: data.user.id }).eq("job_id", jobId).eq("row_no", r.row_no);
-    if (saveError) {
-      await admin.auth.admin.deleteUser(data.user.id);
-      const reason = `Row ${r.row_no}: the account couldn't be saved.`;
-      await undoImport(supabase, admin, jobId, reason);
-      return { status: "rolled_back", reason };
-    }
-    const pics: { logo_url?: string; cover_url?: string } = {};
-    if (d.logoUrl) {
-      const res = await copyImage(admin, d.logoUrl, `companies/${jobId}/${r.row_no}-logo.png`);
-      if ("url" in res) pics.logo_url = res.url;
-    }
-    if (d.coverUrl) {
-      const res = await copyImage(admin, d.coverUrl, `companies/${jobId}/${r.row_no}-cover.png`);
-      if ("url" in res) pics.cover_url = res.url;
-    }
-    if (pics.logo_url || pics.cover_url) await supabase.from("import_rows").update(pics).eq("job_id", jobId).eq("row_no", r.row_no);
+    const n = await left();
+    return n ? { status: "running", left: n } : { status: "accounts_done" };
+  } finally {
+    await dropLease(supabase, jobId);
   }
-  const { count } = await supabase.from("import_rows").select("row_no", { count: "exact", head: true }).eq("job_id", jobId).is("user_id", null);
-  return count ? { status: "running", left: count } : { status: "accounts_done" };
 }
 
 /** A new set-up link for one owner: only the hash reaches the database. */
@@ -242,15 +266,21 @@ export async function finishImport(jobId: string): Promise<{ status: "done"; sig
   jobIdOrThrow(jobId);
   const admin = serviceClient();
   if (!admin) throw new Error(NO_KEY);
-  const stopped = await importingJob(supabase, jobId, userId);
-  if (stopped) return { status: "rolled_back", reason: stopped.reason };
-
+  const job = await importingJob(supabase, jobId, userId);
+  if (job.state === "stopped") return { status: "rolled_back", reason: job.reason };
+  if (job.state === "done") {
+    // finished by an earlier call whose answer was lost: the links can't be shown again, so list the rows without them
+    // (the results screen then offers "Create new link" for each owner)
+    const { list, slugOf } = await signInsFor(supabase, jobId);
+    return { status: "done", signIns: list.map((r) => signIn(r, slugOf, null)) };
+  }
   const { count: waiting } = await supabase.from("import_rows").select("row_no", { count: "exact", head: true }).eq("job_id", jobId).is("user_id", null);
   if (waiting) throw new Error("Some accounts are still being made. Continue the import first.");
+  if (!(await takeLease(supabase, jobId, userId))) throw new Error(BUSY);
 
-  // pages: all rows in one transaction, unless a previous attempt already made them (Continue after a lost connection)
-  const { count: made } = await supabase.from("import_rows").select("row_no", { count: "exact", head: true }).eq("job_id", jobId).is("company_id", null);
-  if (made) {
+  let finished = false;
+  try {
+    // pages: all rows in one transaction (rows that already have a page are skipped by the database function)
     const { error } = await supabase.rpc("cms_import_companies", { p_job: jobId });
     if (error) {
       console.error("import: pages not made", { job: jobId, code: error.code ?? "error" });
@@ -258,31 +288,25 @@ export async function finishImport(jobId: string): Promise<{ status: "done"; sig
       await undoImport(supabase, admin, jobId, reason);
       return { status: "rolled_back", reason };
     }
+    const { list, slugOf } = await signInsFor(supabase, jobId);
+    const signIns: SignIn[] = [];
+    for (const r of list) {
+      const made = await makeLink(admin, r.user_id, jobId, userId);
+      if (made) await supabase.from("import_rows").update({ status: "linked" }).eq("job_id", jobId).eq("row_no", r.row_no);
+      else console.error("import: set-up link not made", { job: jobId, row: r.row_no });
+      signIns.push(signIn(r, slugOf, made));
+    }
+    await supabase.from("import_jobs").update({ status: "done", finished_at: new Date().toISOString(), lease_until: null }).eq("id", jobId);
+    finished = true;
+    await supabase.rpc("cms_log", { p_action: "business.bulk_import", p_entity: "import_jobs", p_entity_id: jobId, p_data: { rows: signIns.length, links: signIns.filter((x) => x.link).length } });
+    return { status: "done", signIns }; // the page keeps the links in memory only
+  } finally {
+    if (!finished) await dropLease(supabase, jobId);
   }
-
-  const { data: rows } = await supabase.from("import_rows").select("row_no, data, user_id, company_id, status").eq("job_id", jobId).order("row_no");
-  const list = (rows ?? []) as { row_no: number; data: CompanyRow; user_id: string; company_id: string; status: string }[];
-  const { data: companies } = await supabase.from("companies").select("id, slug").in("id", list.map((r) => r.company_id));
-  const slugOf = new Map(((companies ?? []) as { id: string; slug: string }[]).map((c) => [c.id, c.slug]));
-
-  const signIns: SignIn[] = [];
-  for (const r of list) {
-    const d = r.data;
-    const made = await makeLink(admin, r.user_id, jobId, userId);
-    if (made) await supabase.from("import_rows").update({ status: "linked" }).eq("job_id", jobId).eq("row_no", r.row_no);
-    else console.error("import: set-up link not made", { job: jobId, row: r.row_no });
-    signIns.push({
-      rowNo: r.row_no, userId: r.user_id, company: d.name, companySlug: slugOf.get(r.company_id) ?? "", owner: `${d.ownerFirst} ${d.ownerLast}`, email: d.ownerEmail,
-      link: made?.link ?? null, expiresAt: made?.expiresAt ?? null,
-    });
-  }
-  await supabase.from("import_jobs").update({ status: "done", finished_at: new Date().toISOString() }).eq("id", jobId);
-  await supabase.rpc("cms_log", { p_action: "business.bulk_import", p_entity: "import_jobs", p_entity_id: jobId, p_data: { rows: signIns.length, links: signIns.filter((s) => s.link).length } });
-  return { status: "done", signIns }; // the page keeps the links in memory only
 }
 
 export async function cancelImport(jobId: string): Promise<{ ok: true }> {
-  const { supabase } = await requireImportAdmin();
+  const { supabase, userId } = await requireImportAdmin();
   jobIdOrThrow(jobId);
   const { data: job } = await supabase.from("import_jobs").select("status").eq("id", jobId).maybeSingle();
   if (!job) throw new Error("This import couldn't be found.");
@@ -294,11 +318,17 @@ export async function cancelImport(jobId: string): Promise<{ ok: true }> {
   }
   const admin = serviceClient();
   if (!admin) throw new Error(NO_KEY);
-  if ((await undoImport(supabase, admin, jobId, "Cancelled by an admin.")) === "has_pages") throw new Error("The pages are already made. Continue the import to finish it.");
+  // never undo while another call is making accounts or pages for this import
+  if (!(await takeLease(supabase, jobId, userId))) throw new Error("This import is busy. Try again in a moment.");
+  const res = await undoImport(supabase, admin, jobId, "Cancelled by an admin.");
+  if (res === "has_pages") {
+    await dropLease(supabase, jobId);
+    throw new Error("The pages are already made. Continue the import to finish it.");
+  }
   return { ok: true };
 }
 
-/** "Create new link" on the CMS member page. Only for an owner an import added who has never signed in. */
+/** "Create new link" on the CMS member page. Only for an owner an import added who hasn't set up or signed in yet. */
 export async function newOwnerLink(userId: string): Promise<{ link: string; expiresAt: string }> {
   const { supabase, userId: by } = await requireImportAdmin();
   if (!UUID.test(userId)) throw new Error("This member couldn't be found.");
@@ -310,6 +340,9 @@ export async function newOwnerLink(userId: string): Promise<{ link: string; expi
   if (!user) throw new Error("This member couldn't be found.");
   if (!user.app_metadata?.imported_by_job) throw new Error("Set-up links are only for owners added by an import.");
   if (user.last_sign_in_at) throw new Error("This member has already signed in, so they can reset their own password.");
+  // an owner who chose their password but hasn't logged in yet: a new link would let someone else replace it
+  const { data: status } = await supabase.rpc("cms_setup_status", { p_users: [userId] });
+  if (((status ?? []) as { state: string }[]).some((x) => x.state === "done")) throw new Error("This owner has already set up their account. They can reset their own password.");
   const made = await makeLink(admin, userId, String(user.app_metadata.imported_by_job), by);
   if (!made) throw new Error("The link couldn't be made. Try again.");
   await supabase.rpc("cms_log", { p_action: "member.setup_link", p_entity: "profiles", p_entity_id: userId, p_data: {} });

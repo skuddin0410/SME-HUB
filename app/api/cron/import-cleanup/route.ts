@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { serviceClient } from "@/lib/supabase/service";
-import { undoImport } from "@/lib/import/undo";
+import { dropLease, takeLease, undoImport } from "@/lib/import/undo";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,9 +21,11 @@ export async function GET(req: Request) {
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   let undone = 0;
   for (const id of ((stale ?? []) as string[])) {
+    if (!(await takeLease(db, id, null))) continue; // an admin is working on it right now
     const res = await undoImport(db, db, id, "Left unfinished for over an hour, so it was undone.");
     if (res === "undone") undone++;
-    else await db.from("import_jobs").update({ status: "done", error: "Pages made; set-up links still to create from each member's page.", finished_at: new Date().toISOString() }).eq("id", id);
+    else await db.from("import_jobs").update({ status: "done", error: "Pages made; set-up links still to create from each member's page.", finished_at: new Date().toISOString(), lease_until: null }).eq("id", id);
+    if (res === "undone") await dropLease(db, id);
   }
   const { data: cleared } = await db.rpc("import_clear_old_rows");
   return NextResponse.json({ undone, cleared: Number(cleared ?? 0) });

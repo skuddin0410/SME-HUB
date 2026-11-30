@@ -62,6 +62,16 @@ class Query implements PromiseLike<{ data: unknown; error: { message: string } |
   neq(c: string, v: unknown) { this.filters.push((r) => r[c] !== v); return this; }
   is(c: string, v: null) { this.filters.push((r) => (r[c] ?? null) === v); return this; }
   not(c: string, _op: "is", v: null) { this.filters.push((r) => (r[c] ?? null) !== v); return this; }
+  /** PostgREST or=(…): "col.op.value,col.op.value" with eq / is / lt / gt */
+  or(expr: string) {
+    const parts = expr.split(",").map((p) => {
+      const [c, op, ...rest] = p.split(".");
+      const v = rest.join(".");
+      return (r: Row) => (op === "is" ? (v === "null" ? r[c] == null : String(r[c]) === v) : op === "eq" ? String(r[c]) === v : op === "lt" ? r[c] != null && String(r[c]) < v : op === "gt" ? r[c] != null && String(r[c]) > v : false);
+    });
+    this.filters.push((r) => parts.some((f) => f(r)));
+    return this;
+  }
   in(c: string, vs: unknown[]) { this.filters.push((r) => vs.includes(r[c])); return this; }
   gt(c: string, v: string | number) { this.filters.push((r) => String(r[c]) > String(v)); return this; }
   lt(c: string, v: string | number) { this.filters.push((r) => String(r[c]) < String(v)); return this; }

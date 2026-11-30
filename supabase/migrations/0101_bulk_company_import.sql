@@ -18,8 +18,10 @@ create table if not exists import_jobs (
   error text check (char_length(error) <= 500),
   created_at timestamptz not null default now(),
   started_at timestamptz,
-  finished_at timestamptz
+  finished_at timestamptz,
+  lease_until timestamptz                       -- one server call at a time works on a job (see actions.ts)
 );
+alter table import_jobs add column if not exists lease_until timestamptz;
 create index if not exists import_jobs_recent on import_jobs (created_at desc);
 create index if not exists import_jobs_file on import_jobs (file_sha256);
 
@@ -77,6 +79,7 @@ begin
   if not found then raise exception 'This import is not ready or belongs to someone else.'; end if;
   for r in select * from import_rows where job_id = p_job order by row_no loop
     begin
+      if r.company_id is not null then continue; end if; -- made by an earlier try: never a second page
       if r.user_id is null then raise exception 'the account is missing'; end if;
       d := r.data;
       base := trim(both '-' from regexp_replace(lower(d ->> 'name'), '[^a-z0-9]+', '-', 'g'));

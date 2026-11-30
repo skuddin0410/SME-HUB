@@ -11,6 +11,7 @@ const s = vi.hoisted(() => ({
   calls: [] as { name: string; args: Record<string, unknown> }[],
   updates: [] as Record<string, unknown>[],
   failPassword: false,
+  signedIn: null as string | null,
   hits: new Map<string, number>(),
   finishArgs: null as null | { input: Record<string, unknown> },
   meta: { first_name: "Priya", last_name: "Raman", full_name: "Priya Raman", business_name: "Maple Bakery", province: "Ontario", website: "https://maplebakery.ca" } as Record<string, unknown>,
@@ -32,7 +33,7 @@ vi.mock("@/lib/supabase/service", () => ({
     },
     auth: {
       admin: {
-        getUserById: async () => ({ data: { user: { id: UID, email: "priya@maplebakery.ca", user_metadata: { ...s.meta } } }, error: null }),
+        getUserById: async () => ({ data: { user: { id: UID, email: "priya@maplebakery.ca", user_metadata: { ...s.meta }, last_sign_in_at: s.signedIn } }, error: null }),
         updateUserById: async (_id: string, attrs: Record<string, unknown>) => {
           if (attrs.password && s.failPassword) return { data: null, error: { message: "boom" } };
           s.updates.push(attrs);
@@ -68,6 +69,7 @@ beforeEach(() => {
   s.calls = [];
   s.updates = [];
   s.failPassword = false;
+  s.signedIn = null;
   s.hits = new Map();
   s.finishArgs = null;
   s.meta = { first_name: "Priya", last_name: "Raman", full_name: "Priya Raman", business_name: "Maple Bakery", province: "Ontario", website: "https://maplebakery.ca" };
@@ -84,6 +86,15 @@ describe("set-up links for imported owners", () => {
     expect(await setUpFor(good, "1.2.3.4", rate)).toEqual({ ok: false, error: EXPIRED });
     s.link = { used: false, expired: true };
     expect(await setUpFor(good, "1.2.3.4", rate)).toEqual({ ok: false, error: EXPIRED });
+    expect(s.updates).toEqual([]);
+  });
+
+  it("a set-up link stops working once the owner has logged in another way (password reset or Google)", async () => {
+    const { peekSetup, setUpFor } = await setup();
+    s.signedIn = "2026-12-01T09:00:00Z";
+    expect(await peekSetup(TOKEN)).toEqual({ ok: false, error: EXPIRED });
+    expect(await setUpFor(good, "ip", rate)).toEqual({ ok: false, error: EXPIRED });
+    expect(s.calls.map((c) => c.name)).not.toContain("setup_link_use");
     expect(s.updates).toEqual([]);
   });
 

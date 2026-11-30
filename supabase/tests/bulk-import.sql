@@ -104,6 +104,9 @@ select t.expect('profiles get full name, headline and city',
 select t.expect('import rows get company_id and status created', (select bool_and(company_id is not null and status = 'created') from import_rows where job_id = '00000000-0000-0000-0000-00000000d001'));
 select t.expect('two rows named Maple Bakery get slugs maple-bakery and maple-bakery-2',
   (select array_agg(c.slug order by r.row_no) from import_rows r join companies c on c.id = r.company_id where r.job_id = '00000000-0000-0000-0000-00000000d001' and c.name = 'Maple Bakery') = array['maple-bakery', 'maple-bakery-2']);
+select t.expect('running it again makes no second set of pages (a retried finish)',
+  (select cms_import_companies('00000000-0000-0000-0000-00000000d001')) = 0
+  and (select count(*) from companies where owner_id in (select user_id from import_rows where job_id = '00000000-0000-0000-0000-00000000d001')) = 3);
 select t.expect('the import is written to the audit log with the admin as the actor',
   exists (select 1 from cms_events e where e.actor_id = '00000000-0000-0000-0000-0000000000a1' and e.source = 'cms' and e.entity = 'companies'));
 
