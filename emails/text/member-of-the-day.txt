@@ -1,6 +1,6 @@
-You’re today’s Member of the Day on SME Hub
+You’re today’s Entrepreneur of the Day on SME Hub
 
-YOU’RE TODAY’S MEMBER OF THE DAY, {{first_name}}
+YOU’RE TODAY’S ENTREPRENEUR OF THE DAY, {{first_name}}
 Your profile is featured on the Home page of SME Hub today, {{motd_date}}. Every member and visitor sees it in the left panel, with a button to view your profile and connect with you.
 
 It’s a good day to share your profile with your customers and partners, and to say hello to the members who stop by.

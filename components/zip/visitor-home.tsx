@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Ic } from "@/components/zip/ic";
 import { ZipAv, ago, Join } from "@/components/zip/bits";
 import { MemberOfTheDay } from "@/components/zip/motd";
+import { BusinessOfTheDay } from "@/components/zip/botd";
 import { BLOG } from "@/lib/content";
 import type { Post } from "@/lib/hub";
 
@@ -59,6 +60,7 @@ function LeftRail() {
         </div>
       </div>
       <MemberOfTheDay />
+      <BusinessOfTheDay />
       <div className="card">
         <div className="row">
           <h2 className="grow eyebrow" style={{ color: "var(--muted)", fontSize: 12 }}>
@@ -182,7 +184,7 @@ function RightRail({ posts, groups }: { posts: Post[]; groups: Group[] }) {
           </div>
           <div className="stack">
             <strong>Friday</strong>
-            <span className="muted small">Member wins (Member of the Day every day)</span>
+            <span className="muted small">Member wins (Entrepreneur of the Day every day)</span>
           </div>
         </div>
       </div>

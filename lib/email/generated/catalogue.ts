@@ -2290,13 +2290,13 @@ export const CATALOGUE: CatalogueEntry[] = [
  {
   "id": "member-of-the-day",
   "category": "Activity and milestones",
-  "name": "Member of the Day",
-  "trigger": "Once, on the morning a member is the Member of the Day (Update 11)",
+  "name": "Entrepreneur of the Day",
+  "trigger": "Once, on the morning a member is the Entrepreneur of the Day (Update 11)",
   "sender": "SME Hub <hello@smehub.ca>",
-  "subject": "You’re today’s Member of the Day on SME Hub",
+  "subject": "You’re today’s Entrepreneur of the Day on SME Hub",
   "preheader": "Your profile is on the Home page of SME Hub all day. Share it with your network.",
   "type": "Account (always sent)",
-  "preview_subject": "You’re today’s Member of the Day on SME Hub",
+  "preview_subject": "You’re today’s Entrepreneur of the Day on SME Hub",
   "preview_preheader": "Your profile is on the Home page of SME Hub all day. Share it with your network.",
   "variables": [
    "motd_date",
@@ -2306,6 +2306,27 @@ export const CATALOGUE: CatalogueEntry[] = [
   "lists": [],
   "list_fields": [],
   "size_kb": 7.3
+ },
+ {
+  "id": "business-of-the-day",
+  "category": "Activity and milestones",
+  "name": "Business of the Day",
+  "trigger": "Once, on the morning a business is the Business of the Day; sent to the business owner (Update 72)",
+  "sender": "SME Hub <hello@smehub.ca>",
+  "subject": "{{business_name}} is today’s Business of the Day on SME Hub",
+  "preheader": "Your business page is on the Home page of SME Hub all day. Share it with your customers.",
+  "type": "Account (always sent)",
+  "preview_subject": "Maple Bakery is today’s Business of the Day on SME Hub",
+  "preview_preheader": "Your business page is on the Home page of SME Hub all day. Share it with your customers.",
+  "variables": [
+   "botd_date",
+   "business_name",
+   "business_url",
+   "manage_url"
+  ],
+  "lists": [],
+  "list_fields": [],
+  "size_kb": 7.4
  },
  {
   "id": "contact-copy",

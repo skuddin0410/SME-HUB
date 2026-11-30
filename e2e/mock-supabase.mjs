@@ -39,6 +39,7 @@ const HELP = JSON.parse(fs.readFileSync(process.env.HELP_FIXTURE || new URL("./h
 const HELP_VOTES = [];
 const NEW_POSTS = [];
 const UPLOADS = new Map();
+const BOTD_PICKS = [];
 const MOTD_PICKS = [];
 const port = Number(process.env.MOCK_SUPABASE_PORT || 54398);
 
@@ -102,7 +103,7 @@ http
       if (id) { const g = G.find((x) => x.id === id); if (!g) { res.statusCode = String(req.headers.accept).includes("vnd.pgrst.object") ? 406 : 200; return res.end(String(req.headers.accept).includes("vnd.pgrst.object") ? "{}" : "[]"); } return res.end(JSON.stringify(String(req.headers.accept).includes("vnd.pgrst.object") ? g : [g])); }
       return res.end(JSON.stringify(G));
     }
-    // Update 11: Member of the Day, and the team's picks
+    // Update 11: Entrepreneur of the Day, and the team's picks
     const TODAY = new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" });
     if (url.pathname === "/rest/v1/rpc/motd_today") return res.end(JSON.stringify(TODAY));
     if (url.pathname === "/rest/v1/rpc/member_of_the_day") return res.end(JSON.stringify({ id: "00000000-0000-4000-8000-000000000011", full_name: "Priya Raman", headline: "Founder, Maple Bakery", location: "Toronto, ON", avatar_url: null, about: "We bake small-batch bread and supply cafes across the west end.", day: TODAY }));
@@ -114,6 +115,28 @@ http
         res.statusCode = 201; res.end("");
       });
       return;
+    }
+    // Update 72: Business of the Day, the member's follow, and the team's picks
+    const BOTD_ID = "00000000-0000-4000-8000-0000000000c1";
+    if (url.pathname === "/rest/v1/rpc/business_of_the_day") return res.end(JSON.stringify({ id: BOTD_ID, slug: "maple-demo", name: "Maple Demo Bakery", category: "Food & Drink", sub: "Bakery", city: "Toronto", province: "ON", logo_url: null, cover_url: null, owner_id: "00000000-0000-4000-8000-000000000011", about: "Small-batch bread and pastry, and wholesale boxes for local cafes.", rating: 4.5, reviews: 2, day: TODAY }));
+    if (url.pathname === "/rest/v1/business_follows") {
+      if (req.method === "GET") return res.end(String(req.headers.accept).includes("vnd.pgrst.object") ? "null" : "[]");
+      req.resume(); res.statusCode = 201; return res.end("");
+    }
+    if (url.pathname === "/rest/v1/business_of_day") {
+      if (req.method === "GET") return res.end(JSON.stringify(BOTD_PICKS));
+      let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => {
+        if (req.method === "DELETE") { const d = String(url.searchParams.get("day") ?? "").replace("eq.", ""); BOTD_PICKS.splice(0, BOTD_PICKS.length, ...BOTD_PICKS.filter((r) => r.day !== d)); }
+        else { try { const r = JSON.parse(b); const row = Array.isArray(r) ? r[0] : r; BOTD_PICKS.splice(0, BOTD_PICKS.length, ...BOTD_PICKS.filter((x) => x.day !== row.day), { ...row, company: row.company_id === BOTD_ID ? { name: "Maple Demo Bakery", slug: "maple-demo" } : { name: "Asante Demo Legal", slug: "asante-demo" } }); } catch {} }
+        res.statusCode = 201; res.end("");
+      });
+      return;
+    }
+    if (url.pathname === "/rest/v1/companies" && url.searchParams.get("claimable") === "eq.false" && url.searchParams.get("status") === "eq.published") {
+      return res.end(JSON.stringify([
+        { id: BOTD_ID, name: "Maple Demo Bakery", category: "Food & Drink", city: "Toronto", province: "ON", description: "Small-batch bread and pastry.", owner: { status: "active" } },
+        { id: "00000000-0000-4000-8000-0000000000c2", name: "Asante Demo Legal", category: "Legal", city: "Calgary", province: "AB", description: "Contracts and leases for small businesses.", owner: { status: "active" } },
+      ]));
     }
     if (url.pathname === "/rest/v1/profiles" && url.searchParams.get("ready_count") === "eq.5") {
       return res.end(JSON.stringify([{ id: "00000000-0000-4000-8000-000000000011", full_name: "Priya Raman", headline: "Founder, Maple Bakery" }, { id: "00000000-0000-4000-8000-000000000012", full_name: "Kwame Asante", headline: "Owner, Asante Legal" }]));

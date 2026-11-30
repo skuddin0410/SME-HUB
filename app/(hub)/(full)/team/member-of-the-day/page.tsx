@@ -1,11 +1,11 @@
 import { TeamHead, TeamWrap, teamViewer } from "@/components/zip/team";
 import { MotdTeam } from "@/components/zip/motd-team";
 
-export const metadata = { title: "Member of the Day", robots: { index: false } };
+export const metadata = { title: "Entrepreneur of the Day", robots: { index: false } };
 
-/** Update 11: the Hub team picks each day's Member of the Day; days with no pick are chosen automatically. */
+/** Update 11: the Hub team picks each day's Entrepreneur of the Day; days with no pick are chosen automatically. */
 export default async function Page() {
-  const { supabase, gate } = await teamViewer("Member of the Day");
+  const { supabase, gate } = await teamViewer("Entrepreneur of the Day");
   if (gate) return gate;
   const { data: todayRaw } = await supabase.rpc("motd_today");
   const today = typeof todayRaw === "string" ? todayRaw : new Date().toISOString().slice(0, 10);
@@ -19,7 +19,7 @@ export default async function Page() {
   for (const r of R) if (r.day < today) last.set(r.member_id, r.day);
   return (
     <TeamWrap>
-      <TeamHead title="Member of the Day" text="Pick who is featured on Home each day. Members see the card in the left panel. Days you leave empty are chosen automatically." />
+      <TeamHead title="Entrepreneur of the Day" text="Pick who is featured on Home each day. Members see the card in the left panel. Days you leave empty are chosen automatically." />
       <MotdTeam
         today={today}
         rows={R.map((r) => ({ day: r.day, member_id: r.member_id, name: r.member?.full_name ?? "A member", auto: !r.picked_by }))}

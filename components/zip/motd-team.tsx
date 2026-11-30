@@ -9,7 +9,7 @@ type Cand = { id: string; name: string; headline: string; last: string | null };
 
 const fmt = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
-/** The team's list for Member of the Day (Update 11): pick a member for a date; days with no pick are chosen automatically. */
+/** The team's list for Entrepreneur of the Day (Update 11): pick a member for a date; days with no pick are chosen automatically. */
 export function MotdTeam({ today, rows, candidates }: { today: string; rows: Row[]; candidates: Cand[] }) {
   const router = useRouter();
   const [day, setDay] = useState(today);
@@ -22,7 +22,7 @@ export function MotdTeam({ today, rows, candidates }: { today: string; rows: Row
   const past = rows.filter((r) => r.day < today).reverse(); // newest first
   const pick = () => start(async () => {
     const r = await pickMemberOfDay(day, who);
-    setMsg(r.ok ? { ok: `Saved. ${candidates.find((c) => c.id === who)?.name ?? "The member"} is the Member of the Day on ${fmt(day)}.` } : { error: r.error });
+    setMsg(r.ok ? { ok: `Saved. ${candidates.find((c) => c.id === who)?.name ?? "The member"} is the Entrepreneur of the Day on ${fmt(day)}.` } : { error: r.error });
     if (r.ok) router.refresh();
   });
   const remove = (d: string) => start(async () => {

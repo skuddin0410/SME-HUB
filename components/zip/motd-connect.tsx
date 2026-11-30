@@ -7,7 +7,7 @@ import { acceptConnection, removeConnection, requestConnection } from "@/app/(hu
 import { useReady } from "@/components/ready/provider";
 import type { LinkState } from "@/lib/hub";
 
-/** "+ Connect" on the Member of the Day card: "Request sent" once selected, "Connected" when connected; visitors are asked to join. */
+/** "+ Connect" on the Entrepreneur of the Day card: "Request sent" once selected, "Connected" when connected; visitors are asked to join. */
 export function MotdConnect({ id, initial, signedIn }: { id: string; initial: LinkState; signedIn: boolean }) {
   const ready = useReady();
   const [state, setState] = useState<LinkState>(initial);
