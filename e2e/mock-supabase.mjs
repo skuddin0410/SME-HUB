@@ -227,7 +227,8 @@ http
       return res.end(JSON.stringify({ id: MEMBER.id, aud: "authenticated", role: "authenticated", email: "member@example.test", app_metadata: {}, user_metadata: {}, created_at: MEMBER.created_at }));
     }
     if (member && url.pathname === "/rest/v1/profiles" && url.searchParams.get("id") === `eq.${MEMBER.id}`) {
-      const M = claims.plan ? { ...MEMBER, plan: claims.plan, member_type: claims.plan === "free" ? "owner" : claims.plan } : MEMBER;
+      const M0 = claims.plan ? { ...MEMBER, plan: claims.plan, member_type: claims.plan === "free" ? "owner" : claims.plan } : MEMBER;
+      const M = claims.header != null ? { ...M0, header_colour: claims.header } : M0; // a saved header colour (index)
       return res.end(JSON.stringify(String(req.headers.accept).includes("vnd.pgrst.object") ? M : [M]));
     }
     // a fuller member for the profile screen: Priya, with her recommendations and a few people for the side list

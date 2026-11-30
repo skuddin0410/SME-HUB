@@ -149,7 +149,7 @@ export function PostBody({ text, tags }: { text: string; tags?: TagRules | null 
         )}
       </p>
       {long && (
-        <button type="button" onClick={() => setOpen((o) => !o)} className="mt-1 text-xs font-semibold text-blue-600 hover:underline">
+        <button type="button" onClick={() => setOpen((o) => !o)} className="seemore" aria-expanded={open}>
           {open ? "Show less" : "See more"}
         </button>
       )}
