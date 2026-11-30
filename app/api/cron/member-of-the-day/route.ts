@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Update 11: once a day, settles today's Member of the Day and emails them ("You're today's Member of the Day"),
+ * Update 11: once a day, settles today's Entrepreneur of the Day and emails them ("You're today's Entrepreneur of the Day"),
  * so they can share it. Run it each morning with: Authorization: Bearer <CRON_SECRET> (a server setting). Sent once per day.
  */
 export async function GET(req: Request) {

@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * Update 72: once a day, settles today's Business of the Day and emails its owner ("Your business is today's
- * Business of the Day"), so they can share it. Run it each morning after Member of the Day (that one goes first, so
+ * Business of the Day"), so they can share it. Run it each morning after Entrepreneur of the Day (that one goes first, so
  * the two are never the same person) with: Authorization: Bearer <CRON_SECRET>. Sent once per day.
  */
 export async function GET(req: Request) {

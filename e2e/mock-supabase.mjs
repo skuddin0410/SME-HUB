@@ -100,7 +100,7 @@ http
       if (id) { const g = G.find((x) => x.id === id); if (!g) { res.statusCode = String(req.headers.accept).includes("vnd.pgrst.object") ? 406 : 200; return res.end(String(req.headers.accept).includes("vnd.pgrst.object") ? "{}" : "[]"); } return res.end(JSON.stringify(String(req.headers.accept).includes("vnd.pgrst.object") ? g : [g])); }
       return res.end(JSON.stringify(G));
     }
-    // Update 11: Member of the Day, and the team's picks
+    // Update 11: Entrepreneur of the Day, and the team's picks
     const TODAY = new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" });
     if (url.pathname === "/rest/v1/rpc/motd_today") return res.end(JSON.stringify(TODAY));
     if (url.pathname === "/rest/v1/rpc/member_of_the_day") return res.end(JSON.stringify({ id: "00000000-0000-4000-8000-000000000011", full_name: "Priya Raman", headline: "Founder, Maple Bakery", location: "Toronto, ON", avatar_url: null, about: "We bake small-batch bread and supply cafes across the west end.", day: TODAY }));

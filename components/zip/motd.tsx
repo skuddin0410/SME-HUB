@@ -7,7 +7,7 @@ import { getMemberOfTheDay } from "@/lib/motd";
 import { getViewer } from "@/lib/hub";
 
 /**
- * Member of the Day (Update 11), in the left panel under the menu and above Recent articles.
+ * Entrepreneur of the Day (Update 11), in the left panel under the menu and above Recent articles.
  * Everything in this card is left-aligned, as SK asked for this card only.
  */
 export async function MemberOfTheDay() {
@@ -19,7 +19,7 @@ export async function MemberOfTheDay() {
     <section className="card motd" aria-labelledby="motdh">
       <div className="motd-cov">
         <Cover seed={m.id} className="h-full w-full" />
-        <span className="motd-badge"><Ic n="spark" s={13} />Member of the Day</span>
+        <span className="motd-badge"><Ic n="spark" s={13} />Entrepreneur of the Day</span>
       </div>
       <div className="motd-b">
         <div className="motd-av"><ZipAv name={m.full_name || "Member"} src={m.avatar_url} size="l" /></div>

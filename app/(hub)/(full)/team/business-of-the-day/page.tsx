@@ -31,7 +31,7 @@ export default async function Page() {
   const ready = ((cands ?? []) as unknown as C[]).filter((c) => (c.description ?? "").trim().length >= 20 && c.owner?.status === "active");
   return (
     <TeamWrap>
-      <TeamHead title="Business of the Day" text="Pick which business is featured on Home each day, under Member of the Day. Days you leave empty are chosen automatically." />
+      <TeamHead title="Business of the Day" text="Pick which business is featured on Home each day, under Entrepreneur of the Day. Days you leave empty are chosen automatically." />
       <BotdTeam
         today={today}
         rows={R.map((r) => ({ day: r.day, company_id: r.company_id, slug: r.company?.slug ?? "", name: r.company?.name ?? "A business", auto: !r.picked_by }))}

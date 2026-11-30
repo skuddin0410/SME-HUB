@@ -1,4 +1,4 @@
-# Update 11: each morning, settles today's Member of the Day and emails them.
+# Update 11: each morning, settles today's Entrepreneur of the Day and emails them.
 # Update 72: then the same for Business of the Day (emails the business owner).
 # Uses the same two repository secrets as the course emails: SITE_URL and CRON_SECRET. Until both are set, the job skips quietly.
 name: Member and Business of the Day
@@ -10,7 +10,7 @@ jobs:
   send:
     runs-on: ubuntu-latest
     steps:
-      - name: Email today's Member of the Day
+      - name: Email today's Entrepreneur of the Day
         env:
           SITE_URL: ${{ secrets.SITE_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}

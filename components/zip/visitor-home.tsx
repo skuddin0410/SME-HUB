@@ -184,7 +184,7 @@ function RightRail({ posts, groups }: { posts: Post[]; groups: Group[] }) {
           </div>
           <div className="stack">
             <strong>Friday</strong>
-            <span className="muted small">Member wins (Member of the Day every day)</span>
+            <span className="muted small">Member wins (Entrepreneur of the Day every day)</span>
           </div>
         </div>
       </div>

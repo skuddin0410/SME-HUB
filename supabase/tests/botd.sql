@@ -65,11 +65,11 @@ select t.expect('a suspended owner''s business is skipped', (select business_of_
 reset role;
 update profiles set status = 'active' where id = '00000000-0000-0000-0000-0000000000a1';
 
--- 5. not the same person as today's Member of the Day
+-- 5. not the same person as today's Entrepreneur of the Day
 delete from business_of_day;
 insert into member_of_day (day, member_id) values (motd_today(), '00000000-0000-0000-0000-0000000000a1');
 set role anon;
-select t.expect('the business is not owned by today''s Member of the Day', (select business_of_the_day()->>'id' = '00000000-0000-0000-0000-00000000c0b1'));
+select t.expect('the business is not owned by today''s Entrepreneur of the Day', (select business_of_the_day()->>'id' = '00000000-0000-0000-0000-00000000c0b1'));
 reset role;
 delete from member_of_day;
 

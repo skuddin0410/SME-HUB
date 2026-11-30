@@ -2,8 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { memberCookie } from "./personas";
 
-// Update 72: Business of the Day, under Member of the Day in the left panel. Built like that card.
-test("members see Business of the Day under Member of the Day, with the business, a link to its page and Follow", async ({ page, context, baseURL }) => {
+// Update 72: Business of the Day, under Entrepreneur of the Day in the left panel. Built like that card.
+test("members see Business of the Day under Entrepreneur of the Day, with the business, a link to its page and Follow", async ({ page, context, baseURL }) => {
   await context.addCookies([memberCookie(baseURL!)]);
   await page.goto("/feed", { waitUntil: "networkidle" });
   const card = page.locator(".rail").first().locator(".card.botd");
@@ -18,7 +18,7 @@ test("members see Business of the Day under Member of the Day, with the business
   const today = new Date().toLocaleDateString("en-CA", { weekday: "long", month: "long", day: "numeric", timeZone: "America/Toronto" });
   await expect(card.locator(".motd-foot")).toHaveText(`${today} · Want your business featured?`);
   await expect(card.getByRole("link", { name: "Want your business featured?" })).toHaveAttribute("href", "/businesses/mine");
-  // everything starts at the same left edge, as on Member of the Day
+  // everything starts at the same left edge, as on Entrepreneur of the Day
   const lefts = await card.locator(".botd-logo, .motd-n, .motd-q, .motd-acts, .motd-foot").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().left)));
   expect(new Set(lefts).size).toBe(1);
   // the logo is a rounded square with the first letter when there is no logo

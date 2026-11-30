@@ -1,4 +1,4 @@
--- Update 72: Business of the Day, next to Member of the Day in the left panel.
+-- Update 72: Business of the Day, next to Entrepreneur of the Day in the left panel.
 -- Works the same way: the Hub team can pick each day's business; a day with no pick is filled automatically the
 -- first time it is shown, and the row keeps who was featured so no business comes round again within 90 days.
 -- Safe to run more than once.
@@ -39,7 +39,7 @@ language sql stable set search_path = public as $$
 $$;
 
 -- the automatic choice for a day: a ready business not featured in the last 90 days, and not owned by today's
--- Member of the Day (two different people get the spotlight); real businesses before sample ones, then those with
+-- Entrepreneur of the Day (two different people get the spotlight); real businesses before sample ones, then those with
 -- a cover photo, reviews and a paid owner first
 create or replace function botd_auto(p_day date) returns uuid
 language sql stable security definer set search_path = public as $$

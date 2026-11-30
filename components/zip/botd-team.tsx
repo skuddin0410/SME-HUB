@@ -34,7 +34,7 @@ export function BotdTeam({ today, rows, candidates }: { today: string; rows: Row
     <div className="setgrid">
       <div className="card">
         <h2>Pick a business</h2>
-        <p className="small muted">Only published businesses with a logo, a short description, a category and a city are listed. A day with no pick gets one automatically: not featured in the last 90 days, not owned by that day’s Member of the Day, and businesses with a cover photo, reviews and a paid owner first.</p>
+        <p className="small muted">Only published businesses with a logo, a short description, a category and a city are listed. A day with no pick gets one automatically: not featured in the last 90 days, not owned by that day’s Entrepreneur of the Day, and businesses with a cover photo, reviews and a paid owner first.</p>
         <label className="small" style={{ fontWeight: 600 }} htmlFor="botdday">Date</label>
         <input id="botdday" className="field" type="date" min={today} value={day} onChange={(e) => setDay(e.target.value)} />
         <label className="small" style={{ fontWeight: 600 }} htmlFor="botdq">Find a business</label>

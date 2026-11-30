@@ -5,7 +5,7 @@ import { getLinks, getViewer, type LinkState } from "@/lib/hub";
 export type Motd = { id: string; full_name: string; headline: string | null; location: string | null; avatar_url: string | null; about: string; day: string };
 
 /**
- * Today's Member of the Day (Update 11): the Hub team's pick for the date, or else an automatic choice of a member
+ * Today's Entrepreneur of the Day (Update 11): the Hub team's pick for the date, or else an automatic choice of a member
  * whose profile is ready (the database decides and remembers it, so it stays the same all day).
  */
 export const getMemberOfTheDay = cache(async (): Promise<{ m: Motd; link: LinkState; me: boolean } | null> => {

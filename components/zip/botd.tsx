@@ -6,7 +6,7 @@ import { getBusinessOfTheDay } from "@/lib/botd";
 import { getViewer } from "@/lib/hub";
 
 /**
- * Business of the Day (Update 72), in the left panel under Member of the Day. Built like that card and left-aligned
+ * Business of the Day (Update 72), in the left panel under Entrepreneur of the Day. Built like that card and left-aligned
  * the same way; the business's own cover and logo when it has them.
  */
 export async function BusinessOfTheDay() {

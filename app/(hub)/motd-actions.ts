@@ -6,7 +6,7 @@ import { getViewer } from "@/lib/hub";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Update 11: the Hub team picks the Member of the Day for a date (today or later). The database checks it is the team. */
+/** Update 11: the Hub team picks the Entrepreneur of the Day for a date (today or later). The database checks it is the team. */
 export async function pickMemberOfDay(day: string, memberId: string): Promise<{ error?: string; ok?: boolean }> {
   const { supabase, userId, isStaff } = await getViewer();
   if (!userId || !isStaff) return { error: "Only the Hub team can do this." };

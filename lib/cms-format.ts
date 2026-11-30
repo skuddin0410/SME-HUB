@@ -276,7 +276,7 @@ const AUDIT_NOUN: Record<string, string> = {
   help_topics: "help topic",
   help_videos: "help video",
   member_blogs: "member blog",
-  member_of_day: "Member of the Day",
+  member_of_day: "Entrepreneur of the Day",
   report_categories: "report category",
   business_claims: "business claim",
   business_reports: "business report",
