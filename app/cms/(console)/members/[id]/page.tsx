@@ -8,6 +8,7 @@ import { ConfirmSubmit } from "@/components/cms/client";
 import { ActivityList, peopleFor } from "@/components/cms/activity";
 import { Badge, BTN_DANGER, BTN_OUTLINE, BTN_PRIMARY, Card, Empty, Facts, INPUT, PLAN_TONE, SELECT } from "@/components/cms/ui";
 import { cmsDeleteMember, cmsRemoveAvatar, cmsSetMemberStatus, cmsUpdateMember } from "@/app/cms/actions";
+import { NewSetupLink } from "@/components/cms/import-client";
 
 export const metadata = { title: "Member" };
 
@@ -30,6 +31,9 @@ export default async function CmsMember({ params }: { params: Promise<{ id: stri
     ]);
   const m = ((rows ?? []) as CmsUser[])[0];
   if (!m) notFound();
+  // owners added by a bulk import: their one-time set-up link (admins only; the function refuses everyone else)
+  const { data: setupRows } = await supabase.rpc("cms_setup_status", { p_users: [id] });
+  const setup = ((setupRows ?? []) as { state: "waiting" | "expired" | "done"; expires_at: string }[])[0];
   const events = (ev ?? []) as CmsEvent[];
   const people = await peopleFor(supabase, events);
   const accepted = (conns ?? []).filter((c) => c.status === "accepted").length;
@@ -159,6 +163,17 @@ export default async function CmsMember({ params }: { params: Promise<{ id: stri
               ]}
             />
           </Card>
+
+          {setup && (
+            <Card title="Set-up link">
+              <Facts
+                rows={[
+                  ["Status", setup.state === "done" ? <Badge key="s" tone="green">Set up</Badge> : setup.state === "expired" ? <Badge key="s" tone="rose">Expired</Badge> : <Badge key="s" tone="amber">Waiting (expires {fmtDate(setup.expires_at)})</Badge>],
+                ]}
+              />
+              {setup.state !== "done" && !m.last_sign_in_at && <div className="mt-3"><NewSetupLink userId={m.id} name={m.full_name} /></div>}
+            </Card>
+          )}
 
           <Card title="Network">
             <Facts

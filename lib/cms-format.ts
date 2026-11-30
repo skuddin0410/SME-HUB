@@ -295,14 +295,22 @@ const AUDIT_NOUN: Record<string, string> = {
   recommendations: "recommendation",
   profile_ventures: "business on a profile",
   store_products: "store product",
+  import_jobs: "company import",
 };
 export const auditNoun = (entity: string) => AUDIT_NOUN[entity] ?? entity.replace(/_/g, " ");
 
 const AUTO_VERB: Record<string, string> = { insert: "Added", update: "Changed", delete: "Deleted" };
 
 /** One audit entry as a short line: "Suspended a member", "Changed settings: feed", "Deleted a post". */
+// team actions logged by name whose generic wording ("Bulk import business") reads badly
+const AUDIT_ACTION: Record<string, string> = {
+  "business.bulk_import": "Imported companies from Excel",
+  "member.setup_link": "Made a new set-up link for a member",
+};
+
 export function describeAudit(e: CmsEvent): string {
   const auto = e.data.auto === true;
+  if (!auto && AUDIT_ACTION[e.action]) return AUDIT_ACTION[e.action];
   if (!auto) {
     const name = typeof e.data.name === "string" && e.data.name ? `: ${e.data.name}` : "";
     const [what, verb] = e.action.split(".");

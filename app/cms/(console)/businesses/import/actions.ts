@@ -5,7 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { serviceClient } from "@/lib/supabase/service";
 import { siteUrl } from "@/lib/courses-mail";
 import { requireImportAdmin, importLists, withinLimit } from "@/lib/import/guard";
-import { checkRows, ImportFileError, nameKey, readCompanySheet, type CompanyRow, type RowIssue } from "@/lib/import/companies";
+import { checkRows, ImportFileError, labelOf, nameKey, problemsCsv, readCompanySheet, type CompanyRow, type RawRow, type RowIssue } from "@/lib/import/companies";
 import { copyImage, probeImage } from "@/lib/import/images";
 import { newSetupToken, setupUrl } from "@/lib/import/setup-token";
 import { undoImport } from "@/lib/import/undo";
@@ -25,8 +25,21 @@ const FRESH_MINUTES = 30;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const NO_KEY = "The server key isn't set, so accounts can't be created.";
 
-export type SignIn = { rowNo: number; company: string; companySlug: string; owner: string; email: string; link: string | null; expiresAt: string | null };
-export type CheckResult = { jobId: string | null; records: number; issues: RowIssue[]; fileError?: string; seenBefore?: { at: string; by: string } };
+export type SignIn = { rowNo: number; userId: string; company: string; companySlug: string; owner: string; email: string; link: string | null; expiresAt: string | null };
+/** One line of the preview table: what the admin needs to recognise the row. */
+export type PreviewRow = { rowNo: number; company: string; owner: string; email: string; category: string; city: string; logo: boolean };
+export type CheckResult = {
+  jobId: string | null;
+  records: number;
+  issues: RowIssue[];
+  /** the preview table, and the problems as CSV (Row, Column, Problem, Value) for the Download problems button */
+  rows?: PreviewRow[];
+  csv?: string;
+  /** a column label per issue column, for the screens */
+  labels?: Record<string, string>;
+  fileError?: string;
+  seenBefore?: { at: string; by: string };
+};
 type Conflict = { kind: "email" | "company" | "company_elsewhere" | "name_blocked"; value: string; detail: string | null };
 
 function jobIdOrThrow(jobId: string) {
@@ -68,6 +81,14 @@ async function pictureWarnings(records: { rowNo: number; data: CompanyRow }[]): 
   return out;
 }
 
+function preview(r: RawRow): PreviewRow {
+  const c = r.cells;
+  return {
+    rowNo: r.rowNo, company: c.name ?? "", owner: [c.ownerFirst, c.ownerLast].filter(Boolean).join(" "), email: (c.ownerEmail ?? "").toLowerCase(),
+    category: [c.category, c.sub].filter(Boolean).join(" › "), city: [c.city, (c.province ?? "").toUpperCase()].filter(Boolean).join(", "), logo: !!c.logoUrl,
+  };
+}
+
 const byRow = (a: RowIssue, b: RowIssue) => a.rowNo - b.rowNo || (a.level === b.level ? 0 : a.level === "error" ? -1 : 1);
 
 export async function checkImport(form: FormData): Promise<CheckResult> {
@@ -98,20 +119,25 @@ export async function checkImport(form: FormData): Promise<CheckResult> {
     .order("created_at", { ascending: false }).limit(1).maybeSingle();
   const seenBefore = before ? { at: String(before.created_at), by: String(before.created_by_name || "an admin") } : undefined;
 
-  if (issues.some((i) => i.level === "error") || records.length !== sheet.rows.length) return { jobId: null, records: records.length, issues, seenBefore };
+  const shown = {
+    rows: sheet.rows.map(preview),
+    csv: problemsCsv(issues, sheet.rows),
+    labels: Object.fromEntries([...new Set(issues.map((i) => i.column).filter((c): c is NonNullable<typeof c> => !!c))].map((c) => [c, labelOf(c)])),
+  };
+  if (issues.some((i) => i.level === "error") || records.length !== sheet.rows.length) return { jobId: null, records: records.length, issues, seenBefore, ...shown };
 
   const { data: job, error } = await supabase
     .from("import_jobs")
     .insert({ created_by: userId, created_by_name: (profile.full_name ?? "").slice(0, 120), file_name: (file.name || "companies.xlsx").slice(0, 200), file_sha256: sha, row_count: records.length, draft, status: "checked" })
     .select("id").single();
-  if (error || !job) return { jobId: null, records: records.length, issues, seenBefore, fileError: "The check couldn't be saved. Try again." };
+  if (error || !job) return { jobId: null, records: records.length, issues, seenBefore, ...shown, fileError: "The check couldn't be saved. Try again." };
   const jobId = String(job.id);
   const { error: rowsError } = await supabase.from("import_rows").insert(records.map((r) => ({ job_id: jobId, row_no: r.rowNo, data: r.data })));
   if (rowsError) {
     await supabase.from("import_jobs").update({ status: "rolled_back", error: "The rows couldn't be saved." }).eq("id", jobId);
-    return { jobId: null, records: records.length, issues, seenBefore, fileError: "The check couldn't be saved. Try again." };
+    return { jobId: null, records: records.length, issues, seenBefore, ...shown, fileError: "The check couldn't be saved. Try again." };
   }
-  return { jobId, records: records.length, issues, seenBefore };
+  return { jobId, records: records.length, issues, seenBefore, ...shown };
 }
 
 export async function startImport(jobId: string): Promise<{ ok: true } | { error: string }> {
@@ -245,7 +271,7 @@ export async function finishImport(jobId: string): Promise<{ status: "done"; sig
     if (made) await supabase.from("import_rows").update({ status: "linked" }).eq("job_id", jobId).eq("row_no", r.row_no);
     else console.error("import: set-up link not made", { job: jobId, row: r.row_no });
     signIns.push({
-      rowNo: r.row_no, company: d.name, companySlug: slugOf.get(r.company_id) ?? "", owner: `${d.ownerFirst} ${d.ownerLast}`, email: d.ownerEmail,
+      rowNo: r.row_no, userId: r.user_id, company: d.name, companySlug: slugOf.get(r.company_id) ?? "", owner: `${d.ownerFirst} ${d.ownerLast}`, email: d.ownerEmail,
       link: made?.link ?? null, expiresAt: made?.expiresAt ?? null,
     });
   }
