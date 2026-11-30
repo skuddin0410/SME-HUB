@@ -19,7 +19,9 @@ export async function makeWorkbook(
   for (const r of rows) {
     const row = ws.addRow([]);
     for (const [k, v] of Object.entries(r)) {
-      const col = headers.indexOf(headerOf(k));
+      // match the header the way a person might have retyped it (no *, any capitals)
+      const key = (h: string) => h.toLowerCase().replace(/\*/g, "").replace(/\s+/g, " ").trim();
+      const col = headers.findIndex((h) => key(h) === key(headerOf(k)));
       if (col >= 0) row.getCell(col + 1).value = v as ExcelJS.CellValue;
     }
   }
