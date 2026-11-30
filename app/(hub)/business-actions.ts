@@ -6,6 +6,7 @@ import { parseHours, websiteUrl, SOCIALS, type Role } from "@/lib/business";
 import { getBusinessSettings } from "@/lib/business-server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { humanPostOk, NOT_HUMAN_POST } from "@/lib/safety/server";
 
 export type BizState = { error?: string; ok?: boolean };
 
@@ -284,9 +285,10 @@ export async function toggleFollow(companyId: string, follow: boolean) {
 }
 
 // ---------- reviews ----------
-export async function saveReview(companyId: string, criteria: Record<string, number>, body: string) {
+export async function saveReview(companyId: string, criteria: Record<string, number>, body: string, human?: string) {
   uuid(companyId);
   const { supabase, userId } = await requireUser();
+  if (!(await humanPostOk(human))) throw new Error(NOT_HUMAN_POST);
   const settings = await getBusinessSettings();
   const clean: Record<string, number> = {};
   for (const c of settings.criteria) {

@@ -17,6 +17,7 @@ import { Empty, PostCard } from "@/components/hub";
 import { Reviews, type Review } from "@/components/business-client";
 import { ClaimForm, InquiryForm } from "@/components/business-manage";
 import { BusinessSeen } from "@/components/business-seen";
+import { catHref, cityHref } from "@/lib/directory-seo";
 
 type Company = {
   id: string;
@@ -138,7 +139,7 @@ export default async function BusinessPage({ params, searchParams }: { params: P
     logo: company.logo_url ?? undefined,
     sameAs: [site, ...Object.values(company.social)].filter(Boolean),
     telephone: contact?.phone ?? undefined,
-    email: contact?.email ?? undefined,
+    // no email for search engines: it's the address spam lists are built from (visitors use "Message business")
     address: company.city
       ? { "@type": "PostalAddress", streetAddress: contact?.street ?? undefined, postalCode: contact?.postal ?? undefined, addressLocality: company.city, addressRegion: company.province, addressCountry: "CA" }
       : undefined,
@@ -148,6 +149,13 @@ export default async function BusinessPage({ params, searchParams }: { params: P
     ),
     aggregateRating: visibleReviews.length ? { "@type": "AggregateRating", ratingValue: average.toFixed(1), reviewCount: visibleReviews.length } : undefined,
   };
+
+  // Home › Business Directory › Category › Category in City › Business, for search results
+  const crumbTrail: [string, string][] = [["Home", "/"], ["Business Directory", "/businesses"]];
+  if (company.category) crumbTrail.push([company.category, catHref(company.category)]);
+  if (company.category && company.city) crumbTrail.push([`${company.category} in ${company.city}`, catHref(company.category, { city: company.city, province: company.province })]);
+  crumbTrail.push([company.name, `/businesses/${slug}`]);
+  const crumbsLd = { "@type": "BreadcrumbList", itemListElement: crumbTrail.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: absolute(path) })) };
 
   const tabHref = (t: Tab) => (t === "feed" ? `/businesses/${slug}` : `/businesses/${slug}?tab=${t}`);
   const label = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -159,6 +167,7 @@ export default async function BusinessPage({ params, searchParams }: { params: P
     <div className="zip">
       <div className="wrap" style={{ paddingTop: 20, paddingBottom: 40 }}>
         {published && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ld)} />}
+        {published && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(crumbsLd)} />}
         {published && !onTeam && <BusinessSeen id={company.id} />}
         {!published && onTeam && (
           <div className="bzbanner" role="status" style={{ maxWidth: 920, margin: "0 auto 14px" }}>
@@ -186,7 +195,17 @@ export default async function BusinessPage({ params, searchParams }: { params: P
               </span>
               <div className="stack grow" style={{ gap: 3, minWidth: 0 }}>
                 <h1 className="bzh1">{company.name}</h1>
-                <span className="muted">{[company.category, company.sub, KINDS[company.kind], where].filter(Boolean).join(" · ")}</span>
+                {/* the category and the city lead to their directory pages (same look; search engines follow them) */}
+                <span className="muted">
+                  {[
+                    company.category && published ? <Link key="c" href={catHref(company.category)} style={{ color: "inherit", textDecoration: "none" }}>{company.category}</Link> : company.category,
+                    company.sub,
+                    KINDS[company.kind],
+                    where && published && company.city ? <Link key="w" href={cityHref(company.city, company.province)} style={{ color: "inherit", textDecoration: "none" }}>{where}</Link> : where,
+                  ]
+                    .filter(Boolean)
+                    .flatMap((x, i) => (i ? [" · ", x] : [x]))}
+                </span>
                 <span className="row" style={{ gap: 10, flexWrap: "wrap" }}>
                   {visibleReviews.length > 0 && (
                     <Link href={tabHref("reviews")} className="small" style={{ display: "inline-flex", gap: 6, alignItems: "center", textDecoration: "none", color: "inherit" }}>
@@ -259,7 +278,7 @@ export default async function BusinessPage({ params, searchParams }: { params: P
                     {contact?.street && <><dt>Address</dt><dd>{contact.street}, {company.city}, {company.province} {contact.postal}</dd></>}
                     {!contact?.street && where && <><dt>Based in</dt><dd>{where}{company.service_area && ` · serves ${company.service_area}`}</dd></>}
                     {contact?.phone && <><dt>Phone</dt><dd><a href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`}>{contact.phone}</a></dd></>}
-                    {contact?.email && <><dt>Email</dt><dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd></>}
+                    {userId && contact?.email && <><dt>Email</dt><dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd></>}
                     {contact?.whatsapp && <><dt>WhatsApp</dt><dd>{contact.whatsapp}</dd></>}
                     {site && <><dt>Website</dt><dd><a href={site} target="_blank" rel="noreferrer nofollow">{site.replace(/^https?:\/\//, "")}</a></dd></>}
                     {Object.keys(company.social).length > 0 && (
