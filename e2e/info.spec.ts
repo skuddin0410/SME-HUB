@@ -6,7 +6,7 @@ test("about page has the hero, the magazine, the six ways to grow and the briefi
   await expect(page.getByRole("heading", { name: "The magazine" })).toBeVisible();
   await expect(page.locator(".xmagpast li")).toHaveCount(5);
   await expect(page.locator(".xabcard")).toHaveCount(6);
-  await expect(page.locator(".xfamcard")).toHaveCount(4);
+  await expect(page.locator(".xfamcard")).toHaveCount(5); // Update 63: the Foundation card
   await expect(page.getByRole("heading", { name: "Get the weekly Hub briefing" })).toBeVisible();
 });
 
