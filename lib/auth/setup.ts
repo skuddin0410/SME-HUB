@@ -1,6 +1,7 @@
 import "server-only";
 import { finishFor } from "@/lib/auth/finish";
 import { isBreached, MAX_PASSWORD, passwordOk } from "@/lib/auth/password";
+import { provinceName } from "@/lib/auth/provinces";
 import { hashSetupToken } from "@/lib/import/setup-token";
 import { serviceClient } from "@/lib/supabase/service";
 
@@ -64,7 +65,7 @@ export async function setUpFor(input: SetupInput, ip: string, rate: (key: string
   const finished = await finishFor(
     admin,
     userId,
-    { first: str("first_name"), last: str("last_name"), business: str("business_name"), website: str("website"), province: str("province"), terms: true, newsletter: !!input.newsletter },
+    { first: str("first_name"), last: str("last_name"), business: str("business_name"), website: str("website"), province: provinceName(str("province")), terms: true, newsletter: !!input.newsletter },
     async (data) => {
       meta = { ...meta, ...data };
       return !(await admin.auth.admin.updateUserById(userId, { user_metadata: meta })).error;

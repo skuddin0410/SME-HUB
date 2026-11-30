@@ -13,7 +13,7 @@ const s = vi.hoisted(() => ({
   failPassword: false,
   hits: new Map<string, number>(),
   finishArgs: null as null | { input: Record<string, unknown> },
-  meta: { first_name: "Priya", last_name: "Raman", full_name: "Priya Raman", business_name: "Maple Bakery", province: "ON", website: "https://maplebakery.ca" } as Record<string, unknown>,
+  meta: { first_name: "Priya", last_name: "Raman", full_name: "Priya Raman", business_name: "Maple Bakery", province: "Ontario", website: "https://maplebakery.ca" } as Record<string, unknown>,
 }));
 
 vi.mock("@/lib/supabase/service", () => ({
@@ -70,7 +70,7 @@ beforeEach(() => {
   s.failPassword = false;
   s.hits = new Map();
   s.finishArgs = null;
-  s.meta = { first_name: "Priya", last_name: "Raman", full_name: "Priya Raman", business_name: "Maple Bakery", province: "ON", website: "https://maplebakery.ca" };
+  s.meta = { first_name: "Priya", last_name: "Raman", full_name: "Priya Raman", business_name: "Maple Bakery", province: "Ontario", website: "https://maplebakery.ca" };
 });
 
 describe("set-up links for imported owners", () => {
@@ -101,7 +101,7 @@ describe("set-up links for imported owners", () => {
     expect(await setUpFor(good, "ip", rate)).toEqual({ ok: true, email: "priya@maplebakery.ca" });
     expect(s.calls.filter((c) => c.name === "setup_link_use")).toEqual([{ name: "setup_link_use", args: { p_hash: HASH } }]);
     expect(s.updates.find((u) => u.password)).toEqual({ password: "Bakery-ovens-2026" });
-    expect(s.finishArgs?.input).toEqual({ first: "Priya", last: "Raman", business: "Maple Bakery", website: "https://maplebakery.ca", province: "ON", terms: true, newsletter: false });
+    expect(s.finishArgs?.input).toEqual({ first: "Priya", last: "Raman", business: "Maple Bakery", website: "https://maplebakery.ca", province: "Ontario", terms: true, newsletter: false });
     expect(s.meta).toMatchObject({ first_name: "Priya", business_name: "Maple Bakery", terms_wording: "terms", terms_at: "2026-11-30T12:00:00.000Z" });
     expect(s.meta.newsletter).toBeUndefined();
     // the link is now used
@@ -112,6 +112,13 @@ describe("set-up links for imported owners", () => {
     expect(s.meta.newsletter).toBe("true");
     // the token itself is never sent to the database
     expect(JSON.stringify(s.calls)).not.toContain(TOKEN);
+  });
+
+  it("an owner whose details hold a province code (ON) is saved with the full name finishFor expects (Ontario)", async () => {
+    const { setUpFor } = await setup();
+    s.meta = { ...s.meta, province: "ON" };
+    expect(await setUpFor(good, "ip", rate)).toEqual({ ok: true, email: "priya@maplebakery.ca" });
+    expect(s.finishArgs?.input.province).toBe("Ontario");
   });
 
   it("if setting the password fails, the link is released (setup_link_unuse) so it can be tried again", async () => {

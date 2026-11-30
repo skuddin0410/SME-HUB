@@ -3,6 +3,7 @@
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { serviceClient } from "@/lib/supabase/service";
+import { provinceName } from "@/lib/auth/provinces";
 import { siteUrl } from "@/lib/courses-mail";
 import { requireImportAdmin, importLists, withinLimit } from "@/lib/import/guard";
 import { checkRows, ImportFileError, labelOf, nameKey, problemsCsv, readCompanySheet, type CompanyRow, type RawRow, type RowIssue } from "@/lib/import/companies";
@@ -85,7 +86,7 @@ function preview(r: RawRow): PreviewRow {
   const c = r.cells;
   return {
     rowNo: r.rowNo, company: c.name ?? "", owner: [c.ownerFirst, c.ownerLast].filter(Boolean).join(" "), email: (c.ownerEmail ?? "").toLowerCase(),
-    category: [c.category, c.sub].filter(Boolean).join(" › "), city: [c.city, (c.province ?? "").toUpperCase()].filter(Boolean).join(", "), logo: !!c.logoUrl,
+    category: [c.category, c.sub].filter(Boolean).join(" › "), city: [c.city, c.province].filter(Boolean).join(", "), logo: !!c.logoUrl,
   };
 }
 
@@ -195,7 +196,7 @@ export async function runImportChunk(jobId: string): Promise<{ status: "running"
     const { data, error } = await admin.auth.admin.createUser({
       email: d.ownerEmail,
       email_confirm: true, // no confirmation email; the admin vouches for the address. No password: only the owner sets one.
-      user_metadata: { first_name: d.ownerFirst, last_name: d.ownerLast, full_name: `${d.ownerFirst} ${d.ownerLast}`, business_name: d.name, province: d.province, website: d.website },
+      user_metadata: { first_name: d.ownerFirst, last_name: d.ownerLast, full_name: `${d.ownerFirst} ${d.ownerLast}`, business_name: d.name, province: provinceName(d.province), website: d.website }, // the full name, as sign-up stores it
       app_metadata: { imported_by_job: jobId },
     });
     if (error || !data?.user) {

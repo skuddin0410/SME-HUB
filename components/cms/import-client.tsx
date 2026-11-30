@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Check, Copy, Download, FileSpreadsheet, Upload, X } from "lucide-react";
 import {
@@ -40,12 +40,13 @@ async function copy(text: string) {
   }
 }
 
-function CopyButton({ text, label = "Copy", className = BTN_OUTLINE }: { text: string; label?: string; className?: string }) {
+function CopyButton({ text, label = "Copy", className = BTN_OUTLINE, name }: { text: string; label?: string; className?: string; name?: string }) {
   const [done, setDone] = useState(false);
   return (
     <button
       type="button"
-      className={className}
+      className={`${className} whitespace-nowrap`}
+      aria-label={name}
       onClick={async () => {
         if (await copy(text)) {
           setDone(true);
@@ -60,7 +61,8 @@ function CopyButton({ text, label = "Copy", className = BTN_OUTLINE }: { text: s
 
 function ownerMessage(s: SignIn, draft: boolean) {
   const first = s.owner.split(" ")[0] || "there";
-  const page = !draft && s.companySlug && HUB ? `: ${HUB}/businesses/${s.companySlug}` : "";
+  const hub = HUB || (typeof window !== "undefined" ? window.location.origin : "");
+  const page = !draft && s.companySlug && hub ? `: ${hub}/businesses/${s.companySlug}` : "";
   return [
     `Hi ${first},`,
     "",
@@ -88,7 +90,7 @@ async function downloadLinks(signIns: SignIn[]) {
   ];
   ws.getRow(1).font = { bold: true };
   for (const s of signIns) {
-    ws.addRow({ row: s.rowNo, company: s.company, owner: s.owner, email: s.email, link: s.link ?? "Not made: create a new link from the member's page", expires: s.expiresAt ? dateOf(s.expiresAt) : "", page: HUB && s.companySlug ? `${HUB}/businesses/${s.companySlug}` : "" });
+    ws.addRow({ row: s.rowNo, company: s.company, owner: s.owner, email: s.email, link: s.link ?? "Not made: create a new link from the member's page", expires: s.expiresAt ? dateOf(s.expiresAt) : "", page: s.companySlug ? `${HUB || window.location.origin}/businesses/${s.companySlug}` : "" });
   }
   const buf = await wb.xlsx.writeBuffer();
   const url = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
@@ -438,7 +440,7 @@ function Preview({
       {shown.length === 0 ? (
         <Empty>No rows with problems.</Empty>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className={TABLE}>
             <thead>
               <tr>
@@ -450,7 +452,6 @@ function Preview({
                 <th className={TH}>City</th>
                 <th className={TH}>Logo</th>
                 <th className={TH}>Status</th>
-                <th className={TH}>Problems</th>
               </tr>
             </thead>
             <tbody>
@@ -458,7 +459,8 @@ function Preview({
                 const list = issuesByRow.get(r.rowNo) ?? [];
                 const err = list.some((i) => i.level === "error");
                 return (
-                  <tr key={r.rowNo} className="align-top">
+                  <Fragment key={r.rowNo}>
+                  <tr className="align-top">
                     <td className={`${TD} tabular-nums text-zinc-500`}>{r.rowNo}</td>
                     {cell(r, "company", <span className="font-semibold text-zinc-900">{r.company}</span>)}
                     {cell(r, "owner", r.owner)}
@@ -467,20 +469,21 @@ function Preview({
                     {cell(r, "city", r.city)}
                     {cell(r, "logo", r.logo ? "Link" : "Initials")}
                     <td className={TD}>{err ? <Badge tone="rose">Needs fixing</Badge> : list.length ? <Badge tone="amber">Warning</Badge> : <Badge tone="green">Ready</Badge>}</td>
-                    <td className={`${TD} min-w-[16rem]`}>
-                      {list.length === 0 ? (
-                        <span className="text-zinc-400">None</span>
-                      ) : (
-                        <ul className="grid gap-1">
+                  </tr>
+                  {list.length > 0 && (
+                    <tr>
+                      <td colSpan={8} className={`${TD} pt-0`}>
+                        <ul className="sticky left-4 grid w-[min(44rem,calc(100vw-5.5rem))] gap-1" aria-label={`Problems in row ${r.rowNo}`}>
                           {list.map((i) => (
                             <li key={i.id} id={i.id} className={`text-[0.8125rem] ${i.level === "error" ? "text-rose-700" : "text-amber-800"}`}>
                               {i.column && <b>{label(i.column)}: </b>}{i.message}
                             </li>
                           ))}
                         </ul>
-                      )}
-                    </td>
-                  </tr>
+                      </td>
+                    </tr>
+                  )}
+                  </Fragment>
                 );
               })}
             </tbody>
@@ -550,7 +553,7 @@ function Results({ outcome, onDone }: { outcome: Outcome; onDone: () => void }) 
         </div>
         <p className="text-[0.8125rem] text-zinc-500">Send each owner their own link by phone, text or a separate email. Delete the downloaded file once the links are shared.</p>
       </div>
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className={TABLE}>
           <thead>
             <tr>
@@ -565,7 +568,7 @@ function Results({ outcome, onDone }: { outcome: Outcome; onDone: () => void }) 
             {signIns.map((s) => (
               <tr key={s.rowNo} className="align-top">
                 <td className={TD}>
-                  {s.companySlug && HUB ? (
+                  {s.companySlug ? (
                     <a href={`${HUB}/businesses/${s.companySlug}`} target="_blank" rel="noreferrer" className="font-semibold text-zinc-900 hover:underline">{s.company}</a>
                   ) : (
                     <span className="font-semibold text-zinc-900">{s.company}</span>
@@ -579,7 +582,7 @@ function Results({ outcome, onDone }: { outcome: Outcome; onDone: () => void }) 
                   {s.link ? (
                     <span className="flex items-center gap-2">
                       <code className="block truncate rounded bg-zinc-100 px-1.5 py-0.5 text-[0.75rem] text-zinc-700" title={s.link}>{s.link}</code>
-                      <CopyButton text={s.link} />
+                      <CopyButton text={s.link} name={`Copy the set-up link for ${s.owner}`} />
                     </span>
                   ) : (
                     <span className="text-zinc-400">Not made</span>
@@ -590,7 +593,7 @@ function Results({ outcome, onDone }: { outcome: Outcome; onDone: () => void }) 
                   {s.expiresAt && <span className="mt-1 block text-[0.75rem] text-zinc-500">Expires {dateOf(s.expiresAt)}</span>}
                 </td>
                 <td className={TD}>
-                  {s.link ? <CopyButton text={ownerMessage(s, draft)} label="Copy a message for this owner" /> : <NewSetupLink userId={s.userId} name={s.owner} />}
+                  {s.link ? <CopyButton text={ownerMessage(s, draft)} label="Copy message" name={`Copy message for ${s.owner}`} /> : <NewSetupLink userId={s.userId} name={s.owner} />}
                 </td>
               </tr>
             ))}
@@ -620,7 +623,7 @@ function History({ history, me, onContinue, onChanged }: { history: HistoryJob[]
       {history.length === 0 ? (
         <Empty>No imports yet.</Empty>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className={TABLE}>
             <thead>
               <tr>

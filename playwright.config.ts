@@ -17,6 +17,7 @@ export default defineConfig({
   },
   webServer: [
     { command: "node e2e/mock-supabase.mjs", port: 54398, reuseExistingServer: true },
-    { command: `npx next start -p ${port}`, port, reuseExistingServer: true, timeout: 60_000 },
+    // the mock's service key (not a real key), so the CMS import can create accounts in the mock (e2e/mock-import.mjs)
+    { command: `npx next start -p ${port}`, port, reuseExistingServer: true, timeout: 60_000, env: { SUPABASE_SERVICE_ROLE_KEY: "e2e-service-key" } },
   ],
 });

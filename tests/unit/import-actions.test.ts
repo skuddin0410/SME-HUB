@@ -223,7 +223,7 @@ describe("bulk import server actions", () => {
     expect(first).toEqual({
       email: "priya1@maplebakery.ca",
       email_confirm: true,
-      user_metadata: { first_name: "Priya", last_name: "Raman", full_name: "Priya Raman", business_name: "Maple Bakery 1", province: "ON", website: "https://maplebakery.ca" },
+      user_metadata: { first_name: "Priya", last_name: "Raman", full_name: "Priya Raman", business_name: "Maple Bakery 1", province: "Ontario", website: "https://maplebakery.ca" },
       app_metadata: { imported_by_job: id },
     });
     expect("password" in first).toBe(false);
