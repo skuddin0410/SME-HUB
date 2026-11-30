@@ -17,6 +17,8 @@ type Modal =
 type Ctx = {
   me: ReadyMe;
   openAi: () => void;
+  /** Update 75: the AI set-up, straight into reading the website the member gave when joining, if any (Maple's welcome starts it) */
+  startAi: () => void;
   openEdit: (k: "headline" | "city" | "helps") => void;
   /** Runs `go` straight away when the member can reach others; otherwise asks for a photo and headline first, then runs it. */
   gate: (label: "connect" | "askIntro", go: () => void) => void;
@@ -46,7 +48,7 @@ export function ReadyAv({ me, size }: { me: Pick<ReadyMe, "name" | "avatar">; si
 
 const SKIP_KEY = "smehub.setup.skipped";
 
-export function ReadyProvider({ me, website, autoOpen, children }: { me: ReadyMe; website?: string; autoOpen: boolean; children: ReactNode }) {
+export function ReadyProvider({ me, website, autoOpen, mapleFirst = false, children }: { me: ReadyMe; website?: string; autoOpen: boolean; mapleFirst?: boolean; children: ReactNode }) {
   const router = useRouter();
   const path = usePathname();
   const [modal, setModal] = useState<Modal | null>(null);
@@ -101,7 +103,8 @@ export function ReadyProvider({ me, website, autoOpen, children }: { me: ReadyMe
 
   // first visit of a new member: open the set-up (straight into reading if they gave a website when joining)
   useEffect(() => {
-    if (!autoOpen || path !== "/feed") return;
+    // Update 75: Maple's welcome greets the new member first and offers this set-up, so it doesn't open by itself
+    if (!autoOpen || mapleFirst || path !== "/feed") return;
     try {
       if (localStorage.getItem(SKIP_KEY) === me.id) return;
     } catch {}
@@ -156,7 +159,7 @@ export function ReadyProvider({ me, website, autoOpen, children }: { me: ReadyMe
     setModal({ type: "edit", key: nx[0] as "headline" | "city" | "helps" });
   }, [me.items, openAi, router]);
 
-  const value = useMemo<Ctx>(() => ({ me, openAi, openEdit: (key) => setModal({ type: "edit", key }), gate, upload: (f) => void upload(f), next: nextStep, toast }), [me, openAi, gate, upload, nextStep, toast]);
+  const value = useMemo<Ctx>(() => ({ me, openAi, startAi: () => (website ? void runRead(website) : openAi()), openEdit: (key) => setModal({ type: "edit", key }), gate, upload: (f) => void upload(f), next: nextStep, toast }), [me, openAi, website, runRead, gate, upload, nextStep, toast]);
 
   useEffect(() => {
     if (!modal) return;
