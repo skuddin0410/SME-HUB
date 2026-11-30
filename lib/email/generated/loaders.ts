@@ -99,6 +99,7 @@ export const LOADERS: Record<string, () => Promise<{ html: string; text: string 
   "data-breach-notice": () => import("./data-breach-notice"),
   "approve-email-change": () => import("./approve-email-change"),
   "member-of-the-day": () => import("./member-of-the-day"),
+  "business-of-the-day": () => import("./business-of-the-day"),
   "contact-copy": () => import("./contact-copy"),
   "contact-inbox": () => import("./contact-inbox"),
   "consult-booked": () => import("./consult-booked"),

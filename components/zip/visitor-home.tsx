@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Ic } from "@/components/zip/ic";
 import { ZipAv, ago, Join } from "@/components/zip/bits";
 import { MemberOfTheDay } from "@/components/zip/motd";
+import { BusinessOfTheDay } from "@/components/zip/botd";
 import { BLOG } from "@/lib/content";
 import type { Post } from "@/lib/hub";
 
@@ -59,6 +60,7 @@ function LeftRail() {
         </div>
       </div>
       <MemberOfTheDay />
+      <BusinessOfTheDay />
       <div className="card">
         <div className="row">
           <h2 className="grow eyebrow" style={{ color: "var(--muted)", fontSize: 12 }}>

@@ -8,10 +8,11 @@ test("members see Member of the Day in the left panel, under the menu and above 
   await page.goto("/feed", { waitUntil: "networkidle" });
   await expect(page.getByText("Member of the Week")).toHaveCount(0);
   const left = page.locator(".rail").first();
-  const card = left.locator(".card.motd");
+  const card = left.locator(".card.motd:not(.botd)");
   await expect(card).toBeVisible();
-  const order = await left.evaluate((rail) => [...rail.querySelectorAll(".mcard, .card.motd, .card")].map((c) => (c.classList.contains("mcard") ? "menu" : c.classList.contains("motd") ? "motd" : c.textContent?.includes("Recent articles") ? "articles" : "other")).filter((x, i, a) => a.indexOf(x) === i));
-  expect(order.slice(0, 3)).toEqual(["menu", "motd", "articles"]);
+  const order = await left.evaluate((rail) => [...rail.querySelectorAll(".mcard, .card.motd, .card")].map((c) => (c.classList.contains("mcard") ? "menu" : c.classList.contains("botd") ? "botd" : c.classList.contains("motd") ? "motd" : c.textContent?.includes("Recent articles") ? "articles" : "other")).filter((x, i, a) => a.indexOf(x) === i));
+  // Update 72: Business of the Day sits between Member of the Day and Recent articles
+  expect(order.slice(0, 4)).toEqual(["menu", "motd", "botd", "articles"]);
   await expect(card.locator(".motd-badge")).toHaveText("Member of the Day");
   await expect(card.getByRole("heading", { name: "Priya Raman" }).getByRole("link")).toHaveAttribute("href", "/members/00000000-0000-4000-8000-000000000011");
   await expect(card).toContainText("Founder, Maple Bakery");
@@ -35,10 +36,10 @@ test("members see Member of the Day in the left panel, under the menu and above 
 test("visitors see the card on Home, with + Connect asking them to join; no Member of the Week on the right", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
   await expect(page.getByText("Member of the Week")).toHaveCount(0);
-  const card = page.locator(".card.motd");
+  const card = page.locator(".card.motd:not(.botd)");
   await expect(card).toBeVisible();
   const left = page.locator(".rail").first();
-  await expect(left.locator(".card.motd")).toBeVisible();
+  await expect(left.locator(".card.motd:not(.botd)")).toBeVisible();
   await expect(card.getByRole("link", { name: "+ Connect" })).toHaveAttribute("href", "/auth/sign-up");
   await expect(page.getByText("Member wins (Member of the Day every day)")).toBeVisible();
 });
@@ -47,7 +48,7 @@ test("on phones the card is in the left-panel stack and fits the screen", async 
   await context.addCookies([memberCookie(baseURL!)]);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/feed", { waitUntil: "networkidle" });
-  await expect(page.locator(".card.motd")).toBeAttached();
+  await expect(page.locator(".card.motd:not(.botd)")).toBeAttached();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
@@ -56,7 +57,7 @@ for (const dark of [false, true]) {
     await context.addCookies([memberCookie(baseURL!)]);
     await page.addInitScript((d) => { try { localStorage.setItem("smbhub.theme", d ? "dark" : "light"); } catch {} }, dark);
     await page.goto("/feed", { waitUntil: "networkidle" });
-    const r = await new AxeBuilder({ page }).include(".card.motd").withTags(["wcag2a", "wcag2aa"]).analyze();
+    const r = await new AxeBuilder({ page }).include(".card.motd:not(.botd)").withTags(["wcag2a", "wcag2aa"]).analyze();
     expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes[0]?.target?.join(" ")}`)).toEqual([]);
   });
 }

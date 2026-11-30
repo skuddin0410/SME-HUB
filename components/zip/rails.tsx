@@ -14,6 +14,7 @@ import { ZipAv } from "@/components/zip/bits";
 import { JoinGroupButton } from "@/components/feed-client";
 import { RsvpBtn } from "@/components/zip/rsvp-btn";
 import { MemberOfTheDay } from "@/components/zip/motd";
+import { BusinessOfTheDay } from "@/components/zip/botd";
 import { DeadlineCard } from "@/components/tools/deadline-card";
 import { GoodMorning } from "@/components/matches/good-morning";
 import { leadsWaiting } from "@/lib/leads";
@@ -24,10 +25,10 @@ import "@/styles/leads.css";
 const LATER: string[] = [];
 const ART_SCENES = ["laptop", "nodes", "solar", "bars", "law", "ship"];
 
-/** Left rail: the member's shortcuts, Member of the Day (Update 11), then the newest articles. */
+/** Left rail: the member's shortcuts, Member of the Day (Update 11), Business of the Day (Update 72), then the newest articles. */
 export async function ZipLeftRail() {
   const { supabase, userId } = await getViewer();
-  if (!userId) return <><MemberOfTheDay /><ZipArticles /></>;
+  if (!userId) return <><MemberOfTheDay /><BusinessOfTheDay /><ZipArticles /></>;
   const [inbox, saved, waiting, owned, anyLead] = await Promise.all([
     supabase.from("messages").select("id", { count: "exact", head: true }).eq("recipient_id", userId).is("read_at", null),
     supabase.from("saved_posts").select("post_id", { count: "exact", head: true }).eq("user_id", userId),
@@ -61,6 +62,7 @@ export async function ZipLeftRail() {
         ))}
       </div>
       <MemberOfTheDay />
+      <BusinessOfTheDay />
       <ZipArticles />
       {showLeads && (
         <Link className="card ldcard" href="/leads">

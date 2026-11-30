@@ -20,6 +20,7 @@ export const CMS_SETTINGS: { title: string; items: { slug: string; title: string
       { slug: "moderation", title: "Moderation", text: "Reported content, stories, flagged members, held items, sign-ups, links and safety settings." },
       { slug: "profile-follow-up", title: "Profile follow-up", text: "Members whose profiles need a nudge, with export." },
       { slug: "member-of-the-day", title: "Member of the Day", text: "Who is featured on Home each day." },
+      { slug: "business-of-the-day", title: "Business of the Day", text: "Which business is featured on Home each day." },
       { slug: "advisors", title: "Advisor profiles", text: "SMB Advisors, their intro call times and bookings." },
       { slug: "contact", title: "Contact messages", text: "Messages from the Contact us page." },
     ],
