@@ -64,6 +64,9 @@ export function useMapleBrief() {
   );
 }
 
+/** Another window (the AI set-up, a post, a dialog) is open: Maple waits its turn. */
+const modalOpen = () => [...document.querySelectorAll<HTMLElement>('[aria-modal="true"]:not(.mgrwel)')].some((el) => (el.checkVisibility ? el.checkVisibility() : el.getClientRects().length > 0));
+
 const log = (kind: string, key: string, act: NudgeAct) => void mapleNudge(kind, key, act).catch(() => {});
 
 export function MapleCompanion() {
@@ -173,8 +176,7 @@ export function MapleCompanion() {
     if (visibility(launchPlan(brief.facts)) >= 100) return;
     const t = setInterval(() => {
       // never on top of another window (a member who opened something themselves goes first)
-      const busy = [...document.querySelectorAll<HTMLElement>('[aria-modal="true"]')].some((el) => (el.checkVisibility ? el.checkVisibility() : el.getClientRects().length > 0));
-      if (document.hidden || busy) return;
+      if (document.hidden || modalOpen()) return;
       clearInterval(t);
       setWelcome(true);
       write(WELCOME_KEY, true);
@@ -191,8 +193,9 @@ export function MapleCompanion() {
     if (d.auto >= cfgPerDay(brief.cfg)) return;
     const i = insights.findIndex((x) => d.seen[x.key] !== d.day);
     if (i < 0) return;
-    const t = setTimeout(() => {
-      if (document.hidden) return;
+    const t = setInterval(() => {
+      if (document.hidden || modalOpen()) return;
+      clearInterval(t);
       const s = dayStore();
       s.auto += 1;
       s.seen[insights[i].key] = s.day;
@@ -200,8 +203,15 @@ export function MapleCompanion() {
       log(insights[i].kind, insights[i].key, "shown");
       show(i);
     }, 8000);
-    return () => clearTimeout(t);
+    return () => clearInterval(t);
   }, [active, brief, quiet, away, welcome, open, m?.dock, m?.isNew, insights, show]);
+
+  // a window opening while a suggestion shows puts the suggestion away (it isn't counted again today)
+  useEffect(() => {
+    if (open === null) return;
+    const t = setInterval(() => modalOpen() && setOpen(null), 700);
+    return () => clearInterval(t);
+  }, [open]);
 
   // the panel opening, or moving to a quiet page, puts the suggestion away
   useEffect(() => {
