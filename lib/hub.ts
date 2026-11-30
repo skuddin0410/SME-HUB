@@ -54,6 +54,9 @@ export type Post = {
   edited_at: string | null;
   comments_closed: boolean;
   profile_pinned: boolean;
+  /** Update 75: the pin's place (1 to 3) and when it comes off on its own */
+  profile_pin_order?: number | null;
+  profile_pin_until?: string | null;
   status: "published" | "scheduled";
   scheduled_at: string | null;
   quoted: QuotedPost | null;
@@ -130,7 +133,7 @@ export async function requireStaff() {
   return { ...viewer, userId: viewer.userId, profile: viewer.profile as Profile };
 }
 
-const POST_BASE = `id, body, image_url, images, video_url, video_poster, visibility, kind, created_at, pinned_at, group_id, title, cover_url, edited_at, comments_closed, profile_pinned, status, scheduled_at, quoted_post_id, author:profiles!posts_author_id_fkey(${AUTHOR_FIELDS}), business:companies!posts_business_id_fkey(id, name, slug, logo_url), group:groups!posts_group_id_fkey(name, slug), reactions(count), comments(count)`;
+const POST_BASE = `id, body, image_url, images, video_url, video_poster, visibility, kind, created_at, pinned_at, group_id, title, cover_url, edited_at, comments_closed, profile_pinned, profile_pin_order, profile_pin_until, status, scheduled_at, quoted_post_id, author:profiles!posts_author_id_fkey(${AUTHOR_FIELDS}), business:companies!posts_business_id_fkey(id, name, slug, logo_url), group:groups!posts_group_id_fkey(name, slug), reactions(count), comments(count)`;
 // Update 26: the PDF columns come from migration 0066; until it is applied the feed asks without them
 // Update 42: anonymous questions (migration 0078); asked for with the PDF columns, so the same fallback covers both
 const POST_SELECT = `${POST_BASE}, pdf_path, pdf_name, pdf_size, pdf_pages, is_anonymous, anon_where`;
@@ -166,7 +169,8 @@ export async function fetchPosts(
     query = query.order("pinned_at", { ascending: false, nullsFirst: false });
   }
   // on a member's profile, the post they pinned comes first
-  if (opts.authorId && !opts.before && (opts.page ?? 1) === 1) query = query.order("profile_pinned", { ascending: false });
+  // Update 75: up to 3 pinned posts, in the order the member chose
+  if (opts.authorId && !opts.before && (opts.page ?? 1) === 1) query = query.order("profile_pinned", { ascending: false }).order("profile_pin_order", { ascending: true, nullsFirst: false });
   query = opts.scheduledBy
     ? query.eq("status", "scheduled").eq("author_id", opts.scheduledBy).order("scheduled_at", { ascending: true }).limit(size)
     : query.eq("status", "published").order("created_at", { ascending: false }).order("id", { ascending: false });

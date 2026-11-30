@@ -152,6 +152,17 @@ export function PostBox({
     window.addEventListener("smbhub:compose", on);
     return () => window.removeEventListener("smbhub:compose", on);
   }, []);
+  // Update 75: "Share to feed" on a weekly thread opens the window with a line about it and its link
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const path = sp.get("share") ?? "";
+    if (!/^\/thread\/[A-Za-z0-9_-]{2,40}$/.test(path)) return;
+    const title = (sp.get("title") ?? "").slice(0, 120);
+    setBody(`${title ? `${title}: ` : ""}join the discussion on SME Hub ${window.location.origin}${path}`);
+    show();
+    window.history.replaceState(null, "", window.location.pathname);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // after a successful post: the window closes, the box goes back to "Start a post", the type goes back to Update
   useEffect(() => {
     if (!state.ok) return;

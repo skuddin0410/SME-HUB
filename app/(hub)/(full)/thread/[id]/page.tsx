@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getViewer } from "@/lib/hub";
-import { findThread, people, threadReplies } from "@/lib/threads";
+import { advisorInfo, findThread, isFollowing, people, threadReplies } from "@/lib/threads";
 import { THREAD_DAYS } from "@/lib/threads-shared";
 import { ThreadView } from "@/components/threads/thread-view";
 import { ZipAv } from "@/components/zip/bits";
@@ -25,7 +25,10 @@ export default async function ThreadPage({ params }: { params: Promise<{ id: str
   const found = await findThread(supabase, decodeURIComponent(id)).catch(() => null);
   if (!found) notFound();
   const { thread: t, group } = found;
-  const [replies, who] = await Promise.all([threadReplies(supabase, t.id, userId), people(supabase, [...t.advisors, ...(t.host_id ? [t.host_id] : [])])]);
+  const [replies, who, following] = await Promise.all([threadReplies(supabase, t.id, userId), people(supabase, [...t.advisors, ...(t.host_id ? [t.host_id] : [])]), isFollowing(supabase, t.id, userId)]);
+  // Update 75: each Advisor's field and province, for this week's Advisors and anyone who answered as one
+  const advisorIds = [...new Set([...t.advisors, ...replies.flatMap((r) => [r, ...r.answers]).filter((r) => r.is_advisor && r.author).map((r) => r.author!.id)])];
+  const info = t.kind === "wed" || advisorIds.length ? await advisorInfo(supabase, advisorIds) : new Map();
   const advisors = t.advisors.map((a) => who.get(a)).filter((x): x is NonNullable<typeof x> => !!x);
   const host = t.host_id ? who.get(t.host_id) : null;
   const open = new Date(t.closes_at).getTime() > Date.now();
@@ -39,7 +42,7 @@ export default async function ThreadPage({ params }: { params: Promise<{ id: str
     <div className="zip">
       <div className="wrap" style={{ paddingTop: 20, paddingBottom: 40 }}>
         <div className="ccpage">
-          <Link className="ccback" href={group ? `/groups/${group.slug}` : "/feed"}>← {group ? group.name : "Home"}</Link>
+          <Link className="ccback" href={group ? `/groups/${group.slug}` : "/feed"}>← {group ? group.name : "Back to feed"}</Link>
           <article className={`cchead${t.kind === "fri" ? " promo" : ""}`}>
             <p className="cceye"><Ic n="cal2" s={13} />{group ? `Weekly check-in · hosted by ${host?.full_name ?? "the group host"}` : `Weekly thread · every ${day}`}{!open ? " · archived" : ""}</p>
             <h1>{t.title}</h1>
@@ -47,16 +50,31 @@ export default async function ThreadPage({ params }: { params: Promise<{ id: str
             {t.kind === "wed" && advisors.length > 0 && (
               <div className="ccadv">
                 <span className="ccfaces">{advisors.slice(0, 4).map((a) => <ZipAv key={a.id} name={a.full_name || "A"} src={a.avatar_url} size="s" />)}</span>
-                <span><b>Answering today:</b> {advisors.map((a) => (a.full_name ?? "").split(" ")[0]).join(", ")}</span>
+                <span>
+                  <b>Answering this week:</b>{" "}
+                  {advisors.map((a, i) => {
+                    const x = info.get(a.id);
+                    return (
+                      <span key={a.id}>
+                        {i > 0 ? "; " : ""}
+                        <Link className="namebtn" href={`/members/${a.id}`}>{a.full_name}</Link>
+                        {x && (x.field || x.province) ? ` (${[x.field, x.province].filter(Boolean).join(", ")})` : ""}
+                      </span>
+                    );
+                  })}
+                </span>
               </div>
             )}
             <ul className="ccrules">{t.rules.map((r) => <li key={r}><Ic n="check" s={13} />{r}</li>)}</ul>
           </article>
           <ThreadView
             threadId={t.id}
+            title={t.title}
             kind={t.kind}
+            following={following}
+            advisors={Object.fromEntries(info)}
             replies={replies}
-            me={userId && profile ? { id: userId, full_name: profile.full_name, avatar_url: profile.avatar_url } : null}
+            me={userId && profile ? { id: userId, full_name: profile.full_name, avatar_url: profile.avatar_url, province: ((profile as { location?: string | null }).location ?? "").match(/\b(AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT)\b/)?.[1] ?? "" } : null}
             open={open}
             promoted={promoted}
             canAnswer={canAnswer}

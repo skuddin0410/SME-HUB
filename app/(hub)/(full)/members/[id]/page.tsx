@@ -147,6 +147,8 @@ export default async function MemberPage({
 
   // Update 56: "Businesses I run" (empty until migration 0085 adds the table)
   const venturesP = supabase.from("profile_ventures").select(VENTURE_FIELDS).eq("user_id", id).limit(12);
+  // Update 75: pins whose end date has passed come off before the posts are read
+  if (tab === "posts" || tab === "about") await supabase.rpc("expire_profile_pins", { p_author: id }).then(() => null, () => null);
   // Speed: every read below (and recording the visit) happens at the same time
   const [links, posts, listingRows, countRow, otherRows, mutualRow, detailRows, followerRow, followRow, recRows, askedRows, myRecRows, activeRow, sectionRow, candRow] = await Promise.all([
     getLinks(),

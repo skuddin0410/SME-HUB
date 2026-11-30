@@ -110,7 +110,8 @@ export async function PostCard({ post, viewer, startOpen }: { post: Post; viewer
                 · {post.group.name}
               </Link>
             )}
-            {post.profile_pinned && <span className="tag">Pinned on profile</span>}
+            {/* Update 75: a clear Pinned label, with its end date when it has one */}
+            {post.profile_pinned && <span className="tag pinned"><span aria-hidden="true">📌 </span>Pinned{post.profile_pin_until ? ` until ${new Date(post.profile_pin_until).toLocaleDateString("en-CA", { month: "short", day: "numeric" })}` : ""}</span>}
             {VISIBILITY_LABEL[post.visibility] && <span className="tag">{VISIBILITY_LABEL[post.visibility]}</span>}
           </span>
         </div>

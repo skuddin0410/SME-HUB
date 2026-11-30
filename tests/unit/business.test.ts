@@ -27,6 +27,23 @@ describe("business helpers", () => {
     expect(hours.sun).toEqual([]);
   });
 
+  // Update 75: the new hours editor sends every day as JSON
+  it("reads the new hours editor: split hours, open 24 hours, closed days and bad values", () => {
+    const form = new FormData();
+    form.set("hours_json", JSON.stringify({ mon: [["09:00", "12:00"], ["13:00", "17:00"]], tue: [["00:00", "00:00"]], wed: [], thu: [["9am", "5pm"]], fri: [["10:00", "10:00"]], sat: [["22:00", "02:00"]] }));
+    form.set("mon_open", "08:00");
+    form.set("mon_close", "09:00");
+    const h = parseHours(form);
+    expect(h.mon).toEqual([["09:00", "12:00"], ["13:00", "17:00"]]);
+    expect(h.tue).toEqual([["00:00", "00:00"]]);
+    expect(h.wed).toEqual([]);
+    expect(h.thu).toEqual([]);
+    expect(h.fri).toEqual([]);
+    expect(h.sat).toEqual([["22:00", "02:00"]]);
+    expect(h.sun).toEqual([]);
+    expect(dayLine(h, "tue")).toBe("Open 24 hours");
+  });
+
   it("adds https to a bare website and leaves full links alone", () => {
     expect(websiteUrl("maple.ca")).toBe("https://maple.ca");
     expect(websiteUrl("http://maple.ca")).toBe("http://maple.ca");

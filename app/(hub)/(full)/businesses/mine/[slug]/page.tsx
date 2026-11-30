@@ -58,7 +58,7 @@ export default async function ManageBusinessPage({ params, searchParams }: { par
 
   const details: DetailsValues = {
     id: c.id, about: c.about, tz: c.tz, service_area: c.service_area, show_address: c.show_address, show_email: c.show_email,
-    show_phone: c.show_phone, show_whatsapp: c.show_whatsapp, booking_url: c.booking_url, primary_action: c.primary_action,
+    show_phone: c.show_phone, show_whatsapp: c.show_whatsapp, contact_vis: c.contact_vis ?? {}, booking_url: c.booking_url, primary_action: c.primary_action,
     appointments: c.appointments, hours: c.hours ?? {}, closures: c.closures ?? [], social: c.social ?? {},
     street: priv?.street ?? "", postal: priv?.postal ?? "", email: priv?.email ?? "", phone: priv?.phone ?? "", whatsapp: priv?.whatsapp ?? "",
   };
