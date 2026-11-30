@@ -163,3 +163,31 @@ export function usePostLive(postId: string, el: React.RefObject<HTMLElement | nu
     };
   }, [client, postId, el]);
 }
+
+/**
+ * Calls `onNew` the moment any post is published (migration 0098, private channel "feed"). The message is empty:
+ * the caller asks the server what is new for this member. Does nothing when live updates aren't available.
+ */
+export function useFeedLive(onNew: () => void, on = true) {
+  const { client } = useContext(LiveCtx);
+  const cb = useRef(onNew);
+  useEffect(() => {
+    cb.current = onNew;
+  }, [onNew]);
+  useEffect(() => {
+    if (!client || !on) return;
+    let channel: RealtimeChannel | null = null;
+    let gone = false;
+    void authReady(client).then(() => {
+      if (gone) return;
+      channel = client
+        .channel("feed", { config: { private: true } })
+        .on("broadcast", { event: "new_post" }, () => cb.current())
+        .subscribe();
+    });
+    return () => {
+      gone = true;
+      if (channel) void client.removeChannel(channel);
+    };
+  }, [client, on]);
+}

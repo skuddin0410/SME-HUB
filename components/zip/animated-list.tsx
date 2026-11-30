@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useAutoAnimate } from "@formkit/auto-animate/react";
 
 /**
@@ -10,7 +11,14 @@ import { useAutoAnimate } from "@formkit/auto-animate/react";
 export const LIST_MOTION = { duration: 180, easing: "cubic-bezier(.2,.8,.2,1)" } as const;
 
 export function useListMotion<T extends HTMLElement>() {
-  const [ref] = useAutoAnimate<T>(LIST_MOTION);
+  const [ref, enable] = useAutoAnimate<T>(LIST_MOTION);
+  // Update 71: the feed pauses the motion for a moment while it adds new posts above the one being read,
+  // so that post stays perfectly still instead of sliding
+  useEffect(() => {
+    const on = (e: Event) => enable((e as CustomEvent<boolean>).detail !== false);
+    window.addEventListener("smbhub:list-motion", on);
+    return () => window.removeEventListener("smbhub:list-motion", on);
+  }, [enable]);
   return ref;
 }
 

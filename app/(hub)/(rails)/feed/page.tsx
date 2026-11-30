@@ -2,7 +2,7 @@ import { AnimatedList } from "@/components/zip/animated-list";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { FeedMore } from "@/components/feed-more";
-import { NewPostsPill } from "@/components/new-posts-pill";
+import { FeedAutoUpdate } from "@/components/feed-auto-update";
 import { Ic } from "@/components/zip/ic";
 import { fetchPosts, getViewer } from "@/lib/hub";
 import { FEED } from "@/lib/feed-rules";
@@ -221,13 +221,12 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
         )}
       </nav>}
 
-      {/* like Twitter: "↑ 3 new posts" when members post while the feed is open (the design's new-posts pill) */}
+      {/* Update 71: new posts from any member appear by themselves (no "N new posts" button) */}
       {fs.refresh && !saved && page === 1 && !before && (
-        <NewPostsPill
+        <FeedAutoUpdate
           since={fetched.reduce((m, p) => (p.created_at > m ? p.created_at : m), new Date(0).toISOString())}
           kind={kind}
           scope={scope}
-          latestHref={href({ kind, scope })}
         />
       )}
 

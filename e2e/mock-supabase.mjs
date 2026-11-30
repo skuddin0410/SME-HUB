@@ -19,6 +19,7 @@ const LIVE_PEOPLE = [
 ].map(([n, name, headline, location, img]) => ({ id: `00000000-0000-4000-8000-0000000000${n}`, full_name: name, headline, location, avatar_url: `/zip/img/${img}.jpg`, profile_type: "owner" }));
 
 
+const LIVE_POST = { at: null };
 const MEMBER = {
   id: "00000000-0000-4000-8000-000000000001",
   full_name: "Test Member",
@@ -79,6 +80,8 @@ http
       return;
     }
     if (url.pathname === "/__posts") return res.end(JSON.stringify(NEW_POSTS));
+    // Update 71: another member posts while the feed is open (only for a test whose token carries "live")
+    if (url.pathname === "/__feed_live") { LIVE_POST.at = url.searchParams.get("off") ? null : new Date().toISOString(); return res.end("{}"); }
     // Motion phase 2: two notifications for the member, so the list's movement can be tested
     if (url.pathname === "/rest/v1/notifications" && req.method === "GET" && (url.searchParams.get("select") || "").includes("actor") && (url.searchParams.get("limit") || "") === "60") {
       const actor = { id: "00000000-0000-4000-8000-000000000011", full_name: "Priya Raman", headline: "Founder, Maple Bakery", avatar_url: null, member_type: "owner" };
@@ -309,6 +312,15 @@ http
       }
       if (url.searchParams.get("id") === "eq.00000000-0000-4000-8000-0000000000a6") {
         return res.end(JSON.stringify([postRow({ id: "00000000-0000-4000-8000-0000000000a6", kind: "update", title: "", body: "Our new shop front.", image_url: "/help-media/account-page.webp", images: ["/help-media/account-page.webp", "/help-media/account-privacy.webp"] })]));
+      }
+      let live = false;
+      try { live = !!JSON.parse(Buffer.from(String(req.headers.authorization).split(".")[1] ?? "", "base64url").toString()).live; } catch {}
+      if (live && !scheduled && LIVE_POST.at && !url.searchParams.get("id")) {
+        const fresh = postRow({ id: "00000000-0000-4000-8000-0000000000a9", kind: "update", title: "Fresh from Luc", body: "Our new workshop opens Monday.", created_at: LIVE_POST.at, author: { ...AUTHOR, id: "00000000-0000-4000-8000-000000000012", full_name: "Luc Bouchard" } });
+        const after = (url.searchParams.get("created_at") || "").match(/^gt\.(.+)$/)?.[1];
+        const rows = after ? [fresh].filter((r) => r.created_at > new Date(after).toISOString()) : [fresh, row];
+        res.setHeader("content-range", `0-${rows.length - 1}/${rows.length}`);
+        return res.end(JSON.stringify(rows));
       }
       return res.end(JSON.stringify([row]));
     }
