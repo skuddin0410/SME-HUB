@@ -23,11 +23,13 @@ export async function undoImport(db: SupabaseClient, admin: SupabaseClient, jobI
     const { error } = await admin.auth.admin.deleteUser(r.user_id);
     if (error) console.error("import undo: account not deleted", { job: jobId, row: r.row_no, code: error.status ?? "error" });
   }
-  const files = rows
-    .flatMap((r) => [r.logo_url, r.cover_url])
-    .filter((u): u is string => !!u && u.includes(MEDIA))
-    .map((u) => u.split(MEDIA)[1])
-    .filter((p) => p.startsWith(`companies/${jobId}/`));
+  // every picture the job uploaded: the ones saved on a row, and any a dying server call uploaded but never saved
+  const folder = `companies/${jobId}`;
+  const { data: listed } = await admin.storage.from("media").list(folder, { limit: 1000 });
+  const files = [...new Set([
+    ...rows.flatMap((r) => [r.logo_url, r.cover_url]).filter((u): u is string => !!u && u.includes(MEDIA)).map((u) => u.split(MEDIA)[1]),
+    ...((listed ?? []) as { name: string }[]).map((f) => `${folder}/${f.name}`),
+  ])].filter((p) => p.startsWith(`${folder}/`));
   if (files.length) await admin.storage.from("media").remove(files);
   await db.from("import_jobs").update({ status: "rolled_back", error: reason.slice(0, 500), finished_at: new Date().toISOString() }).eq("id", jobId);
   return "undone";

@@ -219,6 +219,12 @@ export function handleImport(req, res, url, who) {
     return true;
   }
 
+  // Storage: listing a job's picture folder (the import tests use no pictures)
+  if (req.method === "POST" && p === "/storage/v1/object/list/media") {
+    req.resume();
+    req.on("end", () => { res.setHeader("content-type", "application/json"); res.end("[]"); });
+    return true;
+  }
   // Storage: removing the import's pictures
   if (req.method === "DELETE" && p === "/storage/v1/object/media") {
     body(req).then((b) => {

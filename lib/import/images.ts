@@ -6,11 +6,11 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 /**
  * Copying a logo or cover photo from a link in the import file into our own `media` bucket (plan Task 4).
  * The link is typed by whoever filled in the sheet, so the fetch is treated as hostile: https only, every address the
- * host resolves to must be public (checked again on each redirect), at most 3 redirects, 10 seconds, 5 MB read while
+ * host resolves to must be public (checked again on each redirect), at most 3 redirects, 8 seconds, 5 MB read while
  * streaming, the first bytes must be a real image, and the image is re-encoded by sharp so nothing but pixels is kept.
  * A problem never fails the import: it comes back as a warning and the company is made without that picture.
  */
-type Opts = { fetchImpl?: typeof fetch; lookup?: (host: string) => Promise<string[]> };
+type Opts = { fetchImpl?: typeof fetch; lookup?: (host: string) => Promise<string[]>; timeoutMs?: number };
 type Result = { url: string } | { warning: string };
 
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -96,7 +96,7 @@ async function download(link: string, opts: Opts): Promise<Buffer> {
     try {
       res = await fetchImpl(url.toString(), {
         redirect: "manual",
-        signal: AbortSignal.timeout(10_000),
+        signal: AbortSignal.timeout(opts.timeoutMs ?? 8_000),
         headers: { accept: "image/png,image/jpeg,image/webp,image/gif", "user-agent": "SMEHub-Import/1.0" },
       });
     } catch {
@@ -153,3 +153,25 @@ export async function copyImage(admin: SupabaseClient, link: string, path: strin
   if (error) return { warning: "The image couldn't be saved. Add it later from the business page." };
   return { url: bucket.getPublicUrl(path).data.publicUrl };
 }
+
+/**
+ * Checks many links at once for the check step, within a time budget: a server call must answer well inside the
+ * host's request limit (about 30 seconds on Amplify). Links not reached in time get no answer and no warning; the
+ * import still tries them, and a failed one only means the company starts with its initials.
+ */
+export async function probeAll(links: string[], opts: Opts & { concurrency?: number; budgetMs?: number } = {}): Promise<Map<string, Result>> {
+  const list = [...new Set(links)];
+  const out = new Map<string, Result>();
+  const deadline = Date.now() + (opts.budgetMs ?? 12_000);
+  let next = 0;
+  const worker = async () => {
+    while (next < list.length && Date.now() < deadline) {
+      const link = list[next++];
+      const left = Math.max(1, deadline - Date.now());
+      out.set(link, await probeImage(link, { ...opts, timeoutMs: Math.min(opts.timeoutMs ?? 5_000, left) }).catch(() => ({ warning: "The image couldn't be downloaded." })));
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(opts.concurrency ?? 8, list.length) }, worker));
+  return out;
+}
+

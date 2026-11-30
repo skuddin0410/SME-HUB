@@ -7,7 +7,7 @@ import { provinceName } from "@/lib/auth/provinces";
 import { siteUrl } from "@/lib/courses-mail";
 import { requireImportAdmin, importLists, withinLimit } from "@/lib/import/guard";
 import { checkRows, ImportFileError, labelOf, nameKey, problemsCsv, readCompanySheet, type CompanyRow, type RawRow, type RowIssue } from "@/lib/import/companies";
-import { copyImage, probeImage } from "@/lib/import/images";
+import { copyImage, probeAll } from "@/lib/import/images";
 import { newSetupToken, setupUrl } from "@/lib/import/setup-token";
 import { dropLease, takeLease, undoImport } from "@/lib/import/undo";
 
@@ -69,17 +69,15 @@ async function conflictIssues(supabase: SupabaseClient, records: { rowNo: number
   return issues;
 }
 
-/** Warnings for picture links that won't copy (checked 6 at a time). The company is still made, without the picture. */
+/** Warnings for picture links that won't copy. Checked at the same time, within 12 seconds in all (see probeAll). */
 async function pictureWarnings(records: { rowNo: number; data: CompanyRow }[]): Promise<RowIssue[]> {
   const jobs = records.flatMap((r) => (["logoUrl", "coverUrl"] as const).filter((k) => r.data[k]).map((k) => ({ rowNo: r.rowNo, k, url: r.data[k] })));
-  const out: RowIssue[] = [];
-  for (let i = 0; i < jobs.length; i += 6) {
-    const done = await Promise.all(jobs.slice(i, i + 6).map(async (j) => ({ j, res: await probeImage(j.url).catch(() => ({ warning: "The image couldn't be downloaded." })) })));
-    for (const { j, res } of done) {
-      if ("warning" in res) out.push({ rowNo: j.rowNo, column: j.k, level: "warning", message: `${res.warning} The company will be made without this picture.` });
-    }
-  }
-  return out;
+  if (!jobs.length) return [];
+  const res = await probeAll(jobs.map((j) => j.url), { concurrency: 8, budgetMs: 12_000, timeoutMs: 5_000 });
+  return jobs.flatMap((j) => {
+    const r = res.get(j.url);
+    return r && "warning" in r ? [{ rowNo: j.rowNo, column: j.k, level: "warning" as const, message: `${r.warning} The company will be made without this picture.` }] : [];
+  });
 }
 
 function preview(r: RawRow): PreviewRow {
@@ -212,6 +210,7 @@ export async function runImportChunk(jobId: string): Promise<{ status: "running"
 
   try {
     const { data: rows } = await supabase.from("import_rows").select("row_no, data").eq("job_id", jobId).is("user_id", null).order("row_no").limit(CHUNK);
+    const pictures: { row: number; col: "logo_url" | "cover_url"; url: string; path: string }[] = [];
     for (const r of (rows ?? []) as { row_no: number; data: CompanyRow }[]) {
       const d = r.data;
       const { data, error } = await admin.auth.admin.createUser({
@@ -235,17 +234,19 @@ export async function runImportChunk(jobId: string): Promise<{ status: "running"
         await undoImport(supabase, admin, jobId, reason);
         return { status: "rolled_back", reason };
       }
-      const pics: { logo_url?: string; cover_url?: string } = {};
-      if (d.logoUrl) {
-        const res = await copyImage(admin, d.logoUrl, `companies/${jobId}/${r.row_no}-logo.png`);
-        if ("url" in res) pics.logo_url = res.url;
-      }
-      if (d.coverUrl) {
-        const res = await copyImage(admin, d.coverUrl, `companies/${jobId}/${r.row_no}-cover.png`);
-        if ("url" in res) pics.cover_url = res.url;
-      }
-      if (pics.logo_url || pics.cover_url) await supabase.from("import_rows").update(pics).eq("job_id", jobId).eq("row_no", r.row_no);
+      if (d.logoUrl) pictures.push({ row: r.row_no, col: "logo_url", url: d.logoUrl, path: `companies/${jobId}/${r.row_no}-logo.png` });
+      if (d.coverUrl) pictures.push({ row: r.row_no, col: "cover_url", url: d.coverUrl, path: `companies/${jobId}/${r.row_no}-cover.png` });
     }
+    // the chunk's pictures are copied at the same time (8 seconds each at most), so a call stays well inside the
+    // host's request limit; a picture that fails only means that company starts with its initials
+    const copied = new Map<number, { logo_url?: string; cover_url?: string }>();
+    for (let i = 0; i < pictures.length; i += 10) {
+      await Promise.all(pictures.slice(i, i + 10).map(async (p) => {
+        const res = await copyImage(admin, p.url, p.path, { timeoutMs: 8_000 }).catch(() => ({ warning: "" }));
+        if ("url" in res) copied.set(p.row, { ...copied.get(p.row), [p.col]: res.url });
+      }));
+    }
+    for (const [row, pics] of copied) await supabase.from("import_rows").update(pics).eq("job_id", jobId).eq("row_no", row);
     const n = await left();
     return n ? { status: "running", left: n } : { status: "accounts_done" };
   } finally {

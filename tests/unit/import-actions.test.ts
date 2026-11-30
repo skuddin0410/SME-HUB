@@ -20,6 +20,9 @@ const state = vi.hoisted(() => ({
   deleted: [] as string[],
   removed: [] as string[],
   failEmail: "" as string,
+  copying: 0,
+  mostCopying: 0,
+  uploaded: [] as string[],
 }));
 
 vi.mock("server-only", () => ({}));
@@ -30,7 +33,12 @@ vi.mock("@/lib/business-server", () => ({ getBusinessSettings: async () => ({ ca
 vi.mock("@/lib/supabase/service", () => ({ serviceClient: () => state.service }));
 vi.mock("@/lib/import/images", () => ({
   probeImage: async (url: string) => ({ url }),
+  probeAll: async (links: string[]) => new Map(links.map((l) => [l, { url: l }])),
   copyImage: async (admin: { storage: { from: (b: string) => { upload: (p: string, b: Buffer, o: object) => Promise<unknown>; getPublicUrl: (p: string) => { data: { publicUrl: string } } } } }, _url: string, path: string) => {
+    state.copying++;
+    state.mostCopying = Math.max(state.mostCopying, state.copying);
+    await new Promise((r) => setTimeout(r, 2));
+    state.copying--;
     await admin.storage.from("media").upload(path, Buffer.from("png"), {});
     return { url: admin.storage.from("media").getPublicUrl(path).data.publicUrl };
   },
@@ -47,6 +55,9 @@ function setup() {
   state.deleted = [];
   state.removed = [];
   state.failEmail = "";
+  state.copying = 0;
+  state.mostCopying = 0;
+  state.uploaded = [];
   const hits = new Map<string, number>();
   db.tables.specialities = Object.entries(LISTS.specialities).flatMap(([industry, names]) => names.map((name) => ({ industry, name, sort: 0 })));
   db.rpcs = {
@@ -78,7 +89,8 @@ function setup() {
   };
   const storage = {
     from: () => ({
-      upload: async () => ({ error: null }),
+      upload: async (path: string) => { state.uploaded.push(path); return { error: null }; },
+      list: async (folder: string) => ({ data: state.uploaded.filter((p) => p.startsWith(`${folder}/`)).map((p) => ({ name: p.slice(folder.length + 1) })), error: null }),
       remove: async (paths: string[]) => { state.removed.push(...paths); return { data: paths.map((name) => ({ name })), error: null }; },
       getPublicUrl: (p: string) => ({ data: { publicUrl: PUBLIC + p } }),
     }),
@@ -234,7 +246,7 @@ describe("bulk import server actions", () => {
     expect(state.db.table("import_rows").every((r) => typeof r.user_id === "string")).toBe(true);
   });
 
-  it("a createUser failure on row 2 deletes row 1's user and its uploaded logo, and marks the job rolled_back", async () => {
+  it("a createUser failure on row 2 deletes row 1's user, uploads no pictures, and marks the job rolled_back", async () => {
     const { startImport, runImportChunk } = await actions();
     const id = await staged(2, () => ({ logoUrl: "https://cdn.example/logo.png" }));
     await startImport(id);
@@ -244,7 +256,9 @@ describe("bulk import server actions", () => {
     const firstUser = state.created.length && [...state.deleted];
     expect(firstUser).toHaveLength(1);
     expect(state.users.size).toBe(0);
-    expect(state.removed).toEqual([`companies/${id}/2-logo.png`]);
+    // pictures are copied only once every account in the chunk exists, so none was uploaded
+    expect(state.uploaded).toEqual([]);
+    expect(state.removed).toEqual([]);
     expect(state.db.table("import_jobs")[0]).toMatchObject({ status: "rolled_back", error: "Row 3: this email signed up a moment ago." });
   });
 
@@ -286,6 +300,26 @@ describe("bulk import server actions", () => {
     expect(again.signIns.map((s) => [s.rowNo, s.company, s.link, typeof s.userId])).toEqual([[2, "Maple Bakery 1", null, "string"], [3, "Maple Bakery 2", null, "string"]]);
     expect(await runImportChunk(id)).toEqual({ status: "accounts_done" });
     expect(state.db.table("owner_setup_links")).toHaveLength(2);
+  });
+
+  it("a chunk copies its pictures at the same time, not one after another", async () => {
+    const { startImport, runImportChunk } = await actions();
+    const id = await staged(4, () => ({ logoUrl: "https://cdn.example/logo.png", coverUrl: "https://cdn.example/cover.png" }));
+    await startImport(id);
+    expect(await runImportChunk(id)).toEqual({ status: "accounts_done" });
+    expect(state.mostCopying).toBeGreaterThan(1);
+    const rows = state.db.table("import_rows");
+    expect(rows.every((r) => String(r.logo_url).endsWith("-logo.png") && String(r.cover_url).endsWith("-cover.png"))).toBe(true);
+  });
+
+  it("undo also removes pictures that were uploaded but not yet saved on their row", async () => {
+    const { startImport, runImportChunk, cancelImport } = await actions();
+    const id = await staged(1);
+    await startImport(id);
+    await runImportChunk(id);
+    state.uploaded.push(`companies/${id}/2-logo.png`); // a server call that died between upload and save
+    await cancelImport(id);
+    expect(state.removed).toEqual([`companies/${id}/2-logo.png`]);
   });
 
   it("cancelImport undoes a half-done job and leaves no users or files", async () => {

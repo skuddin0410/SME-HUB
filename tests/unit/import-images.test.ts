@@ -1,7 +1,7 @@
 import sharp from "sharp";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
-import { copyImage, probeImage } from "@/lib/import/images";
+import { copyImage, probeAll, probeImage } from "@/lib/import/images";
 
 const PUBLIC = "https://kjxbjqcmtjopamxyojzs.supabase.co/storage/v1/object/public/media/";
 const publicIp = async () => ["93.184.216.34"];
@@ -83,4 +83,34 @@ describe("copying a logo from a link", () => {
     const meta = await sharp(uploads[0].bytes).metadata();
     expect([meta.width, meta.height]).toEqual([40, 30]);
   });
+
+  it("gives up on a link that doesn't answer within its timeout", async () => {
+    const hang = ((_u: string, init: { signal: AbortSignal }) => new Promise((_ok, bad) => init.signal.addEventListener("abort", () => bad(new Error("aborted"))))) as unknown as typeof fetch;
+    const t0 = Date.now();
+    expect(await probeImage("https://slow.example/logo.png", { fetchImpl: hang, lookup: publicIp, timeoutMs: 40 })).toEqual({ warning: "The image couldn't be downloaded." });
+    expect(Date.now() - t0).toBeLessThan(1000);
+  });
+
+  it("probeAll checks links at the same time and stops starting new checks when its time budget runs out", async () => {
+    let active = 0;
+    let most = 0;
+    const slow = (async () => {
+      active++;
+      most = Math.max(most, active);
+      await new Promise((r) => setTimeout(r, 30));
+      active--;
+      return respond("<html>");
+    }) as unknown as typeof fetch;
+    const links = Array.from({ length: 30 }, (_, i) => `https://cdn.example/${i}.png`);
+    const t0 = Date.now();
+    const res = await probeAll(links, { fetchImpl: slow, lookup: publicIp, concurrency: 5, budgetMs: 70 });
+    expect(Date.now() - t0).toBeLessThan(400);
+    expect(most).toBe(5);
+    const checked = links.filter((l) => res.get(l));
+    expect(checked.length).toBeGreaterThanOrEqual(5);
+    expect(checked.length).toBeLessThan(30);
+    expect(res.get(links[0])).toEqual({ warning: "The link isn't a PNG, JPEG, WebP or GIF image." });
+    expect(res.get(links[29])).toBeUndefined(); // not checked in time: no warning, the import still tries it
+  });
 });
+
