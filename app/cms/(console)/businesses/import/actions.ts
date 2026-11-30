@@ -1,0 +1,290 @@
+"use server";
+
+import { createHash } from "node:crypto";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { serviceClient } from "@/lib/supabase/service";
+import { siteUrl } from "@/lib/courses-mail";
+import { requireImportAdmin, importLists, withinLimit } from "@/lib/import/guard";
+import { checkRows, ImportFileError, nameKey, readCompanySheet, type CompanyRow, type RowIssue } from "@/lib/import/companies";
+import { copyImage, probeImage } from "@/lib/import/images";
+import { newSetupToken, setupUrl } from "@/lib/import/setup-token";
+import { undoImport } from "@/lib/import/undo";
+
+/**
+ * The bulk company import (plan Task 5). Admins only: every action starts with requireImportAdmin().
+ * 1. checkImport: read and check the file, compare it with the Hub, and stage the clean rows (nothing is created).
+ * 2. startImport: lock the job (checked → importing, once) and check again against the Hub.
+ * 3. runImportChunk: make up to 10 owner accounts (no password, no email) and copy their pictures.
+ * 4. finishImport: write every page in one database transaction, then make each owner's one-time set-up link.
+ * Anything failing before the pages exist undoes the job (accounts and pictures deleted).
+ * Set-up tokens leave the server only in finishImport's or newOwnerLink's response; the database gets their SHA-256.
+ * Logs carry the job id, row number and an error code only.
+ */
+const CHUNK = 10;
+const FRESH_MINUTES = 30;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const NO_KEY = "The server key isn't set, so accounts can't be created.";
+
+export type SignIn = { rowNo: number; company: string; companySlug: string; owner: string; email: string; link: string | null; expiresAt: string | null };
+export type CheckResult = { jobId: string | null; records: number; issues: RowIssue[]; fileError?: string; seenBefore?: { at: string; by: string } };
+type Conflict = { kind: "email" | "company" | "company_elsewhere" | "name_blocked"; value: string; detail: string | null };
+
+function jobIdOrThrow(jobId: string) {
+  if (!UUID.test(jobId)) throw new Error("This import couldn't be found.");
+  return jobId;
+}
+
+/** The Hub-side conflicts for these rows: errors and warnings in the RowIssue shape. */
+async function conflictIssues(supabase: SupabaseClient, records: { rowNo: number; data: CompanyRow }[]): Promise<RowIssue[]> {
+  if (!records.length) return [];
+  const { data, error } = await supabase.rpc("cms_import_conflicts", {
+    p_emails: records.map((r) => r.data.ownerEmail),
+    p_names: records.map((r) => ({ key: nameKey(r.data.name), city: r.data.city, name: r.data.name })),
+  });
+  if (error) throw new Error("The check against the Hub didn't work. Try again.");
+  const issues: RowIssue[] = [];
+  for (const c of (data ?? []) as Conflict[]) {
+    for (const r of records) {
+      const sameName = nameKey(r.data.name) === c.value;
+      if (c.kind === "email" && r.data.ownerEmail === c.value) issues.push({ rowNo: r.rowNo, column: "ownerEmail", level: "error", message: "This email already has an account on the Hub." });
+      else if (c.kind === "company" && sameName && c.detail?.toLowerCase().endsWith(`, ${r.data.city.toLowerCase()}`)) issues.push({ rowNo: r.rowNo, column: "name", level: "error", message: `This company is already on the Hub: ${c.detail}.` });
+      else if (c.kind === "company_elsewhere" && sameName) issues.push({ rowNo: r.rowNo, column: "name", level: "warning", message: `A company with this name is already on the Hub: ${c.detail}. Check it isn't the same one.` });
+      else if (c.kind === "name_blocked" && sameName) issues.push({ rowNo: r.rowNo, column: "name", level: "warning", message: `This name uses the protected name "${c.detail}". Check the business may use it.` });
+    }
+  }
+  return issues;
+}
+
+/** Warnings for picture links that won't copy (checked 6 at a time). The company is still made, without the picture. */
+async function pictureWarnings(records: { rowNo: number; data: CompanyRow }[]): Promise<RowIssue[]> {
+  const jobs = records.flatMap((r) => (["logoUrl", "coverUrl"] as const).filter((k) => r.data[k]).map((k) => ({ rowNo: r.rowNo, k, url: r.data[k] })));
+  const out: RowIssue[] = [];
+  for (let i = 0; i < jobs.length; i += 6) {
+    const done = await Promise.all(jobs.slice(i, i + 6).map(async (j) => ({ j, res: await probeImage(j.url).catch(() => ({ warning: "The image couldn't be downloaded." })) })));
+    for (const { j, res } of done) {
+      if ("warning" in res) out.push({ rowNo: j.rowNo, column: j.k, level: "warning", message: `${res.warning} The company will be made without this picture.` });
+    }
+  }
+  return out;
+}
+
+const byRow = (a: RowIssue, b: RowIssue) => a.rowNo - b.rowNo || (a.level === b.level ? 0 : a.level === "error" ? -1 : 1);
+
+export async function checkImport(form: FormData): Promise<CheckResult> {
+  const { supabase, userId, profile } = await requireImportAdmin();
+  if (!(await withinLimit(supabase, "import-check", userId, 10))) return { jobId: null, records: 0, issues: [], fileError: "You've checked 10 files in the last hour. Try again later." };
+
+  const file = form.get("file");
+  if (!(file instanceof File) || file.size === 0) return { jobId: null, records: 0, issues: [], fileError: file instanceof File ? "The file is empty." : "Choose an .xlsx file." };
+  const buf = Buffer.from(await file.arrayBuffer());
+  const draft = form.get("draft") === "on" || form.get("draft") === "true";
+  const sha = createHash("sha256").update(buf).digest("hex");
+
+  let sheet: Awaited<ReturnType<typeof readCompanySheet>>;
+  try {
+    sheet = await readCompanySheet(buf);
+  } catch (e) {
+    if (e instanceof ImportFileError) return { jobId: null, records: 0, issues: [], fileError: e.message };
+    throw e;
+  }
+  const { records, issues } = checkRows(sheet.rows, await importLists(supabase));
+  issues.push(...sheet.warnings.map((message): RowIssue => ({ rowNo: 1, column: null, level: "warning", message })));
+  issues.push(...(await conflictIssues(supabase, records)));
+  issues.push(...(await pictureWarnings(records)));
+  issues.sort(byRow);
+
+  const { data: before } = await supabase
+    .from("import_jobs").select("created_at, created_by_name").eq("file_sha256", sha).eq("status", "done")
+    .order("created_at", { ascending: false }).limit(1).maybeSingle();
+  const seenBefore = before ? { at: String(before.created_at), by: String(before.created_by_name || "an admin") } : undefined;
+
+  if (issues.some((i) => i.level === "error") || records.length !== sheet.rows.length) return { jobId: null, records: records.length, issues, seenBefore };
+
+  const { data: job, error } = await supabase
+    .from("import_jobs")
+    .insert({ created_by: userId, created_by_name: (profile.full_name ?? "").slice(0, 120), file_name: (file.name || "companies.xlsx").slice(0, 200), file_sha256: sha, row_count: records.length, draft, status: "checked" })
+    .select("id").single();
+  if (error || !job) return { jobId: null, records: records.length, issues, seenBefore, fileError: "The check couldn't be saved. Try again." };
+  const jobId = String(job.id);
+  const { error: rowsError } = await supabase.from("import_rows").insert(records.map((r) => ({ job_id: jobId, row_no: r.rowNo, data: r.data })));
+  if (rowsError) {
+    await supabase.from("import_jobs").update({ status: "rolled_back", error: "The rows couldn't be saved." }).eq("id", jobId);
+    return { jobId: null, records: records.length, issues, seenBefore, fileError: "The check couldn't be saved. Try again." };
+  }
+  return { jobId, records: records.length, issues, seenBefore };
+}
+
+export async function startImport(jobId: string): Promise<{ ok: true } | { error: string }> {
+  const { supabase, userId } = await requireImportAdmin();
+  jobIdOrThrow(jobId);
+  if (!serviceClient()) return { error: NO_KEY };
+  if (!(await withinLimit(supabase, "import-run", userId, 3))) return { error: "You've started 3 imports in the last hour. Try again later." };
+
+  // the lock: only one caller can move the job from checked to importing
+  const cutoff = new Date(Date.now() - FRESH_MINUTES * 60e3).toISOString();
+  const { data: locked } = await supabase
+    .from("import_jobs").update({ status: "importing", started_at: new Date().toISOString() })
+    .eq("id", jobId).eq("status", "checked").eq("created_by", userId).gt("created_at", cutoff).select("id");
+  if (!locked?.length) {
+    const { data: job } = await supabase.from("import_jobs").select("status, created_by, created_at").eq("id", jobId).maybeSingle();
+    if (!job) return { error: "This import couldn't be found." };
+    if (job.created_by !== userId) return { error: "Only the admin who checked this file can import it." };
+    if (job.status !== "checked") return { error: "This import has already started." };
+    return { error: "This check is more than 30 minutes old. Upload the file again." };
+  }
+
+  // someone may have signed up, or added the same company, since the check
+  const { data: rows } = await supabase.from("import_rows").select("row_no, data").eq("job_id", jobId).order("row_no");
+  const records = ((rows ?? []) as { row_no: number; data: CompanyRow }[]).map((r) => ({ rowNo: r.row_no, data: r.data }));
+  const first = (await conflictIssues(supabase, records)).find((i) => i.level === "error");
+  if (first) {
+    const why = first.column === "ownerEmail" ? "this email signed up a moment ago" : "this company was added a moment ago";
+    const reason = `Row ${first.rowNo}: ${why}. Check the file again.`;
+    await supabase.from("import_jobs").update({ status: "rolled_back", error: reason, finished_at: new Date().toISOString() }).eq("id", jobId);
+    return { error: reason };
+  }
+  return { ok: true };
+}
+
+async function importingJob(supabase: SupabaseClient, jobId: string, userId: string) {
+  const { data: job } = await supabase.from("import_jobs").select("status, error, created_by").eq("id", jobId).maybeSingle();
+  if (!job) throw new Error("This import couldn't be found.");
+  if (job.status === "rolled_back") return { reason: String(job.error ?? "This import was undone.") };
+  if (job.status !== "importing") return { reason: "This import isn't running." };
+  if (job.created_by !== userId) throw new Error("Only the admin who started this import can continue it.");
+  return null;
+}
+
+export async function runImportChunk(jobId: string): Promise<{ status: "running"; left: number } | { status: "accounts_done" } | { status: "rolled_back"; reason: string }> {
+  const { supabase, userId } = await requireImportAdmin();
+  jobIdOrThrow(jobId);
+  const admin = serviceClient();
+  if (!admin) throw new Error(NO_KEY);
+  const stopped = await importingJob(supabase, jobId, userId);
+  if (stopped) return { status: "rolled_back", reason: stopped.reason };
+
+  const { data: rows } = await supabase.from("import_rows").select("row_no, data").eq("job_id", jobId).is("user_id", null).order("row_no").limit(CHUNK);
+  for (const r of (rows ?? []) as { row_no: number; data: CompanyRow }[]) {
+    const d = r.data;
+    const { data, error } = await admin.auth.admin.createUser({
+      email: d.ownerEmail,
+      email_confirm: true, // no confirmation email; the admin vouches for the address. No password: only the owner sets one.
+      user_metadata: { first_name: d.ownerFirst, last_name: d.ownerLast, full_name: `${d.ownerFirst} ${d.ownerLast}`, business_name: d.name, province: d.province, website: d.website },
+      app_metadata: { imported_by_job: jobId },
+    });
+    if (error || !data?.user) {
+      const taken = /already (been )?registered|already exists/i.test(error?.message ?? "");
+      console.error("import: account not created", { job: jobId, row: r.row_no, code: error?.status ?? "no_user" });
+      const reason = `Row ${r.row_no}: ${taken ? "this email signed up a moment ago." : "the account couldn't be created."}`;
+      await undoImport(supabase, admin, jobId, reason);
+      return { status: "rolled_back", reason };
+    }
+    // saved at once, so a retry or an undo always knows about this account
+    const { error: saveError } = await supabase.from("import_rows").update({ user_id: data.user.id }).eq("job_id", jobId).eq("row_no", r.row_no);
+    if (saveError) {
+      await admin.auth.admin.deleteUser(data.user.id);
+      const reason = `Row ${r.row_no}: the account couldn't be saved.`;
+      await undoImport(supabase, admin, jobId, reason);
+      return { status: "rolled_back", reason };
+    }
+    const pics: { logo_url?: string; cover_url?: string } = {};
+    if (d.logoUrl) {
+      const res = await copyImage(admin, d.logoUrl, `companies/${jobId}/${r.row_no}-logo.png`);
+      if ("url" in res) pics.logo_url = res.url;
+    }
+    if (d.coverUrl) {
+      const res = await copyImage(admin, d.coverUrl, `companies/${jobId}/${r.row_no}-cover.png`);
+      if ("url" in res) pics.cover_url = res.url;
+    }
+    if (pics.logo_url || pics.cover_url) await supabase.from("import_rows").update(pics).eq("job_id", jobId).eq("row_no", r.row_no);
+  }
+  const { count } = await supabase.from("import_rows").select("row_no", { count: "exact", head: true }).eq("job_id", jobId).is("user_id", null);
+  return count ? { status: "running", left: count } : { status: "accounts_done" };
+}
+
+/** A new set-up link for one owner: only the hash reaches the database. */
+async function makeLink(admin: SupabaseClient, user: string, jobId: string | null, by: string): Promise<{ link: string; expiresAt: string } | null> {
+  const { token, hash } = newSetupToken();
+  const { data, error } = await admin.rpc("setup_link_new", { p_user: user, p_hash: hash, p_job: jobId, p_by: by });
+  if (error || !data) return null;
+  return { link: setupUrl(siteUrl(), token), expiresAt: new Date(String(data)).toISOString() };
+}
+
+export async function finishImport(jobId: string): Promise<{ status: "done"; signIns: SignIn[] } | { status: "rolled_back"; reason: string }> {
+  const { supabase, userId } = await requireImportAdmin();
+  jobIdOrThrow(jobId);
+  const admin = serviceClient();
+  if (!admin) throw new Error(NO_KEY);
+  const stopped = await importingJob(supabase, jobId, userId);
+  if (stopped) return { status: "rolled_back", reason: stopped.reason };
+
+  const { count: waiting } = await supabase.from("import_rows").select("row_no", { count: "exact", head: true }).eq("job_id", jobId).is("user_id", null);
+  if (waiting) throw new Error("Some accounts are still being made. Continue the import first.");
+
+  // pages: all rows in one transaction, unless a previous attempt already made them (Continue after a lost connection)
+  const { count: made } = await supabase.from("import_rows").select("row_no", { count: "exact", head: true }).eq("job_id", jobId).is("company_id", null);
+  if (made) {
+    const { error } = await supabase.rpc("cms_import_companies", { p_job: jobId });
+    if (error) {
+      console.error("import: pages not made", { job: jobId, code: error.code ?? "error" });
+      const reason = error.message.slice(0, 500);
+      await undoImport(supabase, admin, jobId, reason);
+      return { status: "rolled_back", reason };
+    }
+  }
+
+  const { data: rows } = await supabase.from("import_rows").select("row_no, data, user_id, company_id, status").eq("job_id", jobId).order("row_no");
+  const list = (rows ?? []) as { row_no: number; data: CompanyRow; user_id: string; company_id: string; status: string }[];
+  const { data: companies } = await supabase.from("companies").select("id, slug").in("id", list.map((r) => r.company_id));
+  const slugOf = new Map(((companies ?? []) as { id: string; slug: string }[]).map((c) => [c.id, c.slug]));
+
+  const signIns: SignIn[] = [];
+  for (const r of list) {
+    const d = r.data;
+    const made = await makeLink(admin, r.user_id, jobId, userId);
+    if (made) await supabase.from("import_rows").update({ status: "linked" }).eq("job_id", jobId).eq("row_no", r.row_no);
+    else console.error("import: set-up link not made", { job: jobId, row: r.row_no });
+    signIns.push({
+      rowNo: r.row_no, company: d.name, companySlug: slugOf.get(r.company_id) ?? "", owner: `${d.ownerFirst} ${d.ownerLast}`, email: d.ownerEmail,
+      link: made?.link ?? null, expiresAt: made?.expiresAt ?? null,
+    });
+  }
+  await supabase.from("import_jobs").update({ status: "done", finished_at: new Date().toISOString() }).eq("id", jobId);
+  await supabase.rpc("cms_log", { p_action: "business.bulk_import", p_entity: "import_jobs", p_entity_id: jobId, p_data: { rows: signIns.length, links: signIns.filter((s) => s.link).length } });
+  return { status: "done", signIns }; // the page keeps the links in memory only
+}
+
+export async function cancelImport(jobId: string): Promise<{ ok: true }> {
+  const { supabase } = await requireImportAdmin();
+  jobIdOrThrow(jobId);
+  const { data: job } = await supabase.from("import_jobs").select("status").eq("id", jobId).maybeSingle();
+  if (!job) throw new Error("This import couldn't be found.");
+  if (job.status === "rolled_back") return { ok: true };
+  if (job.status === "done") throw new Error("This import is finished, so it can't be undone here.");
+  if (job.status === "checked") {
+    await supabase.from("import_jobs").update({ status: "rolled_back", error: "Cancelled before it started.", finished_at: new Date().toISOString() }).eq("id", jobId).eq("status", "checked");
+    return { ok: true };
+  }
+  const admin = serviceClient();
+  if (!admin) throw new Error(NO_KEY);
+  if ((await undoImport(supabase, admin, jobId, "Cancelled by an admin.")) === "has_pages") throw new Error("The pages are already made. Continue the import to finish it.");
+  return { ok: true };
+}
+
+/** "Create new link" on the CMS member page. Only for an owner an import added who has never signed in. */
+export async function newOwnerLink(userId: string): Promise<{ link: string; expiresAt: string }> {
+  const { supabase, userId: by } = await requireImportAdmin();
+  if (!UUID.test(userId)) throw new Error("This member couldn't be found.");
+  const admin = serviceClient();
+  if (!admin) throw new Error(NO_KEY);
+  if (!(await withinLimit(supabase, "import-run", by, 3))) throw new Error("You've made 3 imports or links in the last hour. Try again later.");
+  const { data } = await admin.auth.admin.getUserById(userId);
+  const user = data?.user;
+  if (!user) throw new Error("This member couldn't be found.");
+  if (!user.app_metadata?.imported_by_job) throw new Error("Set-up links are only for owners added by an import.");
+  if (user.last_sign_in_at) throw new Error("This member has already signed in, so they can reset their own password.");
+  const made = await makeLink(admin, userId, String(user.app_metadata.imported_by_job), by);
+  if (!made) throw new Error("The link couldn't be made. Try again.");
+  await supabase.rpc("cms_log", { p_action: "member.setup_link", p_entity: "profiles", p_entity_id: userId, p_data: {} });
+  return made; // shown once in a dialog
+}
