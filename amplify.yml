@@ -7,6 +7,9 @@ frontend:
         - npm ci
         # defence in depth: even a build started by hand in the console runs the unit tests
         - npm test
+        # the live database must already have this code's tables and columns (run the new migrations first);
+        # if not, the build stops and the version that is live keeps running (scripts/check-schema.mjs)
+        - node scripts/check-schema.mjs
     build:
       commands:
         # Pass the Amplify environment variables to the Next.js server at runtime.
