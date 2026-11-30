@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** An SME Hub admin uploads one .xlsx file of up to 50 companies. The CMS checks every row and saves nothing until all pass. It then creates one member account and one published business page per row, and shows each owner's temporary password once, for the admin to share themselves.
+**Goal:** An SME Hub admin uploads one .xlsx file of up to 50 companies. The CMS checks every row and saves nothing until all pass. It then creates one member account and one published business page per row, and shows each owner's one-time set-up link once, for the admin to share themselves. The owner opens it and chooses their own password.
 
-**Architecture:** Two-step flow inside the existing CMS (`app/cms/(console)/businesses/import`), run as Server Actions with no job queue. Check first and stage the cleaned rows in `import_jobs`/`import_rows`. Then import: Auth accounts are created in 10-row calls with the service key; all pages are written in one database transaction by `cms_import_companies()`; temporary passwords are set last and returned once. If anything fails before pages commit, everything is undone (Auth users deleted, uploaded logos removed).
+**Architecture:** Two-step flow inside the existing CMS (`app/cms/(console)/businesses/import`), run as Server Actions with no job queue. Check first and stage the cleaned rows in `import_jobs`/`import_rows`. Then import: Auth accounts are created in 10-row calls with the service key; all pages are written in one database transaction by `cms_import_companies()`; set-up links are made last and returned once. If anything fails before pages commit, everything is undone (Auth users deleted, uploaded logos removed).
 
 **Tech Stack:** Next.js 15.5 App Router + Server Actions, TypeScript, Supabase (Postgres, Auth admin API, Storage `media` bucket), AWS Amplify. New packages: `exceljs`, `zod`, `yauzl` (+ `@types/yauzl`). `sharp` is already installed.
 
@@ -19,19 +19,31 @@ These override the guide. Each one would break the import, or leave a gap, on to
 3. **Subcategory must come from the list.** The `companies_sub_check` trigger (0057) refuses a `sub` that isn't in `specialities` for that category. Free text would fail in step 4 and roll back the whole job. Validate `sub` against `specialities` at check time, and give the template a Subcategory dropdown per category.
 4. **Accept old category names.** Category accepts the exact name or a known alias via `catMain()` (`lib/categories.ts`). The guide's own sample "Finance & Accounting" is an alias of "Finance, Accounting & Insurance". Save the canonical name.
 5. **Reserved slugs.** `/businesses/new`, `/businesses/mine`, `/businesses/category/…` and `/businesses/city/…` are routes. The guide's `name`, `name-2` slugs could create `new`, `mine`, `category` or `city`. Skip those four bases, the same way a taken slug is skipped.
-6. **Terms and newsletter consent.** Imported owners never accepted the Terms, and Canada's anti-spam law (CASL) needs their own consent for the newsletter. The first-sign-in "Choose your password" page also asks for Terms acceptance and an optional, unticked newsletter box (`TERMS_WORDING` / `NEWSLETTER_WORDING` in `lib/auth/finish.ts`), saved the way `finishProfile` saves them.
-7. **The mobile app bypasses the middleware rule.** Middleware only covers the website. `memberFromRequest` (`lib/auth/bearer.ts`) must refuse members with `must_change_password` (403, "Choose your password on smehub.ca first."). This closes the app and every `/api/mobile/*` route until the owner has chosen a password on the website.
+6. **Terms and newsletter consent.** Imported owners never accepted the Terms, and Canada's anti-spam law (CASL) needs their own consent for the newsletter. The set-up page also asks for Terms acceptance and an optional, unticked newsletter box (`TERMS_WORDING` / `NEWSLETTER_WORDING` in `lib/auth/finish.ts`), saved the way `finishProfile` saves them.
+7. **(No longer needed with set-up links.) The mobile app bypasses the middleware rule.** Middleware only covers the website. `memberFromRequest` (`lib/auth/bearer.ts`) must refuse members with `must_change_password` (403, "Choose your password on smehub.ca first."). This closes the app and every `/api/mobile/*` route until the owner has chosen a password on the website.
 8. **Audit log and personal data.** New tables get the CMS audit triggers through `cms_audit_attach()` (0096). `import_rows` is added to its exclusion list: the guide clears row data after 90 days, and the audit log must not keep a permanent copy of it. `import_jobs` is audited.
 9. **Emails on first sign-in are expected.** The import sends no email, as the guide says. When the owner signs in themselves, the existing welcome email (`sendWelcomeOnce`) and, on a new device, the sign-in code email still go to them. That's correct behaviour; the "no email" test covers the import only.
 
 Unchanged and verified: `is_admin()` exists (0003/0013); `rate_hit(key, max, window)` exists (0043); `cms_log(action, entity, entity_id, data)` exists (0011). Logo and cover columns accept only `https://kjxbjqcmtjopamxyojzs.supabase.co/storage/v1/object/public/media/…` (0005/0021). `company_rules` lets staff insert `published` pages. The hub guard (0100) doesn't cover `companies`, `business_private` or `profiles`, so the import is unaffected.
 
-## Decisions (guide defaults; SK to confirm, and the plan builds these unless told otherwise)
+## Change agreed on 30 Nov: set-up links instead of temporary passwords
+
+The guide's temporary passwords are replaced. **No password is ever made or seen by anyone but the owner.**
+
+- **The link:** for each owner the import makes a one-time set-up link, `https://<site>/auth/setup?t=<token>`. The token is 32 random bytes (base64url); only its SHA-256 is stored, in `owner_setup_links`.
+- **Single use:** the link works once and expires after 14 days.
+- **The page:** the owner picks a password (same rules and meter as sign-up), ticks the Terms (and, optionally, the newsletter), and is then sent to sign in normally, so every sign-in check still applies.
+- **The account:** it has no password until then, so nobody (admin included) can sign in as the owner.
+- **What's dropped:** `must_change_password`, the middleware rule, the expired-password message on the login page and the mobile-API block (correction 7 is no longer needed).
+- **A new link:** "Create new link" (CMS) replaces any unused link for that member.
+- **Signing in with Google:** an owner who signs in with Google before using the link goes through the existing "Finish your profile" page, which already asks for the Terms (`needsFinish`).
+
+## Decisions (agreed 30 Nov; can be changed later)
 
 - An owner email that already has an account rejects the row.
 - Pages publish at once, with a "Save as drafts" switch.
 - Imported owners get the Free plan.
-- Temporary passwords expire after 14 days.
+- Set-up links expire after 14 days.
 - Logos are downloaded from the file's links and stored in the Hub's `media` bucket.
 
 ## Global Constraints
@@ -39,9 +51,10 @@ Unchanged and verified: `is_admin()` exists (0003/0013); `rate_hit(key, max, win
 - Admins only (`is_admin()`), checked by the page, every server action and both database functions. Moderators see "Admins only".
 - Limits: 50 non-empty rows per file, 2 MB file, .xlsx only. Zip guard: 200 entries, 20 MB unpacked, 100× per-entry ratio, no `vbaProject.bin`.
 - All-or-nothing: if any row fails, no company is created, and accounts and images from the job are deleted.
-- Temporary password: 16 characters from `ABCDEFGHJKMNPQRSTUVWXYZ`, `abcdefghjkmnpqrstuvwxyz`, `23456789`, `!#$%*?`, at least one of each, `crypto.randomInt` only. Never stored, logged or emailed. Shown once.
-- `app_metadata`: `must_change_password: true`, `temp_password_set_at` (ISO), `imported_by_job`. Expiry 14 days.
-- Rate limits via `rate_hit`: `import-check:<admin>` 10 per hour, `import-run:<admin>` 3 per hour; "Create new password" shares the run limit.
+- Set-up token: 32 bytes from `crypto.randomBytes`, base64url. Only its SHA-256 is stored. Never logged or emailed; shown once. Expiry 14 days, single use, used atomically (`update … where used_at is null and expires_at > now() returning`).
+- `app_metadata.imported_by_job` on imported accounts. Accounts are created with no password.
+- The set-up page is rate limited: `setup:<ip>` 20 per hour.
+- Rate limits via `rate_hit`: `import-check:<admin>` 10 per hour, `import-run:<admin>` 3 per hour; "Create new link" shares the run limit.
 - Formula safety: refuse cells that are formulas or start with `= + - @`, a tab or a CR. Exported CSV values starting with those get a leading `'`.
 - Logs carry the job id, row number and error code only, never names, emails, phones or passwords.
 - Copy rules: plain sentence case, as in the guide's messages (they are the exact copy).
@@ -51,7 +64,7 @@ Unchanged and verified: `is_admin()` exists (0003/0013); `rate_hit(key, max, win
 
 - **The same file uploaded twice, or a double-click on Import.** Expect one set of accounts. `startImport` locks the job (`status = 'checked'` → `'importing'` in one update with a `where status = 'checked'` guard). Test: two concurrent `startImport` calls, one succeeds.
 - **Excel turning numbers into numbers.** A phone typed as `4165550134` arrives as a number, and a postal code or row with leading zeros as a number or date. Expect them read as text. Test: numeric phone cell → `"4165550134"` passes.
-- **An owner who never signs in.** Expect the temporary password refused after 14 days with the expired message, and "Create new password" making it work again. Test in Task 6.
+- **An owner who never opens the link, or opens it twice.** Expect the link refused after 14 days or after first use with "This link has expired or was already used. Ask the SME Hub team for a new one.", and "Create new link" working. Test in Task 6.
 - **A logo link that redirects to a private address, or to something that isn't an image.** Expect a warning and initials, never a fetch inside the network. Test in Task 4 (redirect to `127.0.0.1`, `169.254.169.254`, `text/html`).
 - **The admin closes the tab mid-import.** Expect Continue or Cancel and undo on return, and the daily cleanup to undo jobs left `importing` over an hour. Test in Task 5 (`undoImport` on a half-done job leaves no users or files).
 
@@ -69,7 +82,14 @@ Unchanged and verified: `is_admin()` exists (0003/0013); `rate_hit(key, max, win
   - `cms_import_conflicts(p_emails text[], p_names jsonb) returns table(kind text, value text, detail text)`;
   - `cms_import_companies(p_job uuid) returns int`;
   - `import_stale_jobs() returns setof uuid` (service role only: jobs `importing` over 1 hour);
-  - `import_clear_old_rows() returns int` (sets `data = null` on rows of jobs over 90 days old).
+  - `import_clear_old_rows() returns int` (sets `data = null` on rows of jobs over 90 days old);
+  - table `owner_setup_links(token_hash text primary key, user_id uuid not null references auth.users on delete cascade, job_id uuid, created_by uuid, created_at, expires_at, used_at)` with RLS on and no grants to anon or authenticated (server only);
+  - `setup_link_new(p_user uuid, p_hash text, p_job uuid, p_by uuid) returns timestamptz` (deletes that user's unused links, inserts a new one, returns its expiry);
+  - `setup_link_peek(p_hash text) returns table(user_id uuid, email text, full_name text, ok boolean)`;
+  - `setup_link_use(p_hash text) returns uuid` (atomic);
+  - `setup_link_unuse(p_hash text)` (to retry after a failed password save);
+  - `cms_setup_status(p_users uuid[]) returns table(user_id uuid, state text, expires_at timestamptz)`, where state is `waiting`, `expired` or `done` (admins only).
+  The `setup_link_*` functions are granted to `service_role` only.
 
 - [ ] **Step 1: Write the failing DB tests** (in `bulk-import.sql`, printing `PASS`/`FAIL` like `botd.sql`):
   - `a member or moderator calling either function gets not allowed`;
@@ -82,7 +102,9 @@ Unchanged and verified: `is_admin()` exists (0003/0013); `rate_hit(key, max, win
   - `a sub not on the specialities list rolls back with the row named`;
   - `members and anon can't read import_jobs or import_rows`;
   - `province QC gets tz America/Toronto, BC America/Vancouver, AB America/Edmonton, MB America/Winnipeg, SK America/Regina, NS/NB/PE America/Halifax, NL America/St_Johns, YT America/Whitehorse, NT America/Yellowknife, NU America/Iqaluit`;
-  - `import_rows has no cms_admin_track trigger; import_jobs has one` (correction 8).
+  - `import_rows has no cms_admin_track trigger; import_jobs has one` (correction 8);
+  - `setup_link_use works once; a second use and an expired link return null; members and anon can't call setup_link_* or read owner_setup_links`;
+  - `setup_link_new replaces an unused link but keeps a used one`.
 - [ ] **Step 2: Run them and check they fail.** Run: `bash supabase/tests/run-bulk-import.sh`. Expected: errors (functions missing).
 - [ ] **Step 3: Write the migration.**
   - Tables and RLS as in the guide.
@@ -154,19 +176,20 @@ Unchanged and verified: `is_admin()` exists (0003/0013); `rate_hit(key, max, win
 - [ ] **Step 4: Run the tests and check they pass.**
 - [ ] **Step 5: Commit.** `git commit -m "Bulk import: safe xlsx reading and row checks"`
 
-### Task 4: Logo copying and temporary passwords
+### Task 4: Logo copying and set-up tokens
 
 **Files:**
-- Create: `lib/import/images.ts`, `lib/import/passwords.ts`
-- Test: `tests/unit/import-images.test.ts`, `tests/unit/company-import.test.ts` (password block)
+- Create: `lib/import/images.ts`, `lib/import/setup-token.ts`
+- Test: `tests/unit/import-images.test.ts`, `tests/unit/company-import.test.ts` (token block)
 
 **Interfaces:**
 - Produces:
   - `copyImage(admin: SupabaseClient, url: string, path: string, opts?: { fetchImpl?: typeof fetch; lookup?: (host: string) => Promise<string[]> }): Promise<{ url: string } | { warning: string }>`, which returns a full public `media` URL;
   - `probeImage(url, opts)` with the same result shape and no upload (used by the check step for warnings);
-  - `tempPassword(length = 16): string`;
-  - `TEMP_PASSWORD_DAYS = 14`;
-  - `tempExpired(setAt: string | undefined, now = Date.now()): boolean`.
+  - `newSetupToken(): { token: string; hash: string }`;
+  - `hashSetupToken(token: string): string | null` (null unless 43 base64url characters);
+  - `SETUP_DAYS = 14`;
+  - `setupUrl(site: string, token: string): string`.
 
 - [ ] **Step 1: Write the failing tests:**
   - `refuses http://, private IPv4/IPv6, 127.0.0.1, 169.254.169.254, and a redirect to any of them`;
@@ -174,14 +197,14 @@ Unchanged and verified: `is_admin()` exists (0003/0013); `rate_hit(key, max, win
   - `refuses more than 5 MB while streaming`;
   - `refuses text/html served as image/png (checked by first bytes)`;
   - `re-encodes a PNG with sharp and uploads to media/companies/<job>/<row>-logo.png`;
-  - `tempPassword is 16 chars, has all four kinds, never contains 0 O 1 l I = + - @, and 1,000 calls are all different`;
-  - `tempExpired is false at 13 days 23 h and true at 14 days`.
+  - `newSetupToken gives 43 base64url chars, its hash is sha256 hex, and 1,000 tokens are all different`;
+  - `hashSetupToken refuses wrong lengths and characters`.
 - [ ] **Step 2: Run them and check they fail.**
 - [ ] **Step 3: Implement** them following the guide's Security table. DNS: `dns.promises.lookup(host, { all: true })` checked before each request (injectable for tests). Fetch uses `redirect: "manual"` and a 10-second `AbortSignal.timeout`.
 - [ ] **Step 4: Run the tests and check they pass.**
-- [ ] **Step 5: Commit.** `git commit -m "Bulk import: safe logo copying and temporary passwords"`
+- [ ] **Step 5: Commit.** `git commit -m "Bulk import: safe logo copying and set-up tokens"`
 
-### Task 5: Server actions: check, import in chunks, undo, new password
+### Task 5: Server actions: check, import in chunks, undo, new link
 
 **Files:**
 - Create: `lib/import/guard.ts`, `app/cms/(console)/businesses/import/actions.ts`, `app/api/cron/import-cleanup/route.ts`, `.github/workflows/import-cleanup.yml` (daily, same secrets pattern as `story-cleanup.yml`)
@@ -195,10 +218,10 @@ Unchanged and verified: `is_admin()` exists (0003/0013); `rate_hit(key, max, win
   - `checkImport(form: FormData): Promise<{ jobId: string | null; records: number; issues: RowIssue[]; fileError?: string; seenBefore?: { at: string; by: string } }>`;
   - `startImport(jobId: string): Promise<{ ok: true } | { error: string }>`;
   - `runImportChunk(jobId: string): Promise<{ status: "running"; left: number } | { status: "accounts_done" } | { status: "rolled_back"; reason: string }>`;
-  - `finishImport(jobId: string): Promise<{ status: "done"; signIns: SignIn[] } | { status: "rolled_back"; reason: string }>`;
+  - `finishImport(jobId: string): Promise<{ status: "done"; signIns: SignIn[] } | { status: "rolled_back"; reason: string }>`, which makes a set-up link per owner after the pages commit;
   - `cancelImport(jobId: string): Promise<{ ok: true }>`;
-  - `resetOwnerPassword(userId: string): Promise<{ password: string }>`;
-  - `type SignIn = { rowNo: number; company: string; companySlug: string; owner: string; email: string; password: string | null }`.
+  - `newOwnerLink(userId: string): Promise<{ link: string; expiresAt: string }>`;
+  - `type SignIn = { rowNo: number; company: string; companySlug: string; owner: string; email: string; link: string | null; expiresAt: string | null }`.
 
 - [ ] **Step 1: Write the failing tests:**
   - `a moderator calling any action gets Admins only`;
@@ -207,36 +230,36 @@ Unchanged and verified: `is_admin()` exists (0003/0013); `rate_hit(key, max, win
   - `the 11th check in an hour is refused`;
   - `startImport twice at once: one ok, one "This import has already started"` (Review Focus);
   - `startImport refuses a job over 30 minutes old`;
-  - `runImportChunk creates at most 10 users with email_confirm true and no password, and saves user_id right after each`;
+  - `runImportChunk creates at most 10 users with email_confirm true, no password and user_metadata first_name, last_name, full_name, business_name, province, website, and saves user_id right after each`;
   - `a createUser failure on row 2 deletes row 1's user and its uploaded logo, and marks the job rolled_back`;
-  - `finishImport returns one password per row, and no password string appears in any database write or console call` (spy on both);
+  - `finishImport returns one link per row, the database receives only the token hash, and no token appears in any database write or console call` (spy on both);
   - `the cleanup route undoes import_stale_jobs() and clears old row data, and needs Bearer CRON_SECRET`.
 - [ ] **Step 2: Run them and check they fail.**
 - [ ] **Step 3: Implement** the actions following the guide's code. `checkImport` also runs `probeImage` on each logo and cover link (6 at a time), which only adds warnings, and runs `cms_import_conflicts` (errors for an email that has an account or a company that exists in the same city; warnings for the same name elsewhere and for `name_blocked`). Its `undoImport` becomes a private function that `cancelImport`, the chunk and finish failures, and the cron route all share. The cron route uses `serviceClient()` and `import_stale_jobs()`.
 - [ ] **Step 4: Run the tests and check they pass.**
 - [ ] **Step 5: Commit.** `git commit -m "Bulk import: server actions, undo and daily cleanup"`
 
-### Task 6: First sign-in for imported owners
+### Task 6: The set-up page for imported owners
 
 **Files:**
-- Create: `app/auth/first-password/page.tsx`, `components/sa/first-password-form.tsx`
-- Modify: `lib/supabase/middleware.ts` (after `getClaims()`), `app/auth/actions.ts` (new `setFirstPassword`), `components/sa/login-form.tsx` (expired notice), `lib/auth/bearer.ts`
-- Test: `tests/unit/first-password.test.ts`, `e2e/cms-import.spec.ts` (owner part, in Task 8)
+- Create: `app/auth/setup/page.tsx`, `components/sa/setup-form.tsx`
+- Modify: `app/auth/actions.ts` (new `setUpAccount`)
+- Test: `tests/unit/setup-account.test.ts`
 
 **Interfaces:**
-- Consumes: `tempExpired`, `TEMP_PASSWORD_DAYS` (Task 4); `TERMS_WORDING`, `NEWSLETTER_WORDING` (`lib/auth/finish.ts`).
-- Produces:
-  - `setFirstPassword(input: { password: string; confirm: string; terms: boolean; newsletter: boolean }): Promise<{ ok: true; to: string } | { ok: false; error: string }>`, where `to` is the owner's business page `/businesses/<slug>`;
-  - `firstSignInRedirect(meta: unknown, path: string, now?: number): "expired" | "choose" | null` (pure, in `lib/import/passwords.ts`).
+- Consumes: `hashSetupToken` (Task 4); `finishFor`, `TERMS_WORDING`, `NEWSLETTER_WORDING` (`lib/auth/finish.ts`); the sign-up password checker.
+- Produces: `setUpAccount(input: { token: string; password: string; confirm: string; terms: boolean; newsletter: boolean }): Promise<{ ok: true; email: string } | { ok: false; error: string; field?: "password" | "confirm" | "terms" }>`.
 
 - [ ] **Step 1: Write the failing tests:**
-  - `firstSignInRedirect sends every path except /auth/* and /api/* to choose, and returns expired after 14 days`;
-  - `setFirstPassword refuses a password that fails the sign-up rules (same checker as sign-up), refuses without terms, saves terms_wording and newsletter like finishProfile, clears must_change_password and temp_password_set_at, and refreshes the session` (correction 6);
-  - `memberFromRequest returns 403 "Choose your password on smehub.ca first." while must_change_password is set` (correction 7).
+  - `a bad, used or expired token shows "This link has expired or was already used. Ask the SME Hub team for a new one." and no form`;
+  - `a weak password, a mismatch or no Terms tick are refused without using the link`;
+  - `a good submit uses the link once, sets the password with the service key, saves terms_at/terms_wording (and the newsletter consent only when ticked) through finishFor, and returns the email`;
+  - `if setting the password fails, the link is released (setup_link_unuse) so it can be tried again`;
+  - `the 21st try from one address in an hour is refused`.
 - [ ] **Step 2: Run them and check they fail.**
-- [ ] **Step 3: Implement.** Middleware reads `app_metadata` from the claims. For `expired`, it signs out and redirects to `/auth/login?temp=expired`; for `choose`, it redirects to `/auth/first-password`. The login page shows: "Your temporary password has expired. Ask the SME Hub team for a new one." The page reuses the password meter from the sign-up form.
+- [ ] **Step 3: Implement.** The page greets the owner by first name, shows their email (read-only), the password and confirm fields with the sign-up meter, the Terms box and the optional newsletter box (unticked). Its metadata is `robots: noindex` and `referrer: no-referrer`, so the token doesn't leak in a Referer header. On success it redirects to `/auth/login?setup=done&email=<email>`, and the login form shows "Your password is set. Sign in to see your business page." `finishFor` is passed the service client and a `saveMeta` that merges into `user_metadata` with `auth.admin.updateUserById`.
 - [ ] **Step 4: Run the tests and check they pass.**
-- [ ] **Step 5: Commit.** `git commit -m "Bulk import: owners choose their password and accept the Terms at first sign-in"`
+- [ ] **Step 5: Commit.** `git commit -m "Bulk import: owners set up their account from a one-time link"`
 
 ### Task 7: CMS screens
 
@@ -244,8 +267,8 @@ Unchanged and verified: `is_admin()` exists (0003/0013); `rate_hit(key, max, win
 - Create: `app/cms/(console)/businesses/import/page.tsx`, `components/cms/import-client.tsx`
 - Modify:
   - `app/cms/(console)/businesses/page.tsx` ("Import from Excel" button, admins only);
-  - `app/cms/(console)/members/[id]` page (temporary password status and "Create new password");
-  - `lib/cms-format.ts` (`AUDIT_NOUN`/filters: `import_jobs` → "Company import"; `cms_log` actions `business.bulk_import`, `member.temp_password`).
+  - the CMS member page (set-up link status: "Waiting (expires 13 Dec)", "Expired" or "Set up", plus "Create new link", which shows the link once in a dialog);
+  - `lib/cms-format.ts` (`AUDIT_NOUN`/filters: `import_jobs` → "Company import"; `cms_log` actions `business.bulk_import`, `member.setup_link`).
 
 **Interfaces:**
 - Consumes: every action from Task 5; `COLUMNS` for preview headers.
@@ -254,11 +277,11 @@ Unchanged and verified: `is_admin()` exists (0003/0013); `rate_hit(key, max, win
   - Upload;
   - Preview: summary line, "Show only rows with problems", outlined problem cells with `aria-describedby`, problems CSV;
   - Importing: confirm text, `role="progressbar"` with stage text, `beforeunload`, "Cancel and undo" until pages start;
-  - Results: yellow notice, Show/Copy per row, Copy all, a sign-in details .xlsx built in the browser with ExcelJS, "Copy a message for this owner", leave-page confirm.
+  - Results: a yellow notice ("These set-up links are shown only now. Copy or download them before you leave this page. Each works once, within 14 days."), Copy per row, Copy all, a set-up links .xlsx built in the browser with ExcelJS, "Copy a message for this owner" (greeting, company, the link, "choose your own password; the link works once and expires on <date>"), and a leave-page confirm.
 
   Also the import history (last 20 jobs, with Continue / Cancel and undo for unfinished ones). Passwords live in React state only. Use the existing CMS components (`PageHeader`, `Card`, `BTN_PRIMARY` and others) and the CMS light theme.
 - [ ] **Step 2: Check it by hand against the mock** (`node e2e/mock-supabase.mjs` + `next start`) at 1280 px and 390 px.
-- [ ] **Step 3: Commit.** `git commit -m "Bulk import: CMS import page, history and member password status"`
+- [ ] **Step 3: Commit.** `git commit -m "Bulk import: CMS import page, history and member set-up status"`
 
 ### Task 8: Browser tests, mock support and release
 
@@ -268,8 +291,7 @@ Unchanged and verified: `is_admin()` exists (0003/0013); `rate_hit(key, max, win
 - Create: Help Centre article "Import companies from Excel and share sign-in details" (admins), as a migration insert into `help_articles` like `0097_help_why_emails.sql`, in migration `0102`
 
 - [ ] **Step 1: Write the browser tests** from the guide's integration list, plus:
-  - `an imported owner signing in lands on Choose your password, can't open /feed, must tick the Terms, then lands on their business page`;
-  - `a temporary password stamped 15 days ago is refused with the expired message`;
+  - `an imported owner opens their link, must tick the Terms, sets a password, signs in and can edit their business page; the same link then shows the expired message`;
   - `zero emails are recorded for a whole import`;
   - `the import page passes the axe check at 1280 and 390 px`.
 - [ ] **Step 2: Run them and make them pass.** Run: `E2E_PORT=3123 npx playwright test e2e/cms-import.spec.ts`. Expected: all pass.
@@ -279,4 +301,4 @@ Unchanged and verified: `is_admin()` exists (0003/0013); `rate_hit(key, max, win
   1. Run 0101 (and 0102) in Supabase **before** merging. The build's schema check enforces this.
   2. Check that `SUPABASE_SERVICE_ROLE_KEY` is set in Amplify, and set the Supabase Auth password rules (Authentication → Policies: minimum 10 characters, letters and digits), as the guide asks.
   3. Merge.
-  4. On test.smehub.ca: import 2 test companies, sign in as each owner, choose a password, edit the page; then a 50-row file and a forced rollback (one broken logo link). Confirm the audit log holds no password.
+  4. On test.smehub.ca: import 2 test companies, sign in as each owner, choose a password, edit the page; then a 50-row file and a forced rollback (one broken logo link). Confirm the audit log and import tables hold no token.
