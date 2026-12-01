@@ -25,6 +25,7 @@ export const CMS_SETTINGS: { title: string; items: { slug: string; title: string
       { slug: "get-unstuck", key: "unstuck", title: "Get unstuck", text: "The forum, owner calls between members, questions waiting for an answer, and free calls a month." },
       { slug: "advisors", title: "Advisor profiles", text: "SMB Advisors, their intro call times and bookings." },
       { slug: "contact", title: "Contact messages", text: "Messages from the Contact us page." },
+      { slug: "speed", title: "Speed", text: "How fast each Hub page opens for members, from their own browsers." },
     ],
   },
   {
