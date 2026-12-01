@@ -18,7 +18,6 @@ import { CONNECT_BY, REQUEST_CATEGORIES, STAGES, WAYS, label as mlabel, type Mat
 import { ProfileDetails, type DetailCell } from "@/components/zip/profile-details";
 import type { Field } from "@/lib/zip/settings";
 import { ZipAv } from "@/components/zip/bits";
-import { TYPES } from "@/lib/zip/types";
 import { getHubSettings } from "@/lib/zip/settings-load";
 import { readMinutes, STATUS_LABEL, when as blogDate, type MemberBlog } from "@/lib/zip/member-blogs";
 import { displayName, profileActions } from "@/lib/zip/profile-rules";
@@ -260,8 +259,6 @@ export default async function MemberPage({
   const isAdvisor = !isMe && (!!(advQ.error ? (await supabase.from("advisor_profiles").select("user_id").eq("user_id", id).maybeSingle()).data : advQ.data)
     || (member as { plan?: string | null }).plan === "advisor" || (member as { profile_type?: string | null }).profile_type === "advisor");
   const active = activeLabel((activeRow.data as string | null) ?? null);
-  const type = TYPES[member.profile_type] ?? TYPES.owner;
-  const planLabel = member.member_type === "owner" ? null : MEMBER_TYPES[member.member_type];
 
   // tab content that needs more reads
   let connList: Conn[] = [];
@@ -292,7 +289,6 @@ export default async function MemberPage({
   const pvBy = new Map(pvPeople.map((x) => [x.id, x]));
   const pvShown = pvList.filter((v) => v.viewer_id && pvBy.has(v.viewer_id) && Date.now() - new Date(v.last_at).getTime() < pvDaysN * 86_400_000);
   const pvHidden = pvList.filter((v) => !v.shown || !v.viewer_id).length;
-  const plan = member.plan === "plus" ? "Plus member" : member.plan === "advisor" ? "SME Advisor" : "Free member";
 
   return (
     <div className="zip">
@@ -349,7 +345,8 @@ export default async function MemberPage({
                       {ps.head.type && <TypeBadge type={member.profile_type} />}
                       {featured && <Link href="/spotlight" className="tag badge" style={{ textDecoration: "none" }}>Featured Member</Link>}
                       {verifiedDomain && <span className="tag vf" title={`Verified work email at ${verifiedDomain}`}><Ic n="check" s={11} />Verified · {verifiedDomain}</span>}
-                      {planLabel && planLabel !== type[0] ? <span className="tag">{planLabel}</span> : plan !== type[0] && <span className="tag">{plan}</span>}
+                      {/* 2 Dec 2026: no plan tags (Free member, Plus member, Business Owner); an Advisor still shows SME Advisor */}
+                      {member.member_type === "advisor" && member.profile_type !== "advisor" && <TypeBadge type="advisor" />}
                       {member.status === "suspended" && <span className="tag" style={{ background: "#B91C1C", color: "#fff" }}>Suspended</span>}
                     </span>
                     {degree && <span className="deg">· {DEGREE_LABEL[degree]}</span>}

@@ -18,8 +18,9 @@ import { EditPostWindow } from "@/components/zip/edit-post";
 export type Viewer = { userId: string | null; profile: Profile | null; isStaff: boolean };
 
 /** Membership badge, as on posts in the design (docs/design/feed.html). */
-export function TierBadge({ type, always = false }: { type: Profile["member_type"]; always?: boolean }) {
-  if (type === "owner" && !always) return null;
+export function TierBadge({ type }: { type: Profile["member_type"]; always?: boolean }) {
+  // 2 Dec 2026: only SME Advisor is shown; Business Owner and Plus member tags are off for now
+  if (type !== "advisor") return null;
   const tone = {
     owner: "bg-zinc-100 text-zinc-800 border-zinc-200",
     plus: "bg-white text-zinc-900 border-zinc-300",
