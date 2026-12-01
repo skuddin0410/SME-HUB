@@ -105,4 +105,20 @@ select t.as_user('00000000-0000-0000-0000-0000000000b1');
 select 'saved: ' || t.err($$insert into stories (author_id, caption) values ('00000000-0000-0000-0000-0000000000b1', 'fuck you all')$$);
 reset role; select t.as_inside();
 select t.expect('an abusive story caption is never shown (removed) and counts a strike', (select status from stories where caption = 'fuck you all') = 'removed' and cs_strikes('00000000-0000-0000-0000-0000000000b1') = 1);
-select t.expect('the AI check was queued for clean saves only where switched on', exists (select 1 from cs_jobs where kind = 'scan' and ref_table = 'posts'));
+
+-- 9. demeaning and sexual remarks, and rude-sometimes phrases
+select t.expect('demeaning remarks are a strike', t.lvl('go back to your country') = 'strike' and t.lvl('nobody likes you') = 'strike' and t.lvl('suck my ****') = 'strike');
+select t.expect('sexual remarks are a strike', t.lvl('send pics tonight') = 'strike' and t.lvl('bend over') = 'strike');
+select t.expect('rude-sometimes phrases are held for the team', t.lvl('oh shut up, that''s brilliant') = 'review' and t.lvl('who asked') = 'review');
+select t.expect('everyday business phrases are fine', t.lvl('Shut down your old POS system? Back up your sales data first.') = 'clean'
+  and t.lvl('Thank you for your kind words! Show me your menu and we will kill it at the trade show.') = 'clean'
+  and t.lvl('We are a tool and die shop offering single-use packaging and gorgeous cakes') = 'clean'
+  and t.lvl('Track your fat intake, wear your ugly sweater, and if you are a dog lover, graduated summa cum laude') = 'clean');
+
+-- 10. the team removes something held as possibly offensive: that counts as a strike
+select t.as_user('00000000-0000-0000-0000-0000000000d1'); set role authenticated;
+select held_decide((select id from held_items where author_id = '00000000-0000-0000-0000-0000000000b1' and reasons[1] like 'Possibly offensive%' limit 1), 'remove', '');
+reset role; select t.as_inside();
+select t.expect('removing a held "possibly offensive" item gives a strike', cs_strikes('00000000-0000-0000-0000-0000000000b1') = 2
+  and exists (select 1 from cs_violations where user_id = '00000000-0000-0000-0000-0000000000b1' and source = 'team'));
+select t.expect('no outside work is queued: only warning emails', not exists (select 1 from cs_jobs where kind <> 'notify'));

@@ -62,7 +62,7 @@ export function ContentWarningHost({ me }: { me: string | null }) {
     void db.current?.rpc("cs_seen", { p_id: id });
   };
   const what = WHAT[w.surface] ?? "post";
-  const removed = w.source.startsWith("ai") || w.source === "image_words" || w.source === "team";
+  const removed = w.source === "team";
   const suspended = w.outcome === "suspended";
   const lim = Math.max(1, w.strikes - 1);
   const dots = Array.from({ length: w.strikes }, (_, i) => i < w.active);
@@ -79,7 +79,7 @@ export function ContentWarningHost({ me }: { me: string | null }) {
             <p id="cswd">
               {removed ? `Your ${what} was removed` : `Your ${what} wasn’t shared`} because it breaks SME Hub’s community rules: {whyText(w.source, w.hit)}.
             </p>
-            {w.excerpt && w.source !== "ai_image" && <p className="sfmut sm" style={{ fontStyle: "italic" }}>“{w.excerpt}{w.excerpt.length >= 160 ? "…" : ""}”</p>}
+            {w.excerpt && <p className="sfmut sm" style={{ fontStyle: "italic" }}>“{w.excerpt}{w.excerpt.length >= 160 ? "…" : ""}”</p>}
             {w.outcome !== "blocked" && (
               <div className="cswdots" role="img" aria-label={`${w.active} of ${w.strikes} strikes`}>
                 {dots.map((on, i) => <i key={i} className={on ? "on" : ""} />)}

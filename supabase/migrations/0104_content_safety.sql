@@ -1,15 +1,15 @@
--- Update 76: Content safety, phases 2 and 3.
---   Phase 2 (text): swearing, sexual words, slurs and abuse aimed at someone are stopped before anyone sees them.
---   Phase 3 (pictures): nudity, rude gestures and offensive words written on pictures are removed by the AI check.
+-- Update 76: Content safety, phase 2 (text). Pictures (phase 3) come later.
+--   Swearing, sexual remarks, slurs, threats and abuse aimed at someone are stopped before anyone sees them.
+--   Everything runs here, in the database (in Canada): no outside AI service sees members' text.
 -- Every member gets two warnings; the third time, the account is suspended and hidden from the Hub. This applies to
 -- everyone, whatever their plan, role or position. The team can undo a strike in the CMS (Content safety).
 --
--- How it works (like LinkedIn's three layers):
---   1. Word rules run here, in the database, on every post, comment, message, story, blog and review, whether it
---      comes from the website, the app or anything else. A hit is never saved: the member sees a warning.
---      Words that are only sometimes rude ("sex", "dick") are held for the team instead, with no strike.
---   2. Within seconds, the website's server asks AWS AI to check the text (Comprehend) and pictures (Rekognition).
---      Clear harm is removed with a strike; unsure cases go to the team's review list and stay up meanwhile.
+-- How it works:
+--   1. Rules run here on every post, comment, message, story, blog and review, whether it comes from the website,
+--      the app or anything else: words, phrases and insults aimed at someone. A hit is never saved: the member sees
+--      a warning window and gets an email.
+--   2. Words and phrases that are only sometimes rude ("sex", "shut up") are held for the team instead (Moderation >
+--      Held for review), with no strike yet. If the team removes one, that counts as a strike like any other.
 --   3. Members' reports, as before (Moderation).
 -- Warnings show in a window on the member's screen and are emailed. Safe to run more than once.
 
@@ -20,27 +20,25 @@ create table if not exists cs_rules (
   strike_terms text[] not null default array[
     'fuck*','fck','fcking','fuk*','fuq*','phuck*','fvck*','motherfuck*','mofo','wtf','stfu','gtfo',
     'shit*','bullshit*','sh1t','cunt*','twat*','wanker*','wank','bitch*','biatch','bastard*','asshole*','arsehole*','dumbass*','jackass*',
-    'cocksucker*','dickhead*','prick','slut*','whore*','hoe','skank*','porn*','porno*','pornhub','xxx','blowjob*','handjob*','nudes',
+    'cocksucker*','dickhead*','slut*','whore*','skank*','porn*','porno*','pornhub','xxx','blowjob*','handjob*','nudes',
     'send nudes','horny','boobs','tits','titties','pussy*','dildo*','orgasm*','cum','cumshot*','jerk off','jerkoff','rape*','rapist*',
     'nigger*','nigga*','faggot*','fag','fags','retard*','tranny','trannies','chink*','paki','pakis','spic','spics','kike*','wetback*','raghead*','towelhead*',
-    'kill yourself','kys','go die','hope you die','i will kill you','ill kill you'
+    'kill yourself','kys','go die','hope you die','i will kill you','ill kill you','i will hurt you','watch your back',
+    -- demeaning and sexual remarks aimed at someone
+    'go back to your country','go back where you came from','shut your mouth','shut your face','eat shit',
+    'suck my','blow me','sit on my','bend over','on your knees','send me nudes','send pics','send me pics','in my pants','in your pants',
+    'yo mama','yo momma','nobody likes you','no one likes you','waste of space','waste of oxygen','piece of shit',
+    'get a life loser','i will find you','i know where you live'
   ],
   -- held for the team (no strike): words with innocent uses too
-  review_terms text[] not null default array['sex','sexy','sexual','dick','cock','ass','nude','naked','boob','kill','die','hate you','stupid','damn you','screw you','piss off','sucks'],
+  review_terms text[] not null default array['sex','sexy','sexual','dick','cock','ass','nude','naked','boob','hot body','hate you','stupid','damn you','screw you','piss off','sucks',
+    'shut up','who asked','who cares','nobody cares','no one cares','get lost','grow up','clueless','incompetent','shame on you','you people','so dumb','pathetic','disgusting','creepy','hey baby','hey babe','sweetheart','your mom','prick','hoe'],
   -- insults that count only when aimed at someone: "you are an idiot", "@name is a loser"
-  insult_terms text[] not null default array['idiot','stupid','moron','loser','dumb','imbecile','pathetic','worthless','useless','ugly','fat','scum','trash','garbage','clown','freak','creep','jerk','fool','disgrace','joke','liar','fraud','thief','scammer','pig','dog','rat','donkey'],
+  insult_terms text[] not null default array['idiot','stupid','moron','loser','dumb','imbecile','pathetic','worthless','useless','ugly','fat','scum','clown','freak','creep','jerk','fool','disgrace','joke','liar','fraud','thief','scammer'],
   -- words and names that must never count (a business called "Dick's", a place like "Scunthorpe")
-  allow_terms text[] not null default array['dicks sporting goods','moby dick','van dyke','scunthorpe','cockburn','penistone','sussex','essex','middlesex','wessex'],
+  allow_terms text[] not null default array['dicks sporting goods','moby dick','van dyke','cum laude','magna cum laude','summa cum laude','scunthorpe','cockburn','penistone','sussex','essex','middlesex','wessex'],
   strikes int not null default 3 check (strikes between 1 and 10),          -- the strike that suspends (3 = two warnings first)
   grace_secs int not null default 120 check (grace_secs between 0 and 3600), -- one strike at most in this window (a double click isn't two)
-  text_ai boolean not null default true,
-  image_ai boolean not null default true,
-  ai_text_strike numeric not null default 0.85 check (ai_text_strike between 0.5 and 1),
-  ai_text_review numeric not null default 0.6 check (ai_text_review between 0.3 and 1),
-  ai_image_strike numeric not null default 85 check (ai_image_strike between 50 and 100),
-  ai_image_review numeric not null default 60 check (ai_image_review between 40 and 100),
-  image_strike_labels text[] not null default array['Explicit','Explicit Nudity','Explicit Sexual Activity','Exposed Male Genitalia','Exposed Female Genitalia','Exposed Buttocks or Anus','Exposed Female Nipple','Sex Toys','Non-Explicit Nudity','Obstructed Intimate Parts','Rude Gestures','Middle Finger','Hate Symbols','Nazi Party','White Supremacy','Extremist','Graphic Violence','Visually Disturbing','Corpses','Self-Harm'],
-  image_review_labels text[] not null default array['Swimwear or Underwear','Female Swimwear or Underwear','Male Swimwear or Underwear','Kissing on the Lips','Weapons','Weapon Violence','Drugs & Tobacco','Drug Products','Drug Use','Pills','Gambling','Blood & Gore'],
   surfaces jsonb not null default '{"post":true,"comment":true,"message":true,"story":true,"blog":true,"review":true}',
   -- compiled from the lists above whenever they change (cs_rules_compile)
   strike_re text not null default '',
@@ -112,7 +110,7 @@ begin
   ins := regexp_replace(cs_compile(new.insult_terms), '^\(\?:\^\|\[\^a-z\]\)\((.*)\)\(\?:\[\^a-z\]\|\$\)$', '\1');
   -- aimed at someone: "you (are|r) (such) a ___", "ur a ___", "@name is a ___", "___ like you"
   new.insult_re := case when ins = '' then '' else
-    '(?:(?:^|[^a-z])(?:you|u|ya|ur|your|youre|you re|you are|u r|ur a)[^a-z]+(?:(?:are|r|re|is|such|so|a|an|the|total|complete|real|big|little|fucking|freaking)[^a-z]+){0,3}(?:' || ins || ')s?(?:[^a-z]|$))'
+    '(?:(?:^|[^a-z])(?:you|u|ya|ur|youre|you re|you are|u r|ur a)[^a-z]+(?:(?:are|r|re|is|such|so|a|an|the|total|complete|real|big|little|fucking|freaking)[^a-z]+){0,3}(?:' || ins || ')s?(?:[^a-z]|$))'
     || '|(?:@[a-z0-9_.\-]+[^a-z0-9]+(?:is|are|was)[^a-z]+(?:(?:such|so|a|an|the|total|complete|real|big|little)[^a-z]+){0,3}(?:' || ins || ')s?(?:[^a-z]|$))'
     || '|(?:(?:^|[^a-z])(?:' || ins || ')s?[^a-z]+like[^a-z]+(?:you|u)(?:[^a-z]|$))' end;
   new.updated_at := now();
@@ -157,12 +155,10 @@ create table if not exists cs_violations (
   id bigint generated always as identity primary key,
   user_id uuid not null references profiles (id) on delete cascade,
   surface text not null check (surface in ('post', 'comment', 'message', 'story', 'blog', 'review')),
-  source text not null check (source in ('words', 'insult', 'ai_text', 'ai_image', 'image_words', 'team')),
+  source text not null check (source in ('words', 'insult', 'team')),
   excerpt text not null default '' check (char_length(excerpt) <= 600),   -- what was written (for the team and an appeal)
-  hit text not null default '' check (char_length(hit) <= 200),           -- the words or labels that matched
-  labels jsonb not null default '[]',
-  image_path text check (image_path is null or char_length(image_path) <= 400),
-  ref_table text, ref_id uuid,                                             -- the item removed after it was posted (AI checks)
+  hit text not null default '' check (char_length(hit) <= 200),           -- the words that matched
+  ref_table text, ref_id uuid,                                             -- a story marked removed (stories are kept, hidden)
   counted boolean not null default true,                                   -- false: a repeat inside the grace window
   strike_no int not null default 0,
   outcome text not null check (outcome in ('warning', 'final', 'suspended', 'blocked')),
@@ -190,7 +186,7 @@ $$;
 -- records a violation: a strike (unless one was counted in the last grace_secs), a warning or a suspension,
 -- and queues the email. Called by the database's own checks and by the AI check (service key).
 create or replace function cs_record(p_user uuid, p_surface text, p_source text, p_excerpt text, p_hit text,
-  p_labels jsonb default '[]', p_image text default null, p_ref_table text default null, p_ref_id uuid default null) returns bigint
+  p_ref_table text default null, p_ref_id uuid default null) returns bigint
 language plpgsql security definer set search_path = public as $$
 declare r cs_rules; last_at timestamptz; n int; cnt boolean; outc text; vid bigint;
 begin
@@ -203,9 +199,9 @@ begin
                when n >= coalesce(r.strikes, 3) then 'suspended'
                when n = coalesce(r.strikes, 3) - 1 then 'final'
                else 'warning' end;
-  insert into cs_violations (user_id, surface, source, excerpt, hit, labels, image_path, ref_table, ref_id, counted, strike_no, outcome)
-  values (p_user, p_surface, p_source, left(coalesce(p_excerpt, ''), 600), left(coalesce(p_hit, ''), 200), coalesce(p_labels, '[]'),
-          left(p_image, 400), p_ref_table, p_ref_id, cnt, case when cnt then n else 0 end, outc)
+  insert into cs_violations (user_id, surface, source, excerpt, hit, ref_table, ref_id, counted, strike_no, outcome)
+  values (p_user, p_surface, p_source, left(coalesce(p_excerpt, ''), 600), left(coalesce(p_hit, ''), 200),
+          p_ref_table, p_ref_id, cnt, case when cnt then n else 0 end, outc)
   returning id into vid;
   if outc = 'suspended' then
     perform set_config('app.system', '1', true);
@@ -215,13 +211,13 @@ begin
   insert into cs_jobs (kind, violation_id) values ('notify', vid);
   return vid;
 end $$;
-revoke execute on function cs_record(uuid, text, text, text, text, jsonb, text, text, uuid) from public, anon, authenticated;
-grant execute on function cs_record(uuid, text, text, text, text, jsonb, text, text, uuid) to service_role;
+revoke execute on function cs_record(uuid, text, text, text, text, text, uuid) from public, anon, authenticated;
+grant execute on function cs_record(uuid, text, text, text, text, text, uuid) to service_role;
 
--- ---------------------------------------------------------------- 3. the AI check's work list
+-- ---------------------------------------------------------------- 3. the warning emails' work list
 create table if not exists cs_jobs (
   id bigint generated always as identity primary key,
-  kind text not null check (kind in ('scan', 'notify')),
+  kind text not null default 'notify' check (kind in ('notify')),
   ref_table text, ref_id uuid,
   violation_id bigint references cs_violations (id) on delete cascade,
   created_at timestamptz not null default now(),
@@ -232,35 +228,13 @@ create table if not exists cs_jobs (
 );
 create index if not exists cs_jobs_open on cs_jobs (created_at) where done_at is null;
 alter table cs_jobs enable row level security;
-drop policy if exists "team reads the AI work list" on cs_jobs;
-create policy "team reads the AI work list" on cs_jobs for select to authenticated using (is_staff());
+drop policy if exists "team reads the email work list" on cs_jobs;
+create policy "team reads the email work list" on cs_jobs for select to authenticated using (is_staff());
 revoke all on cs_jobs from anon, authenticated;
 grant select on cs_jobs to authenticated;
 grant all on cs_jobs to service_role;
 
--- the AI wasn't sure: the item stays up and the team decides
-create table if not exists cs_reviews (
-  id bigint generated always as identity primary key,
-  user_id uuid not null references profiles (id) on delete cascade,
-  surface text not null,
-  ref_table text not null, ref_id uuid not null,
-  excerpt text not null default '' check (char_length(excerpt) <= 600),
-  hit text not null default '' check (char_length(hit) <= 200),
-  labels jsonb not null default '[]',
-  image_path text,
-  created_at timestamptz not null default now(),
-  decided_at timestamptz, decided_by uuid references profiles (id) on delete set null,
-  decision text check (decision in ('keep', 'remove'))
-);
-create unique index if not exists cs_reviews_once on cs_reviews (ref_table, ref_id) where decided_at is null;
-alter table cs_reviews enable row level security;
-drop policy if exists "team reads AI reviews" on cs_reviews;
-create policy "team reads AI reviews" on cs_reviews for select to authenticated using (is_staff());
-revoke all on cs_reviews from anon, authenticated;
-grant select on cs_reviews to authenticated;
-grant all on cs_reviews to service_role;
-
--- wake the website's AI check straight away (the address and secret are the existing cron_targets row)
+-- wake the website's email sender straight away (the address and secret are the existing cron_targets row)
 create or replace function cs_kick() returns void
 language plpgsql security definer set search_path = public as $$
 declare t record;
@@ -281,7 +255,7 @@ end $$;
 drop trigger if exists cs_jobs_kick on cs_jobs;
 create trigger cs_jobs_kick after insert on cs_jobs for each statement execute function cs_jobs_kick();
 
--- the AI check's address, made from the existing safety cron row (same server, same secret)
+-- the email sender's address, made from the existing safety cron row (same server, same secret)
 insert into cron_targets (url, secret)
   select replace(url, '/api/cron/safety', '/api/cron/content-check'), secret from cron_targets where url like '%/api/cron/safety'
 on conflict (url) do nothing;
@@ -317,29 +291,6 @@ language sql security definer set search_path = public as $$
 $$;
 revoke execute on function cs_take_jobs(int), cs_job_done(bigint, text) from public, anon, authenticated;
 grant execute on function cs_take_jobs(int), cs_job_done(bigint, text) to service_role;
-
--- the AI found clear harm in something already posted: take it down and record the strike
-create or replace function cs_remove(p_table text, p_id uuid, p_source text, p_hit text, p_labels jsonb, p_image text default null) returns bigint
-language plpgsql security definer set search_path = public as $$
-declare who uuid; body text; surf text;
-begin
-  perform set_config('app.system', '1', true);
-  if p_table = 'posts' then
-    update posts set hidden_at = now() where id = p_id and hidden_at is null returning author_id, btrim(coalesce(title, '') || ' ' || body) into who, body; surf := 'post';
-  elsif p_table = 'comments' then
-    delete from comments where id = p_id returning author_id, comments.body into who, body; surf := 'comment';
-  elsif p_table = 'messages' then
-    delete from messages where id = p_id returning sender_id, messages.body into who, body; surf := 'message';
-  elsif p_table = 'stories' then
-    update stories set status = 'removed' where id = p_id and status in ('published', 'pending') returning author_id, caption into who, body; surf := 'story';
-  end if;
-  perform set_config('app.system', '', true);
-  if who is null then return null; end if;   -- already gone
-  update cs_reviews set decided_at = now(), decision = 'remove' where ref_table = p_table and ref_id = p_id and decided_at is null;
-  return cs_record(who, surf, p_source, body, p_hit, p_labels, p_image, p_table, p_id);
-end $$;
-revoke execute on function cs_remove(text, uuid, text, text, jsonb, text) from public, anon, authenticated;
-grant execute on function cs_remove(text, uuid, text, text, jsonb, text) to service_role;
 
 -- ---------------------------------------------------------------- 4. the checks on every save
 -- System writes (the server key, the team approving a held item, a message sent for someone) aren't checked.
@@ -426,7 +377,7 @@ begin
   v := cs_check(new.caption);
   if v ->> 'level' = 'strike' then
     new.status := 'removed';
-    perform cs_record(new.author_id, 'story', v ->> 'rule', new.caption, v ->> 'hit', '[]', null, 'stories', new.id);
+    perform cs_record(new.author_id, 'story', v ->> 'rule', new.caption, v ->> 'hit', 'stories', new.id);
   elsif v ->> 'level' = 'review' and new.status = 'published' then
     new.status := 'pending';
   end if;
@@ -467,26 +418,18 @@ end $$;
 drop trigger if exists cs_text on member_blogs;
 create trigger cs_text before insert or update of title, blocks on member_blogs for each row execute function cs_text_blogs();
 
--- after a save, queue the AI check (only when it's switched on: no cost otherwise)
-create or replace function cs_queue_scan() returns trigger
+-- the team removed something held as "Possibly offensive": that is a strike too (and the member is warned)
+create or replace function cs_held_decided() returns trigger
 language plpgsql security definer set search_path = public as $$
-declare r cs_rules; who uuid;
 begin
-  select * into r from cs_rules where id = 1;
-  if r is null or not (r.text_ai or r.image_ai) or current_setting('app.system', true) = '1' or current_setting('app.safety_skip', true) = '1' then return null; end if;
-  who := coalesce(to_jsonb(new) ->> 'author_id', to_jsonb(new) ->> 'sender_id')::uuid;
-  if who is null or auth.uid() is distinct from who then return null; end if;
-  insert into cs_jobs (kind, ref_table, ref_id) values ('scan', tg_table_name, new.id);
+  if new.decision in ('remove', 'limit', 'suspend') and old.decision is null and coalesce(new.reasons[1], '') like 'Possibly offensive%' then
+    perform cs_record(new.author_id, case new.kind when 'comment' then 'comment' when 'message' then 'message' else 'post' end,
+      'team', new.body, replace(new.reasons[1], 'Possibly offensive: ', ''));
+  end if;
   return null;
 end $$;
-drop trigger if exists cs_scan on posts;
-create trigger cs_scan after insert or update of body, title, images, image_url, video_poster on posts for each row execute function cs_queue_scan();
-drop trigger if exists cs_scan on comments;
-create trigger cs_scan after insert or update of body on comments for each row execute function cs_queue_scan();
-drop trigger if exists cs_scan on messages;
-create trigger cs_scan after insert on messages for each row execute function cs_queue_scan();
-drop trigger if exists cs_scan on stories;
-create trigger cs_scan after insert on stories for each row execute function cs_queue_scan();
+drop trigger if exists cs_held_decided on held_items;
+create trigger cs_held_decided after update of decision on held_items for each row execute function cs_held_decided();
 
 -- ---------------------------------------------------------------- 5. suspended members are hidden
 create or replace function is_suspended(p_user uuid) returns boolean
@@ -560,37 +503,24 @@ begin
   end;
 end $$;
 
--- the team: an AI "not sure" item. Keep it, or remove it with a strike.
-create or replace function cs_review_decide(p_id bigint, p_decision text) returns void
-language plpgsql security definer set search_path = public as $$
-declare r cs_reviews;
-begin
-  if not is_staff() then raise exception 'Only the Hub team can do that.'; end if;
-  if p_decision not in ('keep', 'remove') then raise exception 'Unknown decision.'; end if;
-  update cs_reviews set decided_at = now(), decided_by = auth.uid(), decision = p_decision where id = p_id and decided_at is null returning * into r;
-  if r.id is null then raise exception 'Someone on the team already decided this one.'; end if;
-  if p_decision = 'remove' then perform cs_remove(r.ref_table, r.ref_id, 'team', coalesce(nullif(r.hit, ''), 'Removed by the team'), r.labels, r.image_path); end if;
-end $$;
-
 -- the CMS overview: counts for the last p_days days
 create or replace function cs_stats(p_days int default 30) returns jsonb
 language sql stable security definer set search_path = public as $$
   select case when not is_staff() then null else jsonb_build_object(
-    'blocked', (select count(*) from cs_violations where created_at > now() - make_interval(days => p_days) and source in ('words', 'insult')),
-    'ai_text', (select count(*) from cs_violations where created_at > now() - make_interval(days => p_days) and source = 'ai_text'),
-    'ai_image', (select count(*) from cs_violations where created_at > now() - make_interval(days => p_days) and source in ('ai_image', 'image_words')),
+    'blocked', (select count(*) from cs_violations where created_at > now() - make_interval(days => p_days) and source = 'words'),
+    'insults', (select count(*) from cs_violations where created_at > now() - make_interval(days => p_days) and source = 'insult'),
+    'members', (select count(distinct user_id) from cs_violations where created_at > now() - make_interval(days => p_days)),
     'warnings', (select count(*) from cs_violations where created_at > now() - make_interval(days => p_days) and outcome in ('warning', 'final') and reversed_at is null),
     'suspended', (select count(*) from cs_violations where created_at > now() - make_interval(days => p_days) and outcome = 'suspended' and reversed_at is null),
     'reversed', (select count(*) from cs_violations where created_at > now() - make_interval(days => p_days) and reversed_at is not null),
-    'to_review', (select count(*) from cs_reviews where decided_at is null),
+    'held', (select count(*) from held_items where decided_at is null and reasons[1] like 'Possibly offensive%'),
     'waiting', (select count(*) from cs_jobs where done_at is null and tries < 5),
     'failing', (select count(*) from cs_jobs where done_at is null and tries >= 5),
-    'checked', (select count(*) from cs_jobs where kind = 'scan' and done_at > now() - make_interval(days => p_days)),
     'connected', exists (select 1 from cron_targets where url like '%/api/cron/content-check')
   ) end
 $$;
-revoke execute on function cs_reverse(bigint, text), cs_review_decide(bigint, text), cs_stats(int) from public, anon;
-grant execute on function cs_reverse(bigint, text), cs_review_decide(bigint, text), cs_stats(int) to authenticated;
+revoke execute on function cs_reverse(bigint, text), cs_stats(int) from public, anon;
+grant execute on function cs_reverse(bigint, text), cs_stats(int) to authenticated;
 
 -- ---------------------------------------------------------------- 7. the warning arrives live
 do $$
