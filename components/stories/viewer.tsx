@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
 import Link from "next/link";
 import { ZipAv } from "@/components/zip/bits";
 import { Ic } from "@/components/zip/ic";
 import { toast } from "@/components/toast";
 import { likeStory, markStorySeen, storyCounts, storyViewers, type Viewers } from "@/app/(hub)/story-actions";
-import { AUDS, mediaUrl, stAgo, type Story } from "@/lib/stories-shared";
+import { AUDS, mediaUrl, stAgo, type Story, type StoryItem } from "@/lib/stories-shared";
 
 /** One step of the viewer: an item of a story. Draft items carry their local preview address. */
 export type Step = { story: Story; itemId: string; local?: { src: string; poster?: string } };
@@ -52,6 +53,13 @@ export function StoryViewer(p: ViewerProps) {
   const own = !!s && (s.mine || (!!p.meId && s.authorId === p.meId));
   const isLiked = s ? liked[s.id] ?? s.liked : false;
   const hold = paused || !!panel;
+  // the next two items start loading now, like Instagram, so tapping to the next one is instant
+  const ahead = steps.slice(i + 1, i + 3).filter((x) => !x.local)
+    .map((x) => x.story.items.find((y) => y.id === x.itemId)).filter((x): x is StoryItem => !!x);
+  for (const a of ahead) {
+    if (a.kind === "image") preload(mediaUrl(a.id), { as: "image" });
+    else if (a.poster) preload(mediaUrl(a.id, true), { as: "image" });
+  }
 
   const close = p.onClose;
   const go = useCallback((d: number) => {
@@ -196,7 +204,7 @@ export function StoryViewer(p: ViewerProps) {
             item.kind === "video" ? (
               <>
                 <div className="stbg" style={{ backgroundImage: poster ? `url('${poster}')` : undefined }} />
-                <video key={item.id} ref={vid} className="stfg" src={src} poster={poster} playsInline autoPlay muted={muted} onEnded={() => go(1)} />
+                <video key={item.id} ref={vid} className="stfg" src={src} poster={poster} playsInline autoPlay preload="auto" muted={muted} onEnded={() => go(1)} />
               </>
             ) : (
               <>
@@ -208,6 +216,9 @@ export function StoryViewer(p: ViewerProps) {
           ) : (
             <div className="stno"><Ic n="lock" s={22} /><strong>This story is not available to you.</strong><span>It may be for connections only, or it was removed.</span></div>
           )}
+          {ahead.filter((a) => a.kind === "video").map((a) => (
+            <video key={`pre-${a.id}`} src={mediaUrl(a.id)} preload="auto" muted playsInline aria-hidden="true" tabIndex={-1} style={{ display: "none" }} />
+          ))}
           <button type="button" className="stzone l" onClick={() => go(-1)} aria-label="Previous" />
           <button type="button" className="stzone r" onClick={() => go(1)} aria-label="Next" />
         </div>
