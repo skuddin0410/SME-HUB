@@ -26,6 +26,3 @@
 /* the slider is the dark pill now, so the chosen tab itself is see-through (its text stays light) */
 .zip .pillnav[data-glide] a[aria-current="page"], .dark .zip .pillnav[data-glide] a[aria-current="page"] { background: transparent; }
 
-/* Motion plan, phase 5: page changes cross-fade quickly (components/nav-pending.tsx starts them) */
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 150ms; animation-timing-function: ease; }
-@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
