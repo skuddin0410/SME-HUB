@@ -28,6 +28,7 @@ import "@/styles/u41-48.css";
 import "@/styles/u75.css";
 import "@/styles/u76.css";
 import "@/styles/u77.css";
+import "@/styles/u78-motion.css";
 import { HideOn } from "@/components/hide-on";
 import { Ic } from "@/components/zip/ic";
 import { StayWarm } from "@/components/stay-warm";
@@ -42,6 +43,7 @@ import { MapleCompanion } from "@/components/maple/companion";
 import { ContentWarningHost } from "@/components/safety/content-warning";
 import { managerCfg } from "@/lib/maple-manager-server";
 import { mapleSettings } from "@/lib/maple-server";
+import { ExitMotion } from "@/components/exit-motion";
 
 export const dynamic = "force-dynamic";
 
@@ -166,6 +168,7 @@ export default async function HubShell({ children }: { children: React.ReactNode
         {children}
       </NavPending>
       <ToastHost />
+      <ExitMotion />
       <StaleActionWatch />
       <SafetyHost leave={(await safetyCfg()).leave} member={!!userId} />
       <CookieHost member={!!userId} />
