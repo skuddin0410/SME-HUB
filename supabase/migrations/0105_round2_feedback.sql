@@ -1,8 +1,10 @@
--- Update 75: product feedback round 2.
+-- Update 77: product feedback round 2 (first written as 0100_round2_feedback.sql; renumbered to run after 0104).
 --   1. Pin to profile: up to 3 pinned posts, in the order the member chooses, each with an optional end date.
 --   2-4. This week on SME Hub: follow a discussion, reply under any reply, notifications, Solved answers on
 --        Ask an Advisor (plus one follow-up question from the asker), and structured Friday promotions with an end date.
 --   5. Business contact details are private until the owner turns each one on.
+--   Also: the content rules (0104) check weekly thread replies too, and contact details still answer only the
+--   SME Hub server (0100_hub_guard), so they can't be copied in bulk.
 -- Safe to run more than once.
 
 -- ============ 1. Pin to profile ============
@@ -166,7 +168,7 @@ declare
   t weekly_threads; me profiles; par thread_replies; r thread_replies; reasons text[];
   body text := btrim(coalesce(p_body, ''));
   advisor boolean; biz uuid; promo jsonb;
-  k text;
+  k text; cs jsonb;
 begin
   if auth.uid() is null or not is_active() then raise exception 'Sign in to reply.'; end if;
   select * into me from profiles where id = auth.uid();
@@ -218,9 +220,16 @@ begin
       if biz is not null then promo := promo || jsonb_build_object('biz', (select slug from companies where id = biz)); end if;
     end if;
   end if;
+  -- the content rules (0104): a hit is never posted and counts as a strike; "sometimes rude" words go to the team
+  cs := cs_check(body);
+  if cs ->> 'level' = 'strike' then
+    perform cs_record(auth.uid(), 'thread', cs ->> 'rule', body, cs ->> 'hit');
+    return jsonb_build_object('blocked', true);
+  end if;
   r := row(gen_random_uuid(), t.id, p_parent, auth.uid(), biz, body,
            t.kind = 'group' and auth.uid() = t.host_id, advisor, 0, null, now(), null, promo)::thread_replies;
   reasons := safety_check('reply', auth.uid(), body);
+  if cs ->> 'level' = 'review' then reasons := reasons || ('Possibly offensive: ' || (cs ->> 'hit')); end if;
   if cardinality(reasons) > 0 then
     perform safety_hold_reply(r, reasons, 'In “' || t.title || '”');
     return jsonb_build_object('held', true);
@@ -250,6 +259,21 @@ language sql stable security definer set search_path = public as $$
          case when c.show_phone and (coalesce(c.contact_vis ->> 'phone', 'public') = 'public' or c.near) then p.phone end,
          case when c.show_whatsapp and (coalesce(c.contact_vis ->> 'whatsapp', 'public') = 'public' or c.near) then p.whatsapp end
   from c join business_private p on p.company_id = c.id
-  where c.status = 'published' or is_team(c.id) or is_staff();
+  where (c.status = 'published' or is_team(c.id) or is_staff())
+    and hub_server();   -- 0100_hub_guard: only the SME Hub server reads contact details, so they can't be copied in bulk
 $$;
 grant execute on function business_contact(uuid) to anon, authenticated;
+
+-- ============ 6. Content rules on weekly thread replies (0104) ============
+alter table cs_violations drop constraint if exists cs_violations_surface_check;
+alter table cs_violations add constraint cs_violations_surface_check check (surface in ('post', 'comment', 'message', 'story', 'blog', 'review', 'thread'));
+-- a held reply the team removes is a strike, like a held post (0104 cs_held_decided)
+create or replace function cs_held_decided() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.decision in ('remove', 'limit', 'suspend') and old.decision is null and exists (select 1 from unnest(new.reasons) x where x like 'Possibly offensive%') then
+    perform cs_record(new.author_id, case new.kind when 'comment' then 'comment' when 'message' then 'message' when 'thread_reply' then 'thread' else 'post' end,
+      'team', new.body, replace((select x from unnest(new.reasons) x where x like 'Possibly offensive%' limit 1), 'Possibly offensive: ', ''));
+  end if;
+  return null;
+end $$;

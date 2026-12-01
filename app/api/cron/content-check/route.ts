@@ -23,7 +23,7 @@ async function notify(db: SupabaseClient, strikes: number, job: Job): Promise<st
   const p = (await people([v.user_id])).get(v.user_id);
   if (!p) return "no address";
   const site = siteUrl();
-  const what = ({ post: "post", comment: "comment", message: "message", story: "story", blog: "blog post", review: "review" } as Record<string, string>)[v.surface] ?? "post";
+  const what = ({ post: "post", comment: "comment", message: "message", story: "story", blog: "blog post", review: "review", thread: "reply" } as Record<string, string>)[v.surface] ?? "post";
   const quote = v.excerpt.length > 140 ? `“${v.excerpt.slice(0, 140)}…”` : `“${v.excerpt}”`;
   const links = { guidelines_url: `${site}/policies/community-guidelines`, appeal_url: "mailto:support@smehub.ca?subject=Please%20review%20my%20warning" };
   const why = whyText(v.source, v.hit);

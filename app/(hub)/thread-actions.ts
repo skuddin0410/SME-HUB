@@ -16,12 +16,15 @@ export async function replyToThread(threadId: string, body: string, parentId: st
   if (!text) return { error: "Write your reply first." };
   // Update 75: a Friday promotion's fields (the database checks each one again)
   const clean = promo ? Object.fromEntries(Object.entries(promo).filter(([k, x]) => ["does", "helps", "offer", "where", "cta", "link", "ends"].includes(k) && typeof x === "string" && x.trim()).map(([k, x]) => [k, x.trim().slice(0, k === "link" ? 300 : 200)])) : null;
-  // p_promo only when there is one, so replies keep working on a database without migration 0100
+  // p_promo only when there is one, so replies keep working on a database without migration 0105
   const args = { p_thread: threadId, p_body: text, p_parent: parentId, ...(clean && Object.keys(clean).length ? { p_promo: clean } : {}) };
   const { data, error } = await v.supabase.rpc("thread_reply", args);
   if (error) return { error: error.message };
   revalidatePath("/thread/[id]", "page");
-  return (data as { held?: boolean } | null)?.held ? { held: true } : { ok: true };
+  const d = data as { held?: boolean; blocked?: boolean } | null;
+  // Update 76: stopped by the content rules (the member also sees the warning window)
+  if (d?.blocked) return { error: "safety: This wasn’t shared. It breaks SME Hub’s community rules." };
+  return d?.held ? { held: true } : { ok: true };
 }
 
 export async function voteReply(replyId: string, on: boolean): Promise<Done & { n?: number }> {

@@ -37,6 +37,30 @@ export type DetailsValues = {
 /* ---------- Update 75: opening hours that are quick to set ---------- */
 type Span = [string, string];
 type DayState = { open: boolean; allDay: boolean; spans: Span[] };
+const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+const toTime = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+/** The next time period starts an hour after the last one closes (so it never overlaps), two hours long. */
+const nextSpan = (spans: Span[]): Span => {
+  const end = Math.max(...spans.map(([, b]) => (b ? toMin(b) : 0)));
+  const a = Math.min(end + 60, 22 * 60);
+  return [toTime(a), toTime(Math.min(a + 120, 23 * 60 + 59))];
+};
+/** Periods that overlap on the same day become one (9 to 5 and 1 to 6 is saved as 9 to 6). Overnight periods stay as they are. */
+const mergeSpans = (spans: Span[]): Span[] => {
+  const night = spans.filter(([a, b]) => b < a);
+  const day = spans.filter(([a, b]) => b > a).sort((x, y) => x[0].localeCompare(y[0]));
+  const out: Span[] = [];
+  for (const sp of day) {
+    const last = out[out.length - 1];
+    if (last && sp[0] <= last[1]) last[1] = sp[1] > last[1] ? sp[1] : last[1];
+    else out.push([sp[0], sp[1]]);
+  }
+  return [...out, ...night];
+};
+const overlaps = (spans: Span[]) => {
+  const day = spans.filter(([a, b]) => a && b && b > a).sort((x, y) => x[0].localeCompare(y[0]));
+  return day.some((sp, i) => i > 0 && sp[0] < day[i - 1][1]);
+};
 const DEFAULT_SPAN: Span = ["09:00", "17:00"];
 const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri"] as const;
 
@@ -53,7 +77,7 @@ function toHours(days: Record<string, DayState>): Hours {
   const out: Hours = {};
   for (const d of DAYS) {
     const x = days[d];
-    out[d] = !x.open ? [] : x.allDay ? [["00:00", "00:00"]] : x.spans.filter(([a, b]) => /^\d\d:\d\d$/.test(a) && /^\d\d:\d\d$/.test(b) && a !== b);
+    out[d] = !x.open ? [] : x.allDay ? [["00:00", "00:00"]] : mergeSpans(x.spans.filter(([a, b]) => /^\d\d:\d\d$/.test(a) && /^\d\d:\d\d$/.test(b) && a !== b));
   }
   return out;
 }
@@ -86,7 +110,10 @@ function HoursEditor({ v }: { v: DetailsValues }) {
   const set = (d: string, f: (x: DayState) => DayState) => setDays((all) => ({ ...all, [d]: f(all[d]) }));
   const copy = (to: readonly string[]) => setDays((all) => Object.fromEntries(DAYS.map((d) => [d, to.includes(d) ? { ...all.mon, spans: all.mon.spans.map((s) => [...s] as Span) } : all[d]])));
   const hours = toHours(days);
-  const problems = DAYS.flatMap((d) => (days[d].open && !days[d].allDay ? days[d].spans.filter(([a, b]) => a && b && a === b).map(() => `${DAY_LABEL[d]}: the opening and closing times are the same.`) : []));
+  const problems = DAYS.flatMap((d) => (days[d].open && !days[d].allDay ? [
+    ...days[d].spans.filter(([a, b]) => a && b && a === b).map(() => `${DAY_LABEL[d]}: the opening and closing times are the same.`),
+    ...(overlaps(days[d].spans) ? [`${DAY_LABEL[d]}: two time periods overlap. They’ll be saved as one.`] : []),
+  ] : []));
   const overnight = DAYS.filter((d) => days[d].open && !days[d].allDay && days[d].spans.some(([a, b]) => a && b && b < a));
   const today = new Date().toISOString().slice(0, 10);
   return (
@@ -122,7 +149,7 @@ function HoursEditor({ v }: { v: DetailsValues }) {
                       </span>
                     ))}
                   {!x.allDay && x.spans.length < 3 && (
-                    <button type="button" className="bzadd" onClick={() => set(d, (y) => ({ ...y, spans: [...y.spans, ["13:00", "17:00"]] }))}>+ Add another time period</button>
+                    <button type="button" className="bzadd" onClick={() => set(d, (y) => ({ ...y, spans: [...y.spans, nextSpan(y.spans)] }))}>+ Add another time period</button>
                   )}
                 </div>
               )}

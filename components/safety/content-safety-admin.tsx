@@ -14,7 +14,7 @@ export type CsRow = {
 export type CsMember = { id: string; name: string; avatar: string | null; status: string; active: number; total: number; last: string };
 
 const TABS: [string, string][] = [["overview", "Overview"], ["log", "Strike log"], ["members", "Members"], ["rules", "Rules"]];
-const WHERE: Record<string, string> = { post: "Post", comment: "Comment", message: "Message", story: "Story", blog: "Blog", review: "Review" };
+const WHERE: Record<string, string> = { post: "Post", comment: "Comment", message: "Message", story: "Story", blog: "Blog", review: "Review", thread: "Weekly thread" };
 const HOW: Record<string, string> = { words: "Word rules", insult: "Insult at someone", team: "Removed by the team" };
 const when = (iso: string) => new Date(iso).toLocaleString("en-CA", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 

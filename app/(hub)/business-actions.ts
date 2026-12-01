@@ -112,7 +112,7 @@ export async function saveBusinessDetails(_prev: BizState, form: FormData): Prom
       social,
   };
   let { error } = await supabase.from("companies").update(fields).eq("id", id);
-  // before migration 0100 there is no contact_vis column: save the rest
+  // before migration 0105 there is no contact_vis column: save the rest
   if (error && /contact_vis/.test(error.message)) {
     const { contact_vis: _skip, ...rest } = fields as typeof fields & { contact_vis?: unknown };
     void _skip;
