@@ -4,6 +4,7 @@ import { ZipAv, ago, Join } from "@/components/zip/bits";
 import { MemberOfTheDay } from "@/components/zip/motd";
 import { BusinessOfTheDay } from "@/components/zip/botd";
 import { BLOG } from "@/lib/content";
+import { PostMedia } from "@/components/zip/post-media";
 import type { Post } from "@/lib/hub";
 
 const FACES = ["priya", "luc", "sara", "daniel", "mei", "arjun"];
@@ -192,7 +193,7 @@ function RightRail({ posts, groups }: { posts: Post[]; groups: Group[] }) {
   );
 }
 
-function VisitorPost({ p }: { p: Post }) {
+export function VisitorPost({ p }: { p: Post }) {
   const total = Object.values(p.counts).reduce((a, b) => a + (b ?? 0), 0) || p.likes;
   return (
     <article className="card post">
@@ -216,11 +217,23 @@ function VisitorPost({ p }: { p: Post }) {
           <Ic n="mark" s={16} />
         </Join>
       </div>
+      {/* Same media rules as the member feed (components/hub.tsx): the cover shows only when the post has no photo
+          or video of its own, every photo is shown (not just the first), and a single photo is never cropped. */}
+      {p.cover_url && !(p.images.length > 0 || p.video_url || p.image_url) && (
+        <div className="overflow-hidden rounded-xl border border-[#E5E5E8] bg-zinc-100">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={p.cover_url} alt="" loading="lazy" className="h-44 w-full object-cover" />
+        </div>
+      )}
       {p.title && <h3 className="ptitle">{p.title}</h3>}
       {p.body && <p className="body">{p.body}</p>}
-      {(p.cover_url || p.image_url) && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="pic" src={(p.cover_url || p.image_url)!} alt={`Photo added by ${p.author.full_name}`} />
+      {p.images.length > 0 || p.video_url ? (
+        <PostMedia images={p.images} video={p.video_url} poster={p.video_poster} />
+      ) : p.image_url && (
+        <div className="rounded-xl overflow-hidden border border-[#E5E5E8] bg-zinc-100">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={p.image_url} alt={`Photo added by ${p.author.full_name}`} loading="lazy" className="block h-auto max-h-[min(80vh,760px)] w-full object-contain" />
+        </div>
       )}
       {/* Update 58: polls show for visitors too; voting asks them to join */}
       {p.poll && (
