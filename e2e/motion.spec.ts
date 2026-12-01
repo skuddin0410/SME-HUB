@@ -48,3 +48,37 @@ test.describe("windows leave smoothly", () => {
     expect(ind).toEqual(tab);
   });
 });
+
+// Motion plan, phase 5: a page change cross-fades with the browser's View Transitions, and still lands on the page
+test.describe("page changes cross-fade", () => {
+  test("a click cross-fades to the loading shape, then to the page", async ({ page }) => {
+    await page.goto("/unstuck", { waitUntil: "networkidle" });
+    await page.evaluate(() => {
+      const w = window as unknown as { __vt: number };
+      w.__vt = 0;
+      const d = document as Document & { startViewTransition: (cb: () => void) => unknown };
+      const real = d.startViewTransition.bind(d);
+      d.startViewTransition = (cb) => { w.__vt++; return real(cb); };
+    });
+    await page.click('a[href="/unstuck/forum"]');
+    await page.waitForURL("**/unstuck/forum");
+    await expect(page.getByRole("heading", { level: 1, name: "Forum" })).toBeVisible();
+    expect(await page.evaluate(() => (window as unknown as { __vt: number }).__vt)).toBeGreaterThanOrEqual(1);
+  });
+
+  test("less motion: no cross-fade", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/unstuck", { waitUntil: "networkidle" });
+    await page.evaluate(() => {
+      const w = window as unknown as { __vt: number };
+      w.__vt = 0;
+      const d = document as Document & { startViewTransition: (cb: () => void) => unknown };
+      const real = d.startViewTransition.bind(d);
+      d.startViewTransition = (cb) => { w.__vt++; return real(cb); };
+    });
+    await page.click('a[href="/unstuck/forum"]');
+    await page.waitForURL("**/unstuck/forum");
+    await expect(page.getByRole("heading", { level: 1, name: "Forum" })).toBeVisible();
+    expect(await page.evaluate(() => (window as unknown as { __vt: number }).__vt)).toBe(0);
+  });
+});
