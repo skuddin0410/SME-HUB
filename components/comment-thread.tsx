@@ -13,6 +13,7 @@ import type { CommentRow, Profile } from "@/lib/hub";
 import { canEdit } from "@/lib/feed-rules";
 import { LinkedText } from "@/components/zip/short-link";
 import { humanToken } from "@/components/safety/human-token";
+import { EmojiButton, insertAt } from "@/components/zip/emoji-button";
 
 type Me = (Pick<Profile, "id" | "full_name" | "avatar_url"> & { headline?: string | null }) | null;
 
@@ -31,6 +32,7 @@ function CommentBox({ value, onChange, onSend, ...rest }: Omit<React.TextareaHTM
     if (!value && ref.current) ref.current.style.height = "";
   }, [value]);
   return (
+    <div className="cmbox relative min-w-0 flex-1">
     <textarea
       {...rest}
       ref={ref}
@@ -56,6 +58,13 @@ function CommentBox({ value, onChange, onSend, ...rest }: Omit<React.TextareaHTM
         }
       }}
     />
+      {/* Update 78: emoji for comments and replies */}
+      <EmojiButton disabled={rest.disabled} onPick={(x) => {
+        const { next, caret } = insertAt(ref.current, value, x);
+        onChange(next);
+        requestAnimationFrame(() => { ref.current?.focus(); ref.current?.setSelectionRange(caret, caret); });
+      }} />
+    </div>
   );
 }
 

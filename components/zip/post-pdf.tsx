@@ -25,7 +25,7 @@ export function PdfCard({ pdf, children }: { pdf: { name: string; size: number; 
           <a className="btn sm ghost" href={pdf.url} target="_blank" rel="noopener">
             <Ic n="ext" s={14} />Open
           </a>
-          <a className="btn sm ghost pddl" href={`${pdf.url}?dl=1`} download={pdf.name} aria-label={`Download ${pdf.name}`}>
+          <a className="btn sm ghost pddl" href={`${pdf.url}${pdf.url?.includes("?") ? "&" : "?"}dl=1`} download={pdf.name} aria-label={`Download ${pdf.name}`}>
             <Ic n="dl" s={14} /><span>Download</span>
           </a>
         </>
@@ -180,7 +180,7 @@ function Box({ pdf, n, total, full, onGo, onFull }: { pdf: PostPdf; n: number; t
       <div className="pvbar">
         <span className="pvcount" aria-live="polite">{n} / {total || "…"}</span>
         <span className="pvprog" aria-hidden="true"><span style={{ width: `${total ? ((n / total) * 100).toFixed(1) : 0}%` }} /></span>
-        <a className="pvbtn" href={`${pdf.url}?dl=1`} download={pdf.name} aria-label={`Download ${pdf.name}`} title="Download"><Ic n="dl" s={17} /></a>
+        <a className="pvbtn" href={`${pdf.url}${pdf.url?.includes("?") ? "&" : "?"}dl=1`} download={pdf.name} aria-label={`Download ${pdf.name}`} title="Download"><Ic n="dl" s={17} /></a>
         {onFull && <button type="button" className="pvbtn" aria-label="View full screen" title="Full screen" onClick={onFull}><Ic n="expand" s={17} /></button>}
       </div>
     </div>

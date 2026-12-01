@@ -9,6 +9,7 @@ import { PROVINCES } from "@/lib/auth/provinces";
 import { Err, PasswordField, Spin } from "./fields";
 import { Sso } from "./sso";
 import { HumanCheck } from "@/components/safety/human-check";
+import { isStaleAction, STALE_TEXT } from "@/lib/stale-action";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -61,10 +62,22 @@ export function SignUpForm({ proof, human = false }: { proof: Proof; human?: boo
     if (first) return void form.current?.querySelector<HTMLElement>(`#${first}`)?.focus();
 
     setBusy(true);
-    const res = await signUp({
-      first: v.fn, last: v.ln, business: v.bn, email: em, website: v.ws, password: v.pw, province: v.pr, terms: v.tm, newsletter: v.nl,
-      human: token, trap: trap.current?.value ?? "", elapsed: opened.current ? Date.now() - opened.current : 0,
-    });
+    // Update 78: if SME Hub was updated while the page was open (or the connection dropped), the button used to spin
+    // for ever. Now it stops, says what happened and keeps everything typed.
+    let res: Awaited<ReturnType<typeof signUp>>;
+    try {
+      res = await signUp({
+        first: v.fn, last: v.ln, business: v.bn, email: em, website: v.ws, password: v.pw, province: v.pr, terms: v.tm, newsletter: v.nl,
+        human: token, trap: trap.current?.value ?? "", elapsed: opened.current ? Date.now() - opened.current : 0,
+      });
+    } catch (e) {
+      setBusy(false);
+      setRound((r) => r + 1);
+      setNote(isStaleAction(e)
+        ? `${STALE_TEXT} Your details are still here. Refresh the page, then select Create my free account again.`
+        : "We couldn’t reach SME Hub. Check your connection and select Create my free account again. Your details are still here.");
+      return;
+    }
     if (res.ok) {
       try {
         sessionStorage.setItem("hub.email", em);

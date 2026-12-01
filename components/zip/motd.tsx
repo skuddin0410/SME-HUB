@@ -18,7 +18,12 @@ export async function MemberOfTheDay() {
   return (
     <section className="card motd" aria-labelledby="motdh">
       <div className="motd-cov">
-        <Cover seed={m.id} className="h-full w-full" />
+        {m.header ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="motd-hdr" src={m.header} alt="" />
+        ) : (
+          <Cover seed={m.id} className="h-full w-full" />
+        )}
         <span className="motd-badge"><Ic n="spark" s={13} />Entrepreneur of the Day</span>
       </div>
       <div className="motd-b">

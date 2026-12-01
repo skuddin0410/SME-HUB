@@ -37,3 +37,22 @@ set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-000
 select t.expect_denied('the 301st row in a day is refused', $$insert into public.maple_nudges (user_id, kind, act) values ('00000000-0000-0000-0000-0000000000a1', 'role', 'shown')$$);
 select t.expect_denied('a member can''t log rows for someone else', $$insert into public.maple_nudges (user_id, kind, act) values ('00000000-0000-0000-0000-0000000000b1', 'role', 'shown')$$);
 reset role;
+
+-- Update 78: the team's verified addresses may use "CanadianSME" in a business name; nobody else can
+reset role;
+insert into auth.users (id, email, email_confirmed_at) values
+ ('00000000-0000-0000-0000-0000000000d1', 'rubeena@canadiansme.ca', now()),
+ ('00000000-0000-0000-0000-0000000000d2', 'fake@canadiansme.ca', null),
+ ('00000000-0000-0000-0000-0000000000d3', 'someone@gmail.com', now());
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000d1';
+insert into companies (id, owner_id, slug, name, status) values ('00000000-0000-0000-0000-00000000c0d1', '00000000-0000-0000-0000-0000000000d1', 'canadiansme-team', 'CanadianSME Media', 'draft');
+select t.expect('a verified @canadiansme.ca member can name a business CanadianSME', exists (select 1 from companies where id = '00000000-0000-0000-0000-00000000c0d1'));
+reset role;
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000d2';
+select t.expect_denied('an unverified @canadiansme.ca address still can''t', $$insert into companies (owner_id, slug, name, status) values ('00000000-0000-0000-0000-0000000000d2', 'csme-2', 'CanadianSME Partners', 'draft')$$);
+reset role;
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000d3';
+select t.expect_denied('anyone else still can''t', $$insert into companies (owner_id, slug, name, status) values ('00000000-0000-0000-0000-0000000000d3', 'csme-3', 'CanadianSME Deals', 'draft')$$);
+reset role;
+select t.expect('a verified team account has no Welcome week', welcome_days_left('00000000-0000-0000-0000-0000000000d1') = 0);
+select t.expect('a new member elsewhere still has Welcome week', welcome_days_left('00000000-0000-0000-0000-0000000000d3') > 0);

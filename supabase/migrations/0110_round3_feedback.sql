@@ -56,3 +56,48 @@ select $h$new-member-limits$h$, $h$start$h$, $h$New-member limits (Welcome week)
   99, current_date
 where exists (select 1 from help_topics where id = 'start')
 on conflict (id) do update set title = excluded.title, summary = excluded.summary, tags = excluded.tags, html = excluded.html, updated_on = excluded.updated_on;
+
+-- Update 78 (posting corrections): the SME Hub team's own, verified email addresses (@canadiansme.ca, @smehub.ca) may
+-- use the protected names ("CanadianSME", "SME Hub" …) in a business name. Anyone else still can't. People's names
+-- stay protected for everyone. Keep the domains in step with lib/auth/team-domains.ts.
+create or replace function public.safety_team_email(p_user uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from auth.users u
+     where u.id = p_user and u.email_confirmed_at is not null
+       and split_part(lower(u.email), '@', 2) in ('canadiansme.ca', 'smehub.ca'))
+$$;
+revoke execute on function public.safety_team_email(uuid) from public, anon;
+grant execute on function public.safety_team_email(uuid) to authenticated;
+
+create or replace function safety_company_name() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare nm text;
+begin
+  if current_setting('app.safety_skip', true) = '1' or auth.uid() is null or is_staff() then return new; end if;
+  if tg_op = 'UPDATE' and new.name is not distinct from old.name then return new; end if;
+  if public.safety_team_email(auth.uid()) then return new; end if;
+  nm := safety_name_taken(new.name);
+  if nm is not null then raise exception 'safety: Business names can’t include “%”, so nobody can pretend to be the SME Hub team.', nm; end if;
+  return new;
+end $$;
+
+-- Update 78: the team's own verified accounts (@canadiansme.ca, @smehub.ca) skip Welcome week, so staff posting event
+-- news with links aren't stopped as if they were new strangers. Everyone else is unchanged.
+create or replace function welcome_days_left(p_user uuid) returns int
+language plpgsql stable security definer set search_path = public as $$
+declare p profiles; quick boolean; target int; age int;
+begin
+  select * into p from profiles where id = p_user;
+  if p.id is null then return 0; end if;
+  if exists (select 1 from team_roles where user_id = p_user) then return 0; end if;
+  if p.limited_until is not null and p.limited_until > now() then
+    return greatest(1, ceil(extract(epoch from p.limited_until - now()) / 86400)::int);
+  end if;
+  if public.safety_team_email(p_user) then return 0; end if;
+  quick := p.avatar_url is not null and exists (select 1 from connections c where c.status = 'accepted' and (c.requester_id = p_user or c.addressee_id = p_user));
+  target := case when quick then safety_num('fast', 3) else safety_num('days', 7) end;
+  age := ((now() at time zone 'America/Toronto')::date - (p.created_at at time zone 'America/Toronto')::date) + 1;   -- day 1 is the day they joined
+  return greatest(0, target - age + 1);
+end $$;
+grant execute on function welcome_days_left(uuid) to authenticated;

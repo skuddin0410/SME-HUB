@@ -466,13 +466,19 @@ http
     {
       let rx = false;
       try { rx = !!JSON.parse(Buffer.from(String(req.headers.authorization).split(".")[1] ?? "", "base64url").toString()).rx; } catch {}
-      if (rx && url.pathname === "/rest/v1/rpc/post_extras") return res.end(JSON.stringify([{ post_id: "00000000-0000-4000-8000-0000000000a1", kinds: ["like", "insight"], counts: { like: 2, insight: 1 }, my_kind: null, reposts: 0, reposted: false }]));
+      if (rx && url.pathname === "/rest/v1/rpc/post_extras") return res.end(JSON.stringify([{ post_id: "00000000-0000-4000-8000-0000000000a1", kinds: ["like", "insight"], counts: { like: 2, insight: 1 }, my_kind: null, reposts: 2, reposted: false }]));
       if (url.pathname === "/rest/v1/reactions" && (url.searchParams.get("select") || "").includes("who:profiles")) {
         const who = (id, full_name, headline, kind, mins) => ({ user_id: id, kind, created_at: new Date(Date.now() - mins * 60_000).toISOString(), who: { id, full_name, avatar_url: null, headline } });
         return res.end(JSON.stringify([
           who("00000000-0000-4000-8000-000000000012", "Luc Bouchard", "Director, Atelier Bouchard", "like", 5),
           who("00000000-0000-4000-8000-000000000013", "Amara Okafor", "Owner, Okafor Imports", "insight", 9),
           who("00000000-0000-4000-8000-000000000001", "Sam Member", "Owner, Test Co", "like", 12),
+        ]));
+      }
+      if (url.pathname === "/rest/v1/reposts" && (url.searchParams.get("select") || "").includes("who:profiles")) {
+        return res.end(JSON.stringify([
+          { user_id: "00000000-0000-4000-8000-000000000014", created_at: new Date(Date.now() - 600_000).toISOString(), who: { id: "00000000-0000-4000-8000-000000000014", full_name: "Nadia Rahman", avatar_url: null, headline: "Designer, Rahman Interiors" } },
+          { user_id: "00000000-0000-4000-8000-000000000012", created_at: new Date(Date.now() - 900_000).toISOString(), who: { id: "00000000-0000-4000-8000-000000000012", full_name: "Luc Bouchard", avatar_url: null, headline: "Director, Atelier Bouchard" } },
         ]));
       }
       if (url.pathname === "/rest/v1/member_matching") {

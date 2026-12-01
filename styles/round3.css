@@ -107,3 +107,43 @@
 #looking:target { outline: 2px solid #C8102E; outline-offset: 6px; border-radius: 6px; animation: r3glow 2.4s ease-out 1; }
 @keyframes r3glow { 0% { box-shadow: 0 0 0 8px rgba(200,16,46,.18); } 100% { box-shadow: 0 0 0 0 rgba(200,16,46,0); } }
 @media (prefers-reduced-motion: reduce) { #looking:target { animation: none; } }
+
+/* Update 78: profile photo cropper */
+.zip .avcrop { width: min(380px, calc(100vw - 24px)); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.zip .avctop { display: flex; align-items: center; justify-content: space-between; }
+.zip .avctop h2 { margin: 0; font-size: 18px; }
+.zip .avstage { position: relative; align-self: center; overflow: hidden; border-radius: 8px; background: #18181B; cursor: grab; touch-action: none; user-select: none; }
+.zip .avstage:active { cursor: grabbing; }
+.zip .avstage:focus-visible { outline: 3px solid #C8102E; outline-offset: 2px; }
+.zip .avstage img { position: absolute; max-width: none; pointer-events: none; }
+.zip .avmask { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 999px rgba(0,0,0,.55); outline: 2px solid rgba(255,255,255,.9); outline-offset: -2px; pointer-events: none; }
+.zip .avfoot { display: flex; align-items: center; gap: 8px; }
+
+/* Update 78: drop files onto the post window */
+.zip .modal.cpm { position: relative; }
+.zip .modal.cpm.cpdrop { outline: 3px dashed #C8102E; outline-offset: -6px; }
+.zip .cpdropmsg { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: rgba(255,255,255,.92); color: #18181B; border-radius: inherit; pointer-events: none; }
+.zip .cpdropmsg span { font-size: 13px; color: #52525B; }
+.dark .zip .cpdropmsg { background: rgba(24,24,27,.92); color: #fff; }
+.dark .zip .cpdropmsg span { color: #D4D4D8; }
+
+/* Update 78: emoji in comments and replies */
+.zip .cmbox { display: flex; }
+.zip .cmbox .cbox { width: 100%; padding-right: 38px; }
+.zip .emjwrap { position: absolute; right: 6px; bottom: 5px; }
+.zip .emjbtn { width: 28px; height: 28px; border: 0; border-radius: 50%; background: none; font-size: 17px; line-height: 1; cursor: pointer; opacity: .75; }
+.zip .emjbtn:hover, .zip .emjbtn[aria-expanded="true"] { background: var(--surface-2); opacity: 1; }
+.zip .emjpop { position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 40; display: grid; grid-template-columns: repeat(8, 32px); gap: 2px; padding: 6px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0,0,0,.14); }
+.zip .emjpop button { width: 32px; height: 32px; border: 0; border-radius: 6px; background: none; font-size: 19px; cursor: pointer; }
+.zip .emjpop button:hover, .zip .emjpop button:focus-visible { background: var(--surface-2); }
+@media (max-width: 420px) { .zip .emjpop { grid-template-columns: repeat(6, 32px); } }
+.zip .wrrep { font-size: 12.5px; color: #52525B; margin-left: 8px; }
+.zip .wrrep:hover { text-decoration: underline; color: var(--link, #1D4ED8); }
+.dark .zip .wrrep { color: #D4D4D8; }
+
+/* Update 78: a story shows a soft preview and a spinner while its picture or video arrives */
+.zip .stload { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 45%, rgba(63,63,70,.75), rgba(24,24,27,.85) 70%); pointer-events: none; }
+.zip .stloadav { opacity: .35; filter: blur(1px); transform: scale(1.6); }
+.zip .stspin { position: absolute; width: 44px; height: 44px; border-radius: 50%; border: 3px solid rgba(255,255,255,.25); border-top-color: #fff; animation: stspin .8s linear infinite; }
+@keyframes stspin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .zip .stspin { animation-duration: 2.4s; } }
