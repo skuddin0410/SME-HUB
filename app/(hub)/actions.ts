@@ -8,6 +8,7 @@ import { canStartPost, getHubSettings } from "@/lib/zip/settings-load";
 import { extractTags, canon } from "@/lib/zip/hashtags";
 import { getTagIndex, getTagRules } from "@/lib/zip/hashtags-server";
 import { checkPdf } from "@/lib/post-pdf";
+import { humanPostOk, NOT_HUMAN_POST } from "@/lib/safety/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -26,12 +27,14 @@ function fail(error: { message: string } | null) {
 /** held: Update 41's automatic checks stopped it for the Hub team to review (members never see it until approved) */
 export type FormState = { error?: string; ok?: number; held?: boolean; anon?: boolean };
 
-/** No row came back from an insert: the database's safety checks held it for review (Update 41). */
-async function wasHeld(supabase: Awaited<ReturnType<typeof createClient>>, error: { code?: string } | null, data: unknown) {
-  if (data || (error && error.code !== "PGRST116")) return false;
-  const { data: held } = await supabase.rpc("safety_just_held");
-  return held === true;
+/** No row came back from an insert: the database's safety checks held it for review (Update 41), or the content
+ *  rules stopped it (Update 76: the member also sees the warning window). */
+async function wasHeld(supabase: Awaited<ReturnType<typeof createClient>>, error: { code?: string } | null, data: unknown): Promise<"held" | "blocked" | null> {
+  if (data || (error && error.code !== "PGRST116")) return null;
+  const [{ data: blocked }, { data: held }] = await Promise.all([supabase.rpc("cs_just_blocked"), supabase.rpc("safety_just_held")]);
+  return blocked === true ? "blocked" : held === true ? "held" : null;
 }
+const BLOCKED = "safety: This wasn’t shared. It breaks SME Hub’s community rules.";
 
 /**
  * A picture the browser already uploaded. Only an address inside this member's own storage folder is accepted,
@@ -82,6 +85,8 @@ async function checkNewTags(supabase: Awaited<ReturnType<typeof requireUser>>["s
 
 export async function createPost(_prev: FormState, form: FormData): Promise<FormState> {
   const { supabase, userId } = await requireUser();
+  // a person posting on the site, not a script replaying the site's request (30 Nov 2026)
+  if (!(await humanPostOk(text(form, "human")))) return { error: NOT_HUMAN_POST };
   const rules = await getHubSettings("feed");
   if (!(await canStartPost(supabase, userId))) return { error: "Posting is limited to certain members right now. You can still react, reply and vote." };
   const body = text(form, "body");
@@ -158,7 +163,9 @@ export async function createPost(_prev: FormState, form: FormData): Promise<Form
     .insert({ author_id: userId, body, visibility: business_id ? "public" : visibility, kind, group_id: business_id ? null : groupId, business_id, image_url, cover_url, title, comments_closed, scheduled_at, quoted_post_id, ...(images.length ? { images } : {}), ...(video_url ? { video_url, video_poster } : {}), ...pdf })
     .select("id")
     .maybeSingle();
-  if (await wasHeld(supabase, error, data)) return { ok: Date.now(), held: true };
+  const stop = await wasHeld(supabase, error, data);
+  if (stop === "blocked") return { error: BLOCKED };
+  if (stop === "held") return { ok: Date.now(), held: true };
   if (error || !data) return { error: error?.message ?? "Your post was not saved." };
   if (pollOptions) {
     const closes = new Date(Date.now() + pollDays * 86_400_000).toISOString();
@@ -294,9 +301,10 @@ export async function rescheduleScheduled(postId: string, whenIso: string) {
 }
 
 /** Quote a post you can see, adding your own words. A plain repost stays toggleRepost. */
-export async function quotePost(postId: string, body: string) {
+export async function quotePost(postId: string, body: string, human?: string) {
   uuid(postId);
   const { supabase, userId } = await requireUser();
+  if (!(await humanPostOk(human))) return { error: NOT_HUMAN_POST };
   const clean = body.trim();
   if (!clean) throw new Error("Add your own words to quote a post.");
   const { error } = await supabase.from("posts").insert({ author_id: userId, body: clean, quoted_post_id: postId, visibility: "public" });
@@ -363,10 +371,11 @@ export async function loadComments(postId: string): Promise<CommentRow[]> {
   return (data ?? []) as unknown as CommentRow[];
 }
 
-export async function addComment(postId: string, body: string, parentId?: string | null): Promise<CommentRow | { error: string } | { held: true }> {
+export async function addComment(postId: string, body: string, parentId?: string | null, human?: string): Promise<CommentRow | { error: string } | { held: true }> {
   uuid(postId);
   if (parentId) uuid(parentId);
   const { supabase, userId } = await requireUser();
+  if (!(await humanPostOk(human))) return { error: NOT_HUMAN_POST };
   const clean = body.trim().slice(0, 2000);
   if (!clean) throw new Error("Empty comment");
   const rules = await getHubSettings("feed");
@@ -376,7 +385,9 @@ export async function addComment(postId: string, body: string, parentId?: string
     .insert({ post_id: postId, author_id: userId, body: clean, parent_id: parentId ?? null })
     .select(COMMENT_SELECT)
     .maybeSingle();
-  if (await wasHeld(supabase, error, data)) return { held: true };
+  const stop = await wasHeld(supabase, error, data);
+  if (stop === "blocked") return { error: BLOCKED };
+  if (stop === "held") return { held: true };
   if (error?.message.includes("safety: ")) return { error: error.message };
   fail(error);
   return data as unknown as CommentRow;
@@ -613,7 +624,9 @@ export async function sendMessage(recipientId: string, body: string) {
     .insert({ sender_id: userId, recipient_id: recipientId, body: clean })
     .select("id, created_at")
     .maybeSingle();
-  if (await wasHeld(supabase, error, data)) return { held: true as const };
+  const stop = await wasHeld(supabase, error, data);
+  if (stop === "blocked") return { error: BLOCKED };
+  if (stop === "held") return { held: true as const };
   if (error?.message.includes("safety: ")) return { error: error.message };
   if (error) throw new Error(error.message.includes("only_connections") ? "This member only takes messages from their connections." : "You can only message members you are connected with.");
   return data as { id: string; created_at: string };

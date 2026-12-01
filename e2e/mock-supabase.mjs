@@ -7,6 +7,7 @@ import fs from "node:fs";
 import { handleCourses } from "./mock-courses.mjs";
 import { handleForsale } from "./mock-forsale.mjs";
 import { handleAsk, handleMatches, handleStories, handleTeam } from "./mock-stories.mjs";
+import { handleImport, SERVICE_KEY } from "./mock-import.mjs";
 const LIVE_PEOPLE = [
   ["11", "Priya Raman", "Founder, Maple Bakery", "Toronto, ON", "p-priya"], ["12", "Kwame Asante", "Managing Partner, Asante Legal", "Toronto, ON", "p-kwame"],
   ["21", "Daniel Okafor", "Owner, Northside Logistics", "Mississauga, ON", "p-daniel"], ["22", "Sara Haddad", "Founder, Clearwater Bookkeeping", "Ottawa, ON", "p-sara"],
@@ -232,6 +233,7 @@ http
     let claims = {};
     try { claims = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString()); } catch {}
     const staff = member && sub.endsWith("0002");
+    if (handleImport(req, res, url, { staff, sub, claims, service: token === SERVICE_KEY })) return;
     if (handleCourses(req, res, url, { member, staff, sub })) return;
     if (handleForsale(req, res, url, { member, staff, sub, claims })) return;
     if (handleStories(req, res, url, { member, staff, sub })) return;
@@ -272,7 +274,8 @@ http
       return res.end(JSON.stringify({ id: MEMBER.id, aud: "authenticated", role: "authenticated", email: "member@example.test", app_metadata: {}, user_metadata: {}, created_at: MEMBER.created_at }));
     }
     if (member && url.pathname === "/rest/v1/profiles" && url.searchParams.get("id") === `eq.${MEMBER.id}`) {
-      const M = claims.plan ? { ...MEMBER, plan: claims.plan, member_type: claims.plan === "free" ? "owner" : claims.plan } : MEMBER;
+      const M0 = claims.plan ? { ...MEMBER, plan: claims.plan, member_type: claims.plan === "free" ? "owner" : claims.plan } : MEMBER;
+      const M = claims.header != null ? { ...M0, header_colour: claims.header } : M0; // a saved header colour (index)
       return res.end(JSON.stringify(String(req.headers.accept).includes("vnd.pgrst.object") ? M : [M]));
     }
     // a fuller member for the profile screen: Priya, with her recommendations and a few people for the side list

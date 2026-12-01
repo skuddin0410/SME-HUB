@@ -12,6 +12,7 @@ import { toast } from "@/components/toast";
 import type { CommentRow, Profile } from "@/lib/hub";
 import { canEdit } from "@/lib/feed-rules";
 import { LinkedText } from "@/components/zip/short-link";
+import { humanToken } from "@/components/safety/human-token";
 
 type Me = (Pick<Profile, "id" | "full_name" | "avatar_url"> & { headline?: string | null }) | null;
 
@@ -124,7 +125,8 @@ export function CommentThread({
     setList((l) => [...(l ?? []), tmp]);
     onCount(1);
     done();
-    addComment(postId, body, parentId)
+    humanToken()
+      .then((human) => addComment(postId, body, parentId, human))
       .then((r) => {
         if ("id" in r) return setList((l) => (l ?? []).map((c) => (c.id === tmp.id ? r : c)));
         // Update 41: stopped by a welcome-week limit, or held for the Hub team to check

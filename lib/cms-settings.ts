@@ -17,6 +17,7 @@ export const CMS_SETTINGS: { title: string; items: { slug: string; title: string
   {
     title: "Community",
     items: [
+      { slug: "content-safety", title: "Content safety", text: "Swearing, sexual remarks and abuse stopped automatically: strikes, suspensions and the word lists." },
       { slug: "moderation", title: "Moderation", text: "Reported content, stories, flagged members, held items, sign-ups, links and safety settings." },
       { slug: "profile-follow-up", title: "Profile follow-up", text: "Members whose profiles need a nudge, with export." },
       { slug: "member-of-the-day", title: "Entrepreneur of the Day", text: "Who is featured on Home each day." },
@@ -30,6 +31,7 @@ export const CMS_SETTINGS: { title: string; items: { slug: string; title: string
     items: [
       { slug: "businesses", title: "Business directory", text: "Business pages waiting for approval, claims, reviews, categories and directory settings." },
       { slug: "maple", title: "Maple answer library", text: "Approved answers, repeated questions and token use." },
+      { slug: "maple-manager", key: "manager", title: "Maple hub manager", text: "What Maple suggests to members, how often, tips by role, and whether it helps." },
     ],
   },
 ];

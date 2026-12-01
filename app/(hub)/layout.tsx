@@ -25,6 +25,8 @@ import "@/styles/province-extra.css";
 import "@/styles/u16-25.css";
 import "@/styles/u26-29.css";
 import "@/styles/u41-48.css";
+import "@/styles/u75.css";
+import "@/styles/u76.css";
 import { HideOn } from "@/components/hide-on";
 import { Ic } from "@/components/zip/ic";
 import { StayWarm } from "@/components/stay-warm";
@@ -35,6 +37,9 @@ import { getMyReady } from "@/lib/ready";
 import { MapleProvider } from "@/components/maple/provider";
 import { LiveProvider } from "@/components/live";
 import { MapleDockPanel, MapleTab } from "@/components/maple/dock";
+import { MapleCompanion } from "@/components/maple/companion";
+import { ContentWarningHost } from "@/components/safety/content-warning";
+import { managerCfg } from "@/lib/maple-manager-server";
 import { mapleSettings } from "@/lib/maple-server";
 
 export const dynamic = "force-dynamic";
@@ -120,6 +125,12 @@ export default async function HubShell({ children }: { children: React.ReactNode
     ]);
     signupSite = String((claims.data?.claims?.user_metadata as { website?: string } | undefined)?.website ?? "").slice(0, 300);
     autoOpen = (drafts.count ?? 0) === 0;
+  }
+  // Update 75: in a new member's first week, Maple's welcome greets them first and offers the AI set-up itself
+  let mapleFirst = false;
+  if (autoOpen && profile && maple?.on !== false && Date.now() - new Date(profile.created_at).getTime() < 7 * 86_400_000) {
+    const mc = await managerCfg(supabase).catch(() => null);
+    mapleFirst = !!mc?.on && !!mc.welcome;
   }
 
   // Update 57: the bell opens /notifications, so the header no longer needs the latest notes (only the unread count)
@@ -218,6 +229,8 @@ export default async function HubShell({ children }: { children: React.ReactNode
       {profile && userId && <MessagingDock me={{ id: profile.id, full_name: profile.full_name, avatar_url: profile.avatar_url }} threads={threads} unread={inbox.count ?? 0} />}
       <MapleDockPanel />
       <MapleTab />
+      <MapleCompanion />
+      <ContentWarningHost me={userId && profile ? userId : null} />
     </div>
   );
   // Updates 46 to 48: Maple, the AI assistant, on every page
@@ -234,5 +247,5 @@ export default async function HubShell({ children }: { children: React.ReactNode
   );
   // live updates: the bell, Messaging, requests and post counts change as they happen (migration 0082)
   const live = <LiveProvider me={userId && profile ? userId : null}>{withMaple}</LiveProvider>;
-  return ready ? <ReadyProvider me={ready} website={signupSite} autoOpen={autoOpen}>{live}</ReadyProvider> : live;
+  return ready ? <ReadyProvider me={ready} website={signupSite} autoOpen={autoOpen} mapleFirst={mapleFirst}>{live}</ReadyProvider> : live;
 }

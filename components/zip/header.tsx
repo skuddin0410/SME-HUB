@@ -49,7 +49,7 @@ const TOOLS_MENU: NavItem[] = [
 ];
 
 const TEAM_MENU: [string, NavItem[]][] = [
-  ["Community", [{ label: "Moderation", href: "/moderation" }, { label: "Automations", href: "/automations" }, { label: "Profile follow-up", href: "/profilefollow" }, { label: "Entrepreneur of the Day", href: "/team/member-of-the-day" }, { label: "Business of the Day", href: "/team/business-of-the-day" }, { label: "Advisor profiles", href: "/team/advisors" }, { label: "Contact messages", href: "/team/contact" }]],
+  ["Community", [{ label: "Moderation", href: "/moderation" }, { label: "Content safety", href: "/contentsafety" }, { label: "Automations", href: "/automations" }, { label: "Profile follow-up", href: "/profilefollow" }, { label: "Entrepreneur of the Day", href: "/team/member-of-the-day" }, { label: "Business of the Day", href: "/team/business-of-the-day" }, { label: "Advisor profiles", href: "/team/advisors" }, { label: "Contact messages", href: "/team/contact" }]],
   [
     "Settings",
     [
@@ -67,7 +67,7 @@ const TEAM_MENU: [string, NavItem[]][] = [
   ["Business Directory", [{ label: "Business Profiles", href: "/bizadmin" }]],
   ["Courses", [{ label: "Manage courses", href: "/courses/manage" }]],
   ["Businesses for sale", [{ label: "For-sale listings", href: "/team/for-sale" }]],
-  ["Maple (AI)", [{ label: "Answer library and tokens", href: "/mapleadmin" }]],
+  ["Maple (AI)", [{ label: "Answer library and tokens", href: "/mapleadmin" }, { label: "Hub manager", href: "/maplemanager" }]],
 ];
 
 function Chev() {

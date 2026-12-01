@@ -1,8 +1,10 @@
-import { ExternalLink } from "lucide-react";
+import Link from "next/link";
+import { ExternalLink, FileSpreadsheet } from "lucide-react";
 import { requireCms, pageOf, rangeOf, cleanSearch, fmtDate, CMS_PAGE } from "@/lib/cms";
 import { ConfirmSubmit } from "@/components/cms/client";
 import { BTN_DANGER, BTN_OUTLINE, BTN_PRIMARY, Card, Empty, Filters, INPUT, PageHeader, Pager, Person } from "@/components/cms/ui";
 import { cmsDeleteCompany, cmsUpdateCompany } from "@/app/cms/actions";
+import { isImportAdmin } from "@/lib/import/guard";
 
 export const metadata = { title: "Business listings" };
 type Row = {
@@ -29,14 +31,18 @@ export default async function CmsBusinesses({ searchParams }: { searchParams: Pr
     .order("created_at", { ascending: false })
     .range(...rangeOf(page));
   if (q) query = query.or(`name.ilike.%${q}%,category.ilike.%${q}%,description.ilike.%${q}%`);
-  const { data, count, error } = await query;
+  const [{ data, count, error }, canImport] = await Promise.all([query, isImportAdmin(supabase)]);
   if (error) throw new Error(error.message);
   const rows = (data ?? []) as unknown as Row[];
   const hub = process.env.NEXT_PUBLIC_SITE_URL || "";
 
   return (
     <>
-      <PageHeader title="Business listings" description="Company pages members list in the business directory." />
+      <PageHeader
+        title="Business listings"
+        description="Company pages members list in the business directory."
+        actions={canImport ? <Link href="/cms/businesses/import" className={BTN_PRIMARY}><FileSpreadsheet className="h-4 w-4" /> Import from Excel</Link> : undefined}
+      />
       <Filters reset="/cms/businesses">
         <input name="q" defaultValue={q} placeholder="Business name, category or description" aria-label="Search businesses" className={`${INPUT} min-w-[15rem] flex-1`} />
       </Filters>

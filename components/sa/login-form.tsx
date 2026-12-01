@@ -19,11 +19,11 @@ const LOCKED = (
   </span>
 );
 
-export function LoginForm({ next, notice, human = false }: { next: string; notice?: string; human?: boolean }) {
+export function LoginForm({ next, notice, email: initialEmail = "", human = false }: { next: string; notice?: string; email?: string; human?: boolean }) {
   const router = useRouter();
   const [token, setToken] = useState("");
   const [round, setRound] = useState(0);
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
   const [pw, setPw] = useState("");
   const [keep, setKeep] = useState(true);
   const [errs, setErrs] = useState<Fields>({});
@@ -32,7 +32,9 @@ export function LoginForm({ next, notice, human = false }: { next: string; notic
       ? { kind: "i", body: <span>That link has already been used or has expired. Log in below, or <Link href="/auth/forgot-password">reset your password</Link>.</span> }
       : notice === "signed-out"
         ? { kind: "s", body: <span>You’re signed out. See you soon.</span> }
-        : null,
+        : notice === "setup-done"
+          ? { kind: "s", body: <span>Your password is set. Log in to see your business page.</span> }
+          : null,
   );
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ who: Who | null } | null>(null);

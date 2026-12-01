@@ -92,6 +92,30 @@ export function VersionWatch() {
       if (/ChunkLoadError|Loading chunk|Failed to fetch dynamically imported module|Loading CSS chunk/i.test(msg)) void check(true).then((v) => reload(v ?? "chunk"));
     };
 
+    // An open tab from before a deploy calls a server action the new version doesn't have: the server answers
+    // 404 "Server action not found." Whichever button made the call, move to the new version (or, while the
+    // member is typing, show the "SME Hub was updated" bar) instead of the click silently doing nothing.
+    const realFetch = window.fetch;
+    const watched: typeof window.fetch = async (input, init) => {
+      const res = await realFetch(input, init);
+      try {
+        const h = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));
+        if (res.status === 404 && h.has("next-action") && (res.headers.get("content-type") ?? "").startsWith("text/plain")) {
+          void check(true).then((v) => {
+            const next = v ?? "action";
+            if (busy()) {
+              setStale(next);
+              setBar(true);
+            } else reload(next);
+          });
+        }
+      } catch {
+        /* never get in the way of the request */
+      }
+      return res;
+    };
+    window.fetch = watched;
+
     const timer = window.setInterval(() => {
       if (!document.hidden) void check();
     }, CHECK_EVERY);
@@ -103,6 +127,7 @@ export function VersionWatch() {
     window.addEventListener("error", onChunk);
     void check(true);
     return () => {
+      if (window.fetch === watched) window.fetch = realFetch;
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("focus", onVisible);

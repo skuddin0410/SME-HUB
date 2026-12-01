@@ -15,6 +15,7 @@ import { commonVars, renderEmail } from "@/lib/email/render";
 import { deviceFromUserAgent, maskIp, NOT_KNOWN, whenET } from "@/lib/email/context";
 import { POL_UPDATED } from "@/lib/policies";
 import { finishFor, NEWSLETTER_WORDING, TERMS_WORDING } from "@/lib/auth/finish";
+import { setUpFor, type SetupInput, type SetupResult } from "@/lib/auth/setup";
 import { countryOf, humanOk, isThrowaway, logSignup, protectedName, safetyCfg } from "@/lib/safety/server";
 
 /**
@@ -461,4 +462,13 @@ export async function finishProfile(input: FinishInput): Promise<{ ok: true } | 
   if (!user) return { ok: false, form: "Your session has ended. Log in again." };
   // the same checks and saving as the mobile app (lib/auth/finish.ts)
   return finishFor(supabase, user.id, input, async (data) => !(await supabase.auth.updateUser({ data })).error);
+}
+
+// ---------------------------------------------------------------- set-up link (owners added by a bulk import)
+
+/** An imported owner chooses their password and accepts the Terms from their one-time link (lib/auth/setup.ts). */
+export async function setUpAccount(input: SetupInput): Promise<SetupResult> {
+  const { ip } = await context();
+  const supabase = await createClient();
+  return setUpFor(input, ip, async (key, max) => (await supabase.rpc("rate_hit", { p_key: key, p_max: max, p_window: "1 hour" })).data !== false);
 }

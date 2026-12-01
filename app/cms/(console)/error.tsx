@@ -1,9 +1,12 @@
 "use client";
 
 import { AlertTriangle } from "lucide-react";
+import { useRecovery } from "@/components/error-recovery";
 
 /** A CMS action or page that failed: says what went wrong and lets the admin try again. */
 export default function CmsError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  // a new version deployed while the CMS was open, or a moment offline, is fixed quietly
+  if (useRecovery(error, reset, "cms")) return <p role="status" className="p-6 text-[0.875rem] text-zinc-500">Loading…</p>;
   return (
     <div className="rounded-2xl border border-rose-200 bg-white p-6">
       <p className="flex items-center gap-2 font-semibold text-rose-700">

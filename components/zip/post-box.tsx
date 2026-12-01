@@ -18,6 +18,7 @@ import { tagOk, type TagRules } from "@/lib/zip/hashtags";
 import { FEED } from "@/lib/feed-rules";
 import { KINDS, type Kind } from "@/lib/demo";
 import type { ComposerRules } from "@/lib/zip/settings-load";
+import { humanToken } from "@/components/safety/human-token";
 
 /** The post types in the window, in the design's order, with their icons. Update 10 adds Update, first and the default. */
 const TYPES: Kind[] = ["update", "question", "win", "hiring", "intro", "offer"];
@@ -77,7 +78,9 @@ export function PostBox({
     if (pending) return;
     setPending(true);
     try {
-      const r = await createPost({}, new FormData(e.currentTarget));
+      const fd = new FormData(e.currentTarget);
+      fd.set("human", await humanToken());
+      const r = await createPost({}, fd);
       // Update 41: a welcome-week limit opens its window and keeps the post; other safety words read plainly
       if (r.error && showSafety(r.error)) setState({});
       else setState(r.error ? { ...r, error: safetyPlain(r.error) ?? r.error } : r);

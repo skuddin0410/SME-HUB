@@ -33,6 +33,7 @@ import { RxGlyph, RxIcon } from "@/components/zip/rx-icon";
 import { CommentThread } from "@/components/comment-thread";
 import { ComposerOptions } from "@/components/composer-options";
 import { DEMO_IMAGES, demoAvatar, demoCover, KINDS, type Kind } from "@/lib/demo";
+import { humanToken } from "@/components/safety/human-token";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
@@ -148,7 +149,7 @@ export function PostBody({ text, tags }: { text: string; tags?: TagRules | null 
         )}
       </p>
       {long && (
-        <button type="button" onClick={() => setOpen((o) => !o)} className="mt-1 text-xs font-semibold text-blue-600 hover:underline">
+        <button type="button" onClick={() => setOpen((o) => !o)} className="seemore" aria-expanded={open}>
           {open ? "Show less" : "See more"}
         </button>
       )}
@@ -331,7 +332,10 @@ export function Composer({
   /** the feed's composer: always open, as in the design guide */
   alwaysOpen?: boolean;
 }) {
-  const [state, action] = useActionState<FormState, FormData>(createPost, {});
+  const [state, action] = useActionState<FormState, FormData>(async (prev, fd) => {
+    fd.set("human", await humanToken());
+    return createPost(prev, fd);
+  }, {});
   const [open, setOpen] = useState(alwaysOpen || !!initialKind);
   const photo = useImageUpload("post");
   const clearPhoto = photo.clear;

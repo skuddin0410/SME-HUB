@@ -21,7 +21,7 @@ declare global {
 
 const SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 let loading: Promise<void> | null = null;
-function load() {
+export function loadTurnstile() {
   if (typeof window === "undefined") return Promise.resolve();
   if (window.turnstile) return Promise.resolve();
   loading ??= new Promise<void>((ok, bad) => {
@@ -59,7 +59,7 @@ export function HumanCheck({ on, round = 0, onToken }: { on: boolean; round?: nu
     const key = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
     if (!key) return;
     let gone = false;
-    load()
+    loadTurnstile()
       .then(() => {
         if (gone || !box.current || !window.turnstile) return;
         id.current = window.turnstile.render(box.current, {

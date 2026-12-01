@@ -48,12 +48,14 @@ jobs:
           sudo apt-get -qq update && sudo apt-get -qq install -y postgresql >/dev/null
           sudo -u postgres bash -c 'echo ok' >/dev/null
           sudo bash supabase/tests/run.sh | tee db-tests.txt
+          sudo bash supabase/tests/run-content-safety.sh | tee -a db-tests.txt
           if grep -q '^FAIL' db-tests.txt; then echo "::error::A database security test failed"; exit 1; fi
 
   e2e:
     name: Browser tests (screen sizes)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # two test servers (the CMS import has its own, with the mock's key) and a retry per failing test
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

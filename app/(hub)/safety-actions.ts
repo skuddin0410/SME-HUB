@@ -61,7 +61,8 @@ export async function decideHeld(id: string, decision: "approve" | "remove" | "l
   const { data, error } = await v.supabase.rpc("held_decide", { p_id: id, p_decision: decision, p_reason: reason.slice(0, 300) });
   if (error) return { error: error.message.includes("already decided") ? "Someone on the team already decided this one." : "That didn’t save. Try again." };
   const h = data as { author_id: string; kind: string; reasons: string[]; body: string } | null;
-  if (h && decision !== "approve") {
+  // Update 76: removing something held as "Possibly offensive" is a strike; the content-safety email says so instead
+  if (h && decision !== "approve" && !(h.reasons ?? [])[0]?.startsWith("Possibly offensive")) {
     const p = (await people([h.author_id])).get(h.author_id);
     if (p) {
       const site = siteUrl();

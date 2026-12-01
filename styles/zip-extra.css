@@ -447,10 +447,9 @@ html.dark .zip .errtxt,.dark .zip .errtxt,[data-theme="dark"] .zip .errtxt{color
 
 /* Update 63 (review item 8): the left column scrolls on its own, with a visible scrollbar and a "Scroll for more" cue */
 @media (min-width:1024px){
- .zip .cols>.rail.lrail{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#B8BCC6 transparent;padding-right:4px}
- .zip .lrail::-webkit-scrollbar{width:6px}
- .zip .lrail::-webkit-scrollbar-thumb{background:#B8BCC6;border-radius:3px}
- .zip .lrail::-webkit-scrollbar-track{background:transparent}
+  /* 30 Nov: no visible scrollbar (SK); it still scrolls by wheel, touch and keys, and "Scroll for more" shows the way */
+ .zip .cols>.rail.lrail{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+ .zip .lrail::-webkit-scrollbar{display:none;width:0;height:0}
  .zip .lrcue{position:sticky;bottom:0;z-index:2;flex-shrink:0;margin-top:-64px;padding:44px 0 6px;display:flex;justify-content:center;background:linear-gradient(rgba(244,243,239,0),var(--bg) 70%);pointer-events:none}
  .zip .lrmore{pointer-events:auto;display:inline-flex;gap:4px;align-items:center;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 12.5px var(--body);box-shadow:0 4px 12px rgba(0,0,0,.12);cursor:pointer}
 }
@@ -590,3 +589,9 @@ html.dark .zip .errtxt,.dark .zip .errtxt,[data-theme="dark"] .zip .errtxt{color
 }
 @media (min-width: 1241px) and (max-width: 1620px) { .zip .hright:has(.teambtn) .upx { display: none; } }
 @media (min-width: 1461px) and (max-width: 1560px) { .zip .hd:has(.teambtn) .spill { width: 160px !important; flex: 0 1 160px !important; } }
+
+/* 30 Nov: "See more" / "Show less" on long posts: small, in the link blue */
+.zip button.seemore{font-size:13px;line-height:18px;font-weight:600;color:var(--link,#2449B8);background:none;border:0;padding:0;margin-top:4px;cursor:pointer}
+.zip button.seemore:hover{text-decoration:underline}
+/* 30 Nov: the member card's banner shows the member's own header (photo or colour) */
+.zip .pban.own{background-size:cover;background-position:center}
