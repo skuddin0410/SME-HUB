@@ -17,6 +17,7 @@ export const CMS_SETTINGS: { title: string; items: { slug: string; title: string
   {
     title: "Community",
     items: [
+      { slug: "content-safety", title: "Content safety", text: "Swearing, abuse and offensive pictures stopped automatically: strikes, suspensions, the AI check and the word lists." },
       { slug: "moderation", title: "Moderation", text: "Reported content, stories, flagged members, held items, sign-ups, links and safety settings." },
       { slug: "profile-follow-up", title: "Profile follow-up", text: "Members whose profiles need a nudge, with export." },
       { slug: "member-of-the-day", title: "Entrepreneur of the Day", text: "Who is featured on Home each day." },

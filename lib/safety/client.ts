@@ -10,6 +10,8 @@ export function parseSafety(msg: unknown): SafetyStop | null {
   const m = typeof msg === "string" ? msg : msg instanceof Error ? msg.message : "";
   const i = m.indexOf("safety: ");
   if (i < 0) return null;
+  // Update 76: stopped by the content rules: the warning window opens straight away
+  if (typeof window !== "undefined" && m.includes("community rules")) window.dispatchEvent(new Event("hub:safety-check"));
   const [title = "", text = "", week = ""] = m.slice(i + 8).trim().split("|");
   return { title, text, week: week === "week" };
 }
