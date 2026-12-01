@@ -1,8 +1,7 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
-import { createContext, Suspense, useContext, useEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import { createContext, Suspense, useContext, useEffect, useState } from "react";
 import { SkFeed, SkForm, SkList, SkMessages, SkPage, SkProfile, SkRail } from "@/components/zip/skeletons";
 
 /**
@@ -13,21 +12,6 @@ import { SkFeed, SkForm, SkList, SkMessages, SkPage, SkProfile, SkRail } from "@
 const Pending = createContext<string | null>(null);
 /** The path being opened, or null. The header uses it to light up the tab straight away. */
 export const usePendingPath = () => useContext(Pending);
-
-/**
- * Motion plan, phase 5: a short cross-fade (150 ms) when a page changes, using the browser's own View Transitions
- * (Chrome, Edge, Safari 18+; other browsers just switch as before). Off for people who ask for less motion, and off
- * for everyone with NEXT_PUBLIC_VIEW_TRANSITIONS=0.
- */
-function smooth(update: () => void) {
-  const d = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-  if (process.env.NEXT_PUBLIC_VIEW_TRANSITIONS === "0" || !d.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return update();
-  try {
-    d.startViewTransition(() => flushSync(update));
-  } catch {
-    update();
-  }
-}
 
 const RAILS = /^\/(feed|search|notifications|scheduled|posts\/|groups$)/;
 
@@ -60,10 +44,7 @@ function Settle({ onChange }: { onChange: (key: string) => void }) {
 
 export function NavPending({ header, children }: { header: React.ReactNode; children: React.ReactNode }) {
   const [pending, setPending] = useState<string | null>(null);
-  const open = useRef<string | null>(null);
-  open.current = pending;
-  // only a real page change cross-fades (not the first load)
-  const [settled] = useState(() => ({ fn: () => { if (open.current) smooth(() => setPending(null)); } }));
+  const [settled] = useState(() => ({ fn: () => setPending(null) }));
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -77,7 +58,7 @@ export function NavPending({ header, children }: { header: React.ReactNode; chil
       if (/^\/(api|auth|admin|cms)\b/.test(url.pathname)) return;
       // let Next.js handle the click first; if it did not take it (a plain link), the browser loads the page anyway
       const target = url.pathname + url.search;
-      setTimeout(() => { if (location.pathname + location.search !== target) smooth(() => setPending(target)); }, 0);
+      setTimeout(() => { if (location.pathname + location.search !== target) setPending(target); }, 0);
     };
     const reset = () => setPending(null);
     document.addEventListener("click", onClick);
