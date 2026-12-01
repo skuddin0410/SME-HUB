@@ -65,3 +65,7 @@ select t.expect_denied('a member can''t read the team numbers', $$select unstuck
 reset role;
 insert into hub_settings (key, value) values ('manager', '{}') on conflict (key) do nothing;
 select t.expect('the manager settings row is accepted', exists (select 1 from hub_settings where key = 'manager'));
+-- 0107: one link between posts and comments, and a deleted accepted answer is cleared
+select t.expect('posts and comments have one link again', not exists (select 1 from pg_constraint where conname = 'posts_answer_id_fkey'));
+delete from comments where id = '00000000-0000-0000-0000-00000000c001';
+select t.expect('a deleted accepted answer is cleared', (select answer_id is null from posts where id = '00000000-0000-0000-0000-00000000e001'));
