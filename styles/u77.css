@@ -1,0 +1,56 @@
+/* Update 77: Get unstuck. Landing, forum, owner calls, the question panel and the team page. Prefix "gu". */
+.zip .guwrap{max-width:1120px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:22px}
+.zip .guhero{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:12px}
+.zip .guhero h1{font-size:32px;line-height:1.15;letter-spacing:-.01em;max-width:720px}
+.zip .guhero p{color:var(--muted);max-width:640px}
+.zip .gusearch{display:flex;gap:10px;flex-wrap:wrap}
+.zip .gusearch input{flex:1 1 420px}
+.zip .gupaths{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.zip .gupath{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px;color:var(--ink);text-decoration:none}
+.zip .gupath:hover{border-color:var(--ink)}
+.zip .gupath.main{border:2px solid var(--accent)}
+.zip .gupath h2{font-size:18px}
+.zip .gupath p{color:var(--muted);font-size:14px}
+.zip .gupath b.go{margin-top:auto;color:var(--accent);font-size:14px}
+.zip .gutopics{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.zip .gutopic{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px;color:var(--ink);text-decoration:none;min-height:78px}
+.zip .gutopic:hover,.zip .gutopic[aria-current="page"]{border-color:var(--ink)}
+.zip .gutopic span{font-size:13px;color:var(--muted)}
+.zip .gucols{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+.zip .gumain{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.zip .guside{flex:1 1 260px;max-width:340px;display:flex;flex-direction:column;gap:14px}
+.zip .gulist{background:var(--surface);border:1px solid var(--line);border-radius:14px;list-style:none;margin:0;padding:0}
+.zip .gulist li+li{border-top:1px solid var(--line)}
+.zip .guq{display:flex;gap:14px;padding:16px 18px;color:var(--ink);text-decoration:none;align-items:flex-start}
+.zip .guq:hover{background:var(--surface-2)}
+.zip .gun{min-width:62px;height:46px;border-radius:8px;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--muted)}
+.zip .gun b{font-size:16px;color:var(--ink)}
+.zip .gun.ok{background:#E7F4EC;border-color:#BFE3CC;color:#1C5B36}.zip .gun.ok b{color:#1C5B36}
+.zip .gun.wait{border-color:#F2D9A6;color:#8A4B00}
+.zip .guq .t{font-weight:600;line-height:1.35}
+.zip .gumeta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--muted);margin-top:6px}
+.zip .gutag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;background:#EEF2FD;color:#2449B8}
+.zip .guok{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:#E7F4EC;color:#1C5B36}
+.zip .gubar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.zip .gubar .grow{flex:1}
+.zip .gupeers{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.zip .gupeer{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.zip .gupeer .who{display:flex;gap:12px;align-items:center}
+.zip .gupeer .who div{flex:1;min-width:0}
+.zip .gupeer q{font-size:14px;line-height:1.5}
+.zip .guchips{display:flex;gap:6px;flex-wrap:wrap}
+.zip .guchips span{font-size:12px;background:var(--surface-2);border-radius:6px;padding:3px 8px}
+.zip .guslots{display:flex;gap:6px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+.zip .guslot{min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-weight:600;font-size:13px;cursor:pointer;color:var(--ink)}
+.zip .guslot[aria-pressed="true"]{border:2px solid var(--accent);background:#EEF2FD}
+.zip .guaccept{border:2px solid #1C5B36;border-radius:14px;background:var(--surface);padding:16px;display:flex;flex-direction:column;gap:8px}
+.zip .guempty{padding:28px;text-align:center;color:var(--muted)}
+.zip .gusteps{background:var(--invert-bg);color:var(--invert-ink);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.zip .gusteps ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;color:var(--invert-muted)}
+.zip .gusteps b{color:var(--invert-ink)}
+.zip .gusteps a{color:var(--invert-ink)}
+.zip .guhours{border-collapse:separate;border-spacing:6px;font-size:13px}
+.zip .guhours th{font-weight:600;color:var(--muted);text-align:left}
+.zip .guhours button{width:64px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);cursor:pointer}
+.zip .guhours button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+@media (max-width:640px){.zip .guhero{padding:20px}.zip .guhero h1{font-size:26px}.zip .guside{max-width:none}}

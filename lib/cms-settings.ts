@@ -22,6 +22,7 @@ export const CMS_SETTINGS: { title: string; items: { slug: string; title: string
       { slug: "profile-follow-up", title: "Profile follow-up", text: "Members whose profiles need a nudge, with export." },
       { slug: "member-of-the-day", title: "Entrepreneur of the Day", text: "Who is featured on Home each day." },
       { slug: "business-of-the-day", title: "Business of the Day", text: "Which business is featured on Home each day." },
+      { slug: "get-unstuck", key: "unstuck", title: "Get unstuck", text: "The forum, owner calls between members, questions waiting for an answer, and free calls a month." },
       { slug: "advisors", title: "Advisor profiles", text: "SMB Advisors, their intro call times and bookings." },
       { slug: "contact", title: "Contact messages", text: "Messages from the Contact us page." },
     ],

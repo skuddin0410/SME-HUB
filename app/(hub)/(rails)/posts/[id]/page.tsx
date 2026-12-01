@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { fetchPosts, getViewer } from "@/lib/hub";
 import { PostCard } from "@/components/hub";
+import { QuestionPanel } from "@/components/unstuck/question-panel";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -34,6 +35,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
         <ArrowLeft className="h-4 w-4" /> Back to feed
       </Link>
       <PostCard post={post} viewer={viewer} startOpen />
+      {post.kind === "question" && <QuestionPanel supabase={viewer.supabase} postId={post.id} userId={viewer.userId} />}
     </>
   );
 }

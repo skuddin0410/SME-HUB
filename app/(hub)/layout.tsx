@@ -27,6 +27,7 @@ import "@/styles/u26-29.css";
 import "@/styles/u41-48.css";
 import "@/styles/u75.css";
 import "@/styles/u76.css";
+import "@/styles/u77.css";
 import { HideOn } from "@/components/hide-on";
 import { Ic } from "@/components/zip/ic";
 import { StayWarm } from "@/components/stay-warm";
