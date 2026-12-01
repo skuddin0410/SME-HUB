@@ -48,6 +48,7 @@ jobs:
           sudo apt-get -qq update && sudo apt-get -qq install -y postgresql >/dev/null
           sudo -u postgres bash -c 'echo ok' >/dev/null
           sudo bash supabase/tests/run.sh | tee db-tests.txt
+          sudo bash supabase/tests/run-content-safety.sh | tee -a db-tests.txt
           if grep -q '^FAIL' db-tests.txt; then echo "::error::A database security test failed"; exit 1; fi
 
   e2e:

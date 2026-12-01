@@ -1,0 +1,19 @@
+/* Update 76: content safety. The strike dots in the warning window, and the team's Content safety page. */
+.zip .cswdots{display:flex;align-items:center;gap:6px;margin:2px 0}
+.zip .cswdots i{width:12px;height:12px;border-radius:50%;border:2px solid #E3E1DA;background:transparent}
+.zip .cswdots i.on{background:#B3191B;border-color:#B3191B}
+.zip .cswdots span{margin-left:6px}
+.zip .cstabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}
+.zip .csgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.zip .csstat{border:1px solid var(--line);border-radius:6px;padding:12px 14px;background:var(--surface)}
+.zip .csstat b{display:block;font-size:24px;line-height:1.1}
+.zip .csstat span{font-size:12.5px;color:var(--muted)}
+.zip .csq{font-style:italic;color:var(--ink);max-width:420px;overflow-wrap:anywhere}
+.zip .cspill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#F4F3EF;color:#4A505C;white-space:nowrap}
+.zip .cspill.warn{background:#FEF3C7;color:#92400E}.zip .cspill.final{background:#FDE2C4;color:#9A3412}
+.zip .cspill.susp{background:#FBE3E3;color:#8E1717}.zip .cspill.undone{background:#E8F5EC;color:#1C5B36}
+.zip .csimg{width:120px;height:90px;object-fit:cover;border-radius:4px;filter:blur(14px);cursor:pointer;transition:filter .2s}
+.zip .csimg.show{filter:none}
+.zip .csterms{width:100%;min-height:120px;font:13px/1.5 var(--body)}
+.zip .csok{color:#1C5B36}.zip .csbad{color:#B3191B}
+.dark .zip .cswdots i{border-color:#3A3F4B}

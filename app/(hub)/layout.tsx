@@ -25,6 +25,7 @@ import "@/styles/u16-25.css";
 import "@/styles/u26-29.css";
 import "@/styles/u41-48.css";
 import "@/styles/u75.css";
+import "@/styles/u76.css";
 import { HideOn } from "@/components/hide-on";
 import { Ic } from "@/components/zip/ic";
 import { StayWarm } from "@/components/stay-warm";
@@ -36,6 +37,7 @@ import { MapleProvider } from "@/components/maple/provider";
 import { LiveProvider } from "@/components/live";
 import { MapleDockPanel, MapleTab } from "@/components/maple/dock";
 import { MapleCompanion } from "@/components/maple/companion";
+import { ContentWarningHost } from "@/components/safety/content-warning";
 import { managerCfg } from "@/lib/maple-manager-server";
 import { mapleSettings } from "@/lib/maple-server";
 
@@ -227,6 +229,7 @@ export default async function HubShell({ children }: { children: React.ReactNode
       <MapleDockPanel />
       <MapleTab />
       <MapleCompanion />
+      <ContentWarningHost me={userId && profile ? userId : null} />
     </div>
   );
   // Updates 46 to 48: Maple, the AI assistant, on every page
