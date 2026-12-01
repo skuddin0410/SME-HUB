@@ -1,0 +1,39 @@
+-- Update 77: feedback round 3 (migration 0110). Run by run-round3.sh after every migration. Prints PASS or FAIL.
+\set ON_ERROR_STOP on
+\set QUIET on
+\pset tuples_only on
+\pset format unaligned
+create schema t;
+create function t.expect_denied(label text, stmt text) returns text language plpgsql as $$
+begin execute stmt; return 'FAIL  ' || label || ' (was allowed)'; exception when others then return 'PASS  ' || label; end $$;
+create function t.expect(label text, ok boolean) returns text language sql as $$ select case when ok then 'PASS  ' else 'FAIL  ' end || label $$;
+grant usage on schema t to anon, authenticated;
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000a1','ann@x.ca'), ('00000000-0000-0000-0000-0000000000b1','ben@x.ca');
+insert into team_roles (user_id, role) values ('00000000-0000-0000-0000-0000000000b1', 'admin');
+
+-- 1. Maple: "completed" is counted
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
+insert into public.maple_nudges (user_id, kind, nudge_key, act) values
+ ('00000000-0000-0000-0000-0000000000a1', 'role', 'role:owner:80', 'shown'),
+ ('00000000-0000-0000-0000-0000000000a1', 'role', 'role:owner:80', 'opened'),
+ ('00000000-0000-0000-0000-0000000000a1', 'role', 'role:owner:80', 'completed');
+select t.expect('a member can log that they completed a suggestion', (select count(*) = 1 from public.maple_nudges where act = 'completed'));
+select t.expect_denied('an unknown action is still refused', $$insert into public.maple_nudges (user_id, kind, act) values ('00000000-0000-0000-0000-0000000000a1', 'role', 'hacked')$$);
+select t.expect('a member sees no CMS numbers', (select count(*) = 0 from public.maple_nudge_stats(30)));
+reset role;
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b1';
+select t.expect('the team sees completed next to shown and opened', (select shown = 1 and opened = 1 and completed = 1 and members = 1 from public.maple_nudge_stats(30) where kind = 'role'));
+reset role;
+
+-- 3. Help: New-member limits (only when the Help Centre is loaded)
+select t.expect('the New-member limits article is added when the Help Centre exists',
+  not exists (select 1 from help_topics where id = 'start') or exists (select 1 from help_articles where id = 'new-member-limits'));
+
+-- the daily cap still works (and no longer breaks every insert)
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
+reset role;
+insert into public.maple_nudges (user_id, kind, act) select '00000000-0000-0000-0000-0000000000a1', 'role', 'shown' from generate_series(1, 297);
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
+select t.expect_denied('the 301st row in a day is refused', $$insert into public.maple_nudges (user_id, kind, act) values ('00000000-0000-0000-0000-0000000000a1', 'role', 'shown')$$);
+select t.expect_denied('a member can''t log rows for someone else', $$insert into public.maple_nudges (user_id, kind, act) values ('00000000-0000-0000-0000-0000000000b1', 'role', 'shown')$$);
+reset role;

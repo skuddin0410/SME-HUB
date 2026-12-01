@@ -55,9 +55,11 @@ export type MgrFacts = {
   biz: { name: string; pct: number; next: { label: string; href: string } | null } | null;
   /** the next deadline that isn't done */
   deadline: { title: string; days: number } | null;
+  /** Round 3: "Who I want to meet", as the member wrote it ("" when not set yet) */
+  meet?: string;
 };
 
-export type Insight = { kind: MgrKind; key: string; title: string; text: string; why: string; act: [string, string]; rank: number };
+export type Insight = { kind: MgrKind; key: string; title: string; text: string; why: string; act: [string, string]; rank: number; /** Round 3: what the member gets, shown before the button */ gain?: string };
 export type LaunchStep = { key: string; label: string; href: string; done: boolean };
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -78,6 +80,7 @@ export function buildInsights(f: MgrFacts, c: ManagerCfg): Insight[] {
       text: "Reply while the introduction is fresh. Accept, or just ignore the ones you don’t know.",
       why: "You have invitations waiting in My network.",
       act: ["See invitations", "/network/connections#invitations"],
+      gain: "Each accepted invitation widens who you can be introduced to.",
     });
   }
   if (on("deadline") && f.deadline && f.deadline.days >= 0 && f.deadline.days <= cfgDeadlineDays(c)) {
@@ -88,6 +91,7 @@ export function buildInsights(f: MgrFacts, c: ManagerCfg): Insight[] {
       text: "Open My deadlines to see what’s needed, and tick it off when it’s done.",
       why: "From the deadlines you set up on SME Hub.",
       act: ["Open My deadlines", "/deadlines"],
+      gain: "No late-filing penalties or last-minute rush.",
     });
   }
   if (on("business")) {
@@ -98,6 +102,7 @@ export function buildInsights(f: MgrFacts, c: ManagerCfg): Insight[] {
         text: `Next: ${f.biz.next.label.charAt(0).toLowerCase()}${f.biz.next.label.slice(1)}. A complete page gives customers what they need to choose you.`,
         why: "Your business page is missing a few details customers look for.",
         act: ["Finish my page", f.biz.next.href],
+        gain: "Complete pages rank higher in the directory and get more enquiries.",
       });
     } else if (!f.biz && f.role === "owner") {
       out.push({
@@ -106,6 +111,7 @@ export function buildInsights(f: MgrFacts, c: ManagerCfg): Insight[] {
         text: "A free page with your services, hours and photos, so members and customers can find you.",
         why: "You joined as a business owner and don’t have a business page yet.",
         act: ["Add my business", "/businesses/new"],
+        gain: "Customers and members can find you, and Maple can refer people to you.",
       });
     }
   }
@@ -118,6 +124,7 @@ export function buildInsights(f: MgrFacts, c: ManagerCfg): Insight[] {
         text: miss.length === 1 ? "It takes a minute, and it’s what members see first." : `Add ${miss.slice(0, -1).join(", ")} and ${miss[miss.length - 1]}. It’s what members see first.`,
         why: "Search and the directory show your photo and headline first.",
         act: ["Edit profile", "/profile/edit"],
+        gain: "Better-fit matches, and more people accept your connection requests.",
       });
     }
   }
@@ -128,12 +135,22 @@ export function buildInsights(f: MgrFacts, c: ManagerCfg): Insight[] {
       text: f.role === "advisor" ? "Connect with owners in your field. Most advisor work starts with an introduction." : "Start with 3 people you’ve worked with. Their connections become your introductions.",
       why: "Members with a few connections see more of what’s happening in their field.",
       act: ["Find people", "/members"],
+      gain: "Warm introductions and referrals through people you already know.",
     });
   }
   if (on("role")) {
     const [text, label, href] = c.tips?.[f.role] ?? MANAGER_DEFAULTS.tips[f.role];
-    if (text?.trim() && label?.trim() && href?.startsWith("/") && !href.startsWith("//")) {
-      out.push({ kind: "role", key: `role:${f.role}:${text.length}`, rank: 30, title: f.role === "advisor" ? "A tip for advisors" : f.role === "owner" ? "A tip for owners" : "A tip for you", text, why: `Tips are matched to how you use SME Hub (${ROLE_LABEL[f.role].toLowerCase()}).`, act: [label, href] });
+    // Round 3 (item 1): a "who to meet" tip stops once the member has answered it, and is personal ("Sara, tell…")
+    const done = isMeetLink(href ?? "") && !!f.meet?.trim();
+    if (!done && text?.trim() && label?.trim() && href?.startsWith("/") && !href.startsWith("//")) {
+      const personal = f.first && isMeetLink(href) ? `${f.first}, ${text.charAt(0).toLowerCase()}${text.slice(1)}` : text;
+      out.push({
+        kind: "role", key: `role:${f.role}:${text.length}`, rank: isMeetLink(href) && f.ageDays < 30 ? 65 : 30,
+        title: f.role === "advisor" ? "A tip for advisors" : f.role === "owner" ? "A tip for owners" : "A tip for you", text: personal,
+        why: `Tips are matched to how you use SME Hub (${ROLE_LABEL[f.role].toLowerCase()})${isMeetLink(href) ? " and you haven’t said who you want to meet yet" : ""}.`,
+        act: [label, href],
+        gain: isMeetLink(href) ? "Better-fit matches, referrals and introductions to the people you name." : undefined,
+      });
     }
   }
   return out.sort((a, b) => b.rank - a.rank).slice(0, 3);
@@ -154,6 +171,14 @@ export function launchPlan(f: MgrFacts, role: MgrRole = f.role): LaunchStep[] {
   return steps;
 }
 
+/** Round 3 (item 1): the Maple setup checklist the member can come back to (on Maple's page): the launch plan plus
+ *  "Say who you want to meet", which is what Maple uses for matches and introductions. */
+export function mapleSetup(f: MgrFacts): LaunchStep[] {
+  const steps = launchPlan(f);
+  steps.splice(steps.length - 1, 0, { key: "meet", label: "Say who you want to meet", href: "/maple/meet", done: !!f.meet?.trim() });
+  return steps;
+}
+
 /** How ready the member's presence is, out of 100: the share of launch steps done. */
 export const visibility = (steps: LaunchStep[]) => (steps.length ? Math.round((steps.filter((s) => s.done).length / steps.length) * 100) : 0);
 
@@ -165,6 +190,9 @@ export function roleOf(profileType: string | null | undefined, hasBusiness: bool
 }
 
 /** What the member did with a suggestion (counted for the impact numbers in the CMS). */
-export type NudgeAct = "shown" | "opened" | "dismissed" | "why";
-export const NUDGE_ACTS: NudgeAct[] = ["shown", "opened", "dismissed", "why"];
+export type NudgeAct = "shown" | "opened" | "dismissed" | "why" | "completed";
+export const NUDGE_ACTS: NudgeAct[] = ["shown", "opened", "dismissed", "why", "completed"];
+
+/** Round 3 (item 2): a suggestion whose button opens the short "Who do you want to meet?" window instead of Edit profile. */
+export const isMeetLink = (href: string) => /#looking$/.test(href) || href === "/maple/meet";
 export const NUDGE_KINDS = [...MGR_KINDS, "welcome"] as const;

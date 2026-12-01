@@ -49,6 +49,7 @@ const MODSET = { types: { post: { on: true, auto: true, hide: 3 }, comment: { on
 let DELAY = Number(process.env.MOCK_DELAY_MS || 0);
 let DELAY_PATH = "";
 let FAIL_PATH = ""; // when set, saves (not reads) to addresses containing it fail, to test undo-with-a-message // when set, only addresses containing it are slowed (so other tests running at the same time are not)
+const R3_MEET = { text: "" };
 http
   .createServer(function (req, res) {
     if (req.url.startsWith("/__delay")) { const q = new URL(req.url, "http://x").searchParams; DELAY = Number(q.get("ms") || 0); DELAY_PATH = q.get("path") || ""; return res.end("{}"); }
@@ -460,6 +461,26 @@ http
       return res.end(JSON.stringify([{ rating: 5, body: "Best sourdough in the city.", created_at: new Date(Date.now() - 86400_000).toISOString(), criteria: { Quality: 5, Value: 5, Communication: 5 }, status: "published", author: AUTHOR }]));
     }
     if (url.pathname === "/rest/v1/business_review_replies") return res.end(JSON.stringify([{ review_author_id: AUTHOR.id, body: "Thank you, see you Saturday!" }]));
+    // Round 3 (Update 77): a feed post with reactions and who reacted (only for a member cookie with the "rx" claim),
+    // and "Who I want to meet" for Maple's window
+    {
+      let rx = false;
+      try { rx = !!JSON.parse(Buffer.from(String(req.headers.authorization).split(".")[1] ?? "", "base64url").toString()).rx; } catch {}
+      if (rx && url.pathname === "/rest/v1/rpc/post_extras") return res.end(JSON.stringify([{ post_id: "00000000-0000-4000-8000-0000000000a1", kinds: ["like", "insight"], counts: { like: 2, insight: 1 }, my_kind: null, reposts: 0, reposted: false }]));
+      if (url.pathname === "/rest/v1/reactions" && (url.searchParams.get("select") || "").includes("who:profiles")) {
+        const who = (id, full_name, headline, kind, mins) => ({ user_id: id, kind, created_at: new Date(Date.now() - mins * 60_000).toISOString(), who: { id, full_name, avatar_url: null, headline } });
+        return res.end(JSON.stringify([
+          who("00000000-0000-4000-8000-000000000012", "Luc Bouchard", "Director, Atelier Bouchard", "like", 5),
+          who("00000000-0000-4000-8000-000000000013", "Amara Okafor", "Owner, Okafor Imports", "insight", 9),
+          who("00000000-0000-4000-8000-000000000001", "Sam Member", "Owner, Test Co", "like", 12),
+        ]));
+      }
+      if (url.pathname === "/rest/v1/member_matching") {
+        if (req.method === "GET") return res.end(JSON.stringify(R3_MEET.text ? { want_to_meet: R3_MEET.text } : null));
+        let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => { try { const r = JSON.parse(b); R3_MEET.text = (Array.isArray(r) ? r[0] : r).want_to_meet ?? R3_MEET.text; } catch {} res.statusCode = 201; res.end("[]"); });
+        return;
+      }
+    }
     if (url.pathname.startsWith("/rest/v1/rpc/")) return res.end("null");
     if (url.pathname.startsWith("/rest/v1/")) {
       res.setHeader("content-range", "*/0");

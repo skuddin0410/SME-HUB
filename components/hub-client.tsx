@@ -31,6 +31,7 @@ import { splitLinks } from "@/lib/zip/post-text";
 import { ShortLink } from "@/components/zip/short-link";
 import { RxGlyph, RxIcon } from "@/components/zip/rx-icon";
 import { CommentThread } from "@/components/comment-thread";
+import { WhoReacted } from "@/components/zip/who-reacted";
 import { ComposerOptions } from "@/components/composer-options";
 import { DEMO_IMAGES, demoAvatar, demoCover, KINDS, type Kind } from "@/lib/demo";
 import { humanToken } from "@/components/safety/human-token";
@@ -1102,12 +1103,13 @@ export function PostActions({
           const said = used.map((r) => `${tally[r.kind]} ${reactionLabel(r.kind, postKind)}`).join(", ");
           // Update 65 (review item 3): the summary says what people meant, e.g. "7 Valuable · 3 I can help"
           return (
-            <span className="rxsumwrap" title={said}>
+            // Round 3 (item 5): the summary opens who reacted (signed-in members)
+            <WhoReacted postId={postId} postKind={postKind} signedIn={!!me} total={used.reduce((n, r) => n + (tally[r.kind] ?? 0), 0)}>
               <span className="rxstack" role="img" aria-label={`Reactions: ${said}`}>
                 {used.slice(0, 3).map((r) => <RxIcon key={r.kind} kind={r.kind} size={20} />)}
               </span>
               <span className="rxsum" aria-hidden="true">{used.slice(0, 2).map((r) => `${tally[r.kind]} ${reactionLabel(r.kind, postKind)}`).join(" · ")}</span>
-            </span>
+            </WhoReacted>
           );
         })()}
       </div>
