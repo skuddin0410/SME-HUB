@@ -7,7 +7,8 @@ import { textSegments } from "@/lib/content-safety/decide";
 /**
  * Update 76: the AI checks. Keys live only in AWS Amplify (MOD_AWS_ACCESS_KEY_ID, MOD_AWS_SECRET_ACCESS_KEY; Amplify
  * reserves names that start with AWS_). Both services run in US East (N. Virginia): neither offers this check in
- * Canada (Central) yet. Nothing is stored by AWS for these calls.
+ * Canada (Central) yet. By default AWS may keep content sent to these AI services to improve them, so the AWS account
+ * must have the AI services opt-out policy turned on (AWS Organizations > Policies > AI services opt-out policies).
  */
 const region = () => process.env.MOD_AWS_REGION || "us-east-1";
 const creds = () => {
