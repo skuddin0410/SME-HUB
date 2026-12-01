@@ -8,6 +8,7 @@ import { Ic } from "@/components/zip/ic";
 import { toast } from "@/components/toast";
 import { readVideo } from "@/lib/upload";
 import { uploadStoryFile } from "@/lib/story-upload";
+import { compressStoryPhoto, compressStoryVideo } from "@/lib/story-compress";
 import {
   addToHighlight, createStory, deleteHighlight, deleteStory, moderateStory, myStoryData, reportStory, saveHighlight,
 } from "@/app/(hub)/story-actions";
@@ -198,7 +199,13 @@ function Composer({ draft, setDraft, rules, postAs, meId, me, staff, onClose, on
   const upload = useCallback(async (it: DItem) => {
     setItem(it.key, { st: "up", pct: 0, err: "" });
     try {
-      const path = await uploadStoryFile(it.file, it.ext, (pct) => setItem(it.key, { pct }));
+      // make it small first (720p video, ~1080p photo), so it opens instantly for everyone; the original if that can't be done
+      const video = it.kind === "video";
+      const small = video
+        ? await compressStoryVideo(it.file, it.ext, rules.types, (p) => setItem(it.key, { pct: Math.round(p * 40) }))
+        : await compressStoryPhoto(it.file, it.ext, rules.types);
+      const from = small && video ? 40 : 0;
+      const path = await uploadStoryFile(small?.blob ?? it.file, small?.ext ?? it.ext, (pct) => setItem(it.key, { pct: from + Math.round((pct * (100 - from)) / 100) }));
       let posterPath: string | null = null;
       if (it.kind === "video" && it.poster) {
         const blob = await fetch(it.poster).then((r) => r.blob());
@@ -208,7 +215,7 @@ function Composer({ draft, setDraft, rules, postAs, meId, me, staff, onClose, on
     } catch (e) {
       setItem(it.key, { st: "error", err: e instanceof Error ? e.message : "Upload failed. Check your connection and try again. Your caption is saved." });
     }
-  }, [setItem]);
+  }, [setItem, rules.types]);
 
   const add = (files: FileList | null) => {
     if (!files) return;
