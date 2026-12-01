@@ -104,3 +104,8 @@
 .zip .bzfield .field { width: 100%; }
 .zip .bzclosed input[type="date"] { width: auto; }
 .zip .bztz .bzfield { flex: 1; min-width: 220px; }
+
+/* Dark mode: keep status words and today's thread label readable */
+.dark .zip .bzpreview b.open { color: #4ADE80; }
+.dark .zip .bzpreview b.closed { color: #FCA5A5; }
+.dark .zip .ccw.ccnow .ccday { color: #FCA5A5; }
