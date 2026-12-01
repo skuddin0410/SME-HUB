@@ -22,6 +22,7 @@ const DISCOVER_MENU: NavItem[] = [
   { label: "Business Directory", href: "/businesses" },
   { label: "Businesses for Sale", href: "/for-sale" },
   { label: "SME Advisors", href: "/smb-advisor" },
+  { label: "Get unstuck", href: "/unstuck" },
   { label: "Member Spotlight", href: "/spotlight" },
 ];
 const HAPPENING_MENU: NavItem[] = [
@@ -49,7 +50,7 @@ const TOOLS_MENU: NavItem[] = [
 ];
 
 const TEAM_MENU: [string, NavItem[]][] = [
-  ["Community", [{ label: "Moderation", href: "/moderation" }, { label: "Content safety", href: "/contentsafety" }, { label: "Automations", href: "/automations" }, { label: "Profile follow-up", href: "/profilefollow" }, { label: "Entrepreneur of the Day", href: "/team/member-of-the-day" }, { label: "Business of the Day", href: "/team/business-of-the-day" }, { label: "Advisor profiles", href: "/team/advisors" }, { label: "Contact messages", href: "/team/contact" }]],
+  ["Community", [{ label: "Moderation", href: "/moderation" }, { label: "Content safety", href: "/contentsafety" }, { label: "Get unstuck", href: "/unstucksettings" }, { label: "Automations", href: "/automations" }, { label: "Profile follow-up", href: "/profilefollow" }, { label: "Entrepreneur of the Day", href: "/team/member-of-the-day" }, { label: "Business of the Day", href: "/team/business-of-the-day" }, { label: "Advisor profiles", href: "/team/advisors" }, { label: "Contact messages", href: "/team/contact" }]],
   [
     "Settings",
     [

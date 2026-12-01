@@ -11,6 +11,7 @@ import { checkPdf } from "@/lib/post-pdf";
 import { humanPostOk, NOT_HUMAN_POST } from "@/lib/safety/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { isTopic } from "@/lib/unstuck";
 
 const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 
@@ -106,6 +107,8 @@ export async function createPost(_prev: FormState, form: FormData): Promise<Form
   const groupId = text(form, "group_id") ? uuid(text(form, "group_id")) : null;
   const rawKind = text(form, "kind");
   const kind = ["question", "win", "offer", "hiring", "intro"].includes(rawKind) ? rawKind : "update";
+  // Update 77: a question asked from Get unstuck carries one of the 8 topics
+  const topic = kind === "question" && isTopic(text(form, "topic")) ? text(form, "topic") : null;
 
   // Update 42: an anonymous question. Only text (a photo, video or file could say who asked), and the database keeps
   // the real author where only they and the Hub team can see it.
@@ -119,6 +122,7 @@ export async function createPost(_prev: FormState, form: FormData): Promise<Form
     const { data, error } = await supabase.rpc("ask_anonymously", { p_title: anonTitle, p_body: body, p_group: groupId });
     if (error) return { error: error.message };
     const r = data as { id?: string; held?: boolean };
+    if (r.id && topic) await supabase.rpc("question_topic", { p_post: r.id, p_topic: topic });
     revalidatePath("/", "layout");
     return r.held ? { ok: Date.now(), held: true } : { ok: Date.now(), anon: true };
   }
@@ -160,7 +164,7 @@ export async function createPost(_prev: FormState, form: FormData): Promise<Form
   const business_id = text(form, "business_id") ? uuid(text(form, "business_id")) : null;
   const { data, error } = await supabase
     .from("posts")
-    .insert({ author_id: userId, body, visibility: business_id ? "public" : visibility, kind, group_id: business_id ? null : groupId, business_id, image_url, cover_url, title, comments_closed, scheduled_at, quoted_post_id, ...(images.length ? { images } : {}), ...(video_url ? { video_url, video_poster } : {}), ...pdf })
+    .insert({ author_id: userId, body, visibility: business_id ? "public" : visibility, kind, ...(topic ? { topic } : {}), group_id: business_id ? null : groupId, business_id, image_url, cover_url, title, comments_closed, scheduled_at, quoted_post_id, ...(images.length ? { images } : {}), ...(video_url ? { video_url, video_poster } : {}), ...pdf })
     .select("id")
     .maybeSingle();
   const stop = await wasHeld(supabase, error, data);
