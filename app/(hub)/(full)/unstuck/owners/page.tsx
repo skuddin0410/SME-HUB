@@ -4,6 +4,7 @@ import { TOPICS, isTopic, openSlots, topicLabel, type TopicKey } from "@/lib/uns
 import { myIndustry, peerDirectory } from "@/lib/unstuck-server";
 import { ZipAv } from "@/components/zip/bits";
 import { BookPeer } from "@/components/unstuck/book-peer";
+import { Crumbs } from "@/components/zip/crumbs";
 
 export const metadata = { title: "Talk to an owner like you · Get unstuck", robots: { index: false } };
 
@@ -30,15 +31,17 @@ export default async function OwnersPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="zip">
-      <div className="guwrap">
-        <Link href="/unstuck" className="small">← Get unstuck</Link>
-        <div className="gubar">
-          <div className="grow">
-            <h1 style={{ fontSize: 28 }}>Talk to an owner like you</h1>
+      <div className="wrap guwrap" style={{ paddingTop: 20, paddingBottom: 40 }}>
+        <div className="pagehead row">
+          <div className="stack">
+            <Crumbs items={[["Get unstuck", "/unstuck"], ["Talk to an owner"]]} />
+            <h1>Talk to an owner like you</h1>
             <p className="muted">Owners who have already solved what you&rsquo;re facing. Free calls on their own meeting link, times in Toronto time (ET).</p>
           </div>
-          <Link className="btn ghost sm" href="/unstuck/calls">My calls</Link>
-          <Link className="btn ghost sm" href="/smb-advisor">Experts instead</Link>
+          <div className="gubar">
+            <Link className="btn ghost sm" href="/unstuck/calls">My calls</Link>
+            <Link className="btn ghost sm" href="/smb-advisor">Experts instead</Link>
+          </div>
         </div>
         <nav className="chips" aria-label="Topics">
           <Link className="chip" aria-pressed={!topic} href={href({ topic: null })}>All topics</Link>

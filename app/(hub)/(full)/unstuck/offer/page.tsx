@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/hub";
 import { NO_HOURS, type Hours, type TopicKey } from "@/lib/unstuck";
 import { OfferForm } from "@/components/unstuck/offer-form";
+import { Crumbs } from "@/components/zip/crumbs";
 
 export const metadata = { title: "Offer owner calls · Get unstuck", robots: { index: false } };
 
@@ -12,10 +13,10 @@ export default async function OfferPage() {
   const o = data as { active: boolean; topics: TopicKey[]; been: string; pitch: string; len: number; per_week: number; hours: Hours; link: string } | null;
   return (
     <div className="zip">
-      <div className="guwrap" style={{ maxWidth: 860 }}>
-        <Link href="/unstuck" className="small">← Get unstuck</Link>
-        <div>
-          <h1 style={{ fontSize: 28 }}>Offer owner calls</h1>
+      <div className="wrap guwrap" style={{ paddingTop: 20, paddingBottom: 40 }}>
+        <div className="pagehead">
+          <Crumbs items={[["Get unstuck", "/unstuck"], ["Offer owner calls"]]} />
+          <h1>Offer owner calls</h1>
           <p className="muted">Share what you&rsquo;ve learned with owners who are stuck where you once were. You choose the topics, the hours and how many calls a week. Free, on your own meeting link.</p>
         </div>
         <OfferForm initial={{

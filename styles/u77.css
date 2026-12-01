@@ -1,18 +1,18 @@
 /* Update 77: Get unstuck. Landing, forum, owner calls, the question panel and the team page. Prefix "gu". */
-.zip .guwrap{max-width:1120px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:22px}
-.zip .guhero{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:12px}
-.zip .guhero h1{font-size:32px;line-height:1.15;letter-spacing:-.01em;max-width:720px}
-.zip .guhero p{color:var(--muted);max-width:640px}
+.zip .guwrap{display:flex;flex-direction:column;gap:20px}
+.zip .guwrap > .pagehead{margin-bottom:4px !important}
+.zip .gush{font:700 18px/1.3 var(--display);letter-spacing:-.01em}
 .zip .gusearch{display:flex;gap:10px;flex-wrap:wrap}
 .zip .gusearch input{flex:1 1 420px}
 .zip .gupaths{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 .zip .gupath{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px;color:var(--ink);text-decoration:none}
 .zip .gupath:hover{border-color:var(--ink)}
 .zip .gupath.main{border:2px solid var(--accent)}
-.zip .gupath h2{font-size:18px}
+.zip .gupath h2{font:700 18px/1.3 var(--display);letter-spacing:-.01em}
 .zip .gupath p{color:var(--muted);font-size:14px}
 .zip .gupath b.go{margin-top:auto;color:var(--accent);font-size:14px}
-.zip .gutopics{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.zip .gutopics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:900px){.zip .gutopics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .zip .gutopic{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px;color:var(--ink);text-decoration:none;min-height:78px}
 .zip .gutopic:hover,.zip .gutopic[aria-current="page"]{border-color:var(--ink)}
 .zip .gutopic span{font-size:13px;color:var(--muted)}
@@ -53,4 +53,4 @@
 .zip .guhours th{font-weight:600;color:var(--muted);text-align:left}
 .zip .guhours button{width:64px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);cursor:pointer}
 .zip .guhours button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
-@media (max-width:640px){.zip .guhero{padding:20px}.zip .guhero h1{font-size:26px}.zip .guside{max-width:none}}
+@media (max-width:640px){.zip .guside{max-width:none}}
