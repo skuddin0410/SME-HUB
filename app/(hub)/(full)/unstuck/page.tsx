@@ -3,6 +3,7 @@ import { getViewer } from "@/lib/hub";
 import { TOPICS } from "@/lib/unstuck";
 import { fetchQuestions, topicCounts, ago } from "@/lib/unstuck-server";
 import { Ic } from "@/components/zip/ic";
+import { Crumbs } from "@/components/zip/crumbs";
 
 export const metadata = {
   title: "Get unstuck",
@@ -15,17 +16,17 @@ export default async function UnstuckPage() {
   const [counts, recent] = await Promise.all([topicCounts(supabase), fetchQuestions(supabase, { tab: "answered", limit: 5 })]);
   return (
     <div className="zip">
-      <div className="guwrap">
-        <section className="guhero">
-          <p className="eyebrow">Get unstuck</p>
-          <h1>Stuck on something in your business? Someone here has solved it.</h1>
-          <p>Ask the community, talk to an owner in your industry who has been there, or book a short session with an SME Advisor.</p>
-          <form className="gusearch" action="/unstuck/forum" role="search">
-            <label className="sr" htmlFor="guq">What are you stuck on?</label>
-            <input id="guq" name="q" className="field" placeholder="Describe what you're stuck on, for example pricing catering orders" maxLength={120} />
-            <button type="submit" className="btn">Find help</button>
-          </form>
-        </section>
+      <div className="wrap guwrap" style={{ paddingTop: 20, paddingBottom: 40 }}>
+        <div className="pagehead">
+          <Crumbs items={[["Get unstuck"]]} />
+          <h1>Get unstuck</h1>
+          <p className="muted">Stuck on something in your business? Ask the community, talk to an owner in your industry who has been there, or book a short session with an SME Advisor.</p>
+        </div>
+        <form className="gusearch" action="/unstuck/forum" role="search">
+          <label className="sr" htmlFor="guq">What are you stuck on?</label>
+          <input id="guq" name="q" className="field" placeholder="Describe what you're stuck on, for example pricing catering orders" maxLength={120} />
+          <button type="submit" className="btn">Find help</button>
+        </form>
 
         <section className="gupaths" aria-label="Three ways to get help">
           <Link className="gupath" href="/unstuck/forum">
@@ -49,7 +50,7 @@ export default async function UnstuckPage() {
         </section>
 
         <section aria-labelledby="gutop" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <h2 id="gutop">Browse by topic</h2>
+          <h2 id="gutop" className="gush">Browse by topic</h2>
           <div className="gutopics">
             {TOPICS.map((t) => (
               <Link key={t.key} className="gutopic" href={`/unstuck/forum?topic=${t.key}`}>
@@ -63,7 +64,7 @@ export default async function UnstuckPage() {
 
         <div className="gucols">
           <section className="gumain" aria-labelledby="gurec">
-            <h2 id="gurec">Recently answered</h2>
+            <h2 id="gurec" className="gush">Recently answered</h2>
             {recent.length ? (
               <ul className="gulist">
                 {recent.map((q) => (

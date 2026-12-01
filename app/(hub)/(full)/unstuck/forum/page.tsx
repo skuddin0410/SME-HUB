@@ -4,6 +4,7 @@ import { TOPICS, isTopic, topicLabel, type TopicKey } from "@/lib/unstuck";
 import { ago, fetchQuestions, myIndustry, peerDirectory, type QTab } from "@/lib/unstuck-server";
 import { ZipAv } from "@/components/zip/bits";
 import { AskBox } from "@/components/unstuck/ask-box";
+import { Crumbs } from "@/components/zip/crumbs";
 
 export const metadata = { title: "Forum · Get unstuck", description: "Questions from Canadian small business owners, answered by owners and SME Advisors." };
 
@@ -30,10 +31,13 @@ export default async function ForumPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="zip">
-      <div className="guwrap">
-        <Link href="/unstuck" className="small">← Get unstuck</Link>
-        <div className="gubar">
-          <h1 className="grow" style={{ fontSize: 28 }}>{topic ? topicLabel(topic) : "Forum"}</h1>
+      <div className="wrap guwrap" style={{ paddingTop: 20, paddingBottom: 40 }}>
+        <div className="pagehead row">
+          <div className="stack">
+            <Crumbs items={[["Get unstuck", "/unstuck"], ["Forum", topic ? "/unstuck/forum" : undefined], ...(topic ? [[topicLabel(topic)] as [string]] : [])]} />
+            <h1>{topic ? topicLabel(topic) : "Forum"}</h1>
+            <p className="muted">Questions from Canadian small business owners, answered by owners and SME Advisors.</p>
+          </div>
           {userId ? <AskBox topic={topic} open={sp.ask === "1"} initial={q} /> : <Link className="btn" href="/auth/login?next=/unstuck/forum">Sign in to ask</Link>}
         </div>
         <form className="gusearch" action="/unstuck/forum" role="search">

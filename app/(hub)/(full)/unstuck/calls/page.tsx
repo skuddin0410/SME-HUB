@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/hub";
 import { slotLabel, type PeerCall } from "@/lib/unstuck";
 import { ZipAv } from "@/components/zip/bits";
 import { CancelCall } from "@/components/unstuck/cancel-call";
+import { Crumbs } from "@/components/zip/crumbs";
 
 export const metadata = { title: "My owner calls · Get unstuck", robots: { index: false } };
 
@@ -38,21 +39,24 @@ export default async function CallsPage() {
 
   return (
     <div className="zip">
-      <div className="guwrap" style={{ maxWidth: 860 }}>
-        <Link href="/unstuck/owners" className="small">← Talk to an owner like you</Link>
-        <div className="gubar">
-          <h1 className="grow" style={{ fontSize: 28 }}>My owner calls</h1>
+      <div className="wrap guwrap" style={{ paddingTop: 20, paddingBottom: 40 }}>
+        <div className="pagehead row">
+          <div className="stack">
+            <Crumbs items={[["Get unstuck", "/unstuck"], ["Talk to an owner", "/unstuck/owners"], ["My calls"]]} />
+            <h1>My owner calls</h1>
+            <p className="muted">Calls you booked, and calls members booked with you. Times in Toronto time (ET).</p>
+          </div>
           <Link className="btn ghost sm" href="/unstuck/offer">Offer calls</Link>
         </div>
         <section aria-labelledby="gucu" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <h2 id="gucu">Coming up</h2>
+          <h2 id="gucu" className="gush">Coming up</h2>
           {upcoming.length ? <ul className="gulist">{upcoming.map((c) => row(c, true))}</ul> : (
             <div className="gulist guempty">No calls coming up. <Link href="/unstuck/owners">Find an owner to talk to</Link>.</div>
           )}
         </section>
         {past.length > 0 && (
           <section aria-labelledby="gucp" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <h2 id="gucp">Earlier and cancelled</h2>
+            <h2 id="gucp" className="gush">Earlier and cancelled</h2>
             <ul className="gulist">{past.map((c) => row(c, false))}</ul>
           </section>
         )}
