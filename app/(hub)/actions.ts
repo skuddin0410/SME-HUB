@@ -258,11 +258,22 @@ export async function editPost(postId: string, input: PostEdit): Promise<{ error
 }
 
 /** Pins one of your posts to your profile, or unpins it. Pinning another one moves the pin. */
-export async function setProfilePin(postId: string, pin: boolean) {
+/** Update 75: up to 3 pinned posts, each optionally until a date (days from now). Returns a message the member can read. */
+export async function setProfilePin(postId: string, pin: boolean, days: number | null = null): Promise<{ error?: string }> {
   uuid(postId);
-  const { supabase, userId } = await requireUser();
-  if (pin) fail((await supabase.from("posts").update({ profile_pinned: false }).eq("author_id", userId).eq("profile_pinned", true)).error);
-  fail((await supabase.from("posts").update({ profile_pinned: pin }).eq("id", postId)).error);
+  const { supabase } = await requireUser();
+  const until = pin && days && [7, 14, 30].includes(days) ? new Date(Date.now() + days * 864e5).toISOString() : null;
+  const { error } = await supabase.from("posts").update(pin ? { profile_pinned: true, profile_pin_until: until } : { profile_pinned: false }).eq("id", postId);
+  if (error) return { error: error.message.includes("up to 3") ? "You can pin up to 3 posts. Unpin one first." : "Could not change the pin." };
+  revalidatePath("/", "layout");
+  return {};
+}
+
+/** Update 75: move one of my pinned posts up or down on my profile. */
+export async function moveProfilePin(postId: string, up: boolean) {
+  uuid(postId);
+  const { supabase } = await requireUser();
+  fail((await supabase.rpc("move_profile_pin", { p_post: postId, p_up: up })).error);
   revalidatePath("/", "layout");
 }
 

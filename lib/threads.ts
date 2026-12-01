@@ -8,10 +8,15 @@ export type Thread = {
   host_id: string | null; advisors: string[]; opens_at: string; closes_at: string;
 };
 export type Person = { id: string; full_name: string | null; headline: string | null; avatar_url: string | null; member_type?: string | null };
+/** Update 75: a Friday promotion's own fields */
+export type Promo = { does?: string; helps?: string; offer?: string; where?: string; cta?: string; link?: string; ends?: string; biz?: string };
 export type Reply = {
   id: string; parent_id: string | null; body: string; is_host: boolean; is_advisor: boolean; helpful: number; created_at: string;
+  solved_at?: string | null; promo?: Promo | null;
   author: Person | null; voted: boolean; answers: Reply[];
 };
+/** Update 75: what members see beside an Advisor's name: their field and province */
+export type AdvisorInfo = { field: string; province: string };
 
 type DB = Awaited<ReturnType<typeof getViewer>>["supabase"];
 const FIELDS = "id, kind, group_id, title, sub, rules, host_id, advisors, opens_at, closes_at";
@@ -72,7 +77,7 @@ export async function findThread(supabase: DB, key: string): Promise<{ thread: T
 export async function threadReplies(supabase: DB, threadId: string, userId: string | null): Promise<Reply[]> {
   const { data } = await supabase
     .from("thread_replies")
-    .select(`id, parent_id, body, is_host, is_advisor, helpful, created_at, author:profiles!thread_replies_author_id_fkey(${PERSON})`)
+    .select(`id, parent_id, body, is_host, is_advisor, helpful, created_at, solved_at, promo, author:profiles!thread_replies_author_id_fkey(${PERSON})`)
     .eq("thread_id", threadId)
     .is("hidden_at", null)
     .order("created_at", { ascending: true })
@@ -91,4 +96,53 @@ export async function threadReplies(supabase: DB, threadId: string, userId: stri
     else if (!r.parent_id) top.push(r);
   }
   return top;
+}
+
+/** Update 75: is the viewer following this discussion? */
+export async function isFollowing(supabase: DB, threadId: string, userId: string | null) {
+  if (!userId) return false;
+  const { data, error } = await supabase.from("thread_follows").select("thread_id").eq("thread_id", threadId).eq("user_id", userId).maybeSingle();
+  return !error && !!data;
+}
+
+const PROVINCES: Record<string, string> = { AB: "Alberta", BC: "British Columbia", MB: "Manitoba", NB: "New Brunswick", NL: "Newfoundland and Labrador", NS: "Nova Scotia", NT: "Northwest Territories", NU: "Nunavut", ON: "Ontario", PE: "Prince Edward Island", QC: "Quebec", SK: "Saskatchewan", YT: "Yukon" };
+
+/** Update 75: each Advisor's field (from their Advisor profile) and province (from their location), by member id. */
+export async function advisorInfo(supabase: DB, ids: string[]) {
+  const out = new Map<string, AdvisorInfo>();
+  if (!ids.length) return out;
+  const [{ data: ap }, { data: pr }] = await Promise.all([
+    supabase.from("advisor_profiles").select("user_id, field").in("user_id", ids),
+    supabase.from("profiles").select("id, location").in("id", ids),
+  ]);
+  const loc = new Map(((pr ?? []) as { id: string; location: string | null }[]).map((p) => [p.id, p.location ?? ""]));
+  for (const id of ids) {
+    const field = ((ap ?? []) as { user_id: string; field: string }[]).find((a) => a.user_id === id)?.field ?? "";
+    const l = loc.get(id) ?? "";
+    const code = l.match(/\b(AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT)\b/)?.[1];
+    const province = code ? PROVINCES[code] : Object.values(PROVINCES).find((p) => l.toLowerCase().includes(p.toLowerCase())) ?? "";
+    out.set(id, { field, province });
+  }
+  return out;
+}
+
+/** Update 75: the archive of earlier weekly threads, newest first, with reply counts; or replies matching a search. */
+export async function threadArchive(supabase: DB, opts: { kind?: "mon" | "wed" | "fri"; q?: string }) {
+  const tq = supabase.from("weekly_threads").select(FIELDS).in("kind", opts.kind ? [opts.kind] : ["mon", "wed", "fri"]).lte("opens_at", new Date().toISOString()).order("opens_at", { ascending: false }).limit(40);
+  const { data: threads } = await tq;
+  const list = (threads ?? []) as Thread[];
+  const q = (opts.q ?? "").trim().replace(/[%_,()]/g, " ").slice(0, 80);
+  let matches: { id: string; thread_id: string; body: string; helpful: number; solved_at: string | null; author: Person | null }[] = [];
+  if (q.length >= 2 && list.length) {
+    const { data } = await supabase
+      .from("thread_replies")
+      .select(`id, thread_id, body, helpful, solved_at, author:profiles!thread_replies_author_id_fkey(${PERSON})`)
+      .in("thread_id", list.map((t) => t.id))
+      .is("hidden_at", null)
+      .ilike("body", `%${q}%`)
+      .order("helpful", { ascending: false })
+      .limit(40);
+    matches = (data ?? []) as unknown as typeof matches;
+  }
+  return { threads: list, matches };
 }

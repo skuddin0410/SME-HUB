@@ -69,6 +69,21 @@ export async function saveBusiness(_prev: BizState, form: FormData): Promise<Biz
   redirect(text(form, "then") === "preview" ? `/businesses/${slug}` : `/businesses/mine/${slug}`);
 }
 
+/** Update 75: the "who sees it" choice for each contact detail (older forms send show_* tick boxes). */
+function contactVisibility(form: FormData) {
+  const out: Record<string, boolean | Record<string, string>> = {};
+  const vis: Record<string, string> = {};
+  for (const k of ["address", "email", "phone", "whatsapp"]) {
+    const v = form.get(`vis_${k}`);
+    if (typeof v === "string") {
+      out[`show_${k}`] = v === "public" || v === "connections";
+      if (v === "connections") vis[k] = "connections";
+    } else out[`show_${k}`] = flag(form, `show_${k}`);
+  }
+  if (["address", "email", "phone", "whatsapp"].some((k) => typeof form.get(`vis_${k}`) === "string")) out.contact_vis = vis;
+  return out;
+}
+
 export async function saveBusinessDetails(_prev: BizState, form: FormData): Promise<BizState> {
   const { supabase } = await requireUser();
   const id = uuid(text(form, "id"));
@@ -83,24 +98,26 @@ export async function saveBusinessDetails(_prev: BizState, form: FormData): Prom
     .slice(0, 60)
     .map((date) => ({ date }));
   const action = ["message", "call", "web", "book"].includes(text(form, "primary_action")) ? text(form, "primary_action") : "message";
-  const { error } = await supabase
-    .from("companies")
-    .update({
+  const fields = {
       about: text(form, "about").slice(0, 2000),
       tz: text(form, "tz").slice(0, 40) || "America/Toronto",
       service_area: text(form, "service_area").slice(0, 120),
-      show_address: flag(form, "show_address"),
-      show_email: flag(form, "show_email"),
-      show_phone: flag(form, "show_phone"),
-      show_whatsapp: flag(form, "show_whatsapp"),
+      // Update 75: "Only me and my team", "Everyone" or "My connections only" for each detail
+      ...contactVisibility(form),
       booking_url: websiteUrl(text(form, "booking_url")).slice(0, 200),
       primary_action: action,
       appointments: flag(form, "appointments"),
       hours: parseHours(form),
       closures,
       social,
-    })
-    .eq("id", id);
+  };
+  let { error } = await supabase.from("companies").update(fields).eq("id", id);
+  // before migration 0105 there is no contact_vis column: save the rest
+  if (error && /contact_vis/.test(error.message)) {
+    const { contact_vis: _skip, ...rest } = fields as typeof fields & { contact_vis?: unknown };
+    void _skip;
+    ({ error } = await supabase.from("companies").update(rest).eq("id", id));
+  }
   if (error) return { error: wrap(error.message) };
   const { error: privateError } = await supabase.from("business_private").upsert({
     company_id: id,

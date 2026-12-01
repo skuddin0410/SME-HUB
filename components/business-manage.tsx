@@ -19,6 +19,8 @@ export type DetailsValues = {
   show_email: boolean;
   show_phone: boolean;
   show_whatsapp: boolean;
+  /** Update 75: a shown detail can be for everyone or only for members connected to the business team */
+  contact_vis?: Record<string, string>;
   booking_url: string;
   primary_action: string;
   appointments: boolean;
@@ -32,7 +34,239 @@ export type DetailsValues = {
   whatsapp: string;
 };
 
-/** Hours, contact details with a show/hide switch for each, and the main button on the page. */
+/* ---------- Update 75: opening hours that are quick to set ---------- */
+type Span = [string, string];
+type DayState = { open: boolean; allDay: boolean; spans: Span[] };
+const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+const toTime = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+/** The next time period starts an hour after the last one closes (so it never overlaps), two hours long. */
+const nextSpan = (spans: Span[]): Span => {
+  const end = Math.max(...spans.map(([, b]) => (b ? toMin(b) : 0)));
+  const a = Math.min(end + 60, 22 * 60);
+  return [toTime(a), toTime(Math.min(a + 120, 23 * 60 + 59))];
+};
+/** Periods that overlap on the same day become one (9 to 5 and 1 to 6 is saved as 9 to 6). Overnight periods stay as they are. */
+const mergeSpans = (spans: Span[]): Span[] => {
+  const night = spans.filter(([a, b]) => b < a);
+  const day = spans.filter(([a, b]) => b > a).sort((x, y) => x[0].localeCompare(y[0]));
+  const out: Span[] = [];
+  for (const sp of day) {
+    const last = out[out.length - 1];
+    if (last && sp[0] <= last[1]) last[1] = sp[1] > last[1] ? sp[1] : last[1];
+    else out.push([sp[0], sp[1]]);
+  }
+  return [...out, ...night];
+};
+const overlaps = (spans: Span[]) => {
+  const day = spans.filter(([a, b]) => a && b && b > a).sort((x, y) => x[0].localeCompare(y[0]));
+  return day.some((sp, i) => i > 0 && sp[0] < day[i - 1][1]);
+};
+const DEFAULT_SPAN: Span = ["09:00", "17:00"];
+const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri"] as const;
+
+function initDays(h: Hours): Record<string, DayState> {
+  const out: Record<string, DayState> = {};
+  for (const d of DAYS) {
+    const spans = (h[d] ?? []) as Span[];
+    const allDay = spans.length === 1 && spans[0][0] === "00:00" && spans[0][1] === "00:00";
+    out[d] = { open: spans.length > 0, allDay, spans: spans.length && !allDay ? spans.map((x) => [x[0], x[1]] as Span) : [DEFAULT_SPAN] };
+  }
+  return out;
+}
+function toHours(days: Record<string, DayState>): Hours {
+  const out: Hours = {};
+  for (const d of DAYS) {
+    const x = days[d];
+    out[d] = !x.open ? [] : x.allDay ? [["00:00", "00:00"]] : mergeSpans(x.spans.filter(([a, b]) => /^\d\d:\d\d$/.test(a) && /^\d\d:\d\d$/.test(b) && a !== b));
+  }
+  return out;
+}
+/** "Open now" or "Closed" in the page's time zone, as the public page works it out. */
+function openNow(hours: Hours, closures: string[], tz: string) {
+  try {
+    const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: tz || "America/Toronto", weekday: "short", hour: "2-digit", minute: "2-digit", year: "numeric", month: "2-digit", day: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map((p) => [p.type, p.value]));
+    const date = `${parts.year}-${parts.month}-${parts.day}`;
+    if (closures.includes(date)) return false;
+    const day = parts.weekday.toLowerCase().slice(0, 3) as (typeof DAYS)[number];
+    const prev = DAYS[(DAYS.indexOf(day) + 6) % 7];
+    const t = `${parts.hour}:${parts.minute}`;
+    if ((hours[day] ?? []).some(([o, c]) => (o < c ? t >= o && t < c : t >= o))) return true;
+    return (hours[prev] ?? []).some(([o, c]) => o >= c && t < c);
+  } catch {
+    return false;
+  }
+}
+
+function HoursEditor({ v }: { v: DetailsValues }) {
+  const [days, setDays] = useState(() => initDays(v.hours));
+  const [closures, setClosures] = useState<string[]>(v.closures.map((c) => c.date));
+  const [pick, setPick] = useState("");
+  const [tz, setTz] = useState(v.tz);
+  const [appt, setAppt] = useState(v.appointments);
+  // a page with no time zone yet takes the owner's own
+  useEffect(() => {
+    if (!v.tz) setTz(Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Toronto");
+  }, [v.tz]);
+  const set = (d: string, f: (x: DayState) => DayState) => setDays((all) => ({ ...all, [d]: f(all[d]) }));
+  const copy = (to: readonly string[]) => setDays((all) => Object.fromEntries(DAYS.map((d) => [d, to.includes(d) ? { ...all.mon, spans: all.mon.spans.map((s) => [...s] as Span) } : all[d]])));
+  const hours = toHours(days);
+  const problems = DAYS.flatMap((d) => (days[d].open && !days[d].allDay ? [
+    ...days[d].spans.filter(([a, b]) => a && b && a === b).map(() => `${DAY_LABEL[d]}: the opening and closing times are the same.`),
+    ...(overlaps(days[d].spans) ? [`${DAY_LABEL[d]}: two time periods overlap. They’ll be saved as one.`] : []),
+  ] : []));
+  const overnight = DAYS.filter((d) => days[d].open && !days[d].allDay && days[d].spans.some(([a, b]) => a && b && b < a));
+  const today = new Date().toISOString().slice(0, 10);
+  return (
+    <fieldset className="bzhours">
+      <legend>Opening hours</legend>
+      <input type="hidden" name="hours_json" value={JSON.stringify(hours)} />
+      <input type="hidden" name="closures" value={closures.join(" ")} />
+      <div className="bzpresets" role="group" aria-label="Quick set">
+        <button type="button" className="btn sm ghost" onClick={() => copy(WEEKDAYS)}>Copy Monday to all weekdays</button>
+        <button type="button" className="btn sm ghost" onClick={() => copy(DAYS)}>Copy Monday to every day</button>
+        <label className="bzcheck"><input type="checkbox" name="appointments" checked={appt} onChange={(e) => setAppt(e.target.checked)} /> By appointment</label>
+      </div>
+      <ul className="bzdays">
+        {DAYS.map((d) => {
+          const x = days[d];
+          return (
+            <li key={d} className={x.open ? "" : "closed"}>
+              <span className="bzday">{DAY_LABEL[d]}</span>
+              <label className="bzswitch">
+                <input type="checkbox" role="switch" checked={x.open} onChange={(e) => set(d, (y) => ({ ...y, open: e.target.checked }))} aria-label={`${DAY_LABEL[d]} open`} />
+                <span>{x.open ? "Open" : "Closed"}</span>
+              </label>
+              {x.open && (
+                <div className="bzspans">
+                  <label className="bzcheck"><input type="checkbox" checked={x.allDay} onChange={(e) => set(d, (y) => ({ ...y, allDay: e.target.checked }))} /> Open 24 hours</label>
+                  {!x.allDay &&
+                    x.spans.map(([a, b], i) => (
+                      <span key={i} className="bzspan">
+                        <input type="time" value={a} aria-label={`${DAY_LABEL[d]} opens${i ? ` (period ${i + 1})` : ""}`} className="field" onChange={(e) => set(d, (y) => ({ ...y, spans: y.spans.map((s, j) => (j === i ? [e.target.value, s[1]] : s)) }))} />
+                        <span aria-hidden="true">to</span>
+                        <input type="time" value={b} aria-label={`${DAY_LABEL[d]} closes${i ? ` (period ${i + 1})` : ""}`} className="field" onChange={(e) => set(d, (y) => ({ ...y, spans: y.spans.map((s, j) => (j === i ? [s[0], e.target.value] : s)) }))} />
+                        {i > 0 && <button type="button" className="btn sm ghost" aria-label={`Remove ${DAY_LABEL[d]} period ${i + 1}`} onClick={() => set(d, (y) => ({ ...y, spans: y.spans.filter((_, j) => j !== i) }))}>Remove</button>}
+                      </span>
+                    ))}
+                  {!x.allDay && x.spans.length < 3 && (
+                    <button type="button" className="bzadd" onClick={() => set(d, (y) => ({ ...y, spans: [...y.spans, nextSpan(y.spans)] }))}>+ Add another time period</button>
+                  )}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {problems.length > 0 && <p role="alert" className="bzwarn">{problems.join(" ")}</p>}
+      {overnight.length > 0 && <p className="bzhint">{overnight.map((d) => DAY_LABEL[d]).join(", ")}: closes after midnight.</p>}
+
+      <div className="bzclosed">
+        <span className="bzlabel">Closed on these dates (holidays and temporary closures)</span>
+        <span className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+          <label className="sr-only" htmlFor="bzpick">Add a date</label>
+          <input id="bzpick" type="date" min={today} value={pick} onChange={(e) => setPick(e.target.value)} className="field" />
+          <button type="button" className="btn sm ghost" disabled={!pick || closures.includes(pick)} onClick={() => { setClosures((c) => [...c, pick].sort()); setPick(""); }}>Add date</button>
+        </span>
+        {closures.length > 0 && (
+          <ul className="bzchips">
+            {closures.map((c) => (
+              <li key={c}>
+                {new Date(`${c}T12:00:00`).toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric", year: "numeric" })}
+                <button type="button" aria-label={`Remove ${c}`} onClick={() => setClosures((all) => all.filter((x) => x !== c))}>×</button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="bztz">
+        <label className="bzfield">
+          Time zone
+          <input name="tz" value={tz} onChange={(e) => setTz(e.target.value)} className="field font-normal" list="bztzlist" />
+        </label>
+        <datalist id="bztzlist">
+          {["America/St_Johns", "America/Halifax", "America/Toronto", "America/Winnipeg", "America/Regina", "America/Edmonton", "America/Vancouver", "America/Whitehorse"].map((z) => <option key={z} value={z} />)}
+        </datalist>
+        <button type="button" className="btn sm ghost" onClick={() => setTz(Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Toronto")}>Use my time zone</button>
+      </div>
+      <p className="bzpreview" aria-live="polite">
+        Your page shows right now: <b className={openNow(hours, closures, tz) ? "open" : "closed"}>{openNow(hours, closures, tz) ? "Open now" : "Closed"}</b>
+        {appt ? " · By appointment" : ""}
+      </p>
+    </fieldset>
+  );
+}
+
+/* ---------- Update 75: each contact detail with its own "who sees it" choice, beside it ---------- */
+type Vis = "hidden" | "public" | "connections";
+const VIS_LABEL: Record<Vis, string> = { hidden: "Only me and my team", public: "Everyone", connections: "My connections only" };
+
+function VisChoice({ name, value, onChange, what }: { name: string; value: Vis; onChange: (v: Vis) => void; what: string }) {
+  return (
+    <label className="bzvis">
+      <span>Who sees {what}</span>
+      <select name={`vis_${name}`} value={value} onChange={(e) => onChange(e.target.value as Vis)} className="field font-normal">
+        {(Object.keys(VIS_LABEL) as Vis[]).map((k) => <option key={k} value={k}>{VIS_LABEL[k]}</option>)}
+      </select>
+    </label>
+  );
+}
+
+function ContactEditor({ v }: { v: DetailsValues }) {
+  const start = (show: boolean, key: string): Vis => (!show ? "hidden" : v.contact_vis?.[key] === "connections" ? "connections" : "public");
+  const [vis, setVis] = useState<Record<string, Vis>>({
+    address: start(v.show_address, "address"),
+    email: start(v.show_email, "email"),
+    phone: start(v.show_phone, "phone"),
+    whatsapp: start(v.show_whatsapp, "whatsapp"),
+  });
+  const [val, setVal] = useState({ street: v.street, postal: v.postal, email: v.email, phone: v.phone, whatsapp: v.whatsapp });
+  const on = (k: string) => (x: Vis) => setVis((all) => ({ ...all, [k]: x }));
+  const text = (k: keyof typeof val) => (e: React.ChangeEvent<HTMLInputElement>) => setVal((all) => ({ ...all, [k]: e.target.value }));
+  const shown = (level: Vis) =>
+    ([
+      ["address", [val.street, val.postal].filter(Boolean).join(", ")],
+      ["email", val.email],
+      ["phone", val.phone],
+      ["whatsapp", val.whatsapp ? `WhatsApp ${val.whatsapp}` : ""],
+    ] as const).filter(([k, x]) => x && vis[k] === level).map(([, x]) => x);
+  return (
+    <fieldset className="bzcontact">
+      <legend>Contact details</legend>
+      <p className="bzhint">Each detail stays private until you choose who sees it.</p>
+      <div className="bzcrow">
+        <div className="bzpair">
+          <label className="bzfield">Street address<input name="street" maxLength={120} value={val.street} onChange={text("street")} className="field font-normal" /></label>
+          <label className="bzfield">Postal code<input name="postal" maxLength={10} value={val.postal} onChange={text("postal")} className="field font-normal" /></label>
+        </div>
+        <VisChoice name="address" what="your address" value={vis.address} onChange={on("address")} />
+      </div>
+      <div className="bzcrow">
+        <label className="bzfield">Email<input name="email" type="email" maxLength={120} value={val.email} onChange={text("email")} className="field font-normal" /></label>
+        <VisChoice name="email" what="your email" value={vis.email} onChange={on("email")} />
+      </div>
+      <div className="bzcrow">
+        <label className="bzfield">Phone<input name="phone" maxLength={30} value={val.phone} onChange={text("phone")} className="field font-normal" /></label>
+        <VisChoice name="phone" what="your phone" value={vis.phone} onChange={on("phone")} />
+      </div>
+      <div className="bzcrow">
+        <label className="bzfield">WhatsApp<input name="whatsapp" maxLength={30} value={val.whatsapp} onChange={text("whatsapp")} className="field font-normal" /></label>
+        <VisChoice name="whatsapp" what="your WhatsApp" value={vis.whatsapp} onChange={on("whatsapp")} />
+      </div>
+      <div className="bzcpreview" aria-live="polite">
+        <b>Preview of your public page</b>
+        <p><span>Everyone sees:</span> {shown("public").join(" · ") || "no contact details"}</p>
+        <p><span>Your connections also see:</span> {shown("connections").join(" · ") || "nothing more"}</p>
+      </div>
+      <label className="bzfield">
+        Area you serve
+        <input name="service_area" maxLength={120} placeholder="Greater Toronto Area" defaultValue={v.service_area} className="field font-normal" />
+      </label>
+    </fieldset>
+  );
+}
+
+/** Hours, contact details with a "who sees it" choice for each, and the main button on the page. */
 export function DetailsForm({ v }: { v: DetailsValues }) {
   const [state, action] = useActionState<BizState, FormData>(saveBusinessDetails, {});
   return (
@@ -43,69 +277,11 @@ export function DetailsForm({ v }: { v: DetailsValues }) {
         <textarea name="about" rows={4} maxLength={2000} defaultValue={v.about} className="field font-normal" />
       </label>
 
-      <fieldset className="grid gap-2">
-        <legend className="text-sm font-semibold">Opening hours</legend>
-        {DAYS.map((d) => (
-          <div key={d} className="grid grid-cols-[6.5rem_1fr_1fr] items-center gap-2 text-sm">
-            <span>{DAY_LABEL[d]}</span>
-            <input type="time" name={`${d}_open`} defaultValue={v.hours[d]?.[0]?.[0] ?? ""} aria-label={`${DAY_LABEL[d]} opens`} className="field" />
-            <input type="time" name={`${d}_close`} defaultValue={v.hours[d]?.[0]?.[1] ?? ""} aria-label={`${DAY_LABEL[d]} closes`} className="field" />
-          </div>
-        ))}
-        <p className="text-xs text-muted-foreground">Leave a day blank to show it as closed.</p>
-        <label className={label}>
-          Closed on these dates (YYYY-MM-DD, separated by spaces)
-          <input name="closures" defaultValue={v.closures.map((c) => c.date).join(" ")} className="field font-normal" />
-        </label>
-        <label className={label}>
-          Time zone
-          <input name="tz" defaultValue={v.tz} className="field font-normal" />
-        </label>
-      </fieldset>
+      <HoursEditor v={v} />
+      <ContactEditor v={v} />
 
-      <fieldset className="grid gap-3 sm:grid-cols-2">
-        <legend className="mb-1 text-sm font-semibold">Contact details (choose what the public sees)</legend>
-        <label className={label}>
-          Street address
-          <input name="street" maxLength={120} defaultValue={v.street} className="field font-normal" />
-        </label>
-        <label className={label}>
-          Postal code
-          <input name="postal" maxLength={10} defaultValue={v.postal} className="field font-normal" />
-        </label>
-        <label className={check}>
-          <input type="checkbox" name="show_address" defaultChecked={v.show_address} /> Show address
-        </label>
-        <span />
-        <label className={label}>
-          Email
-          <input name="email" type="email" maxLength={120} defaultValue={v.email} className="field font-normal" />
-        </label>
-        <label className={label}>
-          Phone
-          <input name="phone" maxLength={30} defaultValue={v.phone} className="field font-normal" />
-        </label>
-        <label className={check}>
-          <input type="checkbox" name="show_email" defaultChecked={v.show_email} /> Show email
-        </label>
-        <label className={check}>
-          <input type="checkbox" name="show_phone" defaultChecked={v.show_phone} /> Show phone
-        </label>
-        <label className={label}>
-          WhatsApp
-          <input name="whatsapp" maxLength={30} defaultValue={v.whatsapp} className="field font-normal" />
-        </label>
-        <label className={check}>
-          <input type="checkbox" name="show_whatsapp" defaultChecked={v.show_whatsapp} /> Show WhatsApp
-        </label>
-        <label className={`${label} sm:col-span-2`}>
-          Area you serve
-          <input name="service_area" maxLength={120} placeholder="Greater Toronto Area" defaultValue={v.service_area} className="field font-normal" />
-        </label>
-      </fieldset>
-
-      <fieldset className="grid gap-3 sm:grid-cols-2">
-        <legend className="mb-1 text-sm font-semibold">Main button and links</legend>
+      <fieldset className="bzlinks">
+        <legend>Main button and links</legend>
         <label className={label}>
           Main button
           <select name="primary_action" defaultValue={v.primary_action} className="field font-normal">
@@ -118,15 +294,12 @@ export function DetailsForm({ v }: { v: DetailsValues }) {
         </label>
         <label className={label}>
           Booking link
-          <input name="booking_url" maxLength={200} defaultValue={v.booking_url} className="field font-normal" />
-        </label>
-        <label className={`${check} sm:col-span-2`}>
-          <input type="checkbox" name="appointments" defaultChecked={v.appointments} /> By appointment
+          <input name="booking_url" maxLength={200} placeholder="https://" defaultValue={v.booking_url} className="field font-normal" />
         </label>
         {SOCIALS.map((s) => (
           <label key={s} className={label}>
             <span className="capitalize">{s}</span>
-            <input name={`social_${s}`} maxLength={200} defaultValue={v.social[s] ?? ""} className="field font-normal" />
+            <input name={`social_${s}`} maxLength={200} placeholder="https://" defaultValue={v.social[s] ?? ""} className="field font-normal" />
           </label>
         ))}
       </fieldset>

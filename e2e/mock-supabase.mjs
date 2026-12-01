@@ -139,6 +139,51 @@ http
         { id: "00000000-0000-4000-8000-0000000000c2", name: "Asante Demo Legal", category: "Legal", city: "Calgary", province: "AB", description: "Contracts and leases for small businesses.", owner: { status: "active" } },
       ]));
     }
+    // Update 75: weekly threads (Monday, Ask an Advisor, Friday), their replies, follows and Advisor fields
+    {
+      const wantsObject = String(req.headers.accept).includes("vnd.pgrst.object");
+      const TH = (kind, id, title, sub) => ({ id, kind, group_id: null, title, sub, rules: ["Be kind and specific"], host_id: null, advisors: kind === "wed" ? ["00000000-0000-4000-8000-000000000012"] : [], opens_at: new Date(Date.now() - 3600_000).toISOString(), closes_at: new Date(Date.now() + 5 * 86400_000).toISOString() });
+      const THREADS = [TH("mon", "00000000-0000-4000-8000-000000000a71", "What are you working on this week?", "Share one thing you want to get done this week."), TH("wed", "00000000-0000-4000-8000-000000000a72", "Ask an Advisor", "SME Advisors answer here every Wednesday from 12 to 2."), TH("fri", "00000000-0000-4000-8000-000000000a73", "Wins and promote your business", "The one place on SME Hub to promote your business.")];
+      const LUC = { id: "00000000-0000-4000-8000-000000000012", full_name: "Luc Bouchard", headline: "CPA, Bouchard Advisory", avatar_url: null, member_type: "advisor" };
+      const PR = { id: "00000000-0000-4000-8000-000000000011", full_name: "Priya Raman", headline: "Founder, Maple Bakery", avatar_url: null, member_type: "owner" };
+      const ago = (h) => new Date(Date.now() - h * 3600_000).toISOString();
+      const REPLIES = {
+        "00000000-0000-4000-8000-000000000a71": [
+          { id: "00000000-0000-4000-8000-000000000a81", parent_id: null, body: "Launching our holiday trays this week.", is_host: false, is_advisor: false, helpful: 3, created_at: ago(5), solved_at: null, promo: null, author: PR },
+          { id: "00000000-0000-4000-8000-000000000a82", parent_id: "00000000-0000-4000-8000-000000000a81", body: "Good luck! Post a photo on Friday.", is_host: false, is_advisor: false, helpful: 0, created_at: ago(4), solved_at: null, promo: null, author: LUC },
+        ],
+        "00000000-0000-4000-8000-000000000a72": [
+          { id: "00000000-0000-4000-8000-000000000a83", parent_id: null, body: "When do I have to register for GST/HST?", is_host: false, is_advisor: false, helpful: 2, created_at: ago(3), solved_at: null, promo: null, author: { ...MEMBER, member_type: "owner" } },
+          { id: "00000000-0000-4000-8000-000000000a84", parent_id: "00000000-0000-4000-8000-000000000a83", body: "Once your sales pass $30,000 over four quarters. You can register earlier to claim input tax credits.", is_host: false, is_advisor: true, helpful: 0, created_at: ago(2), solved_at: null, promo: null, author: LUC },
+        ],
+        "00000000-0000-4000-8000-000000000a73": [
+          { id: "00000000-0000-4000-8000-000000000a85", parent_id: null, body: "Maple Bakery: fresh bread for Toronto cafes", is_host: false, is_advisor: false, helpful: 4, created_at: ago(6), solved_at: null, promo: { does: "Small-batch bread and pastry", helps: "Cafes and restaurants", offer: "10% off a first wholesale order", where: "Toronto, ON", link: "https://example.com/maple", cta: "Book a tasting", ends: new Date(Date.now() + 5 * 86400_000).toISOString().slice(0, 10), biz: "maple-demo" }, author: PR },
+          { id: "00000000-0000-4000-8000-000000000a86", parent_id: null, body: "Asante Legal: contracts for small businesses", is_host: false, is_advisor: false, helpful: 1, created_at: ago(30 * 24), solved_at: null, promo: { does: "Contracts and leases", offer: "Free 20-minute review", where: "Calgary, AB", ends: "2026-01-02" }, author: LUC },
+        ],
+      };
+      if (url.pathname === "/rest/v1/weekly_threads") {
+        const id = (url.searchParams.get("id") || "").replace("eq.", "");
+        const kind = (url.searchParams.get("kind") || "").replace("eq.", "");
+        const list = THREADS.filter((t) => (!id || t.id === id) && (!kind || kind.startsWith("in.") || t.kind === kind));
+        return wantsObject ? res.end(JSON.stringify(list[0] ?? null)) : res.end(JSON.stringify(list));
+      }
+      if (url.pathname === "/rest/v1/thread_replies") {
+        const sel = url.searchParams.get("select") || "";
+        const tid = (url.searchParams.get("thread_id") || "").replace("eq.", "");
+        const all = Object.entries(REPLIES).flatMap(([thread_id, rs]) => rs.map((r) => ({ ...r, thread_id })));
+        if (sel.startsWith("thread_id")) return res.end(JSON.stringify(all.map((r) => ({ thread_id: r.thread_id, author: r.author }))));
+        const like = (url.searchParams.get("body") || "").replace(/^ilike\.\*?%?/, "").replace(/%\*?$/, "").replace(/%/g, "").toLowerCase();
+        if (like) return res.end(JSON.stringify(all.filter((r) => r.body.toLowerCase().includes(like))));
+        return res.end(JSON.stringify(tid ? REPLIES[tid] ?? [] : all));
+      }
+      if (url.pathname === "/rest/v1/thread_follows") return res.end(wantsObject ? "null" : "[]");
+      if (url.pathname === "/rest/v1/thread_votes") return res.end("[]");
+      if (url.pathname === "/rest/v1/advisor_profiles") return res.end(JSON.stringify([{ user_id: LUC.id, field: "Tax and accounting" }]));
+      if (url.pathname === "/rest/v1/profiles" && (url.searchParams.get("select") || "").replace(/\s/g, "") === "id,location") return res.end(JSON.stringify([{ id: LUC.id, location: "Montreal, QC" }]));
+      if (url.pathname === "/rest/v1/profiles" && (url.searchParams.get("id") || "").includes(LUC.id) && (url.searchParams.get("select") || "").replace(/\s/g, "").startsWith("id,full_name,headline")) return res.end(JSON.stringify([LUC]));
+      if (["/rest/v1/rpc/thread_follow", "/rest/v1/rpc/thread_solve", "/rest/v1/rpc/expire_profile_pins", "/rest/v1/rpc/move_profile_pin"].includes(url.pathname)) { req.resume(); return res.end("null"); }
+      if (url.pathname === "/rest/v1/rpc/thread_reply") { req.resume(); return res.end(JSON.stringify({ id: "00000000-0000-4000-8000-000000000a99" })); }
+    }
     if (url.pathname === "/rest/v1/profiles" && url.searchParams.get("ready_count") === "eq.5") {
       return res.end(JSON.stringify([{ id: "00000000-0000-4000-8000-000000000011", full_name: "Priya Raman", headline: "Founder, Maple Bakery" }, { id: "00000000-0000-4000-8000-000000000012", full_name: "Kwame Asante", headline: "Owner, Asante Legal" }]));
     }

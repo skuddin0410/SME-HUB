@@ -5,8 +5,8 @@ import { safetyPlain, showSafety } from "@/lib/safety/client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { Check, Pin, PinOff, MessageSquareOff, MessageSquare } from "lucide-react";
-import { quotePost, setCommentsClosed, setProfilePin, votePoll } from "@/app/(hub)/actions";
+import { ArrowDown, ArrowUp, Check, Pin, PinOff, MessageSquareOff, MessageSquare } from "lucide-react";
+import { moveProfilePin, quotePost, setCommentsClosed, setProfilePin, votePoll } from "@/app/(hub)/actions";
 import { pollShares } from "@/lib/feed-rules";
 import type { PollData, QuotedPost } from "@/lib/hub";
 import { AvatarImg } from "@/components/hub-client";
@@ -125,6 +125,16 @@ export function PostManage({ post }: { post: { id: string; profile_pinned: boole
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [busy, start] = useTransition();
+  // Update 75: pinning asks how long to keep it pinned
+  const [choosing, setChoosing] = useState(false);
+  const pin = (days: number | null) =>
+    start(async () => {
+      const r = await setProfilePin(post.id, true, days).catch(() => ({ error: "Could not change the pin." }));
+      setChoosing(false);
+      if (r.error) return setError(r.error);
+      setError(null);
+      router.refresh();
+    });
 
   const run = (fn: () => Promise<void>, fallback: string) =>
     start(async () => {
@@ -141,10 +151,31 @@ export function PostManage({ post }: { post: { id: string; profile_pinned: boole
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-1 border-t border-[#F5F5F6] pt-2">
-        <button type="button" disabled={busy} onClick={() => run(() => setProfilePin(post.id, !post.profile_pinned), "Could not change the pin.")} className={BTN}>
-          {post.profile_pinned ? <PinOff className="h-3.5 w-3.5" /> : <Pin className="h-3.5 w-3.5" />}
-          {post.profile_pinned ? "Unpin from profile" : "Pin to profile"}
-        </button>
+        {post.profile_pinned ? (
+          <>
+            <button type="button" disabled={busy} onClick={() => run(async () => { await setProfilePin(post.id, false); }, "Could not change the pin.")} className={BTN}>
+              <PinOff className="h-3.5 w-3.5" />Unpin from profile
+            </button>
+            <button type="button" disabled={busy} onClick={() => run(() => moveProfilePin(post.id, true), "Could not move the pin.")} className={BTN} aria-label="Move this pinned post up on my profile">
+              <ArrowUp className="h-3.5 w-3.5" />Move up
+            </button>
+            <button type="button" disabled={busy} onClick={() => run(() => moveProfilePin(post.id, false), "Could not move the pin.")} className={BTN} aria-label="Move this pinned post down on my profile">
+              <ArrowDown className="h-3.5 w-3.5" />Move down
+            </button>
+          </>
+        ) : choosing ? (
+          <span role="group" aria-label="Keep it pinned for" className="inline-flex flex-wrap items-center gap-1 text-xs text-zinc-600">
+            Keep it pinned:
+            {([[null, "No end date"], [7, "1 week"], [14, "2 weeks"], [30, "1 month"]] as const).map(([d, l]) => (
+              <button key={l} type="button" disabled={busy} onClick={() => pin(d)} className={BTN}>{l}</button>
+            ))}
+            <button type="button" onClick={() => setChoosing(false)} className={BTN}>Cancel</button>
+          </span>
+        ) : (
+          <button type="button" disabled={busy} onClick={() => setChoosing(true)} className={BTN}>
+            <Pin className="h-3.5 w-3.5" />Pin to profile
+          </button>
+        )}
         <button type="button" disabled={busy} onClick={() => run(() => setCommentsClosed(post.id, !post.comments_closed), "Could not change comments.")} className={BTN}>
           {post.comments_closed ? <MessageSquare className="h-3.5 w-3.5" /> : <MessageSquareOff className="h-3.5 w-3.5" />}
           {post.comments_closed ? "Open comments" : "Close comments"}

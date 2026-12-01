@@ -17,6 +17,7 @@ import "@/styles/post-box-extra.css";
 import "@/styles/motd.css";
 import "@/styles/motd-extra.css";
 import "@/styles/footer.css";
+import "@/styles/round2.css";
 import "@/styles/province.css";
 import "@/styles/tools.css";
 import "@/styles/grants.css";

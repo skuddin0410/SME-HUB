@@ -13,7 +13,7 @@ import { warningLine, whyText } from "@/lib/content-safety/decide";
  */
 type Warning = { id: number; surface: string; source: string; outcome: "warning" | "final" | "suspended" | "blocked"; strike_no: number; excerpt: string; hit: string; strikes: number; active: number };
 
-const WHAT: Record<string, string> = { post: "post", comment: "comment", message: "message", story: "story", blog: "blog post", review: "review" };
+const WHAT: Record<string, string> = { post: "post", comment: "comment", message: "message", story: "story", blog: "blog post", review: "review", thread: "reply" };
 
 export function ContentWarningHost({ me }: { me: string | null }) {
   const [w, setW] = useState<Warning | null>(null);

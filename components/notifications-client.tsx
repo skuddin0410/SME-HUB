@@ -12,7 +12,7 @@ import { ConnectButton } from "@/components/network-client";
 
 export type Note = {
   id: string;
-  type: "like" | "comment" | "connection_request" | "connection_accepted" | "course_feedback" | "course_submission" | "sale_enquiry" | "deadline" | "match_booked" | "advisor_booking" | "advisor_cancel" | "lead" | "event" | "consult" | "group_question" | "post_type";
+  type: "like" | "comment" | "connection_request" | "connection_accepted" | "course_feedback" | "course_submission" | "sale_enquiry" | "deadline" | "match_booked" | "advisor_booking" | "advisor_cancel" | "lead" | "event" | "consult" | "group_question" | "post_type" | "thread";
   note?: string | null;
   href?: string | null;
   post_id: string | null;
@@ -40,6 +40,7 @@ const TEXT: Record<Note["type"], string> = {
   consult: "",
   group_question: "",
   post_type: "posted",
+  thread: "",
 };
 const ago = (iso: string) => {
   const s = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
@@ -60,7 +61,7 @@ export function NotificationsList({ initial }: { initial: Note[] }) {
   const [tab, setTab] = useState<Tab>("all");
   const listRef = useListMotion<HTMLElement>();
 
-  const shown = notes.filter((n) => tab === "all" || (tab === "posts" ? n.type === "like" || n.type === "comment" : n.type.startsWith("connection")));
+  const shown = notes.filter((n) => tab === "all" || (tab === "posts" ? n.type === "like" || n.type === "comment" || n.type === "thread" : n.type.startsWith("connection")));
   const unread = notes.filter((n) => !n.read_at).length;
   // Update 57: an invitation still waiting opens your Invitations list; one already answered opens the person's profile
   const href = (n: Note) => (n.href ? n.href : n.post_id ? `/posts/${n.post_id}` : n.type === "connection_request" && n.link === "received" ? "/network/connections#invitations" : `/members/${n.actor.id}`);
@@ -128,7 +129,7 @@ export function NotificationsList({ initial }: { initial: Note[] }) {
             )}
             <div className="grow stack" style={{ gap: 2 }}>
               <p>
-                {n.type === "deadline" ? <><strong>Reminder:</strong> {n.note || "a deadline is coming up"}.</> : n.type === "event" ? <><strong>Event:</strong> {n.note || "an event you saved"}</> : n.type === "lead" ? <><strong>My leads:</strong> {n.note || "a new lead"}</> : n.type === "consult" ? <><strong>{n.actor.full_name || "A member"}</strong>: {n.note || "free consultation"}</> : n.type === "group_question" ? <><strong>Your group:</strong> {n.note || "a question is waiting for an answer"}</> : n.type === "post_type" ? <><strong>{n.note || "New post"}</strong> from {n.actor.full_name || "a member"}</> : <><strong>{n.actor.full_name || "A member"}</strong> {TEXT[n.type]}{(n.type === "match_booked" || n.type === "advisor_booking" || n.type === "advisor_cancel") && n.note ? ` for ${n.note}` : ""}.</>}
+                {n.type === "deadline" ? <><strong>Reminder:</strong> {n.note || "a deadline is coming up"}.</> : n.type === "event" ? <><strong>Event:</strong> {n.note || "an event you saved"}</> : n.type === "lead" ? <><strong>My leads:</strong> {n.note || "a new lead"}</> : n.type === "consult" ? <><strong>{n.actor.full_name || "A member"}</strong>: {n.note || "free consultation"}</> : n.type === "group_question" ? <><strong>Your group:</strong> {n.note || "a question is waiting for an answer"}</> : n.type === "post_type" ? <><strong>{n.note || "New post"}</strong> from {n.actor.full_name || "a member"}</> : n.type === "thread" ? <>{n.note || "New replies in a weekly thread"}</> : <><strong>{n.actor.full_name || "A member"}</strong> {TEXT[n.type]}{(n.type === "match_booked" || n.type === "advisor_booking" || n.type === "advisor_cancel") && n.note ? ` for ${n.note}` : ""}.</>}
                 {!n.read_at && <span className="sr"> Unread</span>}
               </p>
               {n.excerpt && <p className="muted small" style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{n.excerpt}</p>}
