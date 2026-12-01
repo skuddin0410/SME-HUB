@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { usePendingPath } from "@/components/nav-pending";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Ic } from "@/components/zip/ic";
 import { CommandPalette, PALETTE_EVENT, type NavNote } from "@/components/site-nav";
 import { ZipAv } from "@/components/zip/bits";
@@ -149,6 +149,26 @@ export function ZipHeader({
         { href: "/members", label: "People", icon: "users", on: pathname.startsWith("/members") },
         { href: "/businesses", label: "Business Directory", icon: "building", on: pathname.startsWith("/businesses") },
       ];
+  // Motion plan, phase 3: the dark highlight slides to the chosen main tab (no slide on the first paint)
+  const pills = useRef<HTMLElement>(null);
+  const onTab = links.findIndex((l) => l.on);
+  useLayoutEffect(() => {
+    const nav = pills.current;
+    const ind = nav?.querySelector<HTMLElement>(".pillind");
+    if (!nav || !ind) return;
+    const place = () => {
+      const a = nav.querySelector<HTMLElement>('a[aria-current="page"]');
+      if (!a) { ind.classList.remove("on"); return; }
+      ind.style.left = `${a.offsetLeft}px`;
+      ind.style.width = `${a.offsetWidth}px`;
+      ind.classList.add("on");
+    };
+    place();
+    if (!nav.hasAttribute("data-glide")) requestAnimationFrame(() => nav.setAttribute("data-glide", ""));
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(place) : null;
+    ro?.observe(nav);
+    return () => ro?.disconnect();
+  }, [onTab]);
 
   return (
     <header className="top">
@@ -167,7 +187,8 @@ export function ZipHeader({
           </button>
         </div>
 
-        <nav className="pillnav" aria-label="Main">
+        <nav className="pillnav" aria-label="Main" ref={pills}>
+          <i className="pillind" aria-hidden="true" />
           {links.map((l) => (
             <Link key={l.href} href={l.href} aria-current={l.on ? "page" : undefined}>
               <Ic n={l.icon} />

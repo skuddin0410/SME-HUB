@@ -1,0 +1,27 @@
+/* Motion plan, phase 3: windows and toasts leave smoothly (components/exit-motion.tsx), and the main tabs' highlight
+   glides to the tab you pick (components/zip/header.tsx). Nothing changes at rest; off for people who ask for less motion. */
+
+/* the layer that holds a closing window's still copy for a moment: see-through, never clickable */
+.zip.zghost { position: fixed; inset: 0; z-index: 1001; pointer-events: none; background: transparent !important; }
+.zip.zghost:empty { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .zip.zghost .overlay, .zip.zghost .pzover { animation: zfadeout .16s ease both !important; }
+  .zip.zghost :is(.overlay, .pzover) * { animation: none !important; transition: none !important; }
+  .zip.zghost .overlay .modal, .zip.zghost .overlay [role="dialog"] { animation: zsheetout .16s var(--ease-out) both !important; }
+  .zip.zghost .toast { animation: ztoastout .16s ease both !important; }
+
+  /* the main tabs: one highlight that slides from tab to tab */
+  .zip .pillnav[data-glide] .pillind { transition: left var(--dur-3) var(--ease), width var(--dur-3) var(--ease), opacity var(--dur-2) ease; }
+}
+@keyframes zfadeout { to { opacity: 0; } }
+@keyframes zsheetout { to { opacity: 0; transform: translateY(8px) scale(.98); } }
+@keyframes ztoastout { to { opacity: 0; transform: translate(-50%, 10px); } }
+
+.zip .pillnav[data-glide] { position: relative; }
+.zip .pillnav[data-glide] a { position: relative; z-index: 1; }
+.zip .pillnav .pillind { position: absolute; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 9999px; background: #18181B; opacity: 0; pointer-events: none; }
+.dark .zip .pillnav .pillind { background: var(--ink); }
+.zip .pillnav[data-glide] .pillind.on { opacity: 1; }
+/* the slider is the dark pill now, so the chosen tab itself is see-through (its text stays light) */
+.zip .pillnav[data-glide] a[aria-current="page"], .dark .zip .pillnav[data-glide] a[aria-current="page"] { background: transparent; }
