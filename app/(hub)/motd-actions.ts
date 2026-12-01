@@ -14,7 +14,8 @@ export async function pickMemberOfDay(day: string, memberId: string): Promise<{ 
   const { data: today } = await supabase.rpc("motd_today");
   if (typeof today === "string" && day < today) return { error: "Choose today or a later date." };
   const { error } = await supabase.from("member_of_day").upsert({ day, member_id: memberId, picked_by: userId }, { onConflict: "day" });
-  if (error) return { error: "Could not save. Try again." };
+  // owners, founders and CEOs only (migration 0108): the database explains why
+  if (error) return { error: error.message.startsWith("motd: ") ? error.message.slice(6) : "Could not save. Try again." };
   revalidatePath("/", "layout");
   return { ok: true };
 }

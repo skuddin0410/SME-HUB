@@ -1,5 +1,6 @@
 import { TeamHead, TeamWrap, teamViewer } from "@/components/zip/team";
 import { MotdTeam } from "@/components/zip/motd-team";
+import { isLeaderHeadline } from "@/lib/motd-rules";
 
 export const metadata = { title: "Entrepreneur of the Day", robots: { index: false } };
 
@@ -23,7 +24,7 @@ export default async function Page() {
       <MotdTeam
         today={today}
         rows={R.map((r) => ({ day: r.day, member_id: r.member_id, name: r.member?.full_name ?? "A member", auto: !r.picked_by }))}
-        candidates={((cands ?? []) as { id: string; full_name: string; headline: string | null }[]).map((c) => ({ id: c.id, name: c.full_name, headline: c.headline ?? "", last: last.get(c.id) ?? null }))}
+        candidates={((cands ?? []) as { id: string; full_name: string; headline: string | null }[]).filter((c) => isLeaderHeadline(c.headline)).map((c) => ({ id: c.id, name: c.full_name, headline: c.headline ?? "", last: last.get(c.id) ?? null }))}
       />
     </TeamWrap>
   );
