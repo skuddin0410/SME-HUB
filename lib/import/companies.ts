@@ -3,6 +3,7 @@ import { z } from "zod";
 import { catMain } from "@/lib/categories";
 import { COLUMNS, PROVINCE_CODES, type ColumnKey } from "./template";
 import { assertSafeZip, ImportFileError } from "./zip-guard";
+import { normalizeXlsx } from "./normalize-xlsx";
 
 /**
  * Reading and checking the bulk import file (plan Task 3). Two steps:
@@ -56,7 +57,8 @@ export async function readCompanySheet(buf: Buffer): Promise<{ rows: RawRow[]; w
 
   const wb = new ExcelJS.Workbook();
   try {
-    await wb.xlsx.load(buf as unknown as ExcelJS.Buffer);
+    // files saved by Excel Online, SharePoint and similar tools are read like Excel desktop's (normalize-xlsx.ts)
+    await wb.xlsx.load((await normalizeXlsx(buf)) as unknown as ExcelJS.Buffer);
   } catch {
     throw new ImportFileError("The file is damaged. Save it again from Excel.");
   }
