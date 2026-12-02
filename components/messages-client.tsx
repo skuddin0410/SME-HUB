@@ -9,11 +9,44 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { markThreadRead, sendMessage } from "@/app/(hub)/actions";
+import { sendBizMessage, setInquiryStatus } from "@/app/(hub)/business-actions";
 import type { Author } from "@/lib/hub";
 import { ZipAv } from "@/components/zip/bits";
 import { MapleThreadLink } from "@/components/maple/dock";
 
 export type Msg = { id: string; sender_id: string; recipient_id: string; body: string; created_at: string; read_at: string | null };
+/** Dec 3 (SK): a conversation with a business. `mine`: the viewer wrote to the business (otherwise the viewer is on its team). */
+export type BizMsg = { id: string; body: string; as_business: boolean; author_id: string; created_at: string };
+export type BizThread = {
+  id: string;
+  kind: "message" | "quote";
+  status: "open" | "answered" | "closed";
+  last_at: string;
+  company: { id: string; name: string; slug: string; logo_url: string | null };
+  customer: Author;
+  mine: boolean;
+  messages: BizMsg[];
+};
+const BIZ = "b:";
+
+/** A business's logo (or its first letter), square with rounded corners. */
+function BizLogo({ c, size = 40 }: { c: BizThread["company"]; size?: number }) {
+  return (
+    <span className="bzlogo" style={{ width: size, height: size }} aria-hidden="true">
+      {c.logo_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={c.logo_url} alt="" /> : c.name.charAt(0).toUpperCase()}
+    </span>
+  );
+}
+/** The label on a business conversation: the business's logo and name, and "Quote request". */
+function BizFlag({ b }: { b: BizThread }) {
+  return (
+    <span className="bzflag">
+      <BizLogo c={b.company} size={14} />
+      {b.mine ? "Business" : b.company.name}
+      {b.kind === "quote" && <span className="bzq">Quote request</span>}
+    </span>
+  );
+}
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 const dayLabel = (iso: string) => {
@@ -28,7 +61,7 @@ const short = (iso: string) => {
   return d.toDateString() === new Date().toDateString() ? clock(iso) : d.toLocaleDateString("en-CA", { month: "short", day: "numeric" });
 };
 
-type Filter = "all" | "unread" | "connections";
+type Filter = "all" | "unread" | "connections" | "business";
 
 /**
  * The whole inbox lives in the browser once loaded, so switching conversations, filtering,
@@ -41,6 +74,8 @@ export function MessagingApp({
   startWith,
   prefill,
   scamWords = [],
+  initialBiz = [],
+  startFilter,
 }: {
   me: Author;
   people: Author[];
@@ -49,12 +84,15 @@ export function MessagingApp({
   prefill: string;
   /** Update 41: the team's scam word list, for the "Be careful with this message" warning */
   scamWords?: string[];
+  initialBiz?: BizThread[];
+  startFilter?: Filter;
 }) {
   const threadsRef = useListMotion<HTMLDivElement>();
   const historyRef = useListMotion<HTMLDivElement>();
   const [messages, setMessages] = useState<Msg[]>(initialMessages);
   const [active, setActive] = useState<string | null>(startWith);
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filter, setFilter] = useState<Filter>(startFilter ?? "all");
+  const [biz, setBiz] = useState<BizThread[]>(initialBiz);
   const [query, setQuery] = useState("");
   const [drafts, setDrafts] = useState<Record<string, string>>(startWith && prefill ? { [startWith]: prefill } : {});
   const [pendingShare, setPendingShare] = useState(startWith ? "" : prefill);
@@ -81,12 +119,26 @@ export function MessagingApp({
 
   const q = query.trim().toLowerCase();
   const listed = threads.filter(
-    (t) => (filter !== "unread" || t.unread > 0) && (!q || t.person!.full_name.toLowerCase().includes(q) || t.last.body.toLowerCase().includes(q)),
+    (t) => filter !== "business" && (filter !== "unread" || t.unread > 0) && (!q || t.person!.full_name.toLowerCase().includes(q) || t.last.body.toLowerCase().includes(q)),
   );
+  // business conversations: the team sees "New" until someone replies (status open); the writer sees none
+  const needsReply = (b: BizThread) => !b.mine && b.status === "open";
+  const bizAt = (b: BizThread) => b.messages[b.messages.length - 1]?.created_at ?? b.last_at;
+  const bizListed = biz.filter((b) => {
+    if (filter === "connections") return false;
+    if (filter === "unread" && !needsReply(b)) return false;
+    const last = b.messages[b.messages.length - 1]?.body ?? "";
+    return !q || b.company.name.toLowerCase().includes(q) || b.customer.full_name.toLowerCase().includes(q) || last.toLowerCase().includes(q);
+  });
+  const rows = [
+    ...listed.map((t) => ({ key: t.id, at: t.last.created_at, t, b: null as BizThread | null })),
+    ...bizListed.map((b) => ({ key: BIZ + b.id, at: bizAt(b), t: null as (typeof listed)[number] | null, b })),
+  ].sort((x, y) => y.at.localeCompare(x.at));
+  const activeBiz = active?.startsWith(BIZ) ? biz.find((b) => BIZ + b.id === active) ?? null : null;
   const started = new Set(threads.map((t) => t.id));
   const fresh = people.filter((p) => !started.has(p.id) && (!q || p.full_name.toLowerCase().includes(q)));
-  const other = active ? byId.get(active) : undefined;
-  const history = active
+  const other = active && !activeBiz ? byId.get(active) : undefined;
+  const history = active && !activeBiz
     ? messages.filter((m) => m.sender_id === active || m.recipient_id === active).sort((a, b) => a.created_at.localeCompare(b.created_at))
     : [];
 
@@ -97,12 +149,12 @@ export function MessagingApp({
       setDrafts((d) => ({ ...d, [id]: d[id] ? d[id] : pendingShare }));
       setPendingShare("");
     }
-    window.history.replaceState(null, "", `/messages?with=${id}`);
+    window.history.replaceState(null, "", id.startsWith(BIZ) ? `/messages?biz=${id.slice(BIZ.length)}` : `/messages?with=${id}`);
   };
 
   // reading a conversation clears its unread mark at once
   useEffect(() => {
-    if (!active) return;
+    if (!active || active.startsWith(BIZ)) return;
     setMessages((all) => (all.some((m) => m.sender_id === active && !m.read_at) ? all.map((m) => (m.sender_id === active && !m.read_at ? { ...m, read_at: new Date().toISOString() } : m)) : all));
     markThreadRead(active).catch(() => {});
     box.current?.focus();
@@ -151,6 +203,36 @@ export function MessagingApp({
       });
   };
 
+  const sendBiz = (b: BizThread) => {
+    const key = BIZ + b.id;
+    const body = (drafts[key] ?? "").trim();
+    if (!body) return;
+    const temp: BizMsg = { id: `tmp-${Date.now()}`, body, as_business: !b.mine, author_id: me.id, created_at: new Date().toISOString() };
+    const put = (fn: (x: BizThread) => BizThread) => setBiz((all) => all.map((x) => (x.id === b.id ? fn(x) : x)));
+    put((x) => ({ ...x, messages: [...x.messages, temp], status: x.mine ? "open" : "answered" }));
+    setDrafts((d) => ({ ...d, [key]: "" }));
+    setError(null);
+    sendBizMessage(b.id, body)
+      .then((saved) => {
+        if ("id" in saved) return put((x) => ({ ...x, messages: x.messages.map((m) => (m.id === temp.id ? { ...m, id: saved.id, created_at: saved.created_at } : m)) }));
+        put((x) => ({ ...x, messages: x.messages.filter((m) => m.id !== temp.id), status: b.status }));
+        setDrafts((d) => ({ ...d, [key]: body }));
+        setError(saved.error);
+      })
+      .catch(() => {
+        put((x) => ({ ...x, messages: x.messages.filter((m) => m.id !== temp.id), status: b.status }));
+        setDrafts((d) => ({ ...d, [key]: body }));
+        setError("Could not send. Try again.");
+      });
+  };
+  const setBizStatus = (b: BizThread, status: "open" | "closed") => {
+    setBiz((all) => all.map((x) => (x.id === b.id ? { ...x, status } : x)));
+    setInquiryStatus(b.id, status).catch(() => {
+      setBiz((all) => all.map((x) => (x.id === b.id ? { ...x, status: b.status } : x)));
+      setError("Could not update this conversation. Try again.");
+    });
+  };
+
   // Motion phase 2: a moved conversation and a new message slide into place
   const pill = (key: Filter, label: string) => (
     <button type="button" className="chip" onClick={() => setFilter(key)} aria-pressed={filter === key}>
@@ -168,10 +250,27 @@ export function MessagingApp({
           {pill("all", "Focused")}
           {pill("unread", "Unread")}
           {pill("connections", "Connections")}
+          {biz.length > 0 && pill("business", "Businesses")}
         </div>
         {pendingShare && <p className="small" style={{ color: "var(--link)", fontWeight: 600 }}>Choose who to send this post to.</p>}
         {filter !== "connections" &&
-          listed.map((t) => (
+          rows.map(({ key, t, b }) => b ? (
+            <button key={key} type="button" className="thread bzthread" aria-current={key === active} onClick={() => open(key)}>
+              {b.mine ? <BizLogo c={b.company} /> : (
+                <span className="bzavw"><ZipAv name={b.customer.full_name} src={b.customer.avatar_url} /><BizLogo c={b.company} size={18} /></span>
+              )}
+              <span className="stack grow" style={{ minWidth: 0 }}>
+                <strong style={{ fontWeight: needsReply(b) ? 700 : 600 }}>{b.mine ? b.company.name : b.customer.full_name}</strong>
+                <BizFlag b={b} />
+                <span className="muted small" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  {(() => { const m = b.messages[b.messages.length - 1]; if (!m) return ""; const mineSide = b.mine ? !m.as_business : m.as_business; return `${mineSide ? (m.author_id === me.id ? "You: " : `${b.company.name}: `) : ""}${m.body}`; })()}
+                </span>
+              </span>
+              <span className="muted small">{short(bizAt(b))}</span>
+              {needsReply(b) && <span className="pill warn">New</span>}
+              {b.status === "closed" && <span className="pill">Closed</span>}
+            </button>
+          ) : t && (
             <button key={t.id} type="button" className="thread" aria-current={t.id === active} onClick={() => open(t.id)}>
               <ZipAv name={t.person!.full_name} src={t.person!.avatar_url} />
               <span className="stack grow" style={{ minWidth: 0 }}>
@@ -185,10 +284,10 @@ export function MessagingApp({
               {t.unread > 0 && <span className="pill warn">{t.unread}</span>}
             </button>
           ))}
-        {filter !== "connections" && listed.length === 0 && (
-          <p className="muted small" style={{ padding: 12, textAlign: "center" }}>{filter === "unread" ? "You are all caught up." : q ? "No conversations match." : "No conversations yet."}</p>
+        {filter !== "connections" && rows.length === 0 && (
+          <p className="muted small" style={{ padding: 12, textAlign: "center" }}>{filter === "unread" ? "You are all caught up." : q ? "No conversations match." : filter === "business" ? "No business conversations yet." : "No conversations yet."}</p>
         )}
-        {(filter === "connections" || threads.length === 0) && (
+        {(filter === "connections" || (threads.length === 0 && biz.length === 0)) && (
           <>
             <span className="eyebrow" style={{ padding: "8px 10px 2px" }}>Start a conversation</span>
             {fresh.map((p) => (
@@ -210,7 +309,19 @@ export function MessagingApp({
       </div>
 
       <div className={cx("card conv", !active && "hide-sm")}>
-        {other ? (
+        {activeBiz ? (
+          <BizConversation
+            b={activeBiz}
+            me={me}
+            draft={drafts[BIZ + activeBiz.id] ?? ""}
+            setDraft={(v) => setDrafts((d) => ({ ...d, [BIZ + activeBiz.id]: v }))}
+            onSend={() => sendBiz(activeBiz)}
+            onStatus={(st) => setBizStatus(activeBiz, st)}
+            onBack={() => setActive(null)}
+            error={error}
+            scamWords={scamWords}
+          />
+        ) : other ? (
           <>
             <div className="row">
               <button type="button" className="btn ghost sm show-sm" onClick={() => setActive(null)} aria-label="Back to conversations">← Back</button>
@@ -265,5 +376,69 @@ export function MessagingApp({
         )}
       </div>
     </div>
+  );
+}
+
+/** Dec 3 (SK): one business conversation. The writer talks to the business; the owner and team reply as the business. */
+function BizConversation({ b, me, draft, setDraft, onSend, onStatus, onBack, error, scamWords }: {
+  b: BizThread; me: Author; draft: string; setDraft: (v: string) => void; onSend: () => void; onStatus: (s: "open" | "closed") => void;
+  onBack: () => void; error: string | null; scamWords: string[];
+}) {
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [b.id, b.messages.length]);
+  const closed = b.status === "closed";
+  return (
+    <>
+      <div className="row">
+        <button type="button" className="btn ghost sm show-sm" onClick={onBack} aria-label="Back to conversations">← Back</button>
+        {b.mine ? <BizLogo c={b.company} /> : <span className="bzavw"><ZipAv name={b.customer.full_name} src={b.customer.avatar_url} /><BizLogo c={b.company} size={18} /></span>}
+        <div className="stack grow" style={{ minWidth: 0 }}>
+          {b.mine ? <Link href={`/businesses/${b.company.slug}`} className="namebtn">{b.company.name}</Link> : <Link href={`/members/${b.customer.id}`} className="namebtn">{b.customer.full_name}</Link>}
+          <span className="muted small">
+            {b.mine ? <>Your conversation with this business{b.kind === "quote" ? " · Quote request" : ""}</> : <>Wrote to <Link href={`/businesses/${b.company.slug}`} className="bzlink">{b.company.name}</Link>{b.kind === "quote" ? " · Quote request" : ""}. You reply as the business.</>}
+          </span>
+        </div>
+        {!b.mine && (closed
+          ? <button type="button" className="btn ghost sm" onClick={() => onStatus("open")}>Reopen</button>
+          : <button type="button" className="btn ghost sm" onClick={() => onStatus("closed")}>Close</button>)}
+      </div>
+      <div className="stack" style={{ gap: 8, padding: "12px 0", borderTop: "1px solid var(--line)", maxHeight: 460, overflowY: "auto" }}>
+        {b.messages.map((m, i) => {
+          const prev = b.messages[i - 1];
+          const newDay = !prev || new Date(prev.created_at).toDateString() !== new Date(m.created_at).toDateString();
+          const mineSide = b.mine ? !m.as_business : m.as_business;
+          const who = m.as_business ? (m.author_id === me.id ? null : b.company.name) : b.mine ? null : b.customer.full_name.split(" ")[0];
+          return (
+            <div key={m.id} className="stack" style={{ gap: 4 }}>
+              {newDay && <span className="muted small" style={{ textAlign: "center" }}>{dayLabel(m.created_at)}</span>}
+              {!mineSide && <ScamWarning body={m.body} words={scamWords} from={m.author_id} />}
+              {who && mineSide && <span className="muted small" style={{ alignSelf: "flex-end" }}>{who}</span>}
+              <div className={cx("bubble", mineSide && "mine")} style={m.id.startsWith("tmp-") ? { opacity: 0.6 } : undefined} title={clock(m.created_at)}>
+                <LinkedText text={m.body} />
+              </div>
+            </div>
+          );
+        })}
+        <div ref={end} />
+      </div>
+      {error && <p className="small sterr" role="alert">{error}</p>}
+      {closed ? (
+        <p className="muted small" style={{ textAlign: "center" }}>{b.mine ? "The business closed this conversation." : "This conversation is closed. Reopen it to reply."}</p>
+      ) : (
+        <div className="row">
+          <label className="sr" htmlFor="bdraft">Write a message</label>
+          <input
+            id="bdraft"
+            className="field grow"
+            value={draft}
+            maxLength={2000}
+            placeholder={b.mine ? `Write to ${b.company.name}` : `Reply as ${b.company.name}`}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onSend(); } }}
+          />
+          <button type="button" className="btn" onClick={onSend} disabled={!draft.trim()}>Send</button>
+        </div>
+      )}
+    </>
   );
 }

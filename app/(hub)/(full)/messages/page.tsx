@@ -1,5 +1,6 @@
 import { AUTHOR_FIELDS, requireUser, type Author } from "@/lib/hub";
-import { MessagingApp, type Msg } from "@/components/messages-client";
+import { MessagingApp, type BizThread, type Msg } from "@/components/messages-client";
+import "@/styles/bizmsg.css";
 import "@/styles/zip.css";
 import "@/styles/zip-extra.css";
 
@@ -8,11 +9,11 @@ export const metadata = { title: "Messaging", robots: { index: false } };
 type Conn = { requester_id: string; requester: Author; addressee: Author };
 type Row = Msg & { sender: Author; recipient: Author };
 
-export default async function MessagesPage({ searchParams }: { searchParams: Promise<{ with?: string; text?: string }> }) {
-  const { with: withParam, text = "" } = await searchParams;
+export default async function MessagesPage({ searchParams }: { searchParams: Promise<{ with?: string; text?: string; biz?: string; show?: string }> }) {
+  const { with: withParam, text = "", biz: bizParam, show } = await searchParams;
   const { supabase, userId, profile } = await requireUser();
 
-  const [recent, conns, safety] = await Promise.all([
+  const [recent, conns, safety, inquiries] = await Promise.all([
     supabase
       .from("messages")
       .select(
@@ -27,6 +28,14 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
       )
       .eq("status", "accepted"),
     supabase.from("safety_config").select("words").eq("id", 1).maybeSingle(),
+    // Dec 3 (SK): business conversations, for the person who wrote and for the business's owner and team (RLS: biz_can inbox)
+    supabase
+      .from("business_inquiries")
+      .select(
+        `id, kind, status, last_at, sender_id, company:companies!business_inquiries_company_id_fkey(id, name, slug, logo_url), customer:profiles!business_inquiries_sender_id_fkey(${AUTHOR_FIELDS}), messages:business_inquiry_messages(id, body, as_business, author_id, created_at)`,
+      )
+      .order("last_at", { ascending: false })
+      .limit(100),
   ]);
   const rows = (recent.data ?? []) as unknown as Row[];
 
@@ -40,6 +49,11 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
     const other = r.sender_id === userId ? r.recipient : r.sender;
     if (other && !people.has(other.id)) people.set(other.id, other);
   }
+  type BizRow = Omit<BizThread, "mine"> & { sender_id: string };
+  const biz: BizThread[] = ((inquiries.data ?? []) as unknown as BizRow[])
+    .filter((b) => b.company && b.customer)
+    .map(({ sender_id, ...b }) => ({ ...b, mine: sender_id === userId, messages: [...(b.messages ?? [])].sort((x, y) => x.created_at.localeCompare(y.created_at)) }));
+  const startBiz = bizParam && biz.some((b) => b.id === bizParam) ? bizParam : null;
   const messages: Msg[] = rows.map(({ id, sender_id, recipient_id, body, created_at, read_at }) => ({ id, sender_id, recipient_id, body, created_at, read_at }));
   const startWith = withParam && people.has(withParam) ? withParam : null;
   const me: Author = {
@@ -55,9 +69,9 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
       <div className="wrap" style={{ paddingTop: 20, paddingBottom: 40 }}>
         <div className="pagehead">
           <h1>Messages</h1>
-          <p className="muted">Private conversations with members you are connected to.</p>
+          <p className="muted">Private conversations with your connections, and messages to and from businesses.</p>
         </div>
-        <MessagingApp me={me} people={[...people.values()]} initialMessages={messages} startWith={startWith} prefill={text} scamWords={((safety.data as { words?: string[] } | null)?.words) ?? []} />
+        <MessagingApp me={me} people={[...people.values()]} initialMessages={messages} startWith={startBiz ? `b:${startBiz}` : startWith} prefill={text} initialBiz={biz} startFilter={show === "business" ? "business" : undefined} scamWords={((safety.data as { words?: string[] } | null)?.words) ?? []} />
       </div>
     </div>
   );

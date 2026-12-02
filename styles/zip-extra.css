@@ -357,6 +357,9 @@ html.dark .zip .errtxt,.dark .zip .errtxt,[data-theme="dark"] .zip .errtxt{color
 .zip .pbtns .btn.dl { background: #FFF4E5; color: #9A3412; border: 1px solid #FDBA74; }
 .zip .pbtns .btn.dl:hover { background: #FFE8CC; }
 .dark .zip .pbtns .btn.dl { background: #3B2410; color: #FDBA74; border-color: #9A3412; }
+/* Dec 3 (SK): a business beside the name shows its own logo */
+.zip .prun .sq.plogo { overflow: hidden; background: #fff; padding: 0; }
+.zip .prun .sq.plogo img { width: 100%; height: 100%; object-fit: contain; display: block; }
 /* Dec 3 (SK): the profile buttons run across the whole card, under the name and the businesses, on one row */
 .zip .pinfo > .pacts { flex: 1 1 100%; margin-top: 2px; }
 /* Profile Activity gallery (Update 55): posts as small cards side by side, like LinkedIn */

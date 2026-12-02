@@ -82,7 +82,7 @@ export default async function HubShell({ children }: { children: React.ReactNode
   const { supabase, userId, profile, isStaff } = await getViewer();
 
   const none = Promise.resolve({ count: 0 });
-  const [unread, requests, inbox, recentMsgs, ready, maple] = await Promise.all([
+  const [unread, requests, inbox, recentMsgs, ready, maple, bizOpen] = await Promise.all([
     userId
       ? supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).is("read_at", null)
       : none,
@@ -107,7 +107,12 @@ export default async function HubShell({ children }: { children: React.ReactNode
       : Promise.resolve({ data: [] }),
     getMyReady(),
     userId ? mapleSettings(supabase, userId) : Promise.resolve(null),
+    // Dec 3 (SK): business conversations waiting for a reply from a business this member answers for (RLS: biz_can inbox)
+    userId
+      ? supabase.from("business_inquiries").select("id", { count: "exact", head: true }).eq("status", "open").neq("sender_id", userId)
+      : none,
   ]);
+  const msgCount = (inbox.count ?? 0) + (bizOpen.count ?? 0);
 
   // one row per conversation for the messaging pop-up, newest first
   type MsgRow = { sender_id: string; recipient_id: string; body: string; created_at: string; read_at: string | null; sender: Author; recipient: Author };
@@ -154,7 +159,7 @@ export default async function HubShell({ children }: { children: React.ReactNode
         me={profile ? { id: profile.id, full_name: profile.full_name, avatar_url: profile.avatar_url, headline: profile.headline } : null}
         isStaff={isStaff}
         requests={requests.count ?? 0}
-        messages={inbox.count ?? 0}
+        messages={msgCount}
         unread={unread.count ?? 0}
       />
       </div>

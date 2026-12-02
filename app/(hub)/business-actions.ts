@@ -391,12 +391,45 @@ export async function sendInquiry(_prev: BizState, form: FormData): Promise<BizS
   const body = text(form, "body").slice(0, 2000);
   if (!body) return { error: "Write your message first." };
   const kind = text(form, "kind") === "quote" ? "quote" : "message";
-  const { data, error } = await supabase.from("business_inquiries").insert({ company_id: companyId, sender_id: userId, kind }).select("id").single();
-  if (error) return { error: wrap(error.message) };
-  const { error: messageError } = await supabase.from("business_inquiry_messages").insert({ inquiry_id: data.id, author_id: userId, body });
+  // Dec 3 (SK): one conversation per business. A second message continues the open one, and the sender goes straight to it in
+  // Messages, where the business's owner and team see it too, labelled with the business.
+  const { data: open } = await supabase
+    .from("business_inquiries")
+    .select("id")
+    .eq("company_id", companyId)
+    .eq("sender_id", userId)
+    .neq("status", "closed")
+    .order("last_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  let inquiryId = open?.id as string | undefined;
+  if (!inquiryId) {
+    const { data, error } = await supabase.from("business_inquiries").insert({ company_id: companyId, sender_id: userId, kind }).select("id").single();
+    if (error) return { error: wrap(error.message) };
+    inquiryId = data.id as string;
+  }
+  const { error: messageError } = await supabase
+    .from("business_inquiry_messages")
+    .insert({ inquiry_id: inquiryId, author_id: userId, body: kind === "quote" && open ? `Quote request: ${body}`.slice(0, 2000) : body });
   if (messageError) return { error: wrap(messageError.message) };
   refresh();
-  return { ok: true };
+  revalidatePath("/messages");
+  redirect(`/messages?biz=${inquiryId}`);
+}
+
+/** Messages: a message in a business conversation, from the customer or from the business's team. */
+export async function sendBizMessage(inquiryId: string, body: string): Promise<{ id: string; created_at: string } | { error: string }> {
+  const { supabase, userId } = await requireUser();
+  const msg = String(body ?? "").trim().slice(0, 2000);
+  if (!msg) return { error: "Write your message first." };
+  const { data, error } = await supabase
+    .from("business_inquiry_messages")
+    .insert({ inquiry_id: uuid(inquiryId), author_id: userId, body: msg })
+    .select("id, created_at")
+    .single();
+  if (error) return { error: /closed/i.test(error.message) ? "This conversation is closed." : wrap(error.message) };
+  refresh();
+  return { id: String(data.id), created_at: String(data.created_at) };
 }
 
 export async function replyInquiry(_prev: BizState, form: FormData): Promise<BizState> {
