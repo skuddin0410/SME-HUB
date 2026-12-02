@@ -351,12 +351,14 @@ html.dark .zip .errtxt,.dark .zip .errtxt,[data-theme="dark"] .zip .errtxt{color
 .zip .pintro-more { all: unset; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted, #71717A); margin-top: 2px; }
 .zip .pintro-more:hover { text-decoration: underline; }
 /* Profile buttons (Update 54): one line on a laptop; Settings and My deadlines always stay side by side; My deadlines in amber */
-.zip .pmain .pbtns { gap: 6px; }
-.zip .pmain .pbtns .btn { padding: 6px 9px; gap: 5px; }
-.zip .pmain .pbtns .pgroup { display: inline-flex; gap: 6px; flex-wrap: nowrap; }
-.zip .pmain .pbtns .btn.dl { background: #FFF4E5; color: #9A3412; border: 1px solid #FDBA74; }
-.zip .pmain .pbtns .btn.dl:hover { background: #FFE8CC; }
-.dark .zip .pmain .pbtns .btn.dl { background: #3B2410; color: #FDBA74; border-color: #9A3412; }
+.zip .pbtns { gap: 6px; }
+.zip .pbtns .btn { padding: 6px 9px; gap: 5px; }
+.zip .pbtns .pgroup { display: inline-flex; gap: 6px; flex-wrap: nowrap; }
+.zip .pbtns .btn.dl { background: #FFF4E5; color: #9A3412; border: 1px solid #FDBA74; }
+.zip .pbtns .btn.dl:hover { background: #FFE8CC; }
+.dark .zip .pbtns .btn.dl { background: #3B2410; color: #FDBA74; border-color: #9A3412; }
+/* Dec 3 (SK): the profile buttons run across the whole card, under the name and the businesses, on one row */
+.zip .pinfo > .pacts { flex: 1 1 100%; margin-top: 2px; }
 /* Profile Activity gallery (Update 55): posts as small cards side by side, like LinkedIn */
 .zip .agwrap { gap: 12px; }
 .zip .agfol { color: var(--accent, #2563EB); font-weight: 600; font-size: 13px; }
