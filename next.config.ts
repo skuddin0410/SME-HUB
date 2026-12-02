@@ -41,7 +41,9 @@ const nextConfig: NextConfig = {
   // Speed: a page opened in the last 30 seconds is shown again at once from the browser's memory (fresh data is
   // fetched after any change a member makes), and pages that are prefetched keep their loading shape for 5 minutes.
   // server actions take up to 3 MB: the bulk company import uploads an .xlsx of up to 2 MB as form data
-  experimental: { staleTimes: { dynamic: 30, static: 300 }, serverActions: { bodySizeLimit: "3mb" } },
+  // speed phase 3: a page loaded early on hover (a "full" prefetch) is reused for up to 60 s, so it is never old
+  experimental: {
+    staleTimes: { dynamic: 30, static: 60 }, serverActions: { bodySizeLimit: "3mb" } },
   // Update 4: the sample course videos, captions and worksheet are served by /api/course-media after an access check
   outputFileTracingIncludes: { "/api/course-media": ["./content/course-media/**"] },
   async redirects() {
