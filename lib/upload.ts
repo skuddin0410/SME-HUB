@@ -113,7 +113,9 @@ export function useImageUpload(kind: ImageKind, initial: string | null = null) {
     setUrl("");
     setError(null);
   }, []);
-  return { preview, url, busy, error, pick, pickBlob, clear };
+  /** shows a message for this picture (for example when the current one can't be opened for adjusting) */
+  const fail = useCallback((message: string) => setError(message), []);
+  return { preview, url, busy, error, pick, pickBlob, clear, fail };
 }
 
 /** Update 10: the limits for a post's photos and video. */
