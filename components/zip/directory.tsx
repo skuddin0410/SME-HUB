@@ -32,7 +32,8 @@ function activity(at: string | null | undefined): { label: string; today: boolea
 
 /** The guide's "Member directory": search and filters on the left, cards below, the map and the chosen member on the right. */
 export async function Directory({ searchParams, base }: { searchParams: Record<string, string | string[] | undefined>; base: string }) {
-  const ps = await getHubSettings("profiles");
+  // Speed (speed card, 2 Dec): the settings and the viewer are asked for together
+  const [ps, { supabase, userId }] = await Promise.all([getHubSettings("profiles"), getViewer()]);
   const q = one(searchParams.q).slice(0, 80);
   const province = one(searchParams.province);
   const type = one(searchParams.type);
@@ -48,7 +49,6 @@ export async function Directory({ searchParams, base }: { searchParams: Record<s
   const needs = one(searchParams.needs).trim().slice(0, 60).toLowerCase();
   const meet = one(searchParams.meet).trim().slice(0, 60).toLowerCase();
   const refer = one(searchParams.refer) === "1";
-  const { supabase, userId } = await getViewer();
 
   const args = {
     q,
@@ -59,8 +59,21 @@ export async function Directory({ searchParams, base }: { searchParams: Record<s
     p_limit: 100,
     p_offset: 0,
   };
+  // Speed: the member list, the hidden members, the viewer's links and their connections don't depend on each other,
+  // so they are asked for in one round instead of one after another
+  const [first, hidden, links, network] = await Promise.all([
+    supabase.rpc("member_directory", args),
+    // Update 33: members who turned off "Show me in the member directory", or who paused their profile
+    supabase.rpc("hidden_member_ids"),
+    getLinks(),
+    // "Your network, live": the member's connections, to count how many of them are online
+    userId
+      ? supabase.from("connections").select("requester_id, addressee_id").eq("status", "accepted").or(`requester_id.eq.${userId},addressee_id.eq.${userId}`).limit(1000)
+          .then(({ data }) => ((data ?? []) as { requester_id: string; addressee_id: string }[]).map((c) => (c.requester_id === userId ? c.addressee_id : c.requester_id)))
+      : Promise.resolve([] as string[]),
+  ]);
   // member_directory adds each card's extra lines; until that migration is applied the older search still fills the cards
-  let res = await supabase.rpc("member_directory", args);
+  let res = first;
   if (res.error) res = await supabase.rpc("search_members", args);
   let rows = ((res.data ?? []) as Row[]).filter((r) => r.id !== userId);
   if (!res.error && rows.length && rows[0].member_type === undefined) {
@@ -68,8 +81,6 @@ export async function Directory({ searchParams, base }: { searchParams: Record<s
     const tier = new Map((t.data ?? []).map((x) => [x.id as string, x.member_type as string]));
     rows = rows.map((r) => ({ ...r, member_type: tier.get(r.id) ?? "owner" }));
   }
-  // Update 33: members who turned off "Show me in the member directory", or who paused their profile
-  const hidden = await supabase.rpc("hidden_member_ids");
   if (!hidden.error && Array.isArray(hidden.data) && hidden.data.length) {
     const h = new Set((hidden.data as (string | { hidden_member_ids: string })[]).map((x) => (typeof x === "string" ? x : x.hidden_member_ids)));
     rows = rows.filter((r) => !h.has(r.id));
@@ -81,13 +92,17 @@ export async function Directory({ searchParams, base }: { searchParams: Record<s
   if (needs) rows = rows.filter((r) => (r.needs ?? []).some((n) => n.toLowerCase().includes(needs)));
   // matching answers, industry (through the privacy-aware details read) and the verified badge, for filters and trust signals
   const ids = rows.map((r) => r.id);
-  const [mmRes, wvRes, pdRes] = ids.length
+  // (the viewer's follows are asked for in the same round; the list is only ever narrowed after this)
+  const [mmRes, wvRes, pdRes, follows] = ids.length
     ? await Promise.all([
         supabase.from("member_matching").select("member_id, ways, want_to_meet, stage, open_referrals").in("member_id", ids),
         supabase.from("work_verifications").select("member_id, domain").in("member_id", ids),
         industry ? supabase.rpc("get_profile_details", { p_ids: ids }) : Promise.resolve({ data: null, error: null }),
+        userId
+          ? supabase.from("follows").select("followee_id").eq("follower_id", userId).in("followee_id", ids).then(({ data }) => (data ?? []).map((f) => f.followee_id as string))
+          : Promise.resolve([] as string[]),
       ])
-    : [{ data: [], error: null }, { data: [], error: null }, { data: null, error: null }];
+    : [{ data: [], error: null }, { data: [], error: null }, { data: null, error: null }, [] as string[]];
   const mm = new Map(((mmRes.error ? [] : mmRes.data ?? []) as { member_id: string; ways: string[]; want_to_meet: string; stage: string | null; open_referrals: boolean }[]).map((m) => [m.member_id, m]));
   const vf = new Map(((wvRes.error ? [] : wvRes.data ?? []) as { member_id: string; domain: string }[]).map((w) => [w.member_id, w.domain]));
   if (stage) rows = rows.filter((r) => mm.get(r.id)?.stage === stage);
@@ -110,12 +125,6 @@ export async function Directory({ searchParams, base }: { searchParams: Record<s
     members.sort((x, y) => rank(x) - rank(y) || x.name.localeCompare(y.name));
   } else members.sort((x, y) => x.name.localeCompare(y.name));
 
-  const links = await getLinks();
-  // "Your network, live": the member's connections, to count how many of them are online
-  const network = userId
-    ? (((await supabase.from("connections").select("requester_id, addressee_id").eq("status", "accepted").or(`requester_id.eq.${userId},addressee_id.eq.${userId}`).limit(1000)).data ?? []) as { requester_id: string; addressee_id: string }[]).map((c) => (c.requester_id === userId ? c.addressee_id : c.requester_id))
-    : [];
-  const follows = userId && members.length ? ((await supabase.from("follows").select("followee_id").eq("follower_id", userId).in("followee_id", members.map((m) => m.id))).data ?? []).map((f) => f.followee_id as string) : [];
   const nf = (plan ? 1 : 0) + (founding ? 1 : 0) + (help ? 1 : 0) + (avail ? 1 : 0) + (industry ? 1 : 0) + (stage ? 1 : 0) + (way ? 1 : 0) + (needs ? 1 : 0) + (meet ? 1 : 0) + (refer ? 1 : 0);
   const filtered = nf > 0 || q || province || type;
 
