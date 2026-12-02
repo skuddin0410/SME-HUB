@@ -16,6 +16,8 @@ import { finishImport, runImportChunk } from "@/app/cms/(console)/businesses/imp
  */
 const NO_KEY = "The server key isn't set, so accounts can't be created. Add SUPABASE_SERVICE_ROLE_KEY in AWS Amplify.";
 const KEYS = new Set<string>(COLUMNS.map((c) => c.key));
+/** Only these must be filled in here; everything else can be added now or later in the editor. */
+const REQUIRED = ["name", "ownerFirst", "ownerLast", "ownerEmail"] as const;
 
 export type AddState =
   | { done?: undefined; errors?: Partial<Record<ColumnKey, string>>; warnings?: string[]; formError?: string; values?: Record<string, string> }
@@ -33,7 +35,7 @@ export async function addBusiness(_prev: AddState, form: FormData): Promise<AddS
   const cells: RawRow["cells"] = {};
   for (const c of COLUMNS) if (values[c.key] !== undefined) cells[c.key] = values[c.key];
   const raw: RawRow = { rowNo: 1, cells, formulaIn: [] };
-  const { records, issues } = checkRows([raw], await importLists(supabase));
+  const { records, issues } = checkRows([raw], await importLists(supabase), { required: REQUIRED });
   const errors: Partial<Record<ColumnKey, string>> = {};
   for (const i of issues) if (i.level === "error" && i.column && !errors[i.column]) errors[i.column] = i.message;
   if (Object.keys(errors).length || !records.length) return { errors, values };

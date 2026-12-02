@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, CheckCircle2, ExternalLink, Pencil, Plus } from "lucide-react";
 import { addBusiness, type AddState } from "@/app/cms/(console)/businesses/new/actions";
@@ -51,7 +51,17 @@ function AddForm({ categories, specialities, onAnother }: { categories: string[]
   const subs = specialities[cat] ?? [];
 
   return (
-    <form action={action} className="flex flex-col gap-4" noValidate={false}>
+    <form
+      className="flex flex-col gap-4"
+      onSubmit={(e) => {
+        // submitted by hand, not with the form's action prop: React resets a form after an action, which would clear
+        // everything typed (province, category…) whenever a field needs fixing
+        e.preventDefault();
+        const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+        const data = new FormData(e.currentTarget, submitter);
+        startTransition(() => action(data));
+      }}
+    >
       {state.formError && (
         <p role="alert" className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-[0.875rem] text-rose-800">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> {state.formError}
@@ -67,9 +77,9 @@ function AddForm({ categories, specialities, onAnother }: { categories: string[]
         <div className="grid gap-4 sm:grid-cols-2">
           {field("name", "Business name", { required: true, max: 100, placeholder: "For example: Maple Bakery", wide: true })}
           <label className={LABEL}>
-            <span>Category<span className="text-rose-600"> *</span></span>
-            <select name="category" required value={cat} onChange={(e) => setCat(e.target.value)} aria-invalid={!!errors.category} className={`${SELECT} w-full font-normal ${errors.category ? BAD : ""}`}>
-              <option value="">Choose a category</option>
+            <span>Category</span>
+            <select name="category" value={cat} onChange={(e) => setCat(e.target.value)} aria-invalid={!!errors.category} className={`${SELECT} w-full font-normal ${errors.category ? BAD : ""}`}>
+              <option value="">Choose a category (optional)</option>
               {categories.map((c) => <option key={c}>{c}</option>)}
             </select>
             {errors.category && <span className={ERR} role="alert">{errors.category}</span>}
@@ -90,9 +100,9 @@ function AddForm({ categories, specialities, onAnother }: { categories: string[]
           </label>
           {field("website", "Website", { placeholder: "maplebakery.ca", hint: "https:// is added if it's missing." })}
           <label className={`${LABEL} sm:col-span-2`}>
-            <span>Short description<span className="text-rose-600"> *</span></span>
-            <textarea name="description" required minLength={20} maxLength={1000} rows={3} defaultValue={v.description ?? ""} placeholder="What the business does and for whom" aria-invalid={!!errors.description} className={`${INPUT} h-auto w-full py-2 font-normal ${errors.description ? BAD : ""}`} />
-            {errors.description ? <span className={ERR} role="alert">{errors.description}</span> : <span className={HINT}>20 to 1,000 characters. Shown in the directory.</span>}
+            <span>Short description</span>
+            <textarea name="description" maxLength={1000} rows={3} defaultValue={v.description ?? ""} placeholder="What the business does and for whom" aria-invalid={!!errors.description} className={`${INPUT} h-auto w-full py-2 font-normal ${errors.description ? BAD : ""}`} />
+            {errors.description ? <span className={ERR} role="alert">{errors.description}</span> : <span className={HINT}>Optional. 1,000 characters at most. Shown in the directory.</span>}
           </label>
           <label className={`${LABEL} sm:col-span-2`}>
             <span>About</span>
@@ -104,11 +114,11 @@ function AddForm({ categories, specialities, onAnother }: { categories: string[]
 
       <Card title="Location and contact">
         <div className="grid gap-4 sm:grid-cols-2">
-          {field("city", "City", { required: true, max: 80, placeholder: "Toronto" })}
+          {field("city", "City", { max: 80, placeholder: "Toronto" })}
           <label className={LABEL}>
-            <span>Province<span className="text-rose-600"> *</span></span>
-            <select name="province" required defaultValue={v.province ?? ""} aria-invalid={!!errors.province} className={`${SELECT} w-full font-normal ${errors.province ? BAD : ""}`}>
-              <option value="">Choose a province</option>
+            <span>Province</span>
+            <select name="province" defaultValue={v.province ?? ""} aria-invalid={!!errors.province} className={`${SELECT} w-full font-normal ${errors.province ? BAD : ""}`}>
+              <option value="">Choose a province (optional)</option>
               {PROVINCES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
             </select>
             {errors.province && <span className={ERR} role="alert">{errors.province}</span>}
@@ -168,7 +178,7 @@ function AddForm({ categories, specialities, onAnother }: { categories: string[]
           <Plus className="h-4 w-4" /> {pending ? "Adding…" : state.warnings?.length ? "Add anyway" : "Add business"}
         </button>
         <Link href="/cms/businesses" className={BTN_OUTLINE}>Cancel</Link>
-        <span className="text-[0.8125rem] text-zinc-500">Hours, photos, services and the team can be added in the editor next.</span>
+        <span className="text-[0.8125rem] text-zinc-500">Only the fields marked * are needed. Everything else can be added now or later in the editor.</span>
       </div>
     </form>
   );
