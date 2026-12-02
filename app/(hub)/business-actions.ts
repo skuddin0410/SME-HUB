@@ -264,9 +264,13 @@ export async function addTeamMember(_prev: BizState, form: FormData): Promise<Bi
   const role = text(form, "role") as Role;
   if (!["manager", "editor", "responder"].includes(role)) return { error: "Choose a role." };
   const member = text(form, "member");
-  if (!member) return { error: "Choose a connection to add." };
-  const { error } = await supabase.from("business_team").insert({ company_id: uuid(text(form, "company_id")), user_id: uuid(member), role });
-  if (error) return { error: wrap(error.message) };
+  if (!member) return { error: "Choose a person to add." };
+  // Update 79: a job title shown on the business page ("Marketing Manager"), optional
+  const title = text(form, "title").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 60);
+  const row: Record<string, string> = { company_id: uuid(text(form, "company_id")), user_id: uuid(member), role };
+  let { error } = await supabase.from("business_team").insert(title ? { ...row, title } : row);
+  if (error && /title/.test(error.message)) ({ error } = await supabase.from("business_team").insert(row)); // before migration 0113
+  if (error) return { error: /duplicate|unique/i.test(error.message) ? "That person is already on the team." : wrap(error.message) };
   refresh();
   return { ok: true };
 }
@@ -279,6 +283,34 @@ export async function setTeamRole(companyId: string, userId: string, role: strin
   const { error } = await supabase.from("business_team").update({ role }).eq("company_id", companyId).eq("user_id", userId);
   if (error) throw new Error(wrap(error.message));
   refresh();
+}
+
+/** Update 79: a team member's job title and whether they show on the public page. */
+export async function setTeamProfile(companyId: string, userId: string, title: string, shown: boolean): Promise<BizState> {
+  uuid(companyId);
+  uuid(userId);
+  const { supabase } = await requireUser();
+  const t = String(title ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 60);
+  const { error } = await supabase.rpc("business_team_profile", { cid: companyId, uid: userId, p_title: t, p_shown: !!shown });
+  if (error) return { error: /business_team_profile|function/.test(error.message) ? "Job titles will work once the site's database is updated." : wrap(error.message) };
+  refresh();
+  return { ok: true };
+}
+
+/** Update 79: find any SME Hub member by name to add to the team (not only connections). Owners only. */
+export async function findTeamCandidates(companyId: string, q: string): Promise<{ id: string; full_name: string; headline: string | null; avatar_url: string | null }[]> {
+  uuid(companyId);
+  const { supabase, userId } = await requireUser();
+  const { data: me } = await supabase.from("business_team").select("role").eq("company_id", companyId).eq("user_id", userId).maybeSingle();
+  if ((me as { role?: string } | null)?.role !== "owner") return [];
+  const term = String(q ?? "").replace(/[%_,()\\*]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+  if (term.length < 2) return [];
+  const [{ data: people }, { data: team }] = await Promise.all([
+    supabase.from("profiles").select("id, full_name, headline, avatar_url").ilike("full_name", `%${term}%`).eq("status", "active").limit(12),
+    supabase.from("business_team").select("user_id").eq("company_id", companyId),
+  ]);
+  const on = new Set(((team ?? []) as { user_id: string }[]).map((t) => t.user_id));
+  return ((people ?? []) as { id: string; full_name: string; headline: string | null; avatar_url: string | null }[]).filter((p) => !on.has(p.id)).slice(0, 8);
 }
 
 export async function removeTeamMember(companyId: string, userId: string) {

@@ -413,6 +413,15 @@ http
     }
     if (url.pathname === "/rest/v1/rpc/directory_facets") return res.end(JSON.stringify({ total: 4, open_now: 1, categories: [{ category: "Food & Drink", n: 2 }, { category: "Retail & Shops", n: 2 }], provinces: ["AB", "ON"], cities: [{ city: "Toronto", province: "ON" }, { city: "Calgary", province: "AB" }] }));
     if (url.pathname === "/rest/v1/rpc/business_map_cities") return res.end(JSON.stringify([{ city: "Toronto", province: "ON", businesses: 3 }, { city: "Calgary", province: "AB", businesses: 1 }]));
+    // Update 79: finding a member by name to add to a business team
+    if (url.pathname === "/rest/v1/profiles" && (url.searchParams.get("full_name") || "").startsWith("ilike.")) {
+      return res.end(JSON.stringify([{ id: "00000000-0000-4000-8000-000000000013", full_name: "Amara Okafor", headline: "Owner, Okafor Imports", avatar_url: null }]));
+    }
+    // Update 79: the team shown on a business page
+    if (url.pathname === "/rest/v1/rpc/business_team_public") return res.end(JSON.stringify([
+      { user_id: "00000000-0000-4000-8000-000000000001", full_name: "Sam Member", avatar_url: null, headline: "Owner, Test Co", role: "owner", title: "Owner and head baker" },
+      { user_id: "00000000-0000-4000-8000-000000000012", full_name: "Luc Bouchard", avatar_url: null, headline: "Director, Atelier Bouchard", role: "manager", title: "Marketing Manager" },
+    ]));
     if (url.pathname === "/rest/v1/rpc/business_contact") return res.end(JSON.stringify([{ street: "12 Queen St", postal: "M5V 1A1", email: "hello@maple.example.ca", phone: "(416) 555-0100", whatsapp: null }]));
     if (url.pathname === "/rest/v1/rpc/business_follower_count") return res.end("3");
     if (url.pathname === "/rest/v1/rpc/business_is_open") return res.end("true");

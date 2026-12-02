@@ -10,6 +10,7 @@ import { ShareBtn, ZipFollow, ZipStars } from "@/components/zip/biz-client";
 import { ReportBizButton } from "@/components/zip/biz-reports";
 import "@/styles/zip.css";
 import "@/styles/zip-extra.css";
+import "@/styles/bizgroup.css";
 import { AUTHOR_FIELDS, fetchPosts, getViewer, type Author } from "@/lib/hub";
 import { ACTIONS, DAYS, DAY_LABEL, KINDS, STATUS_LABEL, dayLine, money, type Hours } from "@/lib/business";
 import { getBusinessSettings } from "@/lib/business-server";
@@ -92,6 +93,15 @@ export default async function BusinessPage({ params, searchParams }: { params: P
     userId ? supabase.from("business_follows").select("company_id").eq("company_id", company.id).eq("user_id", userId).maybeSingle() : Promise.resolve({ data: null }),
   ]);
 
+  // Update 79: the team shown on the page (name, photo, job title) and similar businesses, like a group's side column
+  const [teamRes, similarRes] = await Promise.all([
+    supabase.rpc("business_team_public", { cid: company.id }),
+    company.category
+      ? supabase.from("companies").select("id, slug, name, logo_url, cover_url, city, province").eq("status", "published").eq("category", company.category).neq("id", company.id).limit(3)
+      : Promise.resolve({ data: [] }),
+  ]);
+  const team = (teamRes.error ? [] : (teamRes.data ?? [])) as { user_id: string; full_name: string | null; avatar_url: string | null; headline: string | null; role: string; title: string | null }[];
+  const similar = (similarRes.data ?? []) as { id: string; slug: string; name: string; logo_url: string | null; cover_url: string | null; city: string; province: string }[];
   const role = (roleRes.data as { role: string } | null)?.role ?? null;
   const canEdit = isStaff || role === "owner" || role === "manager";
   const canReply = canEdit;
@@ -157,6 +167,13 @@ export default async function BusinessPage({ params, searchParams }: { params: P
   crumbTrail.push([company.name, `/businesses/${slug}`]);
   const crumbsLd = { "@type": "BreadcrumbList", itemListElement: crumbTrail.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: absolute(path) })) };
 
+  // Update 79: "About us" under the name: the short description (or the start of About), with a link to the rest
+  const aboutFull = (company.description || company.about || "").replace(/\s+/g, " ").trim();
+  const aboutLine = aboutFull.length > 220 ? `${aboutFull.slice(0, 210).replace(/\s+\S*$/, "")}…` : aboutFull;
+  const aboutMore = aboutFull.length > 220 || (!!company.about && company.about.trim() !== aboutFull);
+  const hasHours = DAYS.some((d) => (company.hours?.[d] ?? []).length > 0);
+  const today = (["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const)[new Date(new Date().toLocaleString("en-US", { timeZone: company.tz || "America/Toronto" })).getDay()];
+  const owner = team.find((m) => m.role === "owner") ?? null;
   const tabHref = (t: Tab) => (t === "feed" ? `/businesses/${slug}` : `/businesses/${slug}?tab=${t}`);
   const label = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
   const actCls = (i: number) => (i === 0 ? "btn" : "btn ghost sm");
@@ -184,57 +201,58 @@ export default async function BusinessPage({ params, searchParams }: { params: P
           </div>
         )}
 
-        <div className="bzpage">
-          <section className="card bzhead" aria-label={company.name}>
-            <div className="bzcover">
-              {company.cover_url ? <img src={company.cover_url} alt="" className="hdrimg" /> : <Scene n={scene} h={230} />}
-            </div>
-            <div className="bzhrow">
-              <span className="bzlogo-wrap">
-                {company.logo_url ? <span className="av bzav"><img src={company.logo_url} alt="" /></span> : <span className="av bzav" aria-hidden="true">{company.name.charAt(0).toUpperCase()}</span>}
-              </span>
-              <div className="stack grow" style={{ gap: 3, minWidth: 0 }}>
-                <h1 className="bzh1">{company.name}</h1>
-                {/* the category and the city lead to their directory pages (same look; search engines follow them) */}
-                <span className="muted">
-                  {[
-                    company.category && published ? <Link key="c" href={catHref(company.category)} style={{ color: "inherit", textDecoration: "none" }}>{company.category}</Link> : company.category,
-                    company.sub,
-                    KINDS[company.kind],
-                    where && published && company.city ? <Link key="w" href={cityHref(company.city, company.province)} style={{ color: "inherit", textDecoration: "none" }}>{where}</Link> : where,
-                  ]
-                    .filter(Boolean)
-                    .flatMap((x, i) => (i ? [" · ", x] : [x]))}
-                </span>
-                <span className="row" style={{ gap: 10, flexWrap: "wrap" }}>
-                  {visibleReviews.length > 0 && (
-                    <Link href={tabHref("reviews")} className="small" style={{ display: "inline-flex", gap: 6, alignItems: "center", textDecoration: "none", color: "inherit" }}>
-                      <ZipStars value={average} /> <strong>{average.toFixed(1)}</strong> ({visibleReviews.length} review{visibleReviews.length === 1 ? "" : "s"})
-                    </Link>
-                  )}
-                  {isOpen && <span className="bzopen open">Open now</span>}
-                  {company.appointments && <span className="bzopen appt">By appointment</span>}
-                  <span className="muted small">{Number(followers.data ?? 0)} follower{Number(followers.data ?? 0) === 1 ? "" : "s"}</span>
-                </span>
+        <p style={{ marginBottom: 12 }}><Link href="/businesses" className="btn sm ghost">← Business Directory</Link></p>
+        {/* Update 79: the same layout as a group page: a header card with the picture on the right, round tab buttons,
+            the page's content in the middle and a side column (contact, hours, team, similar businesses) */}
+        <section className="card ghero bzg" aria-label={company.name}>
+          <div className="gcover">
+            {company.cover_url ? <img src={company.cover_url} alt="" /> : <Scene n={scene} h={190} />}
+          </div>
+          <div className="ginfo">
+            <div className="stack grow" style={{ flexBasis: 340, gap: 6, minWidth: 0 }}>
+              <div className="row bzgtags" style={{ gap: 8, flexWrap: "wrap" }}>
+                {company.logo_url ? <span className="av bzglogo"><img src={company.logo_url} alt="" /></span> : <span className="av bzglogo" aria-hidden="true">{company.name.charAt(0).toUpperCase()}</span>}
+                {company.category && (published ? <Link href={catHref(company.category)} className="tag">{company.category}</Link> : <span className="tag">{company.category}</span>)}
+                {company.sub && <span className="tag">{company.sub}</span>}
+                {KINDS[company.kind] && <span className="tag">{KINDS[company.kind]}</span>}
+              </div>
+              <h1 className="bzgname">{company.name}</h1>
+              {/* About us, under the name, as on member profiles */}
+              {aboutLine && (
+                <p className="bzgabout">
+                  {aboutLine}
+                  {aboutMore && <> <Link href={tabHref("about")} className="bzgmore">More about us</Link></>}
+                </p>
+              )}
+              <div className="gstat">
+                {team.length > 0 && <span className="faces">{team.slice(0, 4).map((m) => <ZipAv key={m.user_id} name={m.full_name || "M"} src={m.avatar_url} size="s" />)}</span>}
+                <span><b style={{ color: "var(--ink)" }}>{Number(followers.data ?? 0)}</b> follower{Number(followers.data ?? 0) === 1 ? "" : "s"}</span>
+                {visibleReviews.length > 0 && (
+                  <Link href={tabHref("reviews")} className="bzgrate">· <ZipStars value={average} /> <b style={{ color: "var(--ink)" }}>{average.toFixed(1)}</b> ({visibleReviews.length} review{visibleReviews.length === 1 ? "" : "s"})</Link>
+                )}
+                {isOpen ? <span>· <span className="live" />Open now</span> : company.appointments ? <span>· By appointment</span> : hasHours ? <span>· <span className="live closed" />Closed now</span> : null}
+                {where && <span>· {published && company.city ? <Link href={cityHref(company.city, company.province)} style={{ color: "inherit" }}>{where}</Link> : where}</span>}
               </div>
             </div>
             <div className="row bzacts" style={{ flexWrap: "wrap" }}>
-              {published && acts[0] && actEl(acts[0], 0)}
               {published && !onTeam && <ZipFollow companyId={company.id} following={!!followRes.data} signedIn={!!userId} />}
-              {published && acts.slice(1).map((a, i) => actEl(a, i + 1))}
+              {published && acts.map((a, i) => actEl(a, i + (onTeam ? 0 : 1)))}
               {published && <ShareBtn title={company.name} />}
               {canEdit && <Link href={`/businesses/mine/${slug}`} className="btn ghost sm"><Ic n="edit" s={14} />Manage</Link>}
               {published && userId && !onTeam && !isStaff && <ReportBizButton companyId={company.id} label="Report this page" className="btn ghost sm" />}
             </div>
-            <nav className="bztabs" aria-label="Business page sections">
+          </div>
+        </section>
+
+        <div className="cols bzgcols">
+          <section className="mid">
+            <nav className="chips" aria-label="Business page sections" style={{ marginBottom: 2 }}>
               {TABS.map((t) => (
-                <Link key={t} href={tabHref(t)} aria-current={t === tab ? "page" : undefined}>
-                  {label(t)}{t === "reviews" && visibleReviews.length > 0 ? ` (${visibleReviews.length})` : ""}
+                <Link key={t} href={tabHref(t)} className="chip" aria-current={t === tab ? "page" : undefined}>
+                  {label(t === "feed" ? "updates" : t)}{t === "reviews" && visibleReviews.length > 0 ? ` (${visibleReviews.length})` : ""}
                 </Link>
               ))}
             </nav>
-          </section>
-
           <div className="bztab">
             {tab === "feed" && (
               <>
@@ -292,16 +310,6 @@ export default async function BusinessPage({ params, searchParams }: { params: P
                     </div>
                   )}
                   {published && !userId && <p className="small"><Link href="/auth/login" style={{ color: "var(--link)", fontWeight: 600 }}>Sign in</Link> to message this business.</p>}
-                </div>
-                <div className="card">
-                  <div className="row" style={{ flexWrap: "wrap" }}><h2 className="grow">Hours</h2>{isOpen && <span className="bzopen open">Open now</span>}</div>
-                  {company.appointments && <p className="small"><strong>By appointment.</strong></p>}
-                  <table className="bzhrs">
-                    <tbody>
-                      {DAYS.map((d) => <tr key={d}><th scope="row">{DAY_LABEL[d]}</th><td>{dayLine(company.hours, d)}</td></tr>)}
-                    </tbody>
-                  </table>
-                  {company.closures.length > 0 && <p className="small">Closed on: {company.closures.map((c) => c.date).join(", ")}</p>}
                 </div>
               </>
             )}
@@ -392,6 +400,72 @@ export default async function BusinessPage({ params, searchParams }: { params: P
 
             {tab === "reviews" && <Reviews companyId={company.id} criteria={settings.criteria} initial={reviews} me={me} canReview={published && !onTeam} canReply={canReply} isStaff={isStaff} />}
           </div>
+          </section>
+
+          <aside className="rail bzgrail" aria-label={`About ${company.name}`}>
+            <div className="card">
+              <h2>Contact</h2>
+              <div className="list small bzgcontact">
+                {contact?.phone && <div className="row"><Ic n="phone" s={15} /><span className="grow">{contact.phone}</span><a className="btn sm ghost" href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`}>Call</a></div>}
+                {contact?.whatsapp && <div className="row"><Ic n="msg" s={15} /><span className="grow">WhatsApp</span><a className="btn sm ghost" href={`https://wa.me/${contact.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer nofollow">Open</a></div>}
+                {site && <div className="row"><Ic n="globe" s={15} /><span className="grow bzgsite">{site.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span><a className="btn sm ghost" href={site} target="_blank" rel="noreferrer nofollow">Visit</a></div>}
+                {userId && contact?.email && <div className="row"><Ic n="mail" s={15} /><span className="grow bzgsite">{contact.email}</span><a className="btn sm ghost" href={`mailto:${contact.email}`}>Email</a></div>}
+                {(contact?.street || where) && <div className="row"><Ic n="pin" s={15} /><span className="grow">{contact?.street ? `${contact.street}, ${where}` : where}{company.service_area ? ` · serves ${company.service_area}` : ""}</span></div>}
+              </div>
+              {published && !onTeam && <Link href={`${tabHref("about")}#contact`} className="btn sm ghost" style={{ alignSelf: "flex-start" }}><Ic n="msg" s={14} />Message the business</Link>}
+            </div>
+
+            {(hasHours || company.appointments) && (
+              <div className="card">
+                <div className="row"><h2 className="grow">Hours</h2>{isOpen ? <span className="small bzgopen">Open now</span> : <span className="small bzgshut">Closed now</span>}</div>
+                {company.appointments && <p className="small" style={{ margin: 0 }}><b>By appointment.</b></p>}
+                <div className="list small bzghours">
+                  {DAYS.map((d) => <div key={d} className="row" aria-current={d === today ? "date" : undefined}><span className="grow">{DAY_LABEL[d]}{d === today ? " (today)" : ""}</span><span>{dayLine(company.hours, d)}</span></div>)}
+                </div>
+              </div>
+            )}
+
+            {team.length > 0 && (
+              <div className="card">
+                <h2>Team</h2>
+                <div className="list">
+                  {team.slice(0, 8).map((m) => (
+                    <div key={m.user_id} className="row">
+                      <ZipAv name={m.full_name || "Member"} src={m.avatar_url} size="s" />
+                      <div className="stack grow" style={{ minWidth: 0 }}>
+                        <Link href={`/members/${m.user_id}`} className="namebtn">{m.full_name || "Member"}</Link>
+                        <span className="muted small">{m.title || (m.role === "owner" ? "Owner" : m.headline) || ""}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                {team.length > 8 && <span className="muted small">and {team.length - 8} more</span>}
+                {owner && userId && owner.user_id !== userId && <Link href={`/messages?to=${owner.user_id}`} className="btn sm ghost" style={{ alignSelf: "flex-start" }}>Message the owner</Link>}
+                {canEdit && <Link href={`/businesses/mine/${slug}?tab=team`} className="linkbtn small" style={{ alignSelf: "flex-start" }}>Add or edit team members</Link>}
+              </div>
+            )}
+            {team.length === 0 && canEdit && (
+              <div className="card">
+                <h2>Team</h2>
+                <p className="muted small" style={{ margin: 0 }}>Show the people behind the business: your marketing manager, sales lead or partners.</p>
+                <Link href={`/businesses/mine/${slug}?tab=team`} className="btn sm ghost" style={{ alignSelf: "flex-start" }}>Add team members</Link>
+              </div>
+            )}
+
+            {similar.length > 0 && (
+              <div className="card">
+                <h2>Similar businesses</h2>
+                <div className="list">
+                  {similar.map((b) => (
+                    <Link key={b.id} href={`/businesses/${b.slug}`} className="row bzgsim">
+                      <span className="gthumb">{b.logo_url || b.cover_url ? <img src={(b.logo_url || b.cover_url)!} alt="" /> : <span className="bzgini" aria-hidden="true">{b.name.charAt(0)}</span>}</span>
+                      <span className="stack grow" style={{ gap: 0, minWidth: 0 }}><b className="small">{b.name}</b><span className="muted small">{b.city}{b.province ? `, ${b.province}` : ""}</span></span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </aside>
         </div>
       </div>
     </div>
