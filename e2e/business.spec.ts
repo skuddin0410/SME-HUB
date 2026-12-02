@@ -33,8 +33,8 @@ test("the directory is one list with tick-box filters for category, location and
   // unticking one keeps the other (one category and one city left: their own page, which search engines like)
   expect(await page.locator(".bfx").getByRole("checkbox", { name: /^Legal/ }).getAttribute("href")).toMatch(/^\/businesses\/category\/food-and-drink\/toronto/);
   // the city box can be typed into, and carries the categories along
-  await expect(page.locator("#bdlq")).toHaveAttribute("list", "bdlq-list");
-  await expect(page.locator('form[aria-label="Type a city"] input[type=hidden][name=category]')).toHaveCount(2);
+  await expect(page.locator("#bdlq").first()).toHaveAttribute("list", "bdlq-list");
+  await expect(page.locator('form[aria-label="Type a city"]').first().locator("input[type=hidden][name=category]")).toHaveCount(2);
 });
 
 test("a business page shows tabs, services, hours and the owner's reply", async ({ page }) => {
