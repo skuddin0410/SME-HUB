@@ -79,7 +79,7 @@ async function checkNewTags(supabase: Awaited<ReturnType<typeof requireUser>>["s
   const p = me as { role?: string; plan?: string } | null;
   if (p?.role === "admin" || p?.role === "moderator") return null;
   if (r.create === "paid" && (p?.plan === "plus" || p?.plan === "advisor")) return null;
-  const known = new Set((await getTagIndex(supabase)).map((t) => t.tag));
+  const known = new Set((await getTagIndex(supabase, { live: true })).map((t) => t.tag));
   const fresh = all.find((t) => mine.includes(t) && !known.has(t));
   return fresh ? `#${fresh} is new. ${r.create === "team" ? "Only the Hub team" : "Only Plus members and Advisors"} can start a hashtag. Pick one that exists.` : null;
 }

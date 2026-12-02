@@ -11,12 +11,22 @@ export const getTagRules = cache(async (): Promise<TagRules & { on: boolean; com
 
 export type TagRow = { tag: string; uses: number; fresh: number; people: number; followers: number; last: string | null };
 
-/** Every hashtag in use that this viewer may see, with merges applied, newest activity and most-used first. */
-export async function getTagIndex(supabase: SupabaseClient): Promise<TagRow[]> {
+/**
+ * Every hashtag in use, with merges applied, newest activity and most-used first.
+ * Speed phase 4: pages read the counts kept in the database (hashtag_stats, refreshed every 5 minutes, migration
+ * 0112), from posts everyone signed in (or, for visitors, everyone) can read. `live: true` counts them now, exactly as
+ * this viewer sees them: used when posting (is this hashtag new?) and on the team's hashtag page.
+ */
+export async function getTagIndex(supabase: SupabaseClient, opts: { live?: boolean } = {}): Promise<TagRow[]> {
   const r = await getTagRules();
   if (!r.on) return [];
+  const live = () => supabase.rpc("hashtag_usage", { with_comments: r.comments, fresh_days: 7 });
+  const usage = opts.live
+    ? live()
+    // if the counts table isn't there yet (migration 0112 not run), count live as before
+    : supabase.rpc("hashtag_usage_fast", { with_comments: r.comments }).then((res) => (res.error ? live() : res));
   const [{ data: use }, { data: fol }] = await Promise.all([
-    supabase.rpc("hashtag_usage", { with_comments: r.comments, fresh_days: 7 }),
+    usage,
     supabase.rpc("hashtag_followers"),
   ]);
   const followers = new Map<string, number>();
