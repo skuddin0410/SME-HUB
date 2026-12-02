@@ -19,12 +19,13 @@ test("a business page looks like a group page: header card, About under the name
   await expect(head.getByRole("link", { name: "More about us" })).toHaveAttribute("href", "/businesses/maple-demo?tab=about");
   const tabs = page.getByRole("navigation", { name: "Business page sections" });
   await expect(tabs.getByRole("link", { name: "Updates" })).toHaveAttribute("aria-current", "page");
-  // Update 80: three columns like a group: owner, contact and hours on the left; team and similar businesses on the right
+  // Update 80: three columns like a group: contact and hours on the left; owner, team and similar businesses on the right
   const left = page.getByRole("complementary", { name: "About Maple Demo Bakery" });
-  await expect(left.getByRole("heading", { name: "Owner" })).toBeVisible();
+  await expect(left.getByRole("heading", { name: "Owner" })).toHaveCount(0);
   await expect(left.getByRole("heading", { name: "Contact" })).toBeVisible();
   await expect(left.getByRole("heading", { name: "Hours" })).toBeVisible();
   const right = page.getByRole("complementary", { name: "People and businesses related to Maple Demo Bakery" });
+  await expect(right.getByRole("heading", { name: "Owner" })).toBeVisible();
   await expect(right.getByRole("heading", { name: "Team" })).toBeVisible();
   await expect(right.getByText("Marketing Manager")).toBeVisible();
   await expect(right.getByRole("link", { name: "Luc Bouchard" })).toHaveAttribute("href", "/members/00000000-0000-4000-8000-000000000012");
@@ -40,8 +41,7 @@ test("a business page looks like a group page: header card, About under the name
 test("visitors see the same page, with the team", async ({ page }) => {
   await page.goto("/businesses/maple-demo", { waitUntil: "networkidle" });
   await expect(page.locator(".bzgabout")).toContainText("Small-batch bread");
-  await expect(page.getByRole("complementary", { name: "About Maple Demo Bakery" }).getByText("Owner and head baker")).toBeVisible();
-  await expect(page.getByRole("complementary", { name: "People and businesses related to Maple Demo Bakery" }).getByText("Owner and head baker")).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "People and businesses related to Maple Demo Bakery" }).getByText("Owner and head baker")).toHaveCount(2);
 });
 
 test("the owner finds any member by name and adds them to the team with a job title", async ({ page, context, baseURL }) => {

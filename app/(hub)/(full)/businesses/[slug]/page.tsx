@@ -251,22 +251,8 @@ export default async function BusinessPage({ params, searchParams }: { params: P
 
         <div className="cols bzgcols">
           {/* Update 80: three columns, exactly like a group page: owner, contact and hours on the left (like Group host and
-              Group rules), the page in the middle, the team and similar businesses on the right (like Members and Related groups) */}
+              Group rules), the page in the middle, the owner, team and similar businesses on the right (like Members and Related groups) */}
           <aside className="rail grleft bzgleft" aria-label={`About ${company.name}`}>
-            {/* Update 80: like "Group host" on a group page */}
-            {owner && (
-              <div className="card">
-                <h2>Owner</h2>
-                <div className="row">
-                  <ZipAv name={owner.full_name || "Owner"} src={owner.avatar_url} />
-                  <div className="stack grow" style={{ minWidth: 0 }}>
-                    <Link href={`/members/${owner.user_id}`} className="namebtn">{owner.full_name || "Owner"}</Link>
-                    <span className="muted small">{owner.title || owner.headline || `Owner, ${company.name}`}</span>
-                  </div>
-                </div>
-                {userId && owner.user_id !== userId && <Link href={`/messages?to=${owner.user_id}`} className="btn sm ghost" style={{ alignSelf: "flex-start" }}>Message the owner</Link>}
-              </div>
-            )}
             <div className="card">
               <h2>Contact</h2>
               <div className="list small bzgcontact">
@@ -446,6 +432,20 @@ export default async function BusinessPage({ params, searchParams }: { params: P
           </section>
 
           <aside className="rail bzgrail" aria-label={`People and businesses related to ${company.name}`}>
+            {/* Update 80: the owner at the top of the right column, above the team */}
+            {owner && (
+              <div className="card">
+                <h2>Owner</h2>
+                <div className="row">
+                  <ZipAv name={owner.full_name || "Owner"} src={owner.avatar_url} />
+                  <div className="stack grow" style={{ minWidth: 0 }}>
+                    <Link href={`/members/${owner.user_id}`} className="namebtn">{owner.full_name || "Owner"}</Link>
+                    <span className="muted small">{owner.title || owner.headline || `Owner, ${company.name}`}</span>
+                  </div>
+                </div>
+                {userId && owner.user_id !== userId && <Link href={`/messages?to=${owner.user_id}`} className="btn sm ghost" style={{ alignSelf: "flex-start" }}>Message the owner</Link>}
+              </div>
+            )}
             {team.length > 0 && (
               <div className="card">
                 <h2>Team</h2>
