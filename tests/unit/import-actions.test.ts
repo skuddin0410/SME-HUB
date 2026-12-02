@@ -472,6 +472,16 @@ describe("CMS Add a business (one business by hand)", () => {
     expect(second.done).toBe(true);
   });
 
+  it("saves its row as row 2, as the database requires (import_rows.row_no is 2 to 100)", async () => {
+    const { addBusiness } = await add();
+    const res = await addBusiness({}, fd());
+    expect(res.done).toBe(true);
+    const rows = state.db.table("import_rows");
+    expect(rows).toHaveLength(1);
+    expect(Number(rows[0].row_no)).toBeGreaterThanOrEqual(2);
+    expect(Number(rows[0].row_no)).toBeLessThanOrEqual(100);
+  });
+
   it("adds one business as a draft: one account with no password, the page, and a one-time link stored only as a hash", async () => {
     const { addBusiness } = await add();
     const res = await addBusiness({}, fd());

@@ -17,6 +17,7 @@ import { finishImport, runImportChunk } from "@/app/cms/(console)/businesses/imp
 const NO_KEY = "The server key isn't set, so accounts can't be created. Add SUPABASE_SERVICE_ROLE_KEY in AWS Amplify.";
 const KEYS = new Set<string>(COLUMNS.map((c) => c.key));
 /** Only these must be filled in here; everything else can be added now or later in the editor. */
+const ROW = 2;
 const REQUIRED = ["name", "ownerFirst", "ownerLast", "ownerEmail"] as const;
 
 export type AddState =
@@ -34,7 +35,8 @@ export async function addBusiness(_prev: AddState, form: FormData): Promise<AddS
 
   const cells: RawRow["cells"] = {};
   for (const c of COLUMNS) if (values[c.key] !== undefined) cells[c.key] = values[c.key];
-  const raw: RawRow = { rowNo: 1, cells, formulaIn: [] };
+  // row 2: import_rows.row_no is the Excel row (2 to 100; row 1 is the header), checked by the database
+  const raw: RawRow = { rowNo: ROW, cells, formulaIn: [] };
   const { records, issues } = checkRows([raw], await importLists(supabase), { required: REQUIRED });
   const errors: Partial<Record<ColumnKey, string>> = {};
   for (const i of issues) if (i.level === "error" && i.column && !errors[i.column]) errors[i.column] = i.message;
@@ -54,7 +56,7 @@ export async function addBusiness(_prev: AddState, form: FormData): Promise<AddS
     .select("id").single();
   if (error || !job) return { formError: "The business couldn't be saved. Try again.", values };
   const jobId = String(job.id);
-  const { error: rowError } = await supabase.from("import_rows").insert({ job_id: jobId, row_no: 1, data });
+  const { error: rowError } = await supabase.from("import_rows").insert({ job_id: jobId, row_no: ROW, data });
   const { data: locked } = rowError ? { data: null } : await supabase.from("import_jobs").update({ status: "importing", started_at: new Date().toISOString() }).eq("id", jobId).eq("status", "checked").select("id");
   if (!locked?.length) {
     await supabase.from("import_jobs").update({ status: "rolled_back", error: "The business couldn't be saved.", finished_at: new Date().toISOString() }).eq("id", jobId);
