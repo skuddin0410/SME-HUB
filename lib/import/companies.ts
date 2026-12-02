@@ -27,7 +27,7 @@ export type CompanyRow = {
 export type ImportLists = { categories: string[]; specialities: Record<string, string[]> };
 
 const norm = (s: string) => s.toLowerCase().replace(/\*/g, "").replace(/\s+/g, " ").trim();
-const BY_HEADER = new Map(COLUMNS.map((c) => [norm(c.header), c]));
+const BY_HEADER = new Map(COLUMNS.flatMap((c) => [c.header, ...(c.was ?? [])].map((h) => [norm(h), c] as const)));
 const LABEL = new Map(COLUMNS.map((c) => [c.key, c.header.replace(/ \*$/, "")]));
 export const labelOf = (k: ColumnKey) => LABEL.get(k) ?? k;
 
@@ -138,7 +138,7 @@ export function checkRows(rows: RawRow[], lists: ImportLists): { records: { rowN
     }
 
     const ownerEmail = get("ownerEmail").toLowerCase();
-    if (ownerEmail && (ownerEmail.length > 120 || !EMAIL.safeParse(ownerEmail).success)) err("ownerEmail", "Owner email must be a valid email.");
+    if (ownerEmail && (ownerEmail.length > 120 || !EMAIL.safeParse(ownerEmail).success)) err("ownerEmail", "Email must be a valid email.");
     const bizEmail = get("bizEmail").toLowerCase();
     if (bizEmail && (bizEmail.length > 120 || !EMAIL.safeParse(bizEmail).success)) err("bizEmail", "Business email must be a valid email.");
 
@@ -208,7 +208,7 @@ export function checkRows(rows: RawRow[], lists: ImportLists): { records: { rowN
     });
   }
 
-  // the same owner email, or the same company in the same city, twice in the file: an error on every copy
+  // the same email, or the same company in the same city, twice in the file: an error on every copy
   const dupes = (key: (r: RawRow) => string, column: ColumnKey, message: (rowNos: number[], r: RawRow) => string) => {
     const seen = new Map<string, RawRow[]>();
     for (const r of rows) {
@@ -222,7 +222,7 @@ export function checkRows(rows: RawRow[], lists: ImportLists): { records: { rowN
     }
   };
   const and = (nos: number[]) => (nos.length === 2 ? `${nos[0]} and ${nos[1]}` : `${nos.slice(0, -1).join(", ")} and ${nos[nos.length - 1]}`);
-  dupes((r) => (r.cells.ownerEmail ?? "").trim().toLowerCase(), "ownerEmail", (nos) => `Rows ${and(nos)} use the same owner email.`);
+  dupes((r) => (r.cells.ownerEmail ?? "").trim().toLowerCase(), "ownerEmail", (nos) => `Rows ${and(nos)} use the same email.`);
   dupes(
     (r) => (r.cells.name && r.cells.city ? `${nameKey(r.cells.name)}|${r.cells.city.trim().toLowerCase()}` : ""),
     "name",

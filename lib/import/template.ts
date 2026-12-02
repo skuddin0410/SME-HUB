@@ -10,13 +10,14 @@ export type ColumnKey =
   | "city" | "province" | "street" | "postal" | "showAddress" | "bizEmail" | "showEmail" | "phone" | "showPhone" | "website"
   | "bookingUrl" | "serviceArea" | "instagram" | "facebook" | "linkedin" | "logoUrl" | "coverUrl";
 
-export type Column = { key: ColumnKey; header: string; required: boolean; example: string; help: string };
+/** `was`: older headers for the same column, so a file made from an earlier template still imports. */
+export type Column = { key: ColumnKey; header: string; required: boolean; example: string; help: string; was?: string[] };
 
 export const COLUMNS: Column[] = [
   { key: "name", header: "Company name *", required: true, example: "Maple Bakery", help: "1 to 100 characters." },
-  { key: "ownerFirst", header: "Owner first name *", required: true, example: "Priya", help: "1 to 60 characters." },
-  { key: "ownerLast", header: "Owner last name *", required: true, example: "Raman", help: "1 to 60 characters." },
-  { key: "ownerEmail", header: "Owner email *", required: true, example: "priya@maplebakery.ca", help: "The owner signs in with this. Once per file, and new to SME Hub." },
+  { key: "ownerFirst", header: "First name *", required: true, example: "Priya", help: "The owner's first name. 1 to 60 characters.", was: ["Owner first name"] },
+  { key: "ownerLast", header: "Last name *", required: true, example: "Raman", help: "The owner's last name. 1 to 60 characters.", was: ["Owner last name"] },
+  { key: "ownerEmail", header: "Email *", required: true, example: "priya@maplebakery.ca", help: "The owner's email: they sign in with this. Once per file, and new to SME Hub.", was: ["Owner email"] },
   { key: "ownerTitle", header: "Owner job title", required: false, example: "Founder", help: "80 characters at most." },
   { key: "category", header: "Category *", required: true, example: "Food & Drink", help: "Pick from the list." },
   { key: "sub", header: "Subcategory", required: false, example: "Bakeries", help: "Pick from the list for the chosen category." },

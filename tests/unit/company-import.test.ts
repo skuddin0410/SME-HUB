@@ -28,7 +28,9 @@ describe("the Excel template", () => {
     expect(row1).toEqual(COLUMNS.map((c) => c.header));
     expect(COLUMNS.filter((c) => c.required).every((c) => c.header.endsWith(" *"))).toBe(true);
     expect(COLUMNS.filter((c) => !c.required).every((c) => !c.header.endsWith("*"))).toBe(true);
-    expect(COLUMNS.find((c) => c.key === "ownerEmail")!.header).toBe("Owner email *");
+    expect(COLUMNS.find((c) => c.key === "ownerFirst")!.header).toBe("First name *");
+    expect(COLUMNS.find((c) => c.key === "ownerLast")!.header).toBe("Last name *");
+    expect(COLUMNS.find((c) => c.key === "ownerEmail")!.header).toBe("Email *");
   });
 
   it("Category, Province, Business type and the three Show… columns have list validation", async () => {
@@ -102,7 +104,7 @@ describe("reading the file", () => {
     expect(await fileError(await makeWorkbook([]))).toBe("The sheet has no companies in it.");
   });
   it("columns in another order are read by header, and an unknown column is a warning", async () => {
-    const headers = ["Owner email *", "Company name *", "Favourite colour", ...COLUMNS.map((c) => c.header).filter((h) => h !== "Owner email *" && h !== "Company name *")];
+    const headers = ["Email *", "Company name *", "Favourite colour", ...COLUMNS.map((c) => c.header).filter((h) => h !== "Email *" && h !== "Company name *")];
     const r = await read([{ ...goodRow(1), "Favourite colour": "blue" }], { headers });
     expect(r.rows[0].cells.ownerEmail).toBe("priya1@maplebakery.ca");
     expect(r.rows[0].cells.name).toBe("Maple Bakery 1");
@@ -113,7 +115,16 @@ describe("reading the file", () => {
     expect((await read([goodRow(1)], { headers })).rows[0].cells.ownerEmail).toBe("priya1@maplebakery.ca");
   });
   it("a missing required column is refused, by name", async () => {
-    expect(await fileError(await makeWorkbook([goodRow(1)], { headers: COLUMNS.map((c) => c.header).filter((h) => h !== "Owner email *") }))).toBe("Missing columns: Owner email.");
+    expect(await fileError(await makeWorkbook([goodRow(1)], { headers: COLUMNS.map((c) => c.header).filter((h) => h !== "Email *") }))).toBe("Missing columns: Email.");
+  });
+  it("a file made from the older template (Owner first name, Owner last name, Owner email) still imports", async () => {
+    const old: Record<string, string> = { "First name *": "Owner first name *", "Last name *": "Owner last name *", "Email *": "Owner email *" };
+    const headers = COLUMNS.map((c) => old[c.header] ?? c.header);
+    const row = { ...goodRow(1), "Owner first name": "Priya", "Owner last name": "Raman", "Owner email": "priya1@maplebakery.ca" };
+    delete (row as Record<string, unknown>).ownerFirst; delete (row as Record<string, unknown>).ownerLast; delete (row as Record<string, unknown>).ownerEmail;
+    const r = await read([row], { headers });
+    expect([r.rows[0].cells.ownerFirst, r.rows[0].cells.ownerLast, r.rows[0].cells.ownerEmail]).toEqual(["Priya", "Raman", "priya1@maplebakery.ca"]);
+    expect(r.warnings).toEqual([]);
   });
   it("a sheet not called Companies is refused", async () => {
     expect(await fileError(await makeWorkbook([goodRow(1)], { sheetName: "Sheet1" }))).toBe('Couldn\'t find a sheet called "Companies". Use the template.');
@@ -172,8 +183,8 @@ describe("checking each row", () => {
   it("the same owner email twice, in different capitals, is an error on both rows", async () => {
     const r = await check([goodRow(1, { ownerEmail: "Priya@Maple.ca" }), goodRow(2), goodRow(3, { ownerEmail: "priya@maple.ca" })]);
     expect(r.issues.filter((i) => i.column === "ownerEmail")).toEqual([
-      { rowNo: 2, column: "ownerEmail", level: "error", message: "Rows 2 and 4 use the same owner email." },
-      { rowNo: 4, column: "ownerEmail", level: "error", message: "Rows 2 and 4 use the same owner email." },
+      { rowNo: 2, column: "ownerEmail", level: "error", message: "Rows 2 and 4 use the same email." },
+      { rowNo: 4, column: "ownerEmail", level: "error", message: "Rows 2 and 4 use the same email." },
     ]);
   });
   it("the same company name and city twice is an error on both rows", async () => {
@@ -183,8 +194,8 @@ describe("checking each row", () => {
   });
   it("every format rule gives one clear message", async () => {
     const bad = (over: Record<string, unknown>) => check([goodRow(1, over)]).then((r) => messages(r));
-    expect(await bad({ ownerEmail: "" })).toEqual(["Owner email is empty."]);
-    expect(await bad({ ownerEmail: "priya@" })).toEqual(["Owner email must be a valid email."]);
+    expect(await bad({ ownerEmail: "" })).toEqual(["Email is empty."]);
+    expect(await bad({ ownerEmail: "priya@" })).toEqual(["Email must be a valid email."]);
     expect(await bad({ province: "Ontario" })).toEqual(["Province must be a two-letter code such as ON."]);
     expect(await bad({ postal: "12345" })).toEqual(["Postal code must look like A1A 1A1."]);
     expect(await bad({ phone: "555-0134" })).toEqual(["Business phone must have 10 digits."]);
