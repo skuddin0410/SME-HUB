@@ -412,7 +412,7 @@ http
         { id: "00000000-0000-4000-8000-0000000000c2", slug: "asante-demo", name: "Asante Demo Legal", category: "Legal", description: "Contracts and leases.", logo_url: null, cover_url: null, city: "Calgary", province: "AB", kind: "service", rating: null, reviews: 0, followers: 0, is_open: false, claimable: true },
       ]));
     }
-    if (url.pathname === "/rest/v1/rpc/directory_facets") return res.end(JSON.stringify({ total: 4, open_now: 1, categories: [{ category: "Food & Drink", n: 2 }, { category: "Retail & Shops", n: 2 }], provinces: ["AB", "ON"], cities: [{ city: "Toronto", province: "ON" }, { city: "Calgary", province: "AB" }] }));
+    if (url.pathname === "/rest/v1/rpc/directory_facets") return res.end(JSON.stringify({ total: 4, open_now: 1, categories: [{ category: "Food & Drink", n: 2 }, { category: "Retail & Shops", n: 2 }], provinces: ["AB", "ON"], cities: [{ city: "Toronto", province: "ON", n: 3 }, { city: "Calgary", province: "AB", n: 1 }] }));
     if (url.pathname === "/rest/v1/rpc/business_map_cities") return res.end(JSON.stringify([{ city: "Toronto", province: "ON", businesses: 3 }, { city: "Calgary", province: "AB", businesses: 1 }]));
     // Update 79: finding a member by name to add to a business team
     if (url.pathname === "/rest/v1/profiles" && (url.searchParams.get("full_name") || "").startsWith("ilike.")) {

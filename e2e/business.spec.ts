@@ -12,20 +12,29 @@ test("the directory shows businesses with rating, city and open-now", async ({ p
   await expect(page.getByRole("link", { name: /Asante Demo Legal/ })).toContainText("No reviews yet");
 });
 
-test("the directory switches between grid, list and map", async ({ page }) => {
-  await page.goto("/businesses");
-  const views = page.getByRole("group", { name: "View" });
-  // a click can land while the page is still hydrating, so retry until the address changes
-  await expect(async () => {
-    await views.getByRole("link", { name: "List" }).click();
-    await expect(page).toHaveURL(/view=list/, { timeout: 3000 });
-  }).toPass();
-  await expect(async () => {
-    await views.getByRole("link", { name: "Map" }).click();
-    await expect(page).toHaveURL(/view=map/, { timeout: 3000 });
-  }).toPass();
-  // no map token in tests, so the cities show as a list
-  await expect(page.getByRole("list", { name: "Businesses by city" })).toContainText("Toronto, ON");
+// Update 82: a list only (no grid or map), and tick-box filters for category, location and open now
+test("the directory is one list with tick-box filters for category, location and open now", async ({ page }) => {
+  await page.goto("/businesses", { waitUntil: "networkidle" });
+  await expect(page.getByRole("group", { name: "View" })).toHaveCount(0);
+  await expect(page.locator(".bzlist .bzr4")).toHaveCount(2);
+  await expect(page.locator(".bzr4 img.hdrimg")).toHaveCount(0);
+  const panel = page.locator(".bfx");
+  await expect(panel.getByText("How they serve you")).toHaveCount(0);
+  await expect(panel.getByRole("checkbox", { name: /All categories/ })).toHaveAttribute("aria-checked", "true");
+  await expect(panel.getByRole("checkbox", { name: /Toronto, ON/ })).toContainText("(3)");
+  // two categories ticked: both stay ticked and the address carries both
+  const food = panel.getByRole("checkbox", { name: /Food & Drink/ });
+  expect(await food.getAttribute("href")).toBe("/businesses/category/food-and-drink");
+  await page.goto("/businesses?category=Food+%26+Drink&category=Legal&city=Toronto%2C+ON");
+  await expect(page.locator(".bfx").getByRole("checkbox", { name: /Food & Drink/ })).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator(".bfx").getByRole("checkbox", { name: /^Legal/ })).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator(".bfx").getByRole("checkbox", { name: /Toronto, ON/ })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByLabel("Active filters").getByRole("link")).toHaveCount(3);
+  // unticking one keeps the other (one category and one city left: their own page, which search engines like)
+  expect(await page.locator(".bfx").getByRole("checkbox", { name: /^Legal/ }).getAttribute("href")).toMatch(/^\/businesses\/category\/food-and-drink\/toronto/);
+  // the city box can be typed into, and carries the categories along
+  await expect(page.locator("#bdlq").first()).toHaveAttribute("list", "bdlq-list");
+  await expect(page.locator('form[aria-label="Type a city"]').first().locator("input[type=hidden][name=category]")).toHaveCount(2);
 });
 
 test("a business page shows tabs, services, hours and the owner's reply", async ({ page }) => {
