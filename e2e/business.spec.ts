@@ -34,15 +34,17 @@ test("a business page shows tabs, services, hours and the owner's reply", async 
   const tabs = page.getByRole("navigation", { name: "Business page sections" });
   // Next.js 15 sometimes drops a link click after fetching the page (vercel/next.js#83386); click again, as a person would
   await expect(async () => {
-    if (!/tab=services/.test(page.url())) await tabs.getByRole("link", { name: "services" }).click({ timeout: 2000 });
+    if (!/tab=services/.test(page.url())) await tabs.getByRole("link", { name: "Services" }).click({ timeout: 2000 });
     await expect(page).toHaveURL(/tab=services/, { timeout: 3000 });
   }).toPass({ timeout: 20_000 });
   await expect(page.getByText("Wholesale boxes")).toBeVisible();
   await expect(page.getByText("From $60.00")).toBeVisible();
   await expect(page.getByText("Ask for a quote")).toBeVisible();
   await page.goto("/businesses/maple-demo?tab=about");
-  await expect(page.getByText("Monday")).toBeVisible();
-  await expect(page.getByText("12 Queen St")).toBeVisible();
+  // Update 79: hours and contact live in the side column, next to every tab
+  const side = page.getByRole("complementary", { name: "About Maple Demo Bakery" });
+  await expect(side.getByText("Monday")).toBeVisible();
+  await expect(side.getByText(/12 Queen St/)).toBeVisible();
   await page.goto("/businesses/maple-demo?tab=reviews");
   await expect(page.getByText("Best sourdough in the city.")).toBeVisible();
   await expect(page.getByText("Thank you, see you Saturday!")).toBeVisible();
@@ -74,5 +76,5 @@ test("the owner sees Manage and the rating form asks for each criterion", async 
   await page.goto("/businesses/mine/maple-demo");
   await expect(page.getByRole("heading", { name: "Maple Demo Bakery" })).toBeVisible();
   await page.goto("/businesses/mine/maple-demo?tab=team");
-  await expect(page.getByRole("heading", { name: "Team" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Team", exact: true })).toBeVisible();
 });

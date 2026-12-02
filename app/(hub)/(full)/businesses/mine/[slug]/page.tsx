@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getLinks, requireUser } from "@/lib/hub";
+import { requireUser } from "@/lib/hub";
 import { Ic } from "@/components/zip/ic";
 import { ZipSubmit } from "@/components/zip/submit";
 import "@/styles/zip.css";
 import "@/styles/zip-extra.css";
+import "@/styles/bizgroup.css";
 import { SubmitButton } from "@/components/hub-client";
 import { BusinessForm } from "@/components/business-form";
 import { getTaxo } from "@/lib/categories-server";
-import { DetailsForm, EventForm, JobForm, PhotoForm, ProductForm, ServiceForm, TeamAdd, type DetailsValues } from "@/components/business-manage";
-import { deleteBusiness, deleteEvent, deleteJob, deletePhoto, deleteProduct, deleteService, removeTeamMember, setTeamRole, submitBusiness } from "@/app/(hub)/business-actions";
+import { DetailsForm, EventForm, JobForm, PhotoForm, ProductForm, ServiceForm, type DetailsValues } from "@/components/business-manage";
+import { TeamEditor, type TeamRow } from "@/components/business-team";
+import { deleteBusiness, deleteEvent, deleteJob, deletePhoto, deleteProduct, deleteService, submitBusiness } from "@/app/(hub)/business-actions";
 import { ROLES, ROLE_CAN, STATUS_LABEL, money } from "@/lib/business";
 import { getBusinessSettings } from "@/lib/business-server";
 
@@ -28,7 +30,9 @@ export default async function ManageBusinessPage({ params, searchParams }: { par
     supabase.from("business_team").select("role").eq("company_id", c.id).eq("user_id", userId).maybeSingle(),
     supabase.from("business_private").select("street, postal, email, phone, whatsapp").eq("company_id", c.id).maybeSingle(),
     supabase.from("business_services").select("id, name, description, price_type, price").eq("company_id", c.id).order("position").order("name"),
-    supabase.from("business_team").select("user_id, role, member:profiles!business_team_user_id_fkey(full_name)").eq("company_id", c.id).order("added_at"),
+    // Update 79: job title and "shown on page" (falls back below if the database isn't updated yet)
+    supabase.from("business_team").select("user_id, role, title, shown, member:profiles!business_team_user_id_fkey(full_name, avatar_url, headline)").eq("company_id", c.id).order("added_at")
+      .then(async (r) => (r.error ? await supabase.from("business_team").select("user_id, role, member:profiles!business_team_user_id_fkey(full_name, avatar_url, headline)").eq("company_id", c.id).order("added_at") : r)),
     supabase.from("business_inquiries").select("id", { count: "exact", head: true }).eq("company_id", c.id).eq("status", "open"),
   ]);
   const role = (roleRow as { role: string } | null)?.role ?? null;
@@ -51,10 +55,6 @@ export default async function ManageBusinessPage({ params, searchParams }: { par
     </li>
   );
 
-  // people the owner can add: their connections who are not on the team yet
-  const onTeam = new Set(((team ?? []) as { user_id: string }[]).map((t) => t.user_id));
-  const connected = [...(await getLinks())].filter(([id, v]) => v === "connected" && !onTeam.has(id)).map(([id]) => id);
-  const { data: candidates } = isOwner && connected.length ? await supabase.from("profiles").select("id, full_name").in("id", connected).order("full_name").limit(100) : { data: [] };
 
   const details: DetailsValues = {
     id: c.id, about: c.about, tz: c.tz, service_area: c.service_area, show_address: c.show_address, show_email: c.show_email,
@@ -184,30 +184,8 @@ export default async function ManageBusinessPage({ params, searchParams }: { par
 <>
       <div className="card">
         <h2>Team</h2>
-        <ul className="mb-4 divide-y">
-          {((team ?? []) as unknown as { user_id: string; role: keyof typeof ROLES; member: { full_name: string } | null }[]).map((t) => (
-            <li key={t.user_id} className="flex flex-wrap items-center justify-between gap-3 py-2 text-sm">
-              <span>
-                {t.member?.full_name ?? "Member"} <span className="text-muted-foreground">· {ROLE_CAN[t.role]}</span>
-              </span>
-              {isOwner && t.role !== "owner" ? (
-                <span className="flex items-center gap-2">
-                  {(["manager", "editor", "responder"] as const).map((r) => (
-                    <form key={r} action={setTeamRole.bind(null, c.id, t.user_id, r)}>
-                      <button type="submit" aria-pressed={t.role === r} className={`rounded-full border px-3 py-1 text-xs font-semibold ${t.role === r ? "border-primary bg-primary/10" : "hover:bg-muted"}`}>{ROLES[r]}</button>
-                    </form>
-                  ))}
-                  <form action={removeTeamMember.bind(null, c.id, t.user_id)}>
-                    <SubmitButton tone="danger" className="!px-3 !py-1">Remove</SubmitButton>
-                  </form>
-                </span>
-              ) : (
-                <span className="text-xs font-semibold text-muted-foreground">{ROLES[t.role]}</span>
-              )}
-            </li>
-          ))}
-        </ul>
-        {isOwner && <TeamAdd companyId={c.id} candidates={(candidates ?? []) as { id: string; full_name: string }[]} />}
+        <TeamEditor companyId={c.id} slug={c.slug} isOwner={isOwner} meId={userId}
+          team={((team ?? []) as unknown as TeamRow[]).map((t) => ({ ...t, title: t.title ?? null, shown: t.shown ?? true }))} />
       </div>
 </>
 )}

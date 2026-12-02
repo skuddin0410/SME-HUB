@@ -22,9 +22,10 @@ test("the directory's category pills open a category page with its own heading, 
 
 test("a business links to its category and city pages, and they work", async ({ page }) => {
   await page.goto("/businesses/maple-demo", { waitUntil: "networkidle" });
-  const links = page.locator(".bzhrow .muted a");
+  // Update 79: the category is a label in the header card, the city is in its info line
+  const links = page.locator(".bzgtags a");
   await expect(links.first()).toHaveAttribute("href", /^\/businesses\/category\//);
-  const cityLink = page.locator('.bzhrow .muted a[href^="/businesses/city/"]');
+  const cityLink = page.locator('.bzg .gstat a[href^="/businesses/city/"]');
   await expect(cityLink).toHaveCount(1);
   const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
   expect(ld.some((t) => t.includes('"BreadcrumbList"') && t.includes("Business Directory"))).toBe(true);

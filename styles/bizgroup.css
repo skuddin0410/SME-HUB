@@ -1,0 +1,42 @@
+/* Update 79: business pages in the Groups layout */
+.zip .bzg .gcover { max-width: 420px; position: relative; }
+.zip .bzg .gcover img { width: 100%; height: 100%; min-height: 190px; object-fit: cover; display: block; }
+.zip .bzg .ginfo { align-items: flex-end; }
+.zip .bzgtags { align-items: center; }
+.zip .bzgtags .tag { text-decoration: none; color: inherit; }
+.zip .bzglogo { width: 44px; height: 44px; border-radius: 10px; font: 800 17px var(--display); flex: none; overflow: hidden; }
+.zip .bzglogo img { width: 100%; height: 100%; object-fit: cover; }
+.zip .bzgname { font: 800 26px/1.2 var(--display); margin: 0; overflow-wrap: anywhere; }
+.zip .bzgabout { margin: 0; color: #3F3F46; font-size: 14.5px; line-height: 1.55; max-width: 62ch; }
+.zip .bzgmore { color: var(--link, #1D4ED8); font-weight: 600; white-space: nowrap; text-decoration: underline; text-underline-offset: 2px; }
+.zip .bzgrate { display: inline-flex; align-items: center; gap: 4px; color: inherit; text-decoration: none; }
+.zip .live.closed { background: #DC2626; }
+.zip .bzgopen { color: #15803D; font-weight: 600; }
+.zip .bzgshut { color: #B91C1C; font-weight: 600; }
+.zip .bzghours .row[aria-current="date"] { font-weight: 700; }
+.zip .bzgcontact .row { align-items: center; gap: 10px; }
+.zip .bzgcontact svg { flex: none; color: #52525B; }
+.zip .bzgsite { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.zip .bzgsim { gap: 10px; text-decoration: none; color: var(--ink); }
+.zip .bzgsim:hover b { text-decoration: underline; }
+.zip .bzgsim .gthumb img { width: 100%; height: 100%; object-fit: cover; }
+.zip .bzgini { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; background: var(--surface-2); font-weight: 700; }
+.zip .bzgcols .chip[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+@media (max-width: 640px) { .zip .bzg .gcover { max-width: none; flex-basis: 100%; order: 0; min-height: 150px; } .zip .bzgname { font-size: 23px; } }
+.dark .zip .bzgabout { color: #D4D4D8; }
+.dark .zip .bzgopen { color: #4ADE80; }
+.dark .zip .bzgshut { color: #FCA5A5; }
+.dark .zip .bzgcontact svg { color: #D4D4D8; }
+.dark .zip .bzgmore { color: #93C5FD; }
+
+/* Team tab in Manage page */
+.zip .bztmlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.zip .bztmrow { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.zip .bztmrow:first-child { border-top: 0; }
+.zip .bztmtitle { flex: 1 1 220px; min-height: 34px; max-width: 320px; }
+.zip .bztmshow { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.zip .bztmfound { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.zip .bztmfound li + li { border-top: 1px solid var(--line); }
+.zip .bztmfound button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; background: none; cursor: pointer; color: var(--ink); font: inherit; }
+.zip .bztmfound button:hover, .zip .bztmfound button:focus-visible { background: var(--surface-2); }
+.zip .bztmfound li.muted { padding: 10px; }
