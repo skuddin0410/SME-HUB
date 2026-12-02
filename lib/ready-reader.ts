@@ -73,37 +73,49 @@ async function fetchPage(start: URL, signal: AbortSignal): Promise<string> {
   throw new Error("too many redirects");
 }
 
-const decode = (s: string) => s.replace(/&amp;/g, "&").replace(/&#39;|&rsquo;|&#8217;/g, "’").replace(/&quot;/g, "\"").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
-const meta = (html: string, name: string) => {
+export const decode = (s: string) => s.replace(/&amp;/g, "&").replace(/&#39;|&rsquo;|&#8217;/g, "’").replace(/&quot;/g, "\"").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+export const meta = (html: string, name: string) => {
   const m = html.match(new RegExp(`<meta[^>]+(?:name|property)=["']${name}["'][^>]*content=["']([^"']*)["']`, "i")) ?? html.match(new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:name|property)=["']${name}["']`, "i"));
   return m ? decode(m[1]) : "";
 };
-const textOf = (html: string) => decode(html.replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " "));
+export const textOf = (html: string) => decode(html.replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " "));
 
 export type SiteFacts = { dom: string; name: string; description: string; text: string };
 
-/** The page's own words: name, description and visible text (home page plus About or Services if they link there). */
-export async function readSite(raw: string): Promise<SiteFacts> {
+/** The home page and up to two more pages it links to (About, Services, Contact), as raw HTML. */
+export async function readSitePages(raw: string, extra: RegExp = /about|services?|what-we-do/i, max = 2): Promise<{ start: URL; home: string; pages: string[] }> {
   const start = await assertPublicUrl(raw);
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
   try {
     const home = await fetchPage(start, ctl.signal);
-    let text = textOf(home);
-    const more = [...home.matchAll(/<a[^>]+href=["']([^"'#]+)["']/gi)].map((m) => m[1]).filter((h) => /about|services?|what-we-do/i.test(h)).slice(0, 2);
+    const seen = new Set<string>();
+    const more = [...home.matchAll(/<a[^>]+href=["']([^"'#]+)["']/gi)]
+      .map((m) => m[1])
+      .filter((h) => extra.test(h) && !/^(mailto|tel|javascript):/i.test(h))
+      .filter((h) => { try { const u = new URL(h, start); if (u.hostname !== start.hostname || seen.has(u.pathname)) return false; seen.add(u.pathname); return true; } catch { return false; } })
+      .slice(0, max);
+    const pages: string[] = [];
     for (const href of more) {
       try {
-        text += " " + textOf(await fetchPage(new URL(href, start), ctl.signal));
+        pages.push(await fetchPage(new URL(href, start), ctl.signal));
       } catch {
         /* a second page that cannot be read is fine */
       }
     }
-    const title = decode((home.match(/<title[^>]*>([\s\S]*?)<\/title>/i) ?? [])[1] ?? "");
-    const name = meta(home, "og:site_name") || title.split(/[|\-–—:]/)[0].trim();
-    return { dom: domainOf(start.hostname), name: name.slice(0, 100), description: (meta(home, "og:description") || meta(home, "description")).slice(0, 400), text: text.slice(0, 6000) };
+    return { start, home, pages };
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** The page's own words: name, description and visible text (home page plus About or Services if they link there). */
+export async function readSite(raw: string): Promise<SiteFacts> {
+  const { start, home, pages } = await readSitePages(raw);
+  const text = [home, ...pages].map(textOf).join(" ");
+  const title = decode((home.match(/<title[^>]*>([\s\S]*?)<\/title>/i) ?? [])[1] ?? "");
+  const name = meta(home, "og:site_name") || title.split(/[|\-–—:]/)[0].trim();
+  return { dom: domainOf(start.hostname), name: name.slice(0, 100), description: (meta(home, "og:description") || meta(home, "description")).slice(0, 400), text: text.slice(0, 6000) };
 }
 
 type AiDraft = { title?: string; business?: string; city?: string; about?: string; helps?: string[]; category?: string; description?: string; services?: string[] };

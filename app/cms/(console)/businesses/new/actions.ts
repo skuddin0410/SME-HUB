@@ -7,6 +7,7 @@ import { checkRows, type RawRow } from "@/lib/import/companies";
 import { conflictIssues } from "@/lib/import/conflicts";
 import { COLUMNS, type ColumnKey } from "@/lib/import/template";
 import { finishImport, runImportChunk } from "@/app/cms/(console)/businesses/import/actions";
+import { autofillFromSite, type SiteFields } from "@/lib/site-autofill";
 
 /**
  * CMS → Business listings → Add a business: one business typed in by hand. It runs the Excel import's own steps for a
@@ -73,4 +74,22 @@ export async function addBusiness(_prev: AddState, form: FormData): Promise<AddS
   const { data: company } = await supabase.from("companies").select("id").eq("slug", s.companySlug).maybeSingle();
   await supabase.rpc("cms_log", { p_action: "business.manual_add", p_entity: "companies", p_entity_id: company?.id ?? null, p_data: { name: s.company, draft } });
   return { done: true, companyId: String(company?.id ?? ""), slug: s.companySlug, name: s.company, owner: s.owner, email: s.email, link: s.link, expiresAt: s.expiresAt, draft };
+}
+
+/**
+ * Dec 3 (SK): Add a business → Website → the assistant reads the site and suggests values for the empty fields
+ * (lib/site-autofill.ts). Nothing is saved here. Admins only; 60 reads an hour.
+ */
+export async function readWebsite(website: string): Promise<{ ok: true; fields: SiteFields; usedAi: boolean; site: string } | { ok: false; error: string }> {
+  const { supabase, userId } = await requireImportAdmin();
+  const address = String(website ?? "").trim().slice(0, 300);
+  if (!address) return { ok: false, error: "Type the website first." };
+  if (!(await withinLimit(supabase, "site-read", userId, 60))) return { ok: false, error: "You've read 60 websites in the last hour. Try again later." };
+  try {
+    const got = await autofillFromSite(address, await importLists(supabase));
+    return { ok: true, ...got };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "";
+    return { ok: false, error: /address|web address|read/i.test(msg) ? msg : "That website couldn’t be read. It may be down, blocking readers, or not a web page." };
+  }
 }

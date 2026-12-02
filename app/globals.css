@@ -307,3 +307,6 @@
 #main-content { min-height: calc(100dvh - 64px); }
 /* a loading shape inside a page that already has the content width keeps the same edges as the real page */
 .hubw .skroot .wrap { max-width: none; padding-left: 0; padding-right: 0; }
+
+/* Dec 3 (SK): a field the website assistant filled (CMS Add a business), until it's edited */
+[data-ai="1"] { background-color: #F5F3FF !important; border-color: #A78BFA !important; box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.18); }

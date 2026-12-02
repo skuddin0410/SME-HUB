@@ -25,6 +25,14 @@ const state = vi.hoisted(() => ({
   uploaded: [] as string[],
 }));
 
+const site = vi.hoisted(() => ({ calls: [] as string[], fail: null as string | null }));
+vi.mock("@/lib/site-autofill", () => ({
+  autofillFromSite: async (raw: string) => {
+    site.calls.push(raw);
+    if (site.fail) throw new Error(site.fail);
+    return { fields: { instagram: "https://www.instagram.com/maplebakeryto", phone: "416-555-0134" }, usedAi: false, site: "maplebakery.ca" };
+  },
+}));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/cms", () => ({
   requireCms: async () => ({ supabase: state.db.client(), userId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", profile: { full_name: "Ryan Admin" } }),
@@ -513,5 +521,40 @@ describe("CMS Add a business (one business by hand)", () => {
     if (res.done) throw new Error("should be refused");
     expect(res.formError).toContain("30 businesses");
     expect(state.created).toEqual([]);
+  });
+});
+
+describe("CMS Add a business: the website assistant", () => {
+  const read = async () => (await import("@/app/cms/(console)/businesses/new/actions")).readWebsite;
+
+  it("an admin gets the fields the site states; nothing is saved", async () => {
+    site.calls = []; site.fail = null;
+    const res = await (await read())("maplebakery.ca");
+    expect(res).toEqual({ ok: true, fields: { instagram: "https://www.instagram.com/maplebakeryto", phone: "416-555-0134" }, usedAi: false, site: "maplebakery.ca" });
+    expect(state.db.table("import_jobs")).toEqual([]);
+    expect(state.created).toEqual([]);
+  });
+
+  it("a moderator can't use it", async () => {
+    site.calls = [];
+    state.role = "moderator";
+    await expect((await read())("maplebakery.ca")).rejects.toThrow("Admins only");
+    expect(site.calls).toEqual([]);
+  });
+
+  it("the 61st read in an hour is refused before the site is fetched", async () => {
+    site.calls = [];
+    state.db.rpcs.rate_hit = () => ({ data: false });
+    expect(await (await read())("maplebakery.ca")).toEqual({ ok: false, error: "You've read 60 websites in the last hour. Try again later." });
+    expect(site.calls).toEqual([]);
+  });
+
+  it("a site that can't be read gives a plain message, and a refused address keeps its own reason", async () => {
+    site.fail = "status 503";
+    expect(await (await read())("maplebakery.ca")).toEqual({ ok: false, error: "That website couldn’t be read. It may be down, blocking readers, or not a web page." });
+    site.fail = "That address cannot be read.";
+    expect(await (await read())("10.0.0.1")).toEqual({ ok: false, error: "That address cannot be read." });
+    site.fail = null;
+    expect(await (await read())("   ")).toEqual({ ok: false, error: "Type the website first." });
   });
 });
