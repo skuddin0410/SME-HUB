@@ -6,10 +6,11 @@ import { serviceClient } from "@/lib/supabase/service";
 import { provinceName } from "@/lib/auth/provinces";
 import { siteUrl } from "@/lib/courses-mail";
 import { requireImportAdmin, importLists, withinLimit } from "@/lib/import/guard";
-import { checkRows, ImportFileError, labelOf, nameKey, problemsCsv, readCompanySheet, type CompanyRow, type RawRow, type RowIssue } from "@/lib/import/companies";
+import { checkRows, ImportFileError, labelOf, problemsCsv, readCompanySheet, type CompanyRow, type RawRow, type RowIssue } from "@/lib/import/companies";
 import { copyImage, probeAll } from "@/lib/import/images";
 import { newSetupToken, setupUrl } from "@/lib/import/setup-token";
 import { dropLease, takeLease, undoImport } from "@/lib/import/undo";
+import { conflictIssues } from "@/lib/import/conflicts";
 
 /**
  * The bulk company import (plan Task 5). Admins only: every action starts with requireImportAdmin().
@@ -41,32 +42,9 @@ export type CheckResult = {
   fileError?: string;
   seenBefore?: { at: string; by: string };
 };
-type Conflict = { kind: "email" | "company" | "company_elsewhere" | "name_blocked"; value: string; detail: string | null };
-
 function jobIdOrThrow(jobId: string) {
   if (!UUID.test(jobId)) throw new Error("This import couldn't be found.");
   return jobId;
-}
-
-/** The Hub-side conflicts for these rows: errors and warnings in the RowIssue shape. */
-async function conflictIssues(supabase: SupabaseClient, records: { rowNo: number; data: CompanyRow }[]): Promise<RowIssue[]> {
-  if (!records.length) return [];
-  const { data, error } = await supabase.rpc("cms_import_conflicts", {
-    p_emails: records.map((r) => r.data.ownerEmail),
-    p_names: records.map((r) => ({ key: nameKey(r.data.name), city: r.data.city, name: r.data.name })),
-  });
-  if (error) throw new Error("The check against the Hub didn't work. Try again.");
-  const issues: RowIssue[] = [];
-  for (const c of (data ?? []) as Conflict[]) {
-    for (const r of records) {
-      const sameName = nameKey(r.data.name) === c.value;
-      if (c.kind === "email" && r.data.ownerEmail === c.value) issues.push({ rowNo: r.rowNo, column: "ownerEmail", level: "error", message: "This email already has an account on the Hub." });
-      else if (c.kind === "company" && sameName && c.detail?.toLowerCase().endsWith(`, ${r.data.city.toLowerCase()}`)) issues.push({ rowNo: r.rowNo, column: "name", level: "error", message: `This company is already on the Hub: ${c.detail}.` });
-      else if (c.kind === "company_elsewhere" && sameName) issues.push({ rowNo: r.rowNo, column: "name", level: "warning", message: `A company with this name is already on the Hub: ${c.detail}. Check it isn't the same one.` });
-      else if (c.kind === "name_blocked" && sameName) issues.push({ rowNo: r.rowNo, column: "name", level: "warning", message: `This name uses the protected name "${c.detail}". Check the business may use it.` });
-    }
-  }
-  return issues;
 }
 
 /** Warnings for picture links that won't copy. Checked at the same time, within 12 seconds in all (see probeAll). */

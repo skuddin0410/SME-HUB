@@ -89,7 +89,7 @@ describe("CMS subdomain routing", () => {
 describe("CMS subdomain: hub links go to the hub", () => {
   const M = "00000000-0000-4000-8000-000000000001";
   it("keeps CMS pages on the CMS", () => {
-    for (const p of ["/", "/members", `/members/${M}`, "/settings", "/settings/feed", "/content/events", "/content/grants/new", "/content/help-articles/getting-started", "/audit", "/audit/export", "/login", "/businesses", "/businesses/import", `/businesses/${M}`]) {
+    for (const p of ["/", "/members", `/members/${M}`, "/settings", "/settings/feed", "/content/events", "/content/grants/new", "/content/help-articles/getting-started", "/audit", "/audit/export", "/login", "/businesses", "/businesses/import", "/businesses/new", `/businesses/${M}`]) {
       expect(cmsHubRedirect("cms.smehub.ca", p)).toBeNull();
     }
   });

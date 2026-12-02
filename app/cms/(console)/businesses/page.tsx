@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { CheckCircle2, ExternalLink, FileSpreadsheet, Pencil, Trash2 } from "lucide-react";
+import { CheckCircle2, ExternalLink, FileSpreadsheet, Pencil, Plus, Trash2 } from "lucide-react";
 import { requireCms, pageOf, rangeOf, cleanSearch, fmtDate, CMS_PAGE } from "@/lib/cms";
 import { ConfirmSubmit } from "@/components/cms/client";
-import { BTN_PRIMARY, Badge, Card, Empty, Filters, INPUT, PageHeader, Pager, Person, SELECT } from "@/components/cms/ui";
+import { BTN_OUTLINE, BTN_PRIMARY, Badge, Card, Empty, Filters, INPUT, PageHeader, Pager, Person, SELECT } from "@/components/cms/ui";
 import { BIZ_STATUSES, bizStatus, statusFilter } from "@/lib/cms-business-status";
 import { cmsBulkCompanyStatus, cmsDeleteCompany, cmsPublishAllDrafts, cmsPublishCompany } from "@/app/cms/actions";
 import { BulkBar } from "@/components/cms/bulk-bar";
@@ -51,7 +51,12 @@ export default async function CmsBusinesses({ searchParams }: { searchParams: Pr
       <PageHeader
         title="Business listings"
         description="Every business page on the Hub. Edit opens the full page editor: everything the owner can change, plus status, owner and delete."
-        actions={canImport ? <Link href="/cms/businesses/import" className={BTN_PRIMARY}><FileSpreadsheet className="h-4 w-4" /> Import from Excel</Link> : undefined}
+        actions={canImport ? (
+          <span className="flex flex-wrap gap-2">
+            <Link href="/cms/businesses/new" className={BTN_OUTLINE}><Plus className="h-4 w-4" /> Add a business</Link>
+            <Link href="/cms/businesses/import" className={BTN_PRIMARY}><FileSpreadsheet className="h-4 w-4" /> Import from Excel</Link>
+          </span>
+        ) : undefined}
       />
       <Filters reset="/cms/businesses">
         <input name="q" defaultValue={q} placeholder="Business name, category or description" aria-label="Search businesses" className={`${INPUT} min-w-[15rem] flex-1`} />
@@ -91,7 +96,6 @@ export default async function CmsBusinesses({ searchParams }: { searchParams: Pr
                   <th className="px-3 py-2.5 text-left text-[0.75rem] font-semibold uppercase tracking-wide text-zinc-500">Owner</th>
                   <th className="px-3 py-2.5 text-left text-[0.75rem] font-semibold uppercase tracking-wide text-zinc-500">Status</th>
                   <th className="px-3 py-2.5 text-left text-[0.75rem] font-semibold uppercase tracking-wide text-zinc-500">Listed</th>
-                  <th className="px-3 py-2.5 text-left text-[0.75rem] font-semibold uppercase tracking-wide text-zinc-500">Reviews</th>
                   <th className="sticky right-0 z-[1] bg-zinc-50 px-3 py-2.5 text-right text-[0.75rem] font-semibold uppercase tracking-wide text-zinc-500 shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.12)]">Actions</th>
                 </tr>
               </thead>
@@ -121,8 +125,7 @@ export default async function CmsBusinesses({ searchParams }: { searchParams: Pr
                       <td className="px-3 py-3 align-middle whitespace-nowrap text-zinc-700">{[c.city, c.province].filter(Boolean).join(", ") || "—"}</td>
                       <td className="px-3 py-3 align-middle"><Person person={c.owner} size={24} /></td>
                       <td className="px-3 py-3 align-middle"><Badge tone={st.tone}>{st.label}</Badge></td>
-                      <td className="px-3 py-3 align-middle whitespace-nowrap text-zinc-600">{fmtDate(c.created_at)}</td>
-                      <td className="px-3 py-3 align-middle whitespace-nowrap text-zinc-600">{avg ? `${avg}★ (${ratings.length})` : "—"}</td>
+                      <td className="px-3 py-3 align-middle whitespace-nowrap text-zinc-600">{fmtDate(c.created_at)}{avg ? <span className="block text-[0.75rem] text-zinc-500">{avg}★ ({ratings.length} {ratings.length === 1 ? "review" : "reviews"})</span> : null}</td>
                       <td className="sticky right-0 z-[1] bg-white px-3 py-3 align-middle shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.12)] group-hover:bg-zinc-50">
                         <span className="flex items-center justify-end gap-1">
                           <Link href={`/cms/businesses/${c.id}`} className={ACT_EDIT}><Pencil className="h-3.5 w-3.5" /> Edit</Link>
