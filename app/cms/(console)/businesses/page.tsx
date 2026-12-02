@@ -1,14 +1,18 @@
 import Link from "next/link";
-import { ExternalLink, FileSpreadsheet, Pencil } from "lucide-react";
+import { CheckCircle2, ExternalLink, FileSpreadsheet, Pencil, Trash2 } from "lucide-react";
 import { requireCms, pageOf, rangeOf, cleanSearch, fmtDate, CMS_PAGE } from "@/lib/cms";
 import { ConfirmSubmit } from "@/components/cms/client";
-import { BTN_DANGER, BTN_OUTLINE, BTN_PRIMARY, Badge, Card, Empty, Filters, INPUT, PageHeader, Pager, Person, SELECT } from "@/components/cms/ui";
+import { BTN_PRIMARY, Badge, Card, Empty, Filters, INPUT, PageHeader, Pager, Person, SELECT } from "@/components/cms/ui";
 import { BIZ_STATUSES, bizStatus, statusFilter } from "@/lib/cms-business-status";
 import { cmsBulkCompanyStatus, cmsDeleteCompany, cmsPublishAllDrafts, cmsPublishCompany } from "@/app/cms/actions";
 import { BulkBar } from "@/components/cms/bulk-bar";
 import { isImportAdmin } from "@/lib/import/guard";
 
 export const metadata = { title: "Business listings" };
+
+/** Row actions: one labelled Edit button, then small icon buttons (View, Publish, Delete) that show their name on hover. */
+const ACT_EDIT = "inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-2.5 text-[0.8125rem] font-semibold text-zinc-800 hover:bg-zinc-100";
+const ACT_ICON = "inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 disabled:opacity-50 [&>svg.animate-spin+svg]:hidden";
 type Row = {
   id: string;
   slug: string;
@@ -88,7 +92,7 @@ export default async function CmsBusinesses({ searchParams }: { searchParams: Pr
                   <th className="px-3 py-2.5 text-left text-[0.75rem] font-semibold uppercase tracking-wide text-zinc-500">Status</th>
                   <th className="px-3 py-2.5 text-left text-[0.75rem] font-semibold uppercase tracking-wide text-zinc-500">Listed</th>
                   <th className="px-3 py-2.5 text-left text-[0.75rem] font-semibold uppercase tracking-wide text-zinc-500">Reviews</th>
-                  <th className="px-3 py-2.5 text-left text-[0.75rem] font-semibold uppercase tracking-wide text-zinc-500 text-right">Actions</th>
+                  <th className="sticky right-0 z-[1] bg-zinc-50 px-3 py-2.5 text-right text-[0.75rem] font-semibold uppercase tracking-wide text-zinc-500 shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.12)]">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100">
@@ -97,7 +101,7 @@ export default async function CmsBusinesses({ searchParams }: { searchParams: Pr
                   const st = bizStatus(c.status);
                   const avg = ratings.length ? (ratings.reduce((a, b) => a + b, 0) / ratings.length).toFixed(1) : null;
                   return (
-                    <tr key={c.id} className="hover:bg-zinc-50/60">
+                    <tr key={c.id} className="group hover:bg-zinc-50">
                       <td className="px-3 py-3 align-middle"><input type="checkbox" name="ids" value={c.id} form="bulk-biz" aria-label={`Select ${c.name}`} className="h-4 w-4" /></td>
                       <td className="px-3 py-3 align-middle">
                         <Link href={`/cms/businesses/${c.id}`} className="flex min-w-0 items-center gap-3">
@@ -119,17 +123,19 @@ export default async function CmsBusinesses({ searchParams }: { searchParams: Pr
                       <td className="px-3 py-3 align-middle"><Badge tone={st.tone}>{st.label}</Badge></td>
                       <td className="px-3 py-3 align-middle whitespace-nowrap text-zinc-600">{fmtDate(c.created_at)}</td>
                       <td className="px-3 py-3 align-middle whitespace-nowrap text-zinc-600">{avg ? `${avg}★ (${ratings.length})` : "—"}</td>
-                      <td className="px-3 py-3 align-middle">
-                        <span className="flex justify-end gap-2">
-                          <Link href={`/cms/businesses/${c.id}`} className={BTN_PRIMARY}><Pencil className="h-3.5 w-3.5" /> Edit</Link>
-                          <a href={`${hub}/businesses/${c.slug}`} target="_blank" rel="noreferrer" className={BTN_OUTLINE} aria-label={`View ${c.name} on the Hub`}><ExternalLink className="h-3.5 w-3.5" /> View</a>
-                          {st.canPublish && (
+                      <td className="sticky right-0 z-[1] bg-white px-3 py-3 align-middle shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.12)] group-hover:bg-zinc-50">
+                        <span className="flex items-center justify-end gap-1">
+                          <Link href={`/cms/businesses/${c.id}`} className={ACT_EDIT}><Pencil className="h-3.5 w-3.5" /> Edit</Link>
+                          <a href={`${hub}/businesses/${c.slug}`} target="_blank" rel="noreferrer" className={ACT_ICON} aria-label={`View ${c.name} on the Hub`} title="View on the Hub"><ExternalLink className="h-4 w-4" /></a>
+                          {st.canPublish ? (
                             <form action={cmsPublishCompany.bind(null, c.id)}>
-                              <ConfirmSubmit className={BTN_OUTLINE} confirm={`Publish ${c.name}? It will show in the business directory for everyone.`}>Publish</ConfirmSubmit>
+                              <ConfirmSubmit className={`${ACT_ICON} text-emerald-700 hover:bg-emerald-50`} label={`Publish ${c.name}`} confirm={`Publish ${c.name}? It will show in the business directory for everyone.`}><CheckCircle2 className="h-4 w-4" /></ConfirmSubmit>
                             </form>
+                          ) : (
+                            <span className="h-8 w-8" aria-hidden="true" />
                           )}
                           <form action={cmsDeleteCompany.bind(null, c.id)}>
-                            <ConfirmSubmit className={BTN_DANGER} confirm={`Delete the listing for ${c.name} and its reviews?`}>Delete</ConfirmSubmit>
+                            <ConfirmSubmit className={`${ACT_ICON} text-rose-600 hover:bg-rose-50`} label={`Delete ${c.name}`} confirm={`Delete the listing for ${c.name} and its reviews?`}><Trash2 className="h-4 w-4" /></ConfirmSubmit>
                           </form>
                         </span>
                       </td>

@@ -103,12 +103,15 @@ export function ConfirmSubmit({
   className,
   name,
   value,
+  label,
 }: {
   children: React.ReactNode;
   confirm?: string;
   className: string;
   name?: string;
   value?: string;
+  /** for icon-only buttons: the accessible name and hover tooltip */
+  label?: string;
 }) {
   const { pending } = useFormStatus();
   return (
@@ -116,6 +119,8 @@ export function ConfirmSubmit({
       type="submit"
       name={name}
       value={value}
+      aria-label={label}
+      title={label}
       disabled={pending}
       className={className}
       onClick={(e) => {
