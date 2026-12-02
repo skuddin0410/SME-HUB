@@ -27,6 +27,14 @@ export function VersionWatch() {
   const [stale, setStale] = useState<string | null>(null);
   const [bar, setBar] = useState(false);
 
+  // the page is running: from now on this component looks after updates (lib/boot-guard.ts only covers the start),
+  // and a page that opened fine clears the guard's retry count after a while
+  useEffect(() => {
+    (window as unknown as { __smehubBooted?: boolean }).__smehubBooted = true;
+    const t = window.setTimeout(() => { try { sessionStorage.removeItem("smehub.boot"); } catch { /* fine */ } }, 20_000);
+    return () => window.clearTimeout(t);
+  }, []);
+
   useEffect(() => {
     if (!MINE) return;
     let last = 0;
