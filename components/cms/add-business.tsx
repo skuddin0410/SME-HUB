@@ -1,9 +1,10 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useRef, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, CheckCircle2, ExternalLink, Pencil, Plus } from "lucide-react";
-import { addBusiness, type AddState } from "@/app/cms/(console)/businesses/new/actions";
+import { AlertTriangle, CheckCircle2, ExternalLink, Pencil, Plus, Sparkles } from "lucide-react";
+import { addBusiness, readWebsite, type AddState } from "@/app/cms/(console)/businesses/new/actions";
+import { SiteAssistant, useSiteAssistant } from "@/components/cms/site-assistant";
 import { CopyButton, ownerMessage } from "@/components/cms/import-client";
 import { BTN_OUTLINE, BTN_PRIMARY, Card, INPUT, SELECT } from "@/components/cms/ui";
 import type { ColumnKey } from "@/lib/import/template";
@@ -21,16 +22,51 @@ const BAD = "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15";
 const CHECK = "flex items-center gap-2 text-[0.8125rem] font-medium text-zinc-700";
 
 /** CMS → Add a business: the form, then the result with the owner's one-time set-up link. */
-export function AddBusiness({ categories, specialities }: { categories: string[]; specialities: Record<string, string[]> }) {
+export function AddBusiness({ categories, specialities, read = readWebsite }: { categories: string[]; specialities: Record<string, string[]>; read?: typeof readWebsite }) {
   const [round, setRound] = useState(0);
-  return <AddForm key={round} categories={categories} specialities={specialities} onAnother={() => setRound((n) => n + 1)} />;
+  return <AddForm key={round} categories={categories} specialities={specialities} read={read} onAnother={() => setRound((n) => n + 1)} />;
 }
 
-function AddForm({ categories, specialities, onAnother }: { categories: string[]; specialities: Record<string, string[]>; onAnother: () => void }) {
+function AddForm({ categories, specialities, read, onAnother }: { categories: string[]; specialities: Record<string, string[]>; read: typeof readWebsite; onAnother: () => void }) {
   const [state, action, pending] = useActionState<AddState, FormData>(addBusiness, {});
   const v = (!state.done && state.values) || {};
   const errors = (!state.done && state.errors) || {};
   const [cat, setCat] = useState(v.category ?? "");
+  const formRef = useRef<HTMLFormElement>(null);
+  // Dec 3 (SK): the website assistant fills empty fields from the business's site (components/cms/site-assistant.tsx)
+  const [autoSub, setAutoSub] = useState<{ cat: string; sub: string } | null>(null);
+  const kindTouched = useRef(false);
+  const assistant = useSiteAssistant(read, (fields) => {
+    const form = formRef.current;
+    if (!form) return [];
+    const done: string[] = [];
+    const put = (key: string, value: string) => {
+      const el = form.elements.namedItem(key) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
+      if (!el || !("value" in el) || el.value.trim()) return;
+      el.value = value;
+      el.dataset.ai = "1";
+      done.push(key);
+    };
+    for (const [key, value] of Object.entries(fields)) {
+      if (!value || key === "category" || key === "sub" || key === "kind") continue;
+      put(key, value);
+    }
+    if (fields.kind && !kindTouched.current) {
+      const el = form.elements.namedItem("kind") as HTMLSelectElement | null;
+      if (el && el.value !== fields.kind) { el.value = fields.kind; el.dataset.ai = "1"; done.push("kind"); }
+    }
+    const current = (form.elements.namedItem("category") as HTMLSelectElement | null)?.value ?? "";
+    if (fields.category && !current) {
+      setCat(fields.category);
+      if (fields.sub) setAutoSub({ cat: fields.category, sub: fields.sub });
+      done.push("category");
+      if (fields.sub) done.push("sub");
+      requestAnimationFrame(() => {
+        for (const k of ["category", "sub"]) { const el = form.elements.namedItem(k) as HTMLSelectElement | null; if (el?.value) el.dataset.ai = "1"; }
+      });
+    } else if (fields.sub && fields.category === current) put("sub", fields.sub);
+    return done;
+  });
   if (state.done) return <Done s={state} onAnother={onAnother} />;
 
   const field = (key: ColumnKey, label: string, o: { required?: boolean; hint?: string; type?: string; placeholder?: string; max?: number; wide?: boolean } = {}) => (
@@ -51,8 +87,11 @@ function AddForm({ categories, specialities, onAnother }: { categories: string[]
   const subs = specialities[cat] ?? [];
 
   return (
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
     <form
-      className="flex flex-col gap-4"
+      ref={formRef}
+      className="flex min-w-0 flex-col gap-4"
+      onInput={(e) => (e.target as HTMLElement).removeAttribute?.("data-ai")}
       onSubmit={(e) => {
         // submitted by hand, not with the form's action prop: React resets a form after an action, which would clear
         // everything typed (province, category…) whenever a field needs fixing
@@ -86,7 +125,7 @@ function AddForm({ categories, specialities, onAnother }: { categories: string[]
           </label>
           <label className={LABEL}>
             <span>Subcategory</span>
-            <select key={cat} name="sub" defaultValue={cat === v.category ? (v.sub ?? "") : ""} disabled={!subs.length} className={`${SELECT} w-full font-normal disabled:bg-zinc-50 disabled:text-zinc-400 ${errors.sub ? BAD : ""}`}>
+            <select key={cat} name="sub" defaultValue={autoSub?.cat === cat ? autoSub.sub : cat === v.category ? (v.sub ?? "") : ""} disabled={!subs.length} className={`${SELECT} w-full font-normal disabled:bg-zinc-50 disabled:text-zinc-400 ${errors.sub ? BAD : ""}`}>
               <option value="">{subs.length ? "Choose (optional)" : cat ? "None for this category" : "Choose a category first"}</option>
               {subs.map((s) => <option key={s}>{s}</option>)}
             </select>
@@ -94,11 +133,27 @@ function AddForm({ categories, specialities, onAnother }: { categories: string[]
           </label>
           <label className={LABEL}>
             <span>Business type</span>
-            <select name="kind" defaultValue={v.kind || "Storefront"} className={`${SELECT} w-full font-normal`}>
+            <select name="kind" defaultValue={v.kind || "Storefront"} onChange={() => { kindTouched.current = true; }} className={`${SELECT} w-full font-normal`}>
               <option>Storefront</option><option>Service</option><option>Online</option>
             </select>
           </label>
-          {field("website", "Website", { placeholder: "maplebakery.ca", hint: "https:// is added if it's missing." })}
+          <label className={LABEL}>
+            <span>Website</span>
+            <span className="flex gap-2">
+              <input
+                name="website" type="text" defaultValue={v.website ?? ""} placeholder="maplebakery.ca" aria-invalid={!!errors.website}
+                className={`${INPUT} min-w-0 flex-1 font-normal ${errors.website ? BAD : ""}`}
+                onBlur={(e) => assistant.read(e.currentTarget.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); assistant.read(e.currentTarget.value, true); } }}
+              />
+              <button type="button" className={`${BTN_OUTLINE} shrink-0 px-3`} disabled={assistant.busy}
+                onClick={(e) => assistant.read(((e.currentTarget.form?.elements.namedItem("website") as HTMLInputElement | null)?.value ?? ""), true)}
+                title="Fill the empty fields from the website">
+                <Sparkles className="h-4 w-4" /> Fill
+              </button>
+            </span>
+            {errors.website ? <span className={ERR} role="alert">{errors.website}</span> : <span className={HINT}>The assistant reads the site and fills the empty fields.</span>}
+          </label>
           <label className={`${LABEL} sm:col-span-2`}>
             <span>Short description</span>
             <textarea name="description" maxLength={1000} rows={3} defaultValue={v.description ?? ""} placeholder="What the business does and for whom" aria-invalid={!!errors.description} className={`${INPUT} h-auto w-full py-2 font-normal ${errors.description ? BAD : ""}`} />
@@ -181,6 +236,8 @@ function AddForm({ categories, specialities, onAnother }: { categories: string[]
         <span className="text-[0.8125rem] text-zinc-500">Only the fields marked * are needed. Everything else can be added now or later in the editor.</span>
       </div>
     </form>
+    <SiteAssistant a={assistant} />
+    </div>
   );
 }
 
