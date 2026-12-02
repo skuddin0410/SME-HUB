@@ -1,4 +1,4 @@
--- Update 77: feedback round 3 (migration 0110). Run by run-round3.sh after every migration. Prints PASS or FAIL.
+-- Update 77: feedback round 3 (migration 0112). Run by run-round3.sh after every migration. Prints PASS or FAIL.
 \set ON_ERROR_STOP on
 \set QUIET on
 \pset tuples_only on

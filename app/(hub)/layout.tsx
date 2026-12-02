@@ -45,6 +45,8 @@ import { ContentWarningHost } from "@/components/safety/content-warning";
 import { managerCfg } from "@/lib/maple-manager-server";
 import { mapleSettings } from "@/lib/maple-server";
 import { ExitMotion } from "@/components/exit-motion";
+import { SpeedReport } from "@/components/speed-report";
+import { PrefetchIntent } from "@/components/prefetch-intent";
 
 export const dynamic = "force-dynamic";
 
@@ -170,6 +172,8 @@ export default async function HubShell({ children }: { children: React.ReactNode
       </NavPending>
       <ToastHost />
       <ExitMotion />
+      <SpeedReport />
+      <PrefetchIntent />
       <StaleActionWatch />
       <SafetyHost leave={(await safetyCfg()).leave} member={!!userId} />
       <CookieHost member={!!userId} />
