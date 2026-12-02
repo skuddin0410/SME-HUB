@@ -3,6 +3,7 @@ import { commonVars, renderEmail } from "@/lib/email/render";
 import { sendEmail } from "@/lib/email/send";
 import { siteUrl } from "@/lib/courses-mail";
 import { serviceClient } from "@/lib/supabase/service";
+import { heldForImport } from "@/lib/email/hold";
 
 export type Person = { id: string; email: string; name: string; first: string; headline: string; avatar: string | null };
 
@@ -19,7 +20,8 @@ export async function people(ids: string[]): Promise<Map<string, Person>> {
       const { data: u } = await db.auth.admin.getUserById(id);
       const p = prof.get(id);
       const name = p?.full_name?.trim() || "SME Hub member";
-      out.set(id, { id, email: u.user?.email ?? "", name, first: name.split(/\s+/)[0], headline: p?.headline ?? "", avatar: p?.avatar_url ?? null });
+      // an imported owner who hasn't set up their account yet gets no email (lib/email/hold.ts)
+      out.set(id, { id, email: heldForImport(u.user) ? "" : u.user?.email ?? "", name, first: name.split(/\s+/)[0], headline: p?.headline ?? "", avatar: p?.avatar_url ?? null });
     } catch {
       /* skip */
     }

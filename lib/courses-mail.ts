@@ -2,6 +2,7 @@ import "server-only";
 import { commonVars, renderEmail } from "@/lib/email/render";
 import { sendEmail } from "@/lib/email/send";
 import { serviceClient } from "@/lib/supabase/service";
+import { heldForImport } from "@/lib/email/hold";
 
 export function siteUrl() {
   return (process.env.NEXT_PUBLIC_SITE_URL ?? "https://smehub.ca").replace(/\/$/, "");
@@ -13,6 +14,7 @@ export async function memberEmail(id: string): Promise<{ email: string; name: st
   if (!db) return null;
   try {
     const { data } = await db.auth.admin.getUserById(id);
+    if (heldForImport(data.user)) return null; // an imported owner who hasn't set up yet: no email (lib/email/hold.ts)
     const { data: p } = await db.from("profiles").select("full_name").eq("id", id).maybeSingle();
     return data.user?.email ? { email: data.user.email, name: (p as { full_name?: string } | null)?.full_name ?? "" } : null;
   } catch {
