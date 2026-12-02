@@ -8,6 +8,10 @@ describe("AI suggestions are only kept when they fit the Hub's rules (lib/site-a
   it("keeps a category and subcategory from the Hub's own lists, matching case", () => {
     expect(cleanAi({ category: "food & drink", sub: "bakeries", kind: "storefront" }, lists)).toMatchObject({ category: "Food & Drink", sub: "Bakeries", kind: "Storefront" });
   });
+  it("matches a category written slightly differently (and / &, punctuation), but nothing else", () => {
+    expect(cleanAi({ category: "Food and Drink", sub: "bakeries" }, lists)).toMatchObject({ category: "Food & Drink", sub: "Bakeries" });
+    expect(cleanAi({ category: "Food" }, lists)).toEqual({});
+  });
   it("drops a made-up category, a subcategory from another category, and an unknown type", () => {
     expect(cleanAi({ category: "Artisanal Bread Studio", sub: "Bakeries", kind: "Franchise" }, lists)).toEqual({});
     expect(cleanAi({ category: "Food & Drink", sub: "Accounting" }, lists)).toEqual({ category: "Food & Drink" });

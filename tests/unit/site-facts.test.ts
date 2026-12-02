@@ -39,11 +39,11 @@ describe("reading a business website (lib/site-facts.ts)", () => {
     expect(f).toMatchObject({ street: "120 Queen St W", city: "Toronto", province: "ON", postal: "M5H 2N2" });
   });
 
-  it("finds a booking link, a logo (not SVG), a cover picture, the name and the description", () => {
+  it("finds a booking link, the name and the description, but never the logo or cover picture (Dec 3: added in the editor)", () => {
     const f = extractSiteFacts([HOME], "https://maplebakery.ca/");
     expect(f.bookingUrl).toBe("https://calendly.com/maplebakery/catering");
-    expect(f.logoUrl).toBe("https://maplebakery.ca/apple-touch-icon.png");
-    expect(f.coverUrl).toBe("https://maplebakery.ca/img/storefront.jpg");
+    expect(f).not.toHaveProperty("logoUrl");
+    expect(f).not.toHaveProperty("coverUrl");
     expect(f.name).toBe("Maple Bakery");
     expect(f.description).toBe("Small-batch sourdough, pastries and office catering in downtown Toronto.");
   });
@@ -59,7 +59,8 @@ describe("reading a business website (lib/site-facts.ts)", () => {
       }],
     })}</script>`;
     const f = extractSiteFacts([`<html><head><title>Home</title>${ld}</head><body></body></html>`], "https://maplebakery.ca/");
-    expect(f).toMatchObject({ name: "Maple Bakery Inc.", phone: "647-555-0199", bizEmail: "info@maplebakery.ca", logoUrl: "https://cdn.maplebakery.ca/logo.png", street: "88 King St E", city: "Hamilton", province: "ON", postal: "L8N 1A8", instagram: "https://www.instagram.com/maple.hamilton" });
+    expect(f).not.toHaveProperty("logoUrl");
+    expect(f).toMatchObject({ name: "Maple Bakery Inc.", phone: "647-555-0199", bizEmail: "info@maplebakery.ca", street: "88 King St E", city: "Hamilton", province: "ON", postal: "L8N 1A8", instagram: "https://www.instagram.com/maple.hamilton" });
   });
 
   it("nothing found means nothing filled (no guesses)", () => {
@@ -79,11 +80,11 @@ describe("reading a business website (lib/site-facts.ts)", () => {
 });
 
 describe("links stay within the import's limits", () => {
-  it("a picture link over 500 characters or a booking link over 200 is skipped, not filled", () => {
+  it("a booking link over 200 characters is skipped, not filled; pictures are never filled", () => {
     const long = "https://maplebakery.ca/" + "a".repeat(600) + ".png";
     const html = `<html><head><meta property="og:image" content="${long}"></head><body><a href="https://calendly.com/${"b".repeat(220)}">Book</a></body></html>`;
     const f = extractSiteFacts([html], "https://maplebakery.ca/");
-    expect(f.coverUrl).toBeUndefined();
+    expect(f).not.toHaveProperty("coverUrl");
     expect(f.bookingUrl).toBeUndefined();
   });
 });

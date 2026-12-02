@@ -19,12 +19,12 @@ type State =
 const STEPS = ["Opening the website", "Finding social links and contact details", "Choosing a category and writing a description"];
 const LABELS: Record<string, string> = {
   instagram: "Instagram", facebook: "Facebook", linkedin: "LinkedIn", bizEmail: "Business email", phone: "Phone", street: "Street address",
-  city: "City", province: "Province", postal: "Postal code", bookingUrl: "Booking link", logoUrl: "Logo", coverUrl: "Cover image",
+  city: "City", province: "Province", postal: "Postal code", bookingUrl: "Booking link",
   name: "Business name", description: "Short description", about: "About", category: "Category", sub: "Subcategory", kind: "Business type",
   serviceArea: "Area served",
 };
 // what the panel always reports on, found or not
-const LOOKED_FOR = ["instagram", "facebook", "linkedin", "bizEmail", "phone", "street", "logoUrl", "coverUrl", "category", "description"];
+const LOOKED_FOR = ["instagram", "facebook", "linkedin", "bizEmail", "phone", "street", "category", "description"];
 const looksLikeSite = (v: string) => /^(https?:\/\/)?[^\s/]+\.[a-z]{2,}(\/\S*)?$/i.test(v.trim());
 
 export function useSiteAssistant(readWebsite: Read, apply: Apply) {
@@ -70,8 +70,8 @@ export function SiteAssistant({ a }: { a: ReturnType<typeof useSiteAssistant> })
 
       {s.at === "idle" && (
         <p className="text-[0.8125rem] leading-relaxed text-zinc-600">
-          Type the business&apos;s website and I&apos;ll read it and fill in what I find: social links, email and phone, address, logo, cover
-          image, category and a short description. I only fill empty fields, and you check everything before adding.
+          Type the business&apos;s website and I&apos;ll read it and fill in what I find: social links, email and phone, address, category and a
+          short description. I only fill empty fields, and you check everything before adding.
         </p>
       )}
 
@@ -105,14 +105,6 @@ export function SiteAssistant({ a }: { a: ReturnType<typeof useSiteAssistant> })
               ? <>Filled <b>{s.filled.length} {s.filled.length === 1 ? "field" : "fields"}</b> from <b>{s.site}</b>. They&apos;re highlighted: check them before adding.</>
               : <>Read <b>{s.site}</b>. {Object.keys(s.fields).length ? "The fields it found were already filled in." : "It didn’t state anything I could fill in."}</>}
           </p>
-          {(s.fields.logoUrl || s.fields.coverUrl) && (
-            <div className="flex items-center gap-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {s.fields.logoUrl && <img src={s.fields.logoUrl} alt="Logo found" referrerPolicy="no-referrer" className="h-12 w-12 rounded-lg border border-zinc-200 bg-white object-contain" />}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {s.fields.coverUrl && <img src={s.fields.coverUrl} alt="Cover image found" referrerPolicy="no-referrer" className="h-12 min-w-0 flex-1 rounded-lg border border-zinc-200 object-cover" />}
-            </div>
-          )}
           <ul className="flex flex-col gap-1.5">
             {[...new Set([...LOOKED_FOR, ...Object.keys(s.fields)])].filter((k) => LABELS[k]).map((k) => {
               const found = !!s.fields[k as keyof SiteFields];

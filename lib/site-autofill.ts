@@ -5,7 +5,8 @@ import { extractSiteFacts, type SiteFields } from "@/lib/site-facts";
 /**
  * Dec 3 (SK): CMS → Add a business → Website. Reads the business's website (lib/ready-reader.ts: public addresses only,
  * size-limited, 15-second timeout) and returns what it can fill in:
- * - straight from the pages: social links, email, phone, address, booking link, logo, cover picture, name, description;
+ * - straight from the pages: social links, email, phone, address, booking link, name, description (not the logo or
+ *   cover picture: those are added in the editor);
  * - with AI when ANTHROPIC_API_KEY is set: category and subcategory (from the Hub's own lists only), business type, a
  *   short description, About, and the area served, from the site's words only.
  * Nothing here is saved: the form shows the values and the admin checks them before adding the business.
@@ -46,23 +47,34 @@ async function askAi(input: { name: string; description: string; text: string },
       }),
     });
     clearTimeout(timer);
-    if (!res.ok) return null;
+    if (!res.ok) {
+      console.warn("site-autofill: AI answered", res.status);
+      return null;
+    }
     const body = (await res.json()) as { content?: { type: string; text?: string }[] };
     const raw = body.content?.find((c) => c.type === "text")?.text ?? "";
     return JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)) as AiFill;
-  } catch {
+  } catch (e) {
+    console.warn("site-autofill: no AI answer", e instanceof Error ? e.name : "error");
     return null;
   }
+}
+
+/** The list item the AI meant: an exact match, or the same words ignoring case, "&" / "and" and punctuation. */
+const key = (v: string) => v.toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
+function pick(list: string[], said: string): string | undefined {
+  if (!said) return undefined;
+  return list.find((x) => x === said) ?? list.find((x) => key(x) === key(said));
 }
 
 /** Only values that fit the Hub's own rules come back from the AI. */
 export function cleanAi(ai: AiFill | null, lists: { categories: string[]; specialities: Record<string, string[]> }): SiteFields {
   if (!ai) return {};
   const out: SiteFields = {};
-  const category = lists.categories.find((c) => c.toLowerCase() === clip(ai.category, 80).toLowerCase());
+  const category = pick(lists.categories, clip(ai.category, 80));
   if (category) {
     out.category = category;
-    const sub = (lists.specialities[category] ?? []).find((s) => s.toLowerCase() === clip(ai.sub, 80).toLowerCase());
+    const sub = pick(lists.specialities[category] ?? [], clip(ai.sub, 80));
     if (sub) out.sub = sub;
   }
   const kind = KINDS.find((k) => k.toLowerCase() === clip(ai.kind, 20).toLowerCase());

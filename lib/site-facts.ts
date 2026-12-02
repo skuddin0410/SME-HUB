@@ -1,12 +1,12 @@
 /**
  * Dec 3 (SK): the facts a business's own web pages state plainly: social links, email, phone, address, booking link,
- * logo, cover picture, name and description. No network and no AI here (lib/site-autofill.ts does those), so this is
+ * name and description (Dec 3: not the logo or cover picture). No network and no AI here (lib/site-autofill.ts does those), so this is
  * easy to test. Keys match the business import columns (lib/import/template.ts), so the form and the checks agree.
  */
 export type SiteFields = Partial<
   Record<
     "name" | "category" | "sub" | "kind" | "description" | "about" | "city" | "province" | "street" | "postal" | "bizEmail" | "phone"
-    | "bookingUrl" | "serviceArea" | "instagram" | "facebook" | "linkedin" | "logoUrl" | "coverUrl",
+    | "bookingUrl" | "serviceArea" | "instagram" | "facebook" | "linkedin",
     string
   >
 >;
@@ -94,7 +94,6 @@ function ldNodes(html: string): Ld[] {
   return out;
 }
 const s = (v: unknown) => (typeof v === "string" ? squash(v) : "");
-const urlOf = (v: unknown): string => (typeof v === "string" ? v : v && typeof v === "object" ? s((v as Ld).url) || s((v as Ld).contentUrl) : "");
 
 /** Everything the pages state plainly. `pages[0]` is the home page; `base` is its address (for relative links). */
 export function extractSiteFacts(pages: string[], base: string): SiteFields {
@@ -159,20 +158,6 @@ export function extractSiteFacts(pages: string[], base: string): SiteFields {
   // booking link: a known booking service linked from the site
   const booking = hrefs.find((h) => /^https?:/i.test(h) && BOOKING.test(h));
   if (booking && booking.length <= 200) out.bookingUrl = booking; // the import's limit (lib/import/companies.ts)
-
-  // logo: structured data, then the site's app icon (at least 180 px), then an <img> named "logo"
-  const logo = urlOf(biz.logo)
-    || (home.match(/<link[^>]+rel=["'][^"']*apple-touch-icon[^"']*["'][^>]*href=["']([^"']+)["']/i) ?? home.match(/<link[^>]+href=["']([^"']+)["'][^>]*rel=["'][^"']*apple-touch-icon/i) ?? [])[1]
-    || (home.match(/<img[^>]+(?:class|id|alt)=["'][^"']*logo[^"']*["'][^>]*src=["']([^"']+\.(?:png|jpe?g|webp)(?:\?[^"']*)?)["']/i) ?? home.match(/<img[^>]+src=["']([^"']*logo[^"']*\.(?:png|jpe?g|webp)(?:\?[^"']*)?)["']/i) ?? [])[1]
-    || "";
-  const logoUrl = logo ? abs(logo, base) : null;
-  const fits = (u: string) => u.length <= 500; // the import's limit for picture links
-  if (logoUrl && !/\.svg(\?|$)/i.test(logoUrl.pathname) && fits(logoUrl.toString())) out.logoUrl = logoUrl.toString().replace(/^http:/, "https:");
-
-  // cover: the picture the site shares on social media
-  const cover = metaOf(home, "og:image") || metaOf(home, "twitter:image") || urlOf(Array.isArray(biz.image) ? biz.image[0] : biz.image);
-  const coverUrl = cover ? abs(cover, base) : null;
-  if (coverUrl && !/\.svg(\?|$)/i.test(coverUrl.pathname) && fits(coverUrl.toString()) && coverUrl.toString() !== out.logoUrl) out.coverUrl = coverUrl.toString().replace(/^http:/, "https:");
 
   // name and description: what the site calls itself
   const title = squash((home.match(/<title[^>]*>([\s\S]*?)<\/title>/i) ?? [])[1] ?? "");
