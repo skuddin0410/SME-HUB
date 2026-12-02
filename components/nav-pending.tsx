@@ -47,7 +47,27 @@ export function NavPending({ header, children }: { header: React.ReactNode; chil
   const [pending, setPending] = useState<string | null>(null);
   // a tab or filter on the same page: only the tapped link reacts (data-going), the page stays (lib/nav-kind.ts)
   const [going] = useState(() => ({ el: null as HTMLAnchorElement | null, clear() { this.el?.removeAttribute("data-going"); this.el = null; } }));
-  const [settled] = useState(() => ({ fn: () => { setPending(null); going.clear(); } }));
+  // Back and Forward keep the browser's own scroll position; every other change of page (a link, a redirect after a
+  // form, a reload) starts at the top. A #section is left alone.
+  const [back] = useState(() => ({ at: 0, path: "" }));
+  const [settled] = useState(() => ({
+    fn: (key: string) => {
+      setPending(null);
+      going.clear();
+      const path = key.split("?")[0];
+      const moved = back.path !== "" && path !== back.path;
+      back.path = path;
+      if (moved && !location.hash && Date.now() - back.at > 1000) window.scrollTo(0, 0);
+    },
+  }));
+  useEffect(() => {
+    // a reload starts at the top too: the browser is told not to put back the old position when this page is left
+    const leave = () => { try { history.scrollRestoration = "manual"; } catch {} };
+    window.addEventListener("pagehide", leave);
+    const nav = performance.getEntriesByType?.("navigation")[0] as PerformanceNavigationTiming | undefined;
+    if (nav?.type === "reload" && !location.hash) requestAnimationFrame(() => window.scrollTo(0, 0));
+    return () => window.removeEventListener("pagehide", leave);
+  }, []);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -62,7 +82,12 @@ export function NavPending({ header, children }: { header: React.ReactNode; chil
       const target = url.pathname + url.search;
       setTimeout(() => {
         if (location.pathname + location.search === target) return;
-        if (kind === "page") return setPending(target);
+        if (kind === "page") {
+          // Dec 3 (SK): a new page always starts at the top (its loading shape too). The old page is hidden while the
+          // next one loads, so Next.js's own scroll to the new page doesn't happen; this does it. A #section is left alone.
+          if (!url.hash) window.scrollTo(0, 0);
+          return setPending(target);
+        }
         going.clear();
         a.setAttribute("data-going", "");
         going.el = a;
@@ -70,7 +95,7 @@ export function NavPending({ header, children }: { header: React.ReactNode; chil
         setTimeout(() => { if (going.el === a) going.clear(); }, 15_000);
       }, 0);
     };
-    const reset = () => { setPending(null); going.clear(); };
+    const reset = () => { setPending(null); going.clear(); back.at = Date.now(); };
     document.addEventListener("click", onClick);
     window.addEventListener("popstate", reset);
     return () => { document.removeEventListener("click", onClick); window.removeEventListener("popstate", reset); };
