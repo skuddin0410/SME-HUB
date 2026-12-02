@@ -93,12 +93,27 @@ export function useImageUpload(kind: ImageKind, initial: string | null = null) {
       setBusy(false);
     }
   };
+  /** Update 78: a picture already cropped in the browser (the profile photo cropper) */
+  const pickBlob = async (blob: Blob) => {
+    setError(null);
+    setBusy(true);
+    setPreview(URL.createObjectURL(blob));
+    try {
+      setUrl(await uploadBlob(blob, kind));
+    } catch (e) {
+      setPreview(initial);
+      setUrl("");
+      setError(e instanceof Error ? e.message : "Upload failed. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
   const clear = useCallback(() => {
     setPreview(null);
     setUrl("");
     setError(null);
   }, []);
-  return { preview, url, busy, error, pick, clear };
+  return { preview, url, busy, error, pick, pickBlob, clear };
 }
 
 /** Update 10: the limits for a post's photos and video. */

@@ -7,6 +7,8 @@ import { MAPLE_LEAF, MapleLeaf, MapleTag } from "@/components/maple/leaf";
 import { useMaple } from "@/components/maple/provider";
 import { MapleComposer, MapleThread } from "@/components/maple/chat";
 import { mapleRemaining, type MapleLeft } from "@/lib/maple";
+import { visibility, type LaunchStep } from "@/lib/maple-manager";
+import { MeetModal } from "@/components/maple/meet-modal";
 import { MAPLE_TRY } from "@/supabase/functions/_shared/maple-rules";
 
 const CAN: [string, string, string, string][] = [
@@ -23,7 +25,7 @@ const NEVER = ["Pretend to be a person", "Post, message, connect or apply in you
 const JOIN = "/auth/sign-up?next=/maple";
 
 /** Update 46: Maple's profile page. Maple isn't a member: no followers or connections. */
-export function MapleProfile({ left, history }: { left: MapleLeft | null; history: number }) {
+export function MapleProfile({ left, history, setup }: { left: MapleLeft | null; history: number; setup?: LaunchStep[] | null }) {
   const m = useMaple();
   const [del, setDel] = useState(false);
   const [count, setCount] = useState(history);
@@ -70,6 +72,7 @@ export function MapleProfile({ left, history }: { left: MapleLeft | null; histor
             )}
           </div>
         </div>
+        {m.member && setup && setup.length > 0 && <MapleSetup steps={setup} />}
         <div className="card">
           <h2>About</h2>
           <p>Hi, I’m Maple. I help SME Hub members find answers, people and tools without hunting through menus. Ask me something the way you’d ask a friend who runs a business. I’ll give you a straight answer, show where it came from, and point you to members or SME Advisors when a person is the better help.</p>
@@ -234,6 +237,55 @@ export function MapleChatPage() {
           <Link className="small" href="/maple">More about Maple</Link>
         </div>
       </aside>
+    </div>
+  );
+}
+
+/** Round 3 (item 1): Maple's setup checklist, always here to come back to. Each step says what it unlocks. */
+const SETUP_GAIN: Record<string, string> = {
+  photo: "People accept requests from faces they recognise.",
+  headline: "Maple matches you with people near you and in your field.",
+  bio: "Members know what you do before they message.",
+  biz: "Customers find you in the directory.",
+  helps: "Owners find you by what you help with.",
+  meet: "Maple suggests better-fit people for you.",
+  connect: "Your connections become your introductions.",
+};
+function MapleSetup({ steps }: { steps: LaunchStep[] }) {
+  const [meet, setMeet] = useState(false);
+  const [list, setList] = useState(steps);
+  useEffect(() => setList(steps), [steps]);
+  const pct = visibility(list);
+  const left = list.filter((s) => !s.done).length;
+  return (
+    <div className="card mlsetup">
+      <div className="row" style={{ alignItems: "baseline" }}>
+        <h2 className="grow">Your Maple setup</h2>
+        <span className="small muted">{left === 0 ? "All done" : `${list.length - left} of ${list.length} done`}</span>
+      </div>
+      <span className="mlsbar" role="progressbar" aria-label="Maple setup" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i style={{ width: `${pct}%` }} /></span>
+      <p className="small muted" style={{ margin: 0 }}>The more Maple knows, the better the people and tips it suggests. Come back here any time.</p>
+      <ul>
+        {list.map((st) => {
+          const body = (
+            <>
+              <span className={`mlsck${st.done ? " ok" : ""}`} aria-hidden="true">{st.done ? <Ic n="check" s={12} /> : null}</span>
+              <span className="stack" style={{ gap: 1 }}><b>{st.label}</b><small>{SETUP_GAIN[st.key] ?? ""}</small></span>
+              <span className="sr">{st.done ? "(done)" : "(to do)"}</span>
+            </>
+          );
+          return (
+            <li key={st.key} className={st.done ? "done" : ""}>
+              {st.key === "meet" ? (
+                <button type="button" className="mlsrow" onClick={() => setMeet(true)}>{body}<span className="mlsgo">{st.done ? "Change" : "Answer"}</span></button>
+              ) : (
+                <Link className="mlsrow" href={st.href}>{body}{!st.done && <span className="mlsgo">Do it</span>}</Link>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {meet && <MeetModal onClose={() => setMeet(false)} onSaved={() => setList((l) => l.map((x) => (x.key === "meet" ? { ...x, done: true } : x)))} />}
     </div>
   );
 }

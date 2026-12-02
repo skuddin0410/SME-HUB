@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ZipAv } from "@/components/zip/bits";
 import { Ic } from "@/components/zip/ic";
@@ -9,6 +9,8 @@ import { arrangeStory, deleteStory, moderateStory } from "@/app/(hub)/story-acti
 import { AUDS, durLabel, mediaUrl, stAgo, type Story, type StoryAuthor, type StoryHighlight } from "@/lib/stories-shared";
 import { useStories } from "./host";
 import { firstUnseen, stepsOf } from "./viewer";
+
+const warmed = new Set<string>();
 
 const ring = (unseen: boolean) => (unseen ? "strg un" : "strg");
 
@@ -35,6 +37,20 @@ export function StoryRow({ me, authors, mine }: { me: { name: string; avatar: st
       },
     });
   };
+  // Update 78: the first picture of each story starts loading before it's opened (the first few at once, any other
+  // when the pointer rests on its circle), so a story opens with its picture instead of a black screen
+  const warm = (stories: Story[]) => {
+    const it = stories[0]?.items[0];
+    if (!it || warmed.has(it.id)) return;
+    warmed.add(it.id);
+    const im = new Image();
+    im.src = it.kind === "image" ? mediaUrl(it.id) : it.poster ? mediaUrl(it.id, true) : "";
+  };
+  useEffect(() => {
+    const go = () => authors.slice(0, 4).forEach((a) => warm(a.stories));
+    const w = window as Window & { requestIdleCallback?: (f: () => void) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(go); else setTimeout(go, 800);
+  }, [authors]);
   const openMine = () => view({ steps: stepsOf([...mine].sort((a, b) => a.publishedAt.localeCompare(b.publishedAt))), start: 0, mode: "own" });
 
   return (
@@ -56,7 +72,7 @@ export function StoryRow({ me, authors, mine }: { me: { name: string; avatar: st
           const un = a.unseen && !seenAuthors[a.id];
           return (
             <div key={a.id} className="stb">
-              <button type="button" className={`stav ${ring(un)}`} onClick={() => openAuthor(k)} aria-label={`${a.name}’s story${un ? ", not seen yet" : ", seen"}`}>
+              <button type="button" className={`stav ${ring(un)}`} onPointerEnter={() => warm(a.stories)} onFocus={() => warm(a.stories)} onClick={() => openAuthor(k)} aria-label={`${a.name}’s story${un ? ", not seen yet" : ", seen"}`}>
                 <ZipAv name={a.name} src={a.avatar} size="l" />
               </button>
               <span className="stn">{a.name.split(" ")[0]}</span>

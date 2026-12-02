@@ -179,13 +179,17 @@ export function StoryHost({ meId, me, staff, rules, postAs, active, children }: 
 }
 
 /* ---------- New story ---------- */
+const hasFiles = (e: React.DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes("Files");
+
 function Composer({ draft, setDraft, rules, postAs, meId, me, staff, onClose, onPreview, onDone }: {
   me: { name: string; avatar: string | null }; draft: Draft; setDraft: React.Dispatch<React.SetStateAction<Draft | null>>; rules: StoryRules; postAs: PostAs[]; meId: string; staff: boolean;
   onClose: () => void; onPreview: (steps: Step[]) => void; onDone: (id: string, pending: boolean, aud: StoryAudience) => void;
 }) {
   const [busy, setBusy] = useState(false);
+  const [over, setOver] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const D = draft;
+  const addRef = useRef<(f: File[]) => void>(() => {});
   const upd = (f: (d: Draft) => Draft) => setDraft((d) => (d ? f(d) : d));
   const setItem = useCallback((key: string, patch: Partial<DItem>) => setDraft((d) => (d ? { ...d, items: d.items.map((x) => (x.key === key ? { ...x, ...patch } : x)) } : d)), [setDraft]);
   const typesLine = rules.types.map((k) => STTYPES[k][1]).join(", ");
@@ -217,8 +221,8 @@ function Composer({ draft, setDraft, rules, postAs, meId, me, staff, onClose, on
     }
   }, [setItem, rules.types]);
 
-  const add = (files: FileList | null) => {
-    if (!files) return;
+  const add = (files: FileList | File[] | null) => {
+    if (!files || !files.length) return;
     const room = rules.perStory - D.items.length;
     const list = Array.from(files);
     if (list.length > room) toast(`You can add up to ${rules.perStory} photos or videos to one story`);
@@ -248,6 +252,21 @@ function Composer({ draft, setDraft, rules, postAs, meId, me, staff, onClose, on
     }
     if (fileRef.current) fileRef.current.value = "";
   };
+
+  addRef.current = (f) => add(f);
+  // paste a copied picture or video (Ctrl+V / Cmd+V) while the New story window is open, unless typing in a field
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT" || t.isContentEditable)) return;
+      const files = Array.from(e.clipboardData?.files ?? []).filter((f) => /^(image|video)\//.test(f.type));
+      if (!files.length) return;
+      e.preventDefault();
+      addRef.current(files.map((f, i) => (f.name && f.name !== "image.png" ? f : new File([f], `pasted-${Date.now()}-${i + 1}.${(f.type.split("/")[1] || "png").replace("jpeg", "jpg")}`, { type: f.type }))));
+    };
+    document.addEventListener("paste", onPaste);
+    return () => document.removeEventListener("paste", onPaste);
+  }, []);
 
   const move = (key: string, d: number) => upd((x) => {
     const i = x.items.findIndex((y) => y.key === key);
@@ -293,10 +312,19 @@ function Composer({ draft, setDraft, rules, postAs, meId, me, staff, onClose, on
           </>
         )}
       </div>
-      <label className="stdrop" htmlFor="stfile">
+      {/* Round 3 (item 6): drag and drop files onto the box, or paste a copied picture anywhere in this window */}
+      <label
+        className={`stdrop${over ? " over" : ""}`}
+        htmlFor="stfile"
+        onDragEnter={(e) => { if (hasFiles(e)) { e.preventDefault(); setOver(true); } }}
+        onDragOver={(e) => { if (hasFiles(e)) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; if (!over) setOver(true); } }}
+        onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false); }}
+        onDrop={(e) => { e.preventDefault(); setOver(false); add(Array.from(e.dataTransfer.files)); }}
+      >
         <Ic n="up" s={20} />
-        <strong>Add photos or videos</strong>
+        <strong>{over ? "Drop to add to your story" : <>Drag and drop files here, or <span className="stbrowse">browse</span></>}</strong>
         <span className="muted small">Up to {rules.perStory} per story · {typesLine} · up to {rules.maxMB} MB · videos up to {rules.maxVid} seconds</span>
+        <span className="muted small">You can also paste a copied picture</span>
         <input id="stfile" ref={fileRef} type="file" accept={accept} multiple className="sr" onChange={(e) => add(e.target.files)} />
       </label>
       {D.items.length > 0 && (

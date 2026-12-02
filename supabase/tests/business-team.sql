@@ -1,4 +1,4 @@
--- Update 79: the team on business pages (migration 0113). Run by run-business-team.sh. Prints PASS or FAIL.
+-- Update 79: the team on business pages (migration 0114). Run by run-business-team.sh. Prints PASS or FAIL.
 \set ON_ERROR_STOP on
 \set QUIET on
 \pset tuples_only on
@@ -28,6 +28,13 @@ set role anon; set request.jwt.claim.sub = '';
 select t.expect('visitors see the team of a published page, owner first', (select array_agg(role) = '{owner,manager}' from business_team_public('00000000-0000-0000-0000-00000000c0a1')));
 select t.expect('visitors see nothing for a draft page', (select count(*) = 0 from business_team_public('00000000-0000-0000-0000-00000000c0a2')));
 reset role;
+-- a member who paused their account is hidden here too, as everywhere else on the Hub
+insert into member_settings (member_id, paused_at) values ('00000000-0000-0000-0000-0000000000b1', now())
+  on conflict (member_id) do update set paused_at = now();
+set role anon; set request.jwt.claim.sub = '';
+select t.expect('a member who paused their account is not shown on business pages', (select array_agg(role) = '{owner}' from business_team_public('00000000-0000-0000-0000-00000000c0a1')));
+reset role;
+update member_settings set paused_at = null where member_id = '00000000-0000-0000-0000-0000000000b1';
 
 set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b1';
 select business_team_profile('00000000-0000-0000-0000-00000000c0a1', '00000000-0000-0000-0000-0000000000b1', 'Marketing Manager', false);

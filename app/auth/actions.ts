@@ -17,6 +17,7 @@ import { POL_UPDATED } from "@/lib/policies";
 import { finishFor, NEWSLETTER_WORDING, TERMS_WORDING } from "@/lib/auth/finish";
 import { setUpFor, type SetupInput, type SetupResult } from "@/lib/auth/setup";
 import { countryOf, humanOk, isThrowaway, logSignup, protectedName, safetyCfg } from "@/lib/safety/server";
+import { isTeamEmail } from "@/lib/auth/team-domains";
 
 /**
  * Everything the sign-in pages do on the server (Update 1). The pages check things as the person types,
@@ -98,7 +99,7 @@ export async function signUp(input: SignUpInput): Promise<SignUpResult> {
   // Update 41: nobody can pretend to be the SME Hub team
   const [nameTaken, bizTaken] = await Promise.all([protectedName(`${first} ${last}`), protectedName(business)]);
   if (nameTaken) return { ok: false, fields: { fn: `Names can’t include “${nameTaken}”, so nobody can pretend to be the SME Hub team.` } };
-  if (bizTaken) return { ok: false, fields: { bn: `Business names can’t include “${bizTaken}”, so nobody can pretend to be the SME Hub team.` } };
+  if (bizTaken && !isTeamEmail(email)) return { ok: false, fields: { bn: `Business names can’t include “${bizTaken}”, so nobody can pretend to be the SME Hub team. Part of the team? Join with your @canadiansme.ca email.` } };
 
   const { h, site, ip } = await context();
   const country = countryOf(h);

@@ -2,7 +2,7 @@
 -- 1. Each team member can have a job title ("Marketing Manager") and can be shown or hidden on the public page.
 -- 2. business_team_public(): who to show on a business page (name, photo, title, role). It works for visitors too,
 --    but only for published pages (the team and the Hub team also see drafts), only for members marked "shown",
---    and never for suspended members. It returns no emails or anything private.
+--    and never for suspended members or members who have paused their account. It returns no emails or anything private.
 -- 3. business_team_profile(): the owner sets anyone's title and "show on page"; a member can set their own.
 -- Safe to run more than once.
 
@@ -21,6 +21,7 @@ language sql stable security definer set search_path = public as $$
    where t.company_id = cid
      and t.shown
      and p.status = 'active'
+     and not exists (select 1 from member_settings s where s.member_id = t.user_id and s.paused_at is not null)
      and (c.status = 'published' or is_team(cid) or is_staff())
    order by case t.role when 'owner' then 0 when 'manager' then 1 when 'editor' then 2 else 3 end, t.added_at
    limit 24

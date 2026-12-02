@@ -31,6 +31,8 @@ import { splitLinks } from "@/lib/zip/post-text";
 import { ShortLink } from "@/components/zip/short-link";
 import { RxGlyph, RxIcon } from "@/components/zip/rx-icon";
 import { CommentThread } from "@/components/comment-thread";
+import { WhoReacted } from "@/components/zip/who-reacted";
+import { AvatarCrop } from "@/components/zip/avatar-crop";
 import { ComposerOptions } from "@/components/composer-options";
 import { DEMO_IMAGES, demoAvatar, demoCover, KINDS, type Kind } from "@/lib/demo";
 import { humanToken } from "@/components/safety/human-token";
@@ -1098,16 +1100,17 @@ export function PostActions({
         )}
         {(() => {
           const used = REACTIONS.filter((r) => (tally[r.kind] ?? 0) > 0).sort((x, y) => (tally[y.kind] ?? 0) - (tally[x.kind] ?? 0));
-          if (!used.length) return null;
+          if (!used.length && !repostCount) return null;
           const said = used.map((r) => `${tally[r.kind]} ${reactionLabel(r.kind, postKind)}`).join(", ");
           // Update 65 (review item 3): the summary says what people meant, e.g. "7 Valuable · 3 I can help"
           return (
-            <span className="rxsumwrap" title={said}>
+            // Round 3 (item 5): the summary opens who reacted (signed-in members)
+            <WhoReacted postId={postId} postKind={postKind} signedIn={!!me} total={used.reduce((n, r) => n + (tally[r.kind] ?? 0), 0)} reposts={repostCount}>
               <span className="rxstack" role="img" aria-label={`Reactions: ${said}`}>
                 {used.slice(0, 3).map((r) => <RxIcon key={r.kind} kind={r.kind} size={20} />)}
               </span>
               <span className="rxsum" aria-hidden="true">{used.slice(0, 2).map((r) => `${tally[r.kind]} ${reactionLabel(r.kind, postKind)}`).join(" · ")}</span>
-            </span>
+            </WhoReacted>
           );
         })()}
       </div>
@@ -1137,6 +1140,7 @@ export function PostActions({
 export function ProfileForm({ profile }: { profile: Profile }) {
   const [state, action] = useActionState<FormState, FormData>(updateProfile, {});
   const photo = useImageUpload("avatar", profile.avatar_url);
+  const [cropFile, setCropFile] = useState<File | null>(null);
   const fields = [
     { name: "full_name", label: "Full name", required: true, max: 80, hint: "" },
     { name: "headline", label: "Headline", required: false, max: 120, hint: "Founder, Maple Bakery" },
@@ -1151,10 +1155,12 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         <label className={cx("press cursor-pointer rounded-xl border border-input bg-white px-4 py-2 text-sm font-semibold hover:bg-muted", photo.busy && "pointer-events-none opacity-60")}>
           {photo.busy ? "Uploading…" : "Change photo"}
           {/* no name: the file itself is never sent with the form, only the uploaded address below */}
-          <input type="file" accept="image/*" className="hidden" onChange={(e) => photo.pick(e.target.files?.[0])} />
+          <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) setCropFile(f); }} />
         </label>
         <input type="hidden" name="avatar_url" value={photo.url} />
+        {photo.url && <span className="small" style={{ color: "#15803D" }}>New photo ready. Select Save to keep it.</span>}
       </div>
+      {cropFile && <AvatarCrop file={cropFile} onCancel={() => setCropFile(null)} onDone={(b) => { setCropFile(null); void photo.pickBlob(b); }} />}
       {photo.error && <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{photo.error}</p>}
       {fields.map((f) => (
         <label key={f.name} className="grid gap-1.5 text-sm font-medium">

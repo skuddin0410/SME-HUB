@@ -12,7 +12,7 @@ export default async function Page() {
   if (gate) return gate;
   const initial = await loadSettings(supabase, "hashtags");
   const { userId } = await getViewer();
-  const [tags, mineTags] = await Promise.all([getTagIndex(supabase), getMyTags(supabase, userId)]);
+  const [tags, mineTags] = await Promise.all([getTagIndex(supabase, { live: true }), getMyTags(supabase, userId)]);
   const mine = mineTags.length;
 
   return (

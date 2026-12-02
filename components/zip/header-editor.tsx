@@ -174,6 +174,13 @@ export function HeaderEditor({ me, current, onClose }: { me: Me; current: Member
   };
 
   const photo = d.mode === "photo";
+  // Round 3 (item 4): how much the photo overhangs the 4:1 frame at this zoom. A wide banner at zoom 1 has no room to
+  // move up or down, so that slider is switched off with a reason instead of doing nothing.
+  const room = (() => {
+    if (!d.img || !d.w || !d.h) return { x: false, y: false };
+    const sc = Math.max(W / d.w, H / d.h) * d.z;
+    return { x: d.w * sc - W > 2, y: d.h * sc - H > 2 };
+  })();
   const previewStyle: React.CSSProperties = !photo
     ? { backgroundImage: `url("${headerColourSrc(d.col)}")`, backgroundSize: "cover", backgroundPosition: "center" }
     : d.img
@@ -242,14 +249,14 @@ export function HeaderEditor({ me, current, onClose }: { me: Me; current: Member
                 </div>
                 <div className="hdsl">
                   <label htmlFor="hdy">Move up or down</label>
-                  <input type="range" id="hdy" min={0} max={100} step={1} value={d.y} onChange={(e) => setD((v) => ({ ...v, y: +e.target.value }))} />
+                  <input type="range" id="hdy" min={0} max={100} step={1} value={room.y ? d.y : 50} disabled={!room.y} aria-describedby={room.y ? undefined : "hdyn"} onChange={(e) => setD((v) => ({ ...v, y: +e.target.value }))} />
                 </div>
-                {d.z > 1 && (
-                  <div className="hdsl">
-                    <label htmlFor="hdx">Move left or right</label>
-                    <input type="range" id="hdx" min={0} max={100} step={1} value={d.x} onChange={(e) => setD((v) => ({ ...v, x: +e.target.value }))} />
-                  </div>
-                )}
+                {!room.y && <p className="hdroom" id="hdyn">This photo already fills the header from top to bottom. Zoom in to move it up or down.</p>}
+                <div className="hdsl">
+                  <label htmlFor="hdx">Move left or right</label>
+                  <input type="range" id="hdx" min={0} max={100} step={1} value={room.x ? d.x : 50} disabled={!room.x} aria-describedby={room.x ? undefined : "hdxn"} onChange={(e) => setD((v) => ({ ...v, x: +e.target.value }))} />
+                </div>
+                {!room.x && <p className="hdroom" id="hdxn">This photo already fills the header from side to side. Zoom in to move it left or right.</p>}
               </>
             ) : (
               <ul className="hdtips">
