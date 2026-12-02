@@ -1,0 +1,12 @@
+/* Dec 3 (SK): business conversations in Messages: the business's logo and a label with its name */
+.zip .bzlogo { flex: none; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 22%; border: 1px solid var(--line); background: #fff; color: #18181B; font: 800 15px/1 var(--display); }
+.zip .bzlogo img { width: 100%; height: 100%; object-fit: contain; }
+.zip .bzflag { display: inline-flex; align-items: center; gap: 5px; align-self: flex-start; max-width: 100%; padding: 1px 7px 1px 2px; border-radius: 999px; background: var(--surface-2, #F4F4F5); border: 1px solid var(--line); font: 600 11px/18px var(--body); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zip .bzflag .bzlogo { font-size: 8px; border-radius: 999px; }
+.zip .bzflag .bzq { color: #9A3412; font-weight: 600; }
+.zip .bzflag .bzq::before { content: "·"; margin: 0 4px 0 1px; color: var(--muted); }
+.zip .bzavw { position: relative; flex: none; display: inline-flex; }
+.zip .bzavw > .bzlogo { position: absolute; right: -4px; bottom: -4px; box-shadow: 0 0 0 2px var(--surface); font-size: 9px; border-radius: 6px; }
+.zip .bzthread .stack { gap: 2px; }
+.zip .bzlink { color: var(--link); font-weight: 600; }
+.dark .zip .bzlogo { background: #fff; }

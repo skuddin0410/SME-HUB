@@ -381,7 +381,8 @@ export default async function MemberPage({
                   <div className="pruns" aria-label="Businesses">
                     {runs.slice(0, 3).map((r, i) => (
                       <Link key={r.id} href={r.slug ? `/businesses/${r.slug}` : `/members/${id}#businesses-run`} className={`prun${i === 0 ? " main" : ""}`}>
-                        <span className="sq"><Ic n="building" s={i === 0 ? 16 : 14} /></span>
+                        {/* Dec 3 (SK): the business's own logo, not a generic icon */}
+                        {(r.logo_url ?? r.company?.logo_url) ? <span className="sq plogo"><img src={(r.logo_url ?? r.company?.logo_url)!} alt="" /></span> : <span className="sq"><Ic n="building" s={i === 0 ? 16 : 14} /></span>}
                         <span>{r.name}</span>
                       </Link>
                     ))}
