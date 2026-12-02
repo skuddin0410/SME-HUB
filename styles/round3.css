@@ -2,7 +2,8 @@
 
 /* 7. Left-side shortcuts in labelled groups */
 .zip .lnav .lngroup + .lngroup { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
-.zip .lnav .lnlabel { margin: 4px 8px 2px; font: 600 10.5px/1.4 var(--font, inherit); letter-spacing: .06em; text-transform: uppercase; color: #71717A; }
+/* Dec 3 (SK): small grey sentence-case headings (option C). The old rule's font shorthand was invalid, so it showed at 14px */
+.zip .lnav .lnlabel { margin: 6px 8px 4px; font-family: var(--body, Inter, sans-serif); font-size: 12px; font-weight: 600; line-height: 1.4; letter-spacing: 0; text-transform: none; color: #71717A; }
 .zip .lnav .mrow { padding: 8px; }
 .zip .lnav .mrow.on { background: var(--surface-2); font-weight: 600; box-shadow: inset 3px 0 0 #C8102E; }
 .zip .lnav .mrow.on svg:first-child { color: #C8102E; }
