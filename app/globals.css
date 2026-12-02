@@ -280,8 +280,8 @@
 .dark .no-dim img, .dark img.no-dim { filter: none; }
 
 /* Messaging pop-up: a compact bar tucked into the bottom-right corner (as on LinkedIn). */
-.msg-dock { right: 1rem; width: 18rem; }
-@media (min-width: 64rem) { .msg-dock { right: 1.25rem; width: 18rem; } }
+.msg-dock { right: 1rem; width: 15rem; }
+@media (min-width: 64rem) { .msg-dock { right: 1.25rem; width: 15rem; } }
 
 
 /* One content width for every page: the same as the navbar (1360px wide, 32px side padding; 12px on phones). */

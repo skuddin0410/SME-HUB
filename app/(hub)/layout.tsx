@@ -234,7 +234,8 @@ export default async function HubShell({ children }: { children: React.ReactNode
         </div>
       </HideOn>
 
-      {profile && userId && <div aria-hidden className="hidden h-12 md:block" />}
+      {/* room for the Messaging bar at the end of the page; under the footer it takes the footer's colour (footer.css) */}
+      {profile && userId && <div aria-hidden className="dockspace hidden h-12 md:block" />}
       {profile && userId && <MessagingDock me={{ id: profile.id, full_name: profile.full_name, avatar_url: profile.avatar_url }} threads={threads} unread={inbox.count ?? 0} />}
       <MapleDockPanel />
       <MapleTab />
