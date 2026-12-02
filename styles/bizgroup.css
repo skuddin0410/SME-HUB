@@ -57,3 +57,19 @@
 .dark .zip .bzghours .row[aria-current="date"] { background: #1E293B; }
 .zip .bzgcols .mid > .chips { background: var(--card, #fff); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 14px; padding: 8px; }
 .dark .zip .bzgcols .mid > .chips { background: #18181B; }
+
+/* Business page header with a cover photo: the photo fills the whole card and fades towards the left, where the logo,
+   name and buttons sit (same look for every business). Phones: the photo shows across the top and fades down. */
+.zip .bzg.bzgfull { position: relative; isolation: isolate; }
+.zip .bzg.bzgfull .gcover { position: absolute; inset: 0; max-width: none; min-height: 0; z-index: -1; order: 0; }
+.zip .bzg.bzgfull .gcover img { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: center; }
+.zip .bzg.bzgfull .gcover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--surface) 0%, var(--surface) 26%, rgba(255,255,255,.9) 40%, rgba(255,255,255,.55) 56%, rgba(255,255,255,.12) 74%, rgba(255,255,255,0) 86%); }
+.zip .bzg.bzgfull .ginfo { min-height: 220px; }
+.zip .bzg.bzgfull .bzacts .btn.ghost { background: var(--surface); }
+.dark .zip .bzg.bzgfull .gcover::after { background: linear-gradient(90deg, #18181B 0%, #18181B 26%, rgba(24,24,27,.9) 40%, rgba(24,24,27,.55) 56%, rgba(24,24,27,.12) 74%, rgba(24,24,27,0) 86%); }
+@media (max-width: 640px) {
+  .zip .bzg.bzgfull .gcover { inset: 0 0 auto 0; height: 190px; }
+  .zip .bzg.bzgfull .gcover::after { background: linear-gradient(0deg, var(--surface) 0%, rgba(255,255,255,.75) 30%, rgba(255,255,255,0) 70%); }
+  .dark .zip .bzg.bzgfull .gcover::after { background: linear-gradient(0deg, #18181B 0%, rgba(24,24,27,.75) 30%, rgba(24,24,27,0) 70%); }
+  .zip .bzg.bzgfull .ginfo { padding-top: 120px; min-height: 0; }
+}

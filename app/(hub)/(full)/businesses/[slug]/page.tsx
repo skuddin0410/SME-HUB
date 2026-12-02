@@ -204,7 +204,7 @@ export default async function BusinessPage({ params, searchParams }: { params: P
         <p style={{ marginBottom: 12 }}><Link href="/businesses" className="btn sm ghost">← Business Directory</Link></p>
         {/* Update 79: the same layout as a group page: a header card with the picture on the right, round tab buttons,
             the page's content in the middle and a side column (contact, hours, team, similar businesses) */}
-        <section className="card ghero bzg" aria-label={company.name}>
+        <section className={`card ghero bzg${company.cover_url ? " bzgfull" : ""}`} aria-label={company.name}>
           <div className="gcover">
             {company.cover_url ? <img src={company.cover_url} alt="" /> : <Scene n={scene} h={190} />}
           </div>

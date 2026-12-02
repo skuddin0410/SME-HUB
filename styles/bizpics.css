@@ -1,0 +1,31 @@
+/* Business logo and cover photo: previews in the form and the adjust window (components/zip/biz-image-crop.tsx) */
+.zip .bzpics { display: grid; grid-template-columns: 180px 1fr; gap: 16px; align-items: start; }
+@media (max-width: 640px) { .zip .bzpics { grid-template-columns: 1fr; } }
+.zip .bzpic { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.zip .bzpiclabel { font-weight: 600; font-size: 13.5px; }
+.zip .bzpicprev { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px solid var(--line); background: var(--surface-2); }
+.zip .bzpicprev-logo { width: 96px; height: 96px; border-radius: 16px; background: #fff; }
+.zip .bzpicprev-logo img { width: 100%; height: 100%; object-fit: contain; }
+.zip .bzpicprev-cover { width: 100%; aspect-ratio: 2000 / 440; border-radius: 12px; }
+.zip .bzpicprev-cover > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.zip .bzpicnone { padding: 12px; }
+
+/* the fade and the mock logo + name, the same in the form's preview and in the adjust window */
+.zip .bzcfade { position: absolute; inset: 0; pointer-events: none; display: flex; align-items: center; padding: 0 4%;
+  background: linear-gradient(90deg, #fff 0%, #fff 26%, rgba(255,255,255,.9) 40%, rgba(255,255,255,.55) 56%, rgba(255,255,255,.12) 74%, rgba(255,255,255,0) 86%); }
+.zip .bzcmock { display: flex; align-items: center; gap: 10px; width: 42%; min-width: 0; }
+.zip .bzcmlogo { flex: none; width: clamp(22px, 9cqw, 52px); aspect-ratio: 1; height: auto; border-radius: 22%; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #F4F4F5; border: 1px solid #E4E4E7; color: #18181B; font: 800 clamp(11px, 3.5cqw, 22px) var(--display); }
+.zip .bzcmlogo img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.zip .bzcmname { font: 800 clamp(11px, 3.4cqw, 22px)/1.15 var(--display); color: #18181B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.zip .bzpicprev-cover, .zip .bzstage-cover { container-type: inline-size; }
+
+/* adjust window */
+.zip .bzcrop { max-width: calc(100vw - 24px); }
+.zip .bzstage-cover { border-radius: 12px; background: #E4E4E7; }
+.zip .bzstage-logo { background: repeating-conic-gradient(#E4E4E7 0% 25%, #fff 0% 50%) 50% / 20px 20px; }
+.zip .avmask.bzlmask { border-radius: 22%; box-shadow: 0 0 0 999px rgba(0,0,0,.45); }
+.zip .bzpic { align-items: flex-start; text-align: left; }
+.zip .bzpic .btn svg { width: 14px; height: 14px; flex: none; }
+.zip .bzpicprev-cover { max-height: 200px; }
+.zip .bzcrop .bzstage { align-self: center; }
+.zip .bzcrop .bzcfade img, .zip .bzpicprev .bzcfade img { position: static; width: 100%; height: 100%; max-width: 100%; }

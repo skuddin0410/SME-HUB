@@ -112,7 +112,7 @@ export async function BusinessManager({ by, tab: rawTab, cms = false }: { by: { 
 <>
       <>
         <h2 style={{ font: "700 16px var(--display)" }}>Basics</h2>
-        <BusinessForm key={c.updated_at} categories={settings.categories} specs={Object.fromEntries((await getTaxo()).map((t) => [t[0], t[2]]))} values={{ id: c.id, name: c.name, kind: c.kind, category: c.category, sub: c.sub, city: c.city, province: c.province, description: c.description, website: c.website }} back={cms ? base : undefined} />
+        <BusinessForm key={c.updated_at} categories={settings.categories} specs={Object.fromEntries((await getTaxo()).map((t) => [t[0], t[2]]))} values={{ id: c.id, name: c.name, kind: c.kind, category: c.category, sub: c.sub, city: c.city, province: c.province, description: c.description, website: c.website, logo_url: c.logo_url, cover_url: c.cover_url }} back={cms ? base : undefined} />
       </>
 
       <div className="card">

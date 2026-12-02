@@ -1,9 +1,12 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { saveBusiness, type BizState } from "@/app/(hub)/business-actions";
 import { ZipSubmit } from "@/components/zip/submit";
+import { Ic } from "@/components/zip/ic";
+import "@/styles/bizpics.css";
 import { useImageUpload } from "@/lib/upload";
+import { BizImageCrop, fileFromUrl, type BizImageKind } from "@/components/zip/biz-image-crop";
 import { KINDS } from "@/lib/business";
 import { PROVINCES } from "@/lib/profile-extra";
 
@@ -17,6 +20,9 @@ export type BusinessValues = {
   province?: string;
   description?: string;
   website?: string;
+  /** the current pictures, shown as previews (and re-adjustable) on the edit screen */
+  logo_url?: string | null;
+  cover_url?: string | null;
 };
 
 export function Notice({ state }: { state: BizState }) {
@@ -30,8 +36,10 @@ export function BusinessForm({ values = {}, categories, specs = {}, back }: { va
   const [state, action] = useActionState<BizState, FormData>(saveBusiness, {});
   const [cat, setCat] = useState(values.category ?? "");
   const subs = specs[cat] ?? [];
-  const logo = useImageUpload("logo");
-  const cover = useImageUpload("cover");
+  const logo = useImageUpload("logo", values.logo_url ?? null);
+  const cover = useImageUpload("cover", values.cover_url ?? null);
+  const [crop, setCrop] = useState<{ kind: BizImageKind; file: File } | null>(null);
+  const [name, setName] = useState(values.name ?? "");
   return (
     <form action={action} className="card bzform">
       {values.id && <input type="hidden" name="id" value={values.id} />}
@@ -39,7 +47,7 @@ export function BusinessForm({ values = {}, categories, specs = {}, back }: { va
       {back && <input type="hidden" name="back" value={back} />}
       <label>
         Business name
-        <input name="name" required maxLength={100} defaultValue={values.name} className="field" placeholder="For example: Golden Crust Bakery" />
+        <input name="name" required maxLength={100} defaultValue={values.name} onChange={(e) => setName(e.target.value)} className="field" placeholder="For example: Golden Crust Bakery" />
       </label>
       <div className="bz2col">
         <label>
@@ -91,22 +99,27 @@ export function BusinessForm({ values = {}, categories, specs = {}, back }: { va
         Website
         <input name="website" maxLength={200} placeholder="yourbusiness.ca" defaultValue={values.website} className="field" />
       </label>
-      <div className="bz2col">
-        <label>
-          Logo
-          <input type="file" accept="image/*" onChange={(e) => logo.pick(e.target.files?.[0])} />
-          {logo.busy && <span className="muted small">Uploading…</span>}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {logo.url && <img src={logo.url} alt="Logo preview" style={{ height: 64, width: 64, borderRadius: 10, objectFit: "contain", border: "1px solid var(--line)" }} />}
-        </label>
-        <label>
-          Cover photo
-          <input type="file" accept="image/*" onChange={(e) => cover.pick(e.target.files?.[0])} />
-          {cover.busy && <span className="muted small">Uploading…</span>}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {cover.url && <img src={cover.url} alt="Cover preview" style={{ height: 64, width: "100%", borderRadius: 10, objectFit: "cover", border: "1px solid var(--line)" }} />}
-        </label>
+      <div className="bzpics">
+        <PictureField
+          kind="logo" label="Logo" hint="Square works best. You can zoom out to fit a wide logo."
+          preview={logo.preview} busy={logo.busy}
+          onFile={(file) => setCrop({ kind: "logo", file })}
+          onError={(m) => logo.fail(m)}
+        />
+        <PictureField
+          kind="cover" label="Cover photo" hint="Shown across the top of your page, faded on the left behind your name."
+          preview={cover.preview} busy={cover.busy} logo={logo.preview} name={name}
+          onFile={(file) => setCrop({ kind: "cover", file })}
+          onError={(m) => cover.fail(m)}
+        />
       </div>
+      {crop && (
+        <BizImageCrop
+          file={crop.file} kind={crop.kind} name={name} logo={logo.preview}
+          onCancel={() => setCrop(null)}
+          onDone={(blob) => { const k = crop.kind; setCrop(null); (k === "logo" ? logo : cover).pickBlob(blob); }}
+        />
+      )}
       <input type="hidden" name="logo_url" value={logo.url} />
       <input type="hidden" name="cover_url" value={cover.url} />
       {(logo.error || cover.error) && <p className="small sterr" role="alert">{logo.error || cover.error}</p>}
@@ -124,5 +137,52 @@ export function BusinessForm({ values = {}, categories, specs = {}, back }: { va
         )}
       </div>
     </form>
+  );
+}
+
+/** One picture: its preview (the cover as it will look in the page header), then Adjust and Change. */
+function PictureField({ kind, label, hint, preview, busy, logo, name, onFile, onError }: {
+  kind: BizImageKind; label: string; hint: string; preview: string | null; busy: boolean; logo?: string | null; name?: string;
+  onFile: (f: File) => void; onError: (m: string) => void;
+}) {
+  const [loading, setLoading] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const id = `bzpic-${kind}`;
+  const adjust = async () => {
+    if (!preview) return;
+    setLoading(true);
+    try {
+      onFile(preview.startsWith("blob:") ? new File([await (await fetch(preview)).blob()], `${kind}.png`) : await fileFromUrl(preview, `${kind}.jpg`));
+    } catch {
+      onError("This picture couldn’t be opened for adjusting. Choose the file again with Change.");
+    } finally {
+      setLoading(false);
+    }
+  };
+  return (
+    <div className={`bzpic bzpic-${kind}`}>
+      <span className="bzpiclabel">{label}</span>
+      {kind === "logo" ? (
+        <span className="bzpicprev bzpicprev-logo">{preview ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={preview} alt="Logo preview" /> : <span className="muted small">No logo yet</span>}</span>
+      ) : (
+        <span className="bzpicprev bzpicprev-cover">
+          {preview ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={preview} alt="Cover photo preview" /> : <span className="muted small bzpicnone">No cover photo yet</span>}
+          {preview && (
+            <span className="bzcfade" aria-hidden="true">
+              <span className="bzcmock">
+                <span className="bzcmlogo">{logo ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={logo} alt="" /> : (name || "B").charAt(0).toUpperCase()}</span>
+                <span className="bzcmname">{name || "Your business name"}</span>
+              </span>
+            </span>
+          )}
+        </span>
+      )}
+      <span className="small muted">{busy ? "Uploading…" : hint}</span>
+      <span className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+        {preview && <button type="button" className="btn sm ghost" onClick={adjust} disabled={busy || loading}><Ic n="edit" s={14} />{loading ? "Opening…" : "Adjust"}</button>}
+        <button type="button" className="btn sm ghost" onClick={() => input.current?.click()} disabled={busy}><Ic n="img" s={14} />{preview ? "Change" : "Choose a picture"}</button>
+        <input ref={input} id={id} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) onFile(f); }} />
+      </span>
+    </div>
   );
 }
