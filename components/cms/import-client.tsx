@@ -449,7 +449,7 @@ function Preview({
                 <th className={TH}>Row</th>
                 <th className={TH}>Company</th>
                 <th className={TH}>Owner</th>
-                <th className={TH}>Owner email</th>
+                <th className={TH}>Email</th>
                 <th className={TH}>Category</th>
                 <th className={TH}>City</th>
                 <th className={TH}>Logo</th>
