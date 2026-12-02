@@ -17,7 +17,7 @@ test("clicking a tab lights it up and shows the next page's loading shape before
   } finally {
     await request.get(`${MOCK}/__delay?ms=0`);
   }
-  await expect(page.locator(".bdcats")).toBeVisible({ timeout: 20000 });
+  await expect(page.locator(".bdcols")).toBeVisible({ timeout: 20000 });
   await expect(page.locator("[aria-busy=true]")).toHaveCount(0);
 });
 

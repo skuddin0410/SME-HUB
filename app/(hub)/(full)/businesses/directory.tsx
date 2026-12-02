@@ -3,16 +3,15 @@ import { Crumbs } from "@/components/zip/crumbs";
 import Link from "next/link";
 import { ftsQuery, getViewer } from "@/lib/hub";
 import { Stars } from "@/components/business-client";
-import { BusinessMap, type BusinessCity } from "@/components/business-map";
 import { Ic } from "@/components/zip/ic";
 import { LiveForm } from "@/components/zip/live-form";
+import { FiltersShell, PickBox } from "@/components/zip/dir-filters";
 import { Join } from "@/components/zip/bits";
-import { KINDS } from "@/lib/business";
 import { getBusinessSettings } from "@/lib/business-server";
 import { PROVINCES } from "@/lib/profile-extra";
 import { absolute, jsonLd } from "@/lib/seo";
 import { catHref, cityHref, type Landing } from "@/lib/directory-seo";
-import { CATSUBN, TAXO, catTerms } from "@/lib/categories";
+import { TAXO, catTerms } from "@/lib/categories";
 import { didYouMean, relatedCategories } from "@/lib/search-help";
 import { ReadyBanner } from "@/components/ready/card";
 import { logDirectorySearch } from "@/app/(hub)/ready-actions";
@@ -20,23 +19,22 @@ import "@/styles/zip.css";
 import "@/styles/zip-extra.css";
 import "@/styles/forsale.css";
 import "@/styles/categories.css";
-import "@/styles/bdcats-calm.css";
+import "@/styles/bd-list.css";
 
 
 const SIZE = 24;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
+const many = (v: string | string[] | undefined) => [...new Set((Array.isArray(v) ? v : v ? [v] : []).map((x) => x.trim()).filter(Boolean))];
 
-const KIND_LABEL: Record<string, string> = { storefront: "Visit in person", service: "Comes to you", online: "Online" };
 // Update 15: icons from the master category list
 const BCOL = ["#1D4ED8", "#B91C1C", "#047857", "#7C3AED", "#B45309", "#0E7490", "#BE185D", "#4D7C0F"];
 const hsh = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
-const hue = (s: string) => [212, 12, 152, 32, 268, 190, 340, 96][hsh(s) % 8];
 
 type Row = {
   id: string; slug: string; name: string; category: string; sub?: string; description: string; logo_url: string | null; cover_url: string | null;
   city: string; province: string; kind: string; rating: number | null; reviews: number; followers: number; is_open: boolean; claimable: boolean;
 };
-type Facets = { total: number; open_now: number; categories: { category: string; n: number }[]; provinces: string[]; cities: { city: string; province: string }[] };
+type Facets = { total: number; open_now: number; categories: { category: string; n: number }[]; provinces: string[]; cities: { city: string; province: string; n?: number }[] };
 
 const initials = (n: string) => {
   const w = n.replace(/[^A-Za-z0-9 ]/g, "").split(" ").filter(Boolean);
@@ -55,14 +53,6 @@ function Logo({ b }: { b: Row }) {
   );
 }
 
-function Cover({ b, h }: { b: Row; h: number }) {
-  return b.cover_url ? (
-    <img className="hdrimg" src={b.cover_url} alt="" />
-  ) : (
-    <span style={{ display: "block", height: h, background: `linear-gradient(135deg, hsl(${hue(b.id)} 60% 86%), hsl(${(hue(b.id) + 40) % 360} 55% 76%))` }} />
-  );
-}
-
 function Rating({ b }: { b: Row }) {
   return b.reviews > 0 && b.rating != null ? (
     <span className="small">
@@ -73,53 +63,44 @@ function Rating({ b }: { b: Row }) {
   );
 }
 
-function Card({ b, list }: { b: Row; list: boolean }) {
+/** Update 82: every business is one row: logo, name, category and city, one line about it, rating and open or closed. No header photo. */
+function Card({ b }: { b: Row }) {
   const place = b.city ? `${b.city}, ${b.province}` : b.province;
-  if (list)
-    return (
-      <Link className="card bzcard bzrow" href={`/businesses/${b.slug}`}>
-        <Logo b={b} />
-        <span className="stack grow" style={{ gap: 3, minWidth: 0 }}>
-          <span className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-            <strong className="bzname">{b.name}</strong>
-            {b.claimable && <span className="pill">Unclaimed</span>}
-          </span>
-          <span className="muted small">{b.category}{b.sub ? ` · ${b.sub}` : ""} · {place}</span>
-          <span className="small bzdesc">{b.description}</span>
-          <span className="row" style={{ gap: 12, flexWrap: "wrap" }}>
-            <Rating b={b} />
-            <span className={`bzopen ${b.is_open ? "open" : "closed"} small`}>{b.is_open ? "Open now" : "Closed"}</span>
-          </span>
-        </span>
-        <span className="bzgo" aria-hidden="true">
-          <Ic n="right" s={18} />
-        </span>
-      </Link>
-    );
   return (
-    <Link className="card bzcard bzc2" href={`/businesses/${b.slug}`}>
-      <span className="bzc2cov" aria-hidden="true">
-        <Cover b={b} h={90} />
-        <span className="bzkind">{KIND_LABEL[b.kind] ?? b.kind}</span>
-      </span>
-      <span className="bzc2body">
-        <span className="bzc2logo">
-          <Logo b={b} />
-        </span>
-        <span className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+    <Link className="card bzcard bzr4" href={`/businesses/${b.slug}`}>
+      <Logo b={b} />
+      <span className="bzr4m">
+        <span className="bzr4n">
           <strong className="bzname">{b.name}</strong>
-          {b.claimable && <span className="pill">Unclaimed</span>}
+          {b.claimable && <span className="muted small">· Unclaimed</span>}
         </span>
-        <span className="muted small">{b.category}{b.sub ? ` · ${b.sub}` : ""} · {place}</span>
-        <span className="small bzdesc">{b.description}</span>
-        <span className="bzc2foot">
-          <Rating b={b} />
-          <span className={`bzopen ${b.is_open ? "open" : "closed"} small`}>{b.is_open ? "Open now" : "Closed"}</span>
-        </span>
+        <span className="muted small">{b.category} · {place}</span>
+        <span className="small bzr4d">{b.description}</span>
+      </span>
+      <span className="bzr4s">
+        <Rating b={b} />
+        <span className={`bzopen ${b.is_open ? "open" : "closed"} small`}>{b.is_open ? "Open now" : "Closed"}</span>
       </span>
     </Link>
   );
 }
+
+/** A tick-box row that is a real link, so search engines can follow it and it works without JavaScript. */
+function Tick({ href, label, n, on }: { href: string; label: string; n?: number; on: boolean }) {
+  return (
+    <Link className="bfxrow" href={href} role="checkbox" aria-checked={on} scroll={false}>
+      <span className="bfxbox" aria-hidden="true">{on && <Ic n="check" s={13} />}</span>
+      <span className="bfxl" title={label}>{label}</span>
+      {n != null && <span className="bfxn">({n})</span>}
+    </Link>
+  );
+}
+
+const cityKey = (c: { city: string; province: string }) => `${c.city}, ${c.province}`;
+const splitCity = (v: string, province: string) => {
+  const m = v.match(/^(.*),\s*([A-Z]{2})$/);
+  return m ? { city: m[1].trim(), province: m[2] } : { city: v, province };
+};
 
 /**
  * The business directory. Also renders the category and city pages (/businesses/category/…, /businesses/city/…):
@@ -129,47 +110,89 @@ export async function DirectoryPage({ sp, land }: { sp: Record<string, string | 
   const q = one(sp.q).slice(0, 80);
   const { supabase, userId } = await getViewer();
   const settings = await getBusinessSettings();
-  const category = land?.category ?? (settings.categories.includes(one(sp.category)) ? one(sp.category) : "");
+  // Update 82: more than one category and more than one city can be ticked
+  const cats = land?.category ? [land.category] : many(sp.category).filter((c) => settings.categories.includes(c)).slice(0, 8);
   const province = land?.province ?? ((PROVINCES as readonly string[]).includes(one(sp.province)) ? one(sp.province) : "");
-  const city = land?.city ?? one(sp.city).slice(0, 80);
+  const cityVals = land?.city ? [cityKey({ city: land.city, province: land.province ?? province })] : many(sp.city).map((c) => c.slice(0, 80)).slice(0, 8);
+  const cities = cityVals.map((v) => splitCity(v, province));
+  const category = cats[0] ?? "";
+  const city = cities[0]?.city ?? "";
   // a real signal for "owners near you searched for businesses like yours" (Update 3)
   if (userId && (q || category || province || city)) await logDirectorySearch(q, category, city, province);
-  const kind = one(sp.kind) in KINDS ? one(sp.kind) : "";
   const open = one(sp.open) === "1";
   const sortKey = one(sp.sort);
   const sort = sortKey === "new" ? "new" : sortKey === "name" ? "name" : "rating";
-  const view = ["list", "map"].includes(one(sp.view)) ? one(sp.view) : "grid";
   const page = Math.max(1, Number(one(sp.page)) || 1);
 
-  const [{ data }, facetRes, saleRes] = await Promise.all([
+  // one search per category and city picked (at most 12), merged; with one of each it is a single search as before
+  const combos = (cats.length ? cats : [""]).flatMap((c) => (cities.length ? cities : [{ city: "", province }]).map((pl) => ({ c, pl }))).slice(0, 12);
+  const single = combos.length === 1;
+  const search = async ({ c, pl }: (typeof combos)[number]) => {
+    const args = { q: ftsQuery(q) ?? "", p_cat: c, p_prov: pl.province, p_city: pl.city, p_kind: "", p_open: open, p_sort: sort,
+      p_limit: single ? SIZE : SIZE * page, p_offset: single ? (page - 1) * SIZE : 0 };
     // Update 15: also match specialities; until the database has the new search, fall back to the old one
-    (async () => {
-      const args = { q: ftsQuery(q) ?? "", p_cat: category, p_prov: province, p_city: city, p_kind: kind, p_open: open, p_sort: sort, p_limit: SIZE, p_offset: (page - 1) * SIZE };
-      const r = await supabase.rpc("search_businesses", { ...args, p_terms: catTerms(q) });
-      return r.error ? supabase.rpc("search_businesses", args) : r;
-    })(),
-    supabase.rpc("directory_facets"),
-    supabase.rpc("sale_browse"),
-  ]);
-  const rows = (data ?? []) as Row[];
+    const r = await supabase.rpc("search_businesses", { ...args, p_terms: catTerms(q) });
+    return ((r.error ? (await supabase.rpc("search_businesses", args)).data : r.data) ?? []) as Row[];
+  };
+  const [found, facetRes, saleRes] = await Promise.all([Promise.all(combos.map(search)), supabase.rpc("directory_facets"), supabase.rpc("sale_browse")]);
+  let rows = found.flat();
+  if (!single) {
+    rows = [...new Map(rows.map((r) => [r.id, r])).values()];
+    if (sort === "name") rows.sort((x, y) => x.name.localeCompare(y.name));
+    else if (sort === "rating") rows.sort((x, y) => (Number(y.rating) || 0) * y.reviews - (Number(x.rating) || 0) * x.reviews || x.name.localeCompare(y.name));
+    rows = rows.slice((page - 1) * SIZE, page * SIZE);
+  }
   const forSale = ((saleRes.data ?? []) as { status: string }[]).filter((l) => l.status === "live").length;
   const facets = (facetRes.data ?? { total: 0, open_now: 0, categories: [], provinces: [], cities: [] }) as Facets;
-  const cityRows = view === "map" ? (((await supabase.rpc("business_map_cities", { p_cat: category, p_kind: kind })).data ?? []) as BusinessCity[]) : [];
-  const cityOptions = facets.cities.filter((c) => !province || c.province === province).map((c) => c.city);
 
-  const base: Record<string, string> = { q, category, province, city, kind, ...(open ? { open: "1" } : {}), ...(sort !== "rating" ? { sort } : {}), ...(view !== "grid" ? { view } : {}) };
-  const href = (over: Record<string, string>) => {
-    const p = new URLSearchParams(Object.entries({ ...base, ...over }).filter(([, v]) => v) as [string, string][]).toString();
-    return p ? `/businesses?${p}` : "/businesses";
+  type St = { q: string; cats: string[]; cities: string[]; province: string; open: boolean; sort: string; page: string };
+  const st: St = { q, cats, cities: cityVals, province: cities.length ? "" : province, open, sort, page: "" };
+  const plainOf = (x: St) => !x.q && !x.open && x.sort === "rating" && !x.page && x.cats.length <= 1 && x.cities.length <= 1 && !x.province;
+  const go = (over: Partial<St>) => {
+    const x = { ...st, ...over };
+    // only one category and/or one city: use the category and city pages (good for search engines)
+    if (plainOf(x) && (x.cats.length || x.cities.length)) {
+      const pl = x.cities.length ? splitCity(x.cities[0], "") : null;
+      if (x.cats.length) return catHref(x.cats[0], pl ?? undefined);
+      if (pl) return cityHref(pl.city, pl.province);
+    }
+    const p = new URLSearchParams();
+    if (x.q) p.append("q", x.q);
+    x.cats.forEach((c) => p.append("category", c));
+    x.cities.forEach((c) => p.append("city", c));
+    if (x.province) p.append("province", x.province);
+    if (x.open) p.append("open", "1");
+    if (x.sort !== "rating") p.append("sort", x.sort);
+    if (x.page) p.append("page", x.page);
+    const qs = p.toString();
+    return qs ? `/businesses?${qs}` : "/businesses";
   };
-  // only a category and/or a city chosen: links can go to those pages instead of a filtered address
-  const plain = !q && !kind && !open && sort === "rating" && view === "grid" && (!province || !!city);
-  const active: [string, string][] = [];
-  if (category) active.push(["category", category]);
-  if (province) active.push(["province", province]);
-  if (city) active.push(["city", city]);
-  if (kind) active.push(["kind", KIND_LABEL[kind] ?? kind]);
-  if (open) active.push(["open", "Open now"]);
+  const href = (over: Record<string, string>) => go({ ...(over.page !== undefined ? { page: over.page } : {}), ...(over.q !== undefined ? { q: over.q } : {}) });
+  const flip = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+  // what a typed category or city carries along: everything already chosen
+  const keep: [string, string][] = [
+    ...(q ? [["q", q] as [string, string]] : []),
+    ...cats.map((c) => ["category", c] as [string, string]),
+    ...cityVals.map((c) => ["city", c] as [string, string]),
+    ...(open ? [["open", "1"] as [string, string]] : []),
+    ...(sort !== "rating" ? [["sort", sort] as [string, string]] : []),
+  ];
+  const active: [string, string, string][] = [
+    ...cats.map((c) => [c, go({ cats: st.cats.filter((x) => x !== c), page: "" }), c] as [string, string, string]),
+    ...cityVals.map((c) => [c, go({ cities: st.cities.filter((x) => x !== c), page: "" }), c] as [string, string, string]),
+    ...(st.province ? [[st.province, go({ province: "", page: "" }), "province"] as [string, string, string]] : []),
+    ...(open ? [["Open now", go({ open: false, page: "" }), "open"] as [string, string, string]] : []),
+  ];
+  const clearAll = go({ cats: [], cities: [], province: "", open: false, page: "" });
+
+  // the panel lists: the six biggest first, plus anything ticked; the rest of the 32 industries fold away
+  const cn = new Map(facets.categories.map((c) => [c.category, c.n]));
+  const allC = [...settings.categories].sort((x, y) => (cn.get(y) ?? 0) - (cn.get(x) ?? 0) || x.localeCompare(y));
+  const topC = [...new Set([...allC.slice(0, 6), ...cats])];
+  const restC = allC.filter((c) => !topC.includes(c));
+  const allL = [...facets.cities].sort((x, y) => (y.n ?? 0) - (x.n ?? 0) || x.city.localeCompare(y.city));
+  const topL = [...new Map([...allL.slice(0, 6), ...cities.map((c) => allL.find((l) => cityKey(l) === cityKey(c)) ?? c)].map((l) => [cityKey(l), l])).values()];
+  const restL = allL.filter((l) => !topL.some((t) => cityKey(t) === cityKey(l)));
 
   const ld = land
     ? [
@@ -257,21 +280,14 @@ export async function DirectoryPage({ sp, land }: { sp: Record<string, string | 
             )}
           </div>
         </section>
-        {/* Update 29: a deep green banner people notice, with the live count, three points and two actions */}
-        <section className="bfsale" aria-labelledby="bfsale-h">
-          <span className="bfsk"><Ic n="key" s={26} /></span>
+        {/* Update 82: a slim for-sale strip: the title, the live count and the two actions on one line */}
+        <section className="bfsale bfslim" aria-labelledby="bfsale-h">
+          <span className="bfsk"><Ic n="key" s={20} /></span>
           <div className="bfst">
-            <p className="bfskick">Businesses for sale</p>
             <h2 id="bfsale-h">Buy a business that’s already running</h2>
             <p>
-              {forSale > 0 && <><b>{forSale} Canadian business{forSale === 1 ? "" : "es"}</b> {forSale === 1 ? "is" : "are"} looking for a new owner right now. </>}
-              Or sell yours to a buyer who will look after it.
+              {forSale > 0 ? <><b>{forSale} Canadian business{forSale === 1 ? "" : "es"}</b> {forSale === 1 ? "is" : "are"} looking for a new owner right now.</> : "Or sell yours to a buyer who will look after it."}
             </p>
-            <ul>
-              <li><Ic n="check" s={14} />Seller names can stay private</li>
-              <li><Ic n="check" s={14} />Ask the seller questions on the Hub</li>
-              <li><Ic n="check" s={14} />Free to list</li>
-            </ul>
           </div>
           <div className="bfsa">
             <Link className="bfsb" href="/for-sale">See businesses for sale <Ic n="right" s={15} /></Link>
@@ -280,91 +296,61 @@ export async function DirectoryPage({ sp, land }: { sp: Record<string, string | 
         </section>
         {userId && <ReadyBanner kind="biz" />}
 
-        {/* Update 81: one calm row of plain pills (no coloured icons or count badges); all industries is a quiet link */}
-        <nav className="bdcats bdq" aria-label="Browse by category">
-          <div className="bdq-row">
-            <Link className="bdcat" aria-current={!category ? "true" : undefined} href={plain && city ? cityHref(city, province) : href({ category: "", page: "" })}>
-              <span>All</span>
-              <small>{facets.total}</small>
-            </Link>
-            {facets.categories.map((c) => (
-              <Link key={c.category} className="bdcat" aria-current={category === c.category ? "true" : undefined} href={plain ? catHref(c.category, city ? { city, province } : undefined) : href({ category: c.category, page: "" })}>
-                <span>{c.category}</span>
-                <small>{c.n}</small>
-              </Link>
-            ))}
-          </div>
-          <Link className="bdq-all" href="/categories" title={`${CATSUBN} specialities`}>All {TAXO.length} industries <span aria-hidden="true">→</span></Link>
-        </nav>
-
         <div className="bdcols">
           <aside className="bdside">
-            {/* Update 28: navy header with the count and Clear, labelled fields with icons, 2×2 tiles, an Open now box */}
-            <LiveForm className="card bzfilters open">
-              <div className="bfhd">
-                <span className="bfhi"><Ic n="filter" s={16} /></span>
-                <h2>Filters</h2>
-                {active.length > 0 ? (
-                  <>
-                    <span className="bfcnt">{active.length} on</span>
-                    <Link className="bfclr" href={href({ category: "", province: "", city: "", kind: "", open: "" })}>Clear</Link>
-                  </>
-                ) : (
-                  <span className="bfsub">Narrow the list</span>
-                )}
-              </div>
-              <div className="bfbody">
-                {q && <input type="hidden" name="q" value={q} />}
-                {sort !== "rating" && <input type="hidden" name="sort" value={sort} />}
-                {view !== "grid" && <input type="hidden" name="view" value={view} />}
-                <label className="small bff">
-                  <span className="bfl"><i style={{ "--c": "#2563EB" } as React.CSSProperties}><Ic n="grid" s={14} /></i>Category</span>
-                  <select className="field" name="category" defaultValue={category}>
-                    <option value="">All categories</option>
-                    {settings.categories.map((c) => (
-                      <option key={c}>{c}</option>
-                    ))}
-                  </select>
-                </label>
-                <label className="small bff">
-                  <span className="bfl"><i style={{ "--c": "#16A34A" } as React.CSSProperties}><Ic n="pin" s={14} /></i>Province or territory</span>
-                  <select className="field" name="province" defaultValue={province}>
-                    <option value="">All of Canada</option>
-                    {PROVINCES.map((p) => (
-                      <option key={p}>{p}</option>
-                    ))}
-                  </select>
-                </label>
-                <label className="small bff">
-                  <span className="bfl"><i style={{ "--c": "#C37D16" } as React.CSSProperties}><Ic n="city" s={14} /></i>City</span>
-                  <select className="field" name="city" defaultValue={city}>
-                    <option value="">Any city</option>
-                    {cityOptions.map((c) => (
-                      <option key={c}>{c}</option>
-                    ))}
-                  </select>
-                </label>
-                <fieldset className="bdkind">
-                  <legend className="small"><span className="bfl"><i style={{ "--c": "#7C3AED" } as React.CSSProperties}><Ic n="hand" s={14} /></i>How they serve you</span></legend>
-                  {[["", "Any", "grid"], ["storefront", "Visit in person", "store"], ["service", "Comes to you", "pin"], ["online", "Online", "spark"]].map(([k, l, i]) => (
-                    <Link key={k} className="chip bfk" aria-current={kind === k ? "true" : undefined} href={href({ kind: k })} style={{ textDecoration: "none" }}>
-                      <Ic n={i} s={18} />
-                      <span>{l}</span>
-                    </Link>
-                  ))}
-                </fieldset>
-                <div className="bfopen">
-                  <span className="bfoi"><Ic n="clock" s={16} /></span>
-                  <span className="bfot"><b>Open now</b><small>Only places open right now</small></span>
-                  <Link className="sw bfsw" role="switch" aria-checked={open} aria-label="Open now" href={href({ open: open ? "" : "1" })}>
-                    <i />
-                  </Link>
+            {/* Update 82: tick boxes like a shop's filters. Category and Location fold open and closed; both can be typed into. */}
+            <FiltersShell count={active.length}>
+              <div className="card bzfilters bfx">
+                <div className="bfxhd">
+                  <h2>Filters</h2>
+                  <Link className="bfxclr" href={clearAll} scroll={false}>Clear all</Link>
                 </div>
-                <noscript>
-                  <button type="submit" className="btn sm">Apply</button>
-                </noscript>
+                <details className="bfxsec" open>
+                  <summary className="bfxh">Category<Ic n="down" s={16} /></summary>
+                  <div className="bfxlist">
+                    <Tick href={go({ cats: [], page: "" })} label="All categories" n={facets.total} on={!cats.length} />
+                    {topC.map((c) => (
+                      <Tick key={c} href={go({ cats: flip(cats, c), page: "" })} label={c} n={cn.get(c) ?? 0} on={cats.includes(c)} />
+                    ))}
+                  </div>
+                  <details className="bfxmore">
+                    <summary>Show all {TAXO.length} industries</summary>
+                    <PickBox id="bdcq" name="category" label="Type a category" placeholder="Type a category" icon="search" options={allC} keep={keep} />
+                    <div className="bfxlist bfxscroll">
+                      {restC.map((c) => (
+                        <Tick key={c} href={go({ cats: flip(cats, c), page: "" })} label={c} n={cn.get(c) ?? 0} on={cats.includes(c)} />
+                      ))}
+                    </div>
+                    <Link className="bfxall" href="/categories">Browse all {TAXO.length} industries and their specialities →</Link>
+                  </details>
+                </details>
+                <details className="bfxsec" open>
+                  <summary className="bfxh">Location<Ic n="down" s={16} /></summary>
+                  <PickBox id="bdlq" name="city" label="Type a city" placeholder="All locations" icon="pin" chevron options={allL.map(cityKey)} keep={keep} />
+                  <div className="bfxlist">
+                    {topL.map((l) => (
+                      <Tick key={cityKey(l)} href={go({ cities: flip(st.cities, cityKey(l)), province: "", page: "" })} label={cityKey(l)} n={(l as { n?: number }).n} on={st.cities.includes(cityKey(l))} />
+                    ))}
+                  </div>
+                  {restL.length > 0 && (
+                    <details className="bfxmore">
+                      <summary>Show all {allL.length} cities</summary>
+                      <div className="bfxlist bfxscroll">
+                        {restL.map((l) => (
+                          <Tick key={cityKey(l)} href={go({ cities: flip(st.cities, cityKey(l)), province: "", page: "" })} label={cityKey(l)} n={l.n} on={st.cities.includes(cityKey(l))} />
+                        ))}
+                      </div>
+                    </details>
+                  )}
+                </details>
+                <details className="bfxsec" open>
+                  <summary className="bfxh">Open now<Ic n="down" s={16} /></summary>
+                  <div className="bfxlist">
+                    <Tick href={go({ open: !open, page: "" })} label="Only places open right now" on={open} />
+                  </div>
+                </details>
               </div>
-            </LiveForm>
+            </FiltersShell>
             <Link className="card bdpav bfpav" href="/pavilion">
               <span className="bfpvtop">
                 <span className="bfpvi"><Ic n="flag" s={18} /></span>
@@ -378,30 +364,25 @@ export async function DirectoryPage({ sp, land }: { sp: Record<string, string | 
 
           <section className="bdmain">
             <div className="bdbar">
-              <div className="stack grow" style={{ gap: 2, minWidth: 0 }}>
+              <div className="stack grow" style={{ gap: 6, minWidth: 0 }}>
                 <h2 className="bdcount" aria-live="polite">
                   {rows.length}{rows.length === SIZE ? "+" : ""} business{rows.length === 1 ? "" : "es"}
                   {q ? ` for “${q}”` : ""}
                 </h2>
                 {active.length > 0 && (
                   <div className="chips" aria-label="Active filters">
-                    {active.map(([k, l]) => (
-                      <Link key={k} className="chip" aria-current="true" href={href({ [k]: "" })} style={{ textDecoration: "none" }}>
+                    {active.map(([l, h, k]) => (
+                      <Link key={k + l} className="chip" aria-current="true" href={h} scroll={false} style={{ textDecoration: "none" }}>
                         {l} ×
                       </Link>
                     ))}
-                    <Link className="small" href={href({ category: "", province: "", city: "", kind: "", open: "" })} style={{ textDecoration: "none", color: "var(--accent)" }}>
-                      Clear all
-                    </Link>
                   </div>
                 )}
               </div>
               <LiveForm>
-                {Object.entries({ q, category, province, city, kind, ...(open ? { open: "1" } : {}), ...(view !== "grid" ? { view } : {}) })
-                  .filter(([, v]) => v)
-                  .map(([k, v]) => (
-                    <input key={k} type="hidden" name={k} value={v} />
-                  ))}
+                {keep.filter(([k]) => k !== "sort").map(([k, v], i) => (
+                  <input key={`${k}-${i}`} type="hidden" name={k} value={v} />
+                ))}
                 <label className="sr" htmlFor="bdsort">Sort</label>
                 <select id="bdsort" name="sort" className="field" style={{ width: "auto", minHeight: 38 }} defaultValue={sort}>
                   <option value="rating">Recommended</option>
@@ -409,16 +390,8 @@ export async function DirectoryPage({ sp, land }: { sp: Record<string, string | 
                   <option value="name">Name, A to Z</option>
                 </select>
               </LiveForm>
-              <span className="vsw" role="group" aria-label="View">
-                {([["grid", "Grid"], ["list", "List"], ["map", "Map"]] as const).map(([v, l]) => (
-                  <Link key={v} href={href({ view: v === "grid" ? "" : v })} aria-current={view === v ? "true" : undefined} style={{ textDecoration: "none" }}>
-                    {l}
-                  </Link>
-                ))}
-              </span>
             </div>
 
-            {view === "map" && <BusinessMap cities={cityRows} token={process.env.NEXT_PUBLIC_MAPBOX_TOKEN} base={href({})} />}
             {rows.length === 0 ? (
               <div className="card bdempty">
                 <span className="sq big"><Ic n="search" s={22} /></span>
@@ -428,29 +401,25 @@ export async function DirectoryPage({ sp, land }: { sp: Record<string, string | 
                 {q && relatedCategories(q, settings.categories).length > 0 && (
                   <div className="row" style={{ flexWrap: "wrap", justifyContent: "center", gap: 6 }}>
                     <span className="muted small">Related:</span>
-                    {relatedCategories(q, settings.categories).map((c) => <Link key={c} className="chip" href={href({ q: "", category: c, page: "" })}>{c}</Link>)}
+                    {relatedCategories(q, settings.categories).map((c) => <Link key={c} className="chip" href={go({ q: "", cats: [c], page: "" })}>{c}</Link>)}
                   </div>
                 )}
-                {(category || province || city || kind || open) && (
+                {active.length > 0 && (
                   <div className="row" style={{ flexWrap: "wrap", justifyContent: "center", gap: 6 }}>
                     <span className="muted small">Remove a filter:</span>
-                    {category && <Link className="chip" href={href({ category: "", page: "" })}>{category} ✕</Link>}
-                    {city && <Link className="chip" href={href({ city: "", page: "" })}>{city} ✕</Link>}
-                    {province && <Link className="chip" href={href({ province: "", city: "", page: "" })}>{province} ✕</Link>}
-                    {kind && <Link className="chip" href={href({ kind: "", page: "" })}>{kind} ✕</Link>}
-                    {open && <Link className="chip" href={href({ open: "", page: "" })}>Open now ✕</Link>}
+                    {active.map(([l, h, k]) => <Link key={k + l} className="chip" href={h}>{l} ✕</Link>)}
                   </div>
                 )}
                 <p className="muted">Try fewer words, another city, or all of Canada.</p>
                 <Link className="btn" href="/businesses">Clear search and filters</Link>
               </div>
-            ) : view !== "map" ? (
-              <div className={view === "list" ? "bzlist" : "bzgrid bdgrid"}>
+            ) : (
+              <div className="bzlist">
                 {rows.map((b) => (
-                  <Card key={b.id} b={b} list={view === "list"} />
+                  <Card key={b.id} b={b} />
                 ))}
               </div>
-            ) : null}
+            )}
             <div className="row" style={{ justifyContent: "center", gap: 10 }}>
               {page > 1 && <Link className="btn ghost sm" href={href({ page: String(page - 1) })}>Newer</Link>}
               {rows.length === SIZE && <Link className="btn ghost sm" rel="next" href={href({ page: String(page + 1) })}>Show more</Link>}

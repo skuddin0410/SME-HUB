@@ -2,10 +2,11 @@ import { expect, test } from "@playwright/test";
 import { memberCookie } from "./personas";
 
 // 30 Nov 2026: category and city pages for search engines, the email kept from visitors, and AI crawlers kept out.
-test("the directory's category pills open a category page with its own heading, breadcrumbs and list for search engines", async ({ page }) => {
+test("the directory's category tick boxes open a category page with its own heading, breadcrumbs and list for search engines", async ({ page }) => {
   await page.goto("/businesses", { waitUntil: "networkidle" });
-  const pill = page.locator("nav.bdcats a.bdcat").nth(1);
-  const name = (await pill.locator("span").first().textContent())!.trim();
+  // Update 82: the category tick boxes in the filter panel are the links now
+  const pill = page.locator(".bfx a.bfxrow").nth(1);
+  const name = (await pill.locator(".bfxl").textContent())!.trim();
   const href = await pill.getAttribute("href");
   expect(href).toMatch(/^\/businesses\/category\/[a-z0-9-]+$/);
   await pill.click();

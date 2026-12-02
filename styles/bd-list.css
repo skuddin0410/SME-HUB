@@ -1,0 +1,78 @@
+/* Update 82: the Business Directory as SK asked on 2 December 2026.
+   A slim for-sale strip, a 276px filter panel with tick boxes (Category, Location, Open now),
+   every business as one row without a header photo, and an even 16px gap around the strip and the listings. */
+
+/* even spacing */
+.zip .bfsale.bfslim { margin: 16px 0 !important; }
+.zip .bdcols { grid-template-columns: 276px minmax(0, 1fr) !important; gap: 24px !important; margin: 16px 0 !important; }
+@media (max-width: 900px) { .zip .bdcols { grid-template-columns: 1fr !important; } }
+
+/* slim for-sale strip */
+.zip .bfslim { padding: 12px 18px !important; gap: 14px !important; box-shadow: none !important; }
+.zip .bfslim::after { display: none; }
+.zip .bfslim .bfsk { width: 40px; height: 40px; border-radius: 10px; box-shadow: none; }
+.zip .bfslim .bfst h2 { font-size: 17px; margin: 0 0 2px; }
+.zip .bfslim .bfst p { font-size: 13.5px; }
+.zip .bfslim .bfsa { flex-direction: row; align-items: center; gap: 16px; }
+.zip .bfslim .bfsb { padding: 9px 16px; font-size: 14px; white-space: nowrap; }
+.zip .bfslim .bfsl { white-space: nowrap; }
+@media (max-width: 760px) {
+  .zip .bfslim { flex-direction: row !important; flex-wrap: wrap; align-items: center !important; }
+  .zip .bfslim .bfst { flex: 1 1 200px; }
+  .zip .bfslim .bfsa { width: 100%; flex-wrap: wrap; }
+}
+
+/* filter panel */
+.zip .bdside .bzfilters.bfx { display: flex !important; flex-direction: column; gap: 0 !important; padding: 0 !important; margin: 0; }
+.zip .bfxtoggle { display: none !important; }
+.zip .bfxhd { display: flex; align-items: center; justify-content: space-between; padding: 18px 18px 14px; }
+.zip .bfxhd h2 { margin: 0; font: 700 20px var(--display); }
+.zip .bfxclr { color: var(--link, #1D4ED8); font-size: 15px; text-decoration: none; }
+.zip .bfxclr:hover { text-decoration: underline; }
+.zip .bfxsec { border-top: 1px solid var(--line); padding: 16px 18px; }
+.zip .bfxsec[open] > .bfxh { margin-bottom: 10px; }
+.zip .bfxh { display: flex; align-items: center; justify-content: space-between; list-style: none; cursor: pointer; font: 700 18px var(--display); color: var(--ink); }
+.zip .bfxh::-webkit-details-marker { display: none; }
+.zip .bfxh svg { transition: transform .15s; }
+.zip .bfxsec:not([open]) > .bfxh svg { transform: rotate(-90deg); }
+.zip .bfxlist { display: flex; flex-direction: column; gap: 2px; }
+.zip .bfxscroll { max-height: 260px; overflow: auto; padding-right: 4px; margin-top: 8px; }
+.zip .bfxrow { display: flex; align-items: center; gap: 14px; min-height: 34px; padding: 4px 2px; border-radius: 6px; font-size: 15px; color: var(--ink); text-decoration: none; }
+.zip .bfxrow:hover { background: #F4F4F5; }
+.zip .bfxrow:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.zip .bfxbox { flex: none; width: 20px; height: 20px; border: 1.5px solid #A1A1AA; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; color: #fff; }
+.zip .bfxrow[aria-checked="true"] .bfxbox { background: #0F172A; border-color: #0F172A; }
+.zip .bfxl { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zip .bfxn { flex: none; font-size: 15px; color: var(--ink); }
+.zip .bfxmore { margin-top: 10px; }
+.zip .bfxmore > summary { list-style: none; cursor: pointer; color: var(--link, #1D4ED8); font-weight: 600; font-size: 14px; }
+.zip .bfxmore > summary::-webkit-details-marker { display: none; }
+.zip .bfxmore[open] > summary { margin-bottom: 10px; }
+.zip .bfxall { display: inline-block; margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--link, #1D4ED8); text-decoration: none; }
+.zip .bfxin { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--muted); margin: 0; }
+.zip .bfxin input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 14.5px; color: var(--ink); }
+.zip .bfxin:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, .15); }
+.zip .bfxdd { height: 44px; color: var(--ink); margin-bottom: 10px; }
+.zip .bfxdd input::placeholder { color: var(--ink); opacity: 1; }
+.dark .zip .bfxrow:hover { background: #1F2937; }
+.dark .zip .bfxrow[aria-checked="true"] .bfxbox { background: #F8FAFC; border-color: #F8FAFC; color: #0F172A; }
+@media (max-width: 900px) {
+  .zip .bfxtoggle { display: inline-flex !important; }
+  .zip .bfxshell:not(.open) .bfx { display: none !important; }
+  .zip .bfxshell.open .bfx { margin-top: 10px; }
+}
+
+/* one row per business */
+.zip .bzlist { display: flex; flex-direction: column; gap: 10px; }
+.zip a.card.bzcard.bzr4 { display: grid !important; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 14px 16px; text-decoration: none; color: inherit; }
+.zip .bzr4 .av { width: 48px !important; height: 48px !important; border-radius: 12px !important; font-size: 17px !important; }
+.zip .bzr4m { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.zip .bzr4n { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.zip .bzr4d { color: var(--ink-2, #3F3F46); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zip .bzr4s { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; white-space: nowrap; }
+@media (max-width: 640px) {
+  .zip a.card.bzcard.bzr4 { grid-template-columns: 44px minmax(0, 1fr); }
+  .zip .bzr4s { grid-column: 2; flex-direction: row; justify-content: space-between; align-items: center; }
+  .zip .bzr4d { white-space: normal; }
+}
+.dark .zip .bzr4d { color: #D4D4D8; }

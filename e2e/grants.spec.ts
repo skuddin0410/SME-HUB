@@ -44,5 +44,7 @@ test("All categories lists 32 industries and searches specialities (Update 15)",
   }).toPass();
   await expect(page.getByRole("link", { name: "Plumbers" })).toHaveAttribute("href", "/businesses?category=Construction+%26+Trades&q=Plumbers");
   await page.goto("/businesses", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("link", { name: /All 32 industries/ })).toHaveAttribute("href", "/categories");
+  // Update 82: the full list sits under "Show all 32 industries" in the filter panel
+  await page.locator(".bfx summary", { hasText: "Show all 32 industries" }).click();
+  await expect(page.getByRole("link", { name: /Browse all 32 industries/ })).toHaveAttribute("href", "/categories");
 });
