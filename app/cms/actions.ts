@@ -235,6 +235,26 @@ export async function cmsDeleteCompany(companyId: string) {
   await done(supabase, "business.delete", "companies", companyId);
 }
 
+/** Deleted from its own CMS edit page: back to the list afterwards. */
+export async function cmsDeleteCompanyAndLeave(companyId: string) {
+  await cmsDeleteCompany(companyId);
+  redirect("/cms/businesses");
+}
+
+const COMPANY_STATUS = ["draft", "pending", "published", "rejected"];
+/** The team sets a business page's status from its CMS edit page (Status and owner), with an optional note for the log. */
+export async function cmsSetCompanyStatus(companyId: string, form: FormData) {
+  id(companyId);
+  const status = String(form.get("status") ?? "");
+  if (!COMPANY_STATUS.includes(status)) throw new Error("Choose a status.");
+  const note = String(form.get("note") ?? "").trim().slice(0, 300);
+  const { supabase } = await requireCms();
+  const { data, error } = await supabase.from("companies").update({ status }).eq("id", companyId).neq("status", "deleted").select("id");
+  fail(error);
+  if (!data?.length) throw new Error("This page was deleted.");
+  await done(supabase, "business.status", "companies", companyId, { status, ...(note ? { note } : {}) });
+}
+
 export async function cmsDeleteReview(companyId: string, authorId: string) {
   id(companyId);
   id(authorId);

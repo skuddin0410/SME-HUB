@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { ExternalLink, FileSpreadsheet } from "lucide-react";
+import { ExternalLink, FileSpreadsheet, Pencil } from "lucide-react";
 import { requireCms, pageOf, rangeOf, cleanSearch, fmtDate, CMS_PAGE } from "@/lib/cms";
 import { ConfirmSubmit } from "@/components/cms/client";
 import { BTN_DANGER, BTN_OUTLINE, BTN_PRIMARY, Badge, Card, Empty, Filters, INPUT, PageHeader, Pager, Person, SELECT } from "@/components/cms/ui";
 import { BIZ_STATUSES, bizStatus, statusFilter } from "@/lib/cms-business-status";
-import { cmsBulkCompanyStatus, cmsDeleteCompany, cmsPublishAllDrafts, cmsPublishCompany, cmsUpdateCompany } from "@/app/cms/actions";
+import { cmsBulkCompanyStatus, cmsDeleteCompany, cmsPublishAllDrafts, cmsPublishCompany } from "@/app/cms/actions";
 import { BulkBar } from "@/components/cms/bulk-bar";
 import { isImportAdmin } from "@/lib/import/guard";
 
@@ -14,8 +14,9 @@ type Row = {
   slug: string;
   name: string;
   category: string;
-  description: string;
-  website: string;
+  sub: string | null;
+  city: string;
+  province: string;
   logo_url: string | null;
   status: string;
   created_at: string;
@@ -31,7 +32,7 @@ export default async function CmsBusinesses({ searchParams }: { searchParams: Pr
   const { supabase } = await requireCms();
   let query = supabase
     .from("companies")
-    .select("id, slug, name, category, description, website, logo_url, status, created_at, owner:profiles!companies_owner_id_fkey(id, full_name, avatar_url), company_reviews(rating)", { count: "exact" })
+    .select("id, slug, name, category, sub, city, province, logo_url, status, created_at, owner:profiles!companies_owner_id_fkey(id, full_name, avatar_url), company_reviews(rating)", { count: "exact" })
     .order("created_at", { ascending: false })
     .range(...rangeOf(page));
   if (status) query = query.eq("status", status);
@@ -45,7 +46,7 @@ export default async function CmsBusinesses({ searchParams }: { searchParams: Pr
     <>
       <PageHeader
         title="Business listings"
-        description="Company pages members list in the business directory."
+        description="Every business page on the Hub. Edit opens the full page editor: everything the owner can change, plus status, owner and delete."
         actions={canImport ? <Link href="/cms/businesses/import" className={BTN_PRIMARY}><FileSpreadsheet className="h-4 w-4" /> Import from Excel</Link> : undefined}
       />
       <Filters reset="/cms/businesses">
@@ -55,7 +56,7 @@ export default async function CmsBusinesses({ searchParams }: { searchParams: Pr
           {BIZ_STATUSES.map((s) => <option key={s.value} value={s.value}>{s.value === "draft" ? "Drafts" : s.label}</option>)}
         </select>
       </Filters>
-      {/* bulk status changes: the cards' checkboxes belong to this form (form="bulk-biz") */}
+      {/* bulk status changes: the rows' checkboxes belong to this form (form="bulk-biz") */}
       {rows.length > 0 && (
         <form id="bulk-biz" action={cmsBulkCompanyStatus}>
           <BulkBar formId="bulk-biz" />
@@ -74,54 +75,71 @@ export default async function CmsBusinesses({ searchParams }: { searchParams: Pr
       {rows.length === 0 ? (
         <Card><Empty>No business listings match.</Empty></Card>
       ) : (
-        <div className="grid gap-3">
-          {rows.map((c) => {
-            const ratings = c.company_reviews.map((r) => r.rating);
-            const st = bizStatus(c.status);
-            const avg = ratings.length ? (ratings.reduce((a, b) => a + b, 0) / ratings.length).toFixed(1) : null;
-            return (
-              <Card key={c.id}>
-                <div className="flex flex-wrap items-start gap-4">
-                  <input type="checkbox" name="ids" value={c.id} form="bulk-biz" aria-label={`Select ${c.name}`} className="mt-4 h-4 w-4 shrink-0" />
-                  {c.logo_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={c.logo_url} alt="" className="h-12 w-12 rounded-xl border border-zinc-200 object-cover" />
-                  ) : (
-                    <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-100 font-bold text-zinc-500">{c.name.slice(0, 1)}</span>
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <p className="flex flex-wrap items-center gap-2 font-semibold text-zinc-950">{c.name}{c.status !== "published" && <Badge tone={st.tone}>{st.label}</Badge>}</p>
-                    <p className="text-[0.8438rem] text-zinc-500">
-                      {c.category || "No category"} · listed {fmtDate(c.created_at)} · {avg ? `${avg}★ from ${ratings.length} reviews` : "no reviews"}
-                    </p>
-                    <div className="mt-2"><Person person={c.owner} sub="Owner" size={26} /></div>
-                  </div>
-                  <span className="flex gap-2">
-                    <a href={`${hub}/businesses/${c.slug}`} target="_blank" rel="noreferrer" className={BTN_OUTLINE}><ExternalLink className="h-3.5 w-3.5" /> View</a>
-                    {st.canPublish && (
-                      <form action={cmsPublishCompany.bind(null, c.id)}>
-                        <ConfirmSubmit className={BTN_PRIMARY} confirm={`Publish ${c.name}? It will show in the business directory for everyone.`}>Publish</ConfirmSubmit>
-                      </form>
-                    )}
-                    <form action={cmsDeleteCompany.bind(null, c.id)}>
-                      <ConfirmSubmit className={BTN_DANGER} confirm={`Delete the listing for ${c.name} and its reviews?`}>Delete</ConfirmSubmit>
-                    </form>
-                  </span>
-                </div>
-                <details className="mt-3 rounded-xl border border-zinc-200 bg-zinc-50/60">
-                  <summary className="cursor-pointer px-3 py-2 text-[0.8438rem] font-semibold text-zinc-700">Edit listing</summary>
-                  <form action={cmsUpdateCompany.bind(null, c.id)} className="grid gap-3 p-3 sm:grid-cols-2">
-                    <label className="grid gap-1 text-[0.8438rem] font-medium text-zinc-700">Name<input name="name" defaultValue={c.name} required maxLength={120} className={INPUT} /></label>
-                    <label className="grid gap-1 text-[0.8438rem] font-medium text-zinc-700">Category<input name="category" defaultValue={c.category ?? ""} maxLength={80} className={INPUT} /></label>
-                    <label className="grid gap-1 text-[0.8438rem] font-medium text-zinc-700 sm:col-span-2">Website<input name="website" defaultValue={c.website ?? ""} maxLength={200} className={INPUT} /></label>
-                    <label className="grid gap-1 text-[0.8438rem] font-medium text-zinc-700 sm:col-span-2">Description<textarea name="description" defaultValue={c.description ?? ""} rows={4} maxLength={3000} className={`${INPUT} h-auto py-2`} /></label>
-                    <div><ConfirmSubmit className={BTN_PRIMARY}>Save listing</ConfirmSubmit></div>
-                  </form>
-                </details>
-              </Card>
-            );
-          })}
-        </div>
+        <Card flush>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[60rem] text-[0.875rem]">
+              <thead className="border-b border-zinc-200 bg-zinc-50/70">
+                <tr>
+                  <th className="px-3 py-2.5 text-left text-[0.75rem] font-semibold uppercase tracking-wide text-zinc-500 w-10"><span className="sr-only">Select</span></th>
+                  <th className="px-3 py-2.5 text-left text-[0.75rem] font-semibold uppercase tracking-wide text-zinc-500">Business</th>
+                  <th className="px-3 py-2.5 text-left text-[0.75rem] font-semibold uppercase tracking-wide text-zinc-500">Category</th>
+                  <th className="px-3 py-2.5 text-left text-[0.75rem] font-semibold uppercase tracking-wide text-zinc-500">City</th>
+                  <th className="px-3 py-2.5 text-left text-[0.75rem] font-semibold uppercase tracking-wide text-zinc-500">Owner</th>
+                  <th className="px-3 py-2.5 text-left text-[0.75rem] font-semibold uppercase tracking-wide text-zinc-500">Status</th>
+                  <th className="px-3 py-2.5 text-left text-[0.75rem] font-semibold uppercase tracking-wide text-zinc-500">Listed</th>
+                  <th className="px-3 py-2.5 text-left text-[0.75rem] font-semibold uppercase tracking-wide text-zinc-500">Reviews</th>
+                  <th className="px-3 py-2.5 text-left text-[0.75rem] font-semibold uppercase tracking-wide text-zinc-500 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-100">
+                {rows.map((c) => {
+                  const ratings = c.company_reviews.map((r) => r.rating);
+                  const st = bizStatus(c.status);
+                  const avg = ratings.length ? (ratings.reduce((a, b) => a + b, 0) / ratings.length).toFixed(1) : null;
+                  return (
+                    <tr key={c.id} className="hover:bg-zinc-50/60">
+                      <td className="px-3 py-3 align-middle"><input type="checkbox" name="ids" value={c.id} form="bulk-biz" aria-label={`Select ${c.name}`} className="h-4 w-4" /></td>
+                      <td className="px-3 py-3 align-middle">
+                        <Link href={`/cms/businesses/${c.id}`} className="flex min-w-0 items-center gap-3">
+                          {c.logo_url ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={c.logo_url} alt="" className="h-9 w-9 shrink-0 rounded-lg border border-zinc-200 object-cover" />
+                          ) : (
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-zinc-100 font-bold text-zinc-500">{c.name.slice(0, 1)}</span>
+                          )}
+                          <span className="min-w-0">
+                            <span className="block max-w-[16rem] truncate font-semibold text-zinc-950 hover:underline">{c.name}</span>
+                            <span className="block max-w-[16rem] truncate text-[0.75rem] text-zinc-500">/businesses/{c.slug}</span>
+                          </span>
+                        </Link>
+                      </td>
+                      <td className="px-3 py-3 align-middle text-zinc-700">{c.category || "—"}{c.sub ? <span className="block text-[0.75rem] text-zinc-500">{c.sub}</span> : null}</td>
+                      <td className="px-3 py-3 align-middle whitespace-nowrap text-zinc-700">{[c.city, c.province].filter(Boolean).join(", ") || "—"}</td>
+                      <td className="px-3 py-3 align-middle"><Person person={c.owner} size={24} /></td>
+                      <td className="px-3 py-3 align-middle"><Badge tone={st.tone}>{st.label}</Badge></td>
+                      <td className="px-3 py-3 align-middle whitespace-nowrap text-zinc-600">{fmtDate(c.created_at)}</td>
+                      <td className="px-3 py-3 align-middle whitespace-nowrap text-zinc-600">{avg ? `${avg}★ (${ratings.length})` : "—"}</td>
+                      <td className="px-3 py-3 align-middle">
+                        <span className="flex justify-end gap-2">
+                          <Link href={`/cms/businesses/${c.id}`} className={BTN_PRIMARY}><Pencil className="h-3.5 w-3.5" /> Edit</Link>
+                          <a href={`${hub}/businesses/${c.slug}`} target="_blank" rel="noreferrer" className={BTN_OUTLINE} aria-label={`View ${c.name} on the Hub`}><ExternalLink className="h-3.5 w-3.5" /> View</a>
+                          {st.canPublish && (
+                            <form action={cmsPublishCompany.bind(null, c.id)}>
+                              <ConfirmSubmit className={BTN_OUTLINE} confirm={`Publish ${c.name}? It will show in the business directory for everyone.`}>Publish</ConfirmSubmit>
+                            </form>
+                          )}
+                          <form action={cmsDeleteCompany.bind(null, c.id)}>
+                            <ConfirmSubmit className={BTN_DANGER} confirm={`Delete the listing for ${c.name} and its reviews?`}>Delete</ConfirmSubmit>
+                          </form>
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Card>
       )}
       <Pager page={page} size={CMS_PAGE} shown={rows.length} total={count} path="/cms/businesses" params={{ q, status }} />
     </>
