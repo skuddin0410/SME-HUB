@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { requireCms, isUuid } from "@/lib/cms";
+import "@/components/zip/hub-styles";
+import "@/styles/cms-zip.css";
 import { BusinessManager } from "@/components/business-manager";
 
 export const metadata = { title: "Edit business" };
@@ -24,7 +26,9 @@ export default async function CmsBusinessEditPage({ params, searchParams }: { pa
         </Link>
         {saved === "1" && <p role="status" className="rounded-full bg-emerald-50 px-3 py-1 text-[0.8125rem] font-medium text-emerald-700">Saved</p>}
       </div>
-      <BusinessManager by={{ id }} tab={tab} cms />
+      <div className="cmszip">
+        <BusinessManager by={{ id }} tab={tab} cms />
+      </div>
     </div>
   );
 }
