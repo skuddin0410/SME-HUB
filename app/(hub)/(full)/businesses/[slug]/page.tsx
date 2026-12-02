@@ -209,14 +209,19 @@ export default async function BusinessPage({ params, searchParams }: { params: P
             {company.cover_url ? <img src={company.cover_url} alt="" /> : <Scene n={scene} h={190} />}
           </div>
           <div className="ginfo">
-            <div className="stack grow" style={{ flexBasis: 340, gap: 6, minWidth: 0 }}>
-              <div className="row bzgtags" style={{ gap: 8, flexWrap: "wrap" }}>
-                {company.logo_url ? <span className="av bzglogo"><img src={company.logo_url} alt="" /></span> : <span className="av bzglogo" aria-hidden="true">{company.name.charAt(0).toUpperCase()}</span>}
-                {company.category && (published ? <Link href={catHref(company.category)} className="tag">{company.category}</Link> : <span className="tag">{company.category}</span>)}
-                {company.sub && <span className="tag">{company.sub}</span>}
-                {KINDS[company.kind] && <span className="tag">{KINDS[company.kind]}</span>}
+            <div className="stack grow" style={{ flexBasis: 340, gap: 8, minWidth: 0 }}>
+              {/* Update 80: a bigger logo first, with the name and labels beside it */}
+              <div className="bzgid">
+                {company.logo_url ? <span className="bzglogo"><img src={company.logo_url} alt={`${company.name} logo`} /></span> : <span className="bzglogo" aria-hidden="true">{company.name.charAt(0).toUpperCase()}</span>}
+                <div className="stack" style={{ gap: 6, minWidth: 0 }}>
+                  <div className="row bzgtags" style={{ gap: 8, flexWrap: "wrap" }}>
+                    {company.category && (published ? <Link href={catHref(company.category)} className="tag">{company.category}</Link> : <span className="tag">{company.category}</span>)}
+                    {company.sub && <span className="tag">{company.sub}</span>}
+                    {KINDS[company.kind] && <span className="tag">{KINDS[company.kind]}</span>}
+                  </div>
+                  <h1 className="bzgname">{company.name}</h1>
+                </div>
               </div>
-              <h1 className="bzgname">{company.name}</h1>
               {/* About us, under the name, as on member profiles */}
               {aboutLine && (
                 <p className="bzgabout">
@@ -245,6 +250,30 @@ export default async function BusinessPage({ params, searchParams }: { params: P
         </section>
 
         <div className="cols bzgcols">
+          {/* Update 80: three columns, exactly like a group page: owner, contact and hours on the left (like Group host and
+              Group rules), the page in the middle, the owner, team and similar businesses on the right (like Members and Related groups) */}
+          <aside className="rail grleft bzgleft" aria-label={`About ${company.name}`}>
+            <div className="card">
+              <h2>Contact</h2>
+              <div className="list small bzgcontact">
+                {contact?.phone && <div className="row"><Ic n="phone" s={15} /><span className="grow">{contact.phone}</span><a className="btn sm ghost" href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`}>Call</a></div>}
+                {contact?.whatsapp && <div className="row"><Ic n="msg" s={15} /><span className="grow">WhatsApp</span><a className="btn sm ghost" href={`https://wa.me/${contact.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer nofollow">Open</a></div>}
+                {site && <div className="row"><Ic n="globe" s={15} /><span className="grow bzgsite">{site.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span><a className="btn sm ghost" href={site} target="_blank" rel="noreferrer nofollow">Visit</a></div>}
+                {userId && contact?.email && <div className="row"><Ic n="mail" s={15} /><span className="grow bzgsite">{contact.email}</span><a className="btn sm ghost" href={`mailto:${contact.email}`}>Email</a></div>}
+                {(contact?.street || where) && <div className="row"><Ic n="pin" s={15} /><span className="grow">{contact?.street ? `${contact.street}, ${where}` : where}{company.service_area ? ` · serves ${company.service_area}` : ""}</span></div>}
+              </div>
+              {published && !onTeam && <Link href={`${tabHref("about")}#contact`} className="btn sm ghost" style={{ alignSelf: "flex-start" }}><Ic n="msg" s={14} />Message the business</Link>}
+            </div>
+            {(hasHours || company.appointments) && (
+              <div className="card">
+                <div className="row"><h2 className="grow">Hours</h2>{isOpen ? <span className="small bzgopen">Open now</span> : <span className="small bzgshut">Closed now</span>}</div>
+                {company.appointments && <p className="small" style={{ margin: 0 }}><b>By appointment.</b></p>}
+                <div className="list small bzghours">
+                  {DAYS.map((d) => <div key={d} className="row" aria-current={d === today ? "date" : undefined}><span className="grow">{DAY_LABEL[d]}{d === today ? " (today)" : ""}</span><span>{dayLine(company.hours, d)}</span></div>)}
+                </div>
+              </div>
+            )}
+          </aside>
           <section className="mid">
             <nav className="chips" aria-label="Business page sections" style={{ marginBottom: 2 }}>
               {TABS.map((t) => (
@@ -402,29 +431,21 @@ export default async function BusinessPage({ params, searchParams }: { params: P
           </div>
           </section>
 
-          <aside className="rail bzgrail" aria-label={`About ${company.name}`}>
-            <div className="card">
-              <h2>Contact</h2>
-              <div className="list small bzgcontact">
-                {contact?.phone && <div className="row"><Ic n="phone" s={15} /><span className="grow">{contact.phone}</span><a className="btn sm ghost" href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`}>Call</a></div>}
-                {contact?.whatsapp && <div className="row"><Ic n="msg" s={15} /><span className="grow">WhatsApp</span><a className="btn sm ghost" href={`https://wa.me/${contact.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer nofollow">Open</a></div>}
-                {site && <div className="row"><Ic n="globe" s={15} /><span className="grow bzgsite">{site.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span><a className="btn sm ghost" href={site} target="_blank" rel="noreferrer nofollow">Visit</a></div>}
-                {userId && contact?.email && <div className="row"><Ic n="mail" s={15} /><span className="grow bzgsite">{contact.email}</span><a className="btn sm ghost" href={`mailto:${contact.email}`}>Email</a></div>}
-                {(contact?.street || where) && <div className="row"><Ic n="pin" s={15} /><span className="grow">{contact?.street ? `${contact.street}, ${where}` : where}{company.service_area ? ` · serves ${company.service_area}` : ""}</span></div>}
-              </div>
-              {published && !onTeam && <Link href={`${tabHref("about")}#contact`} className="btn sm ghost" style={{ alignSelf: "flex-start" }}><Ic n="msg" s={14} />Message the business</Link>}
-            </div>
-
-            {(hasHours || company.appointments) && (
+          <aside className="rail bzgrail" aria-label={`People and businesses related to ${company.name}`}>
+            {/* Update 80: the owner at the top of the right column, above the team */}
+            {owner && (
               <div className="card">
-                <div className="row"><h2 className="grow">Hours</h2>{isOpen ? <span className="small bzgopen">Open now</span> : <span className="small bzgshut">Closed now</span>}</div>
-                {company.appointments && <p className="small" style={{ margin: 0 }}><b>By appointment.</b></p>}
-                <div className="list small bzghours">
-                  {DAYS.map((d) => <div key={d} className="row" aria-current={d === today ? "date" : undefined}><span className="grow">{DAY_LABEL[d]}{d === today ? " (today)" : ""}</span><span>{dayLine(company.hours, d)}</span></div>)}
+                <h2>Owner</h2>
+                <div className="row">
+                  <ZipAv name={owner.full_name || "Owner"} src={owner.avatar_url} />
+                  <div className="stack grow" style={{ minWidth: 0 }}>
+                    <Link href={`/members/${owner.user_id}`} className="namebtn">{owner.full_name || "Owner"}</Link>
+                    <span className="muted small">{owner.title || owner.headline || `Owner, ${company.name}`}</span>
+                  </div>
                 </div>
+                {userId && owner.user_id !== userId && <Link href={`/messages?to=${owner.user_id}`} className="btn sm ghost" style={{ alignSelf: "flex-start" }}>Message the owner</Link>}
               </div>
             )}
-
             {team.length > 0 && (
               <div className="card">
                 <h2>Team</h2>
@@ -440,7 +461,6 @@ export default async function BusinessPage({ params, searchParams }: { params: P
                   ))}
                 </div>
                 {team.length > 8 && <span className="muted small">and {team.length - 8} more</span>}
-                {owner && userId && owner.user_id !== userId && <Link href={`/messages?to=${owner.user_id}`} className="btn sm ghost" style={{ alignSelf: "flex-start" }}>Message the owner</Link>}
                 {canEdit && <Link href={`/businesses/mine/${slug}?tab=team`} className="linkbtn small" style={{ alignSelf: "flex-start" }}>Add or edit team members</Link>}
               </div>
             )}

@@ -4,8 +4,12 @@
 .zip .bzg .ginfo { align-items: flex-end; }
 .zip .bzgtags { align-items: center; }
 .zip .bzgtags .tag { text-decoration: none; color: inherit; }
-.zip .bzglogo { width: 44px; height: 44px; border-radius: 10px; font: 800 17px var(--display); flex: none; overflow: hidden; }
-.zip .bzglogo img { width: 100%; height: 100%; object-fit: cover; }
+/* Update 80: a bigger logo first, the name beside it */
+.zip .bzgid { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.zip .bzglogo { width: 88px; height: 88px; border-radius: 16px; flex: none; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #F4F4F5; border: 1px solid var(--line); color: var(--ink); font: 800 34px var(--display); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.zip .bzglogo img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+@media (max-width: 640px) { .zip .bzgid { gap: 12px; } .zip .bzglogo { width: 64px; height: 64px; border-radius: 12px; font-size: 26px; } }
+.dark .zip .bzglogo { background: #27272A; }
 .zip .bzgname { font: 800 26px/1.2 var(--display); margin: 0; overflow-wrap: anywhere; }
 .zip .bzgabout { margin: 0; color: #3F3F46; font-size: 14.5px; line-height: 1.55; max-width: 62ch; }
 .zip .bzgmore { color: var(--link, #1D4ED8); font-weight: 600; white-space: nowrap; text-decoration: underline; text-underline-offset: 2px; }
@@ -40,3 +44,16 @@
 .zip .bztmfound button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; background: none; cursor: pointer; color: var(--ink); font: inherit; }
 .zip .bztmfound button:hover, .zip .bztmfound button:focus-visible { background: var(--surface-2); }
 .zip .bztmfound li.muted { padding: 10px; }
+/* Update 80: buttons on their own line under the details, so they never squeeze the name */
+.zip .bzg .ginfo { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: center; gap: 14px; }
+.zip .bzg .ginfo > .stack { flex: 0 0 auto !important; }
+.zip .bzg .bzacts { justify-content: flex-start; gap: 8px; padding: 0; }
+/* the photo fills the right side of the header card at the card's own height, like a group's picture */
+.zip .bzg .gcover { position: relative; min-height: 200px; }
+.zip .bzg .gcover img { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; }
+
+/* Update 80b: today's hours highlighted; the tabs sit in their own white bar */
+.zip .bzghours .row[aria-current="date"] { background: #E0E7FF; border-radius: 8px; padding-left: 8px; padding-right: 8px; }
+.dark .zip .bzghours .row[aria-current="date"] { background: #1E293B; }
+.zip .bzgcols .mid > .chips { background: var(--card, #fff); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 14px; padding: 8px; }
+.dark .zip .bzgcols .mid > .chips { background: #18181B; }

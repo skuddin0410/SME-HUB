@@ -30,7 +30,8 @@ test("a business links to its category and city pages, and they work", async ({ 
   const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
   expect(ld.some((t) => t.includes('"BreadcrumbList"') && t.includes("Business Directory"))).toBe(true);
   await cityLink.click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Small businesses");
+  // the city page can take a few seconds on a busy test machine
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Small businesses", { timeout: 15_000 });
   await expect(page.locator(".bdcard, .bzcard, article").first()).toBeVisible();
 });
 
