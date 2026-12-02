@@ -553,9 +553,9 @@
 @media (max-width:900px){.zip .makpis{grid-template-columns:repeat(2,minmax(0,1fr))}.zip .mac{flex-basis:84px}}
 @media (max-width:640px){.zip .mah{display:none}.zip .marow{flex-wrap:wrap}.zip .mac,.zip .mac2{flex:0 0 auto}}
 
-/* Maple's panel sits to the left of this Hub's Messaging panel (.msg-dock: right 1rem, 18rem wide; 1.25rem from 64rem) */
-.zip .mldockwrap{position:fixed;bottom:0;right:calc(1rem + 18rem + 12px);z-index:30;display:flex;align-items:flex-end}
-@media (min-width:64rem){.zip .mldockwrap{right:calc(1.25rem + 18rem + 12px)}}
+/* Maple's panel sits to the left of this Hub's Messaging panel (.msg-dock: right 1rem, 15rem wide; 1.25rem from 64rem) */
+.zip .mldockwrap{position:fixed;bottom:0;right:calc(1rem + 15rem + 12px);z-index:30;display:flex;align-items:flex-end}
+@media (min-width:64rem){.zip .mldockwrap{right:calc(1.25rem + 15rem + 12px)}}
 @media (max-width:767px){.zip .mldockwrap{left:8px;right:8px}.zip .mldockwrap .dpanel.mldock{width:auto;flex:1;height:calc(100vh - 120px)}}
 
 /* Update 64 (review item 12): what is limited in Welcome week, and why */

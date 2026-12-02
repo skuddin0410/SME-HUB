@@ -93,3 +93,7 @@
   .zip footer.big.sitefooter .fbar { flex-direction: column; align-items: flex-start; padding-bottom: 96px; }
 }
 @media print { .zip footer.big.sitefooter { display: none !important; } }
+
+/* The room kept for the Messaging bar at the end of the page (app/(hub)/layout.tsx, .dockspace): right under the footer
+   it takes the footer's bottom colour, so it reads as part of the footer instead of a light strip below it */
+.zip:has(> footer.sitefooter) + .dockspace { background: #081429; }
