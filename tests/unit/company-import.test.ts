@@ -256,3 +256,49 @@ describe("set-up links", () => {
     expect(hashSetupToken("a".repeat(43))).toMatch(/^[0-9a-f]{64}$/);
   });
 });
+
+describe("files saved by Excel Online, SharePoint or other tools", () => {
+  // the way those tools write the same workbook: <x:…> tags, links written as full paths (/xl/…), and cell notes
+  // whose drawing part has a name Excel desktop never uses
+  async function likeExcelOnline(buf: Buffer): Promise<Buffer> {
+    const JSZip = (await import("jszip")).default;
+    const zip = await JSZip.loadAsync(buf);
+    const MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+    for (const name of Object.keys(zip.files)) {
+      if (!/^xl\/(workbook|worksheets\/sheet\d+)\.xml$/.test(name)) continue;
+      let s = await zip.file(name)!.async("string");
+      s = s.replace(/<(\/?)(?=[A-Za-z])/g, "<$1x:").replace(/<x:\?/g, "<?").replace(`xmlns="${MAIN}"`, `xmlns:x="${MAIN}"`);
+      zip.file(name, s);
+    }
+    for (const name of Object.keys(zip.files)) {
+      if (!name.endsWith(".rels")) continue;
+      const base = name.replace(/_rels\/[^/]+\.rels$/, "");
+      let s = await zip.file(name)!.async("string");
+      s = s.replace(/Target="(?!\/)([^"]+)"/g, (_m, t: string) => `Target="/${new URL(t, `http://x/${base}`).pathname.slice(1)}"`);
+      zip.file(name, s);
+    }
+    // a note on the Companies sheet, stored the way those tools store it
+    const sheet = Object.keys(zip.files).find((n) => /^xl\/worksheets\/sheet\d+\.xml$/.test(n) && n !== "xl/worksheets/sheet1.xml") ?? "xl/worksheets/sheet1.xml";
+    const relsName = sheet.replace("worksheets/", "worksheets/_rels/") + ".rels";
+    const rel = '<Relationship Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="/xl/comments1.xml" Id="Rc1" /><Relationship Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing" Target="/xl/drawings/vmldrawing.vml" Id="Rv1" />';
+    const rels = zip.file(relsName) ? (await zip.file(relsName)!.async("string")).replace("</Relationships>", `${rel}</Relationships>`)
+      : `<?xml version="1.0" encoding="utf-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rel}</Relationships>`;
+    zip.file(relsName, rels);
+    zip.file(sheet, (await zip.file(sheet)!.async("string")).replace("</x:worksheet>", '<x:legacyDrawing r:id="Rv1" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" /></x:worksheet>'));
+    zip.file("xl/comments1.xml", `<?xml version="1.0"?><x:comments xmlns:x="${MAIN}"><x:authors><x:author>A</x:author></x:authors><x:commentList><x:comment ref="A1" authorId="0"><x:text><x:t>note</x:t></x:text></x:comment></x:commentList></x:comments>`);
+    zip.file("xl/drawings/vmldrawing.vml", "<xml></xml>");
+    return (await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" })) as Buffer;
+  }
+
+  it("a file saved this way is read like any other, with the same rows", async () => {
+    const plain = await makeWorkbook([goodRow(1), goodRow(2)]);
+    const online = await likeExcelOnline(plain);
+    // the file really is in that format, and Excel desktop's reader alone can't open it
+    const ExcelJS = (await import("exceljs")).default;
+    await expect(new ExcelJS.Workbook().xlsx.load(online as unknown as ArrayBuffer)).rejects.toThrow();
+    const a = await readCompanySheet(plain);
+    const b = await readCompanySheet(online);
+    expect(b.rows.map((r) => r.cells)).toEqual(a.rows.map((r) => r.cells));
+    expect(b.rows.length).toBe(2);
+  });
+});
