@@ -409,3 +409,89 @@ describe("daily import cleanup route", () => {
     vi.unstubAllEnvs();
   });
 });
+
+describe("CMS Add a business (one business by hand)", () => {
+  const add = () => import("@/app/cms/(console)/businesses/new/actions");
+  const fd = (over: Record<string, string> = {}) => {
+    const f = new FormData();
+    const base: Record<string, string> = {
+      name: "Maple Bakery", category: "Food & Drink", sub: "Bakeries", kind: "Storefront", description: "Small-batch sourdough, pastries and office catering in Toronto.",
+      city: "Toronto", province: "ON", website: "maplebakery.ca", ownerFirst: "Priya", ownerLast: "Raman", ownerEmail: "Priya@MapleBakery.ca", ownerTitle: "Founder", ...over,
+    };
+    for (const [k, v] of Object.entries(base)) f.set(k, v);
+    return f;
+  };
+
+  it("a moderator gets Admins only and nothing is made", async () => {
+    const { addBusiness } = await add();
+    state.role = "moderator";
+    await expect(addBusiness({}, fd())).rejects.toThrow("Admins only");
+    expect(state.db.table("import_jobs")).toEqual([]);
+    expect(state.created).toEqual([]);
+  });
+
+  it("missing or wrong fields come back per field, with the typed values, and nothing is made", async () => {
+    const { addBusiness } = await add();
+    const res = await addBusiness({}, fd({ name: "", ownerEmail: "not-an-email", description: "Too short", province: "XX" }));
+    if (res.done) throw new Error("should not add");
+    expect(Object.keys(res.errors ?? {}).sort()).toEqual(["description", "name", "ownerEmail", "province"]);
+    expect(res.values?.ownerEmail).toBe("not-an-email");
+    expect(state.db.table("import_jobs")).toEqual([]);
+    expect(state.created).toEqual([]);
+  });
+
+  it("an owner email that already has an account is an error on the email field", async () => {
+    const { addBusiness } = await add();
+    state.db.rpcs.cms_import_conflicts = () => ({ data: [{ kind: "email", value: "priya@maplebakery.ca", detail: null }] });
+    const res = await addBusiness({}, fd());
+    if (res.done) throw new Error("should not add");
+    expect(res.errors?.ownerEmail).toBe("This email already has an account on the Hub.");
+    expect(state.created).toEqual([]);
+  });
+
+  it("a warning (same name elsewhere) asks first, and Add anyway goes ahead", async () => {
+    const { addBusiness } = await add();
+    state.db.rpcs.cms_import_conflicts = () => ({ data: [{ kind: "company_elsewhere", value: "maplebakery", detail: "Maple Bakery, Ottawa" }] });
+    const first = await addBusiness({}, fd());
+    if (first.done) throw new Error("should ask first");
+    expect(first.warnings?.[0]).toContain("Maple Bakery, Ottawa");
+    expect(state.created).toEqual([]);
+    const f = fd();
+    f.set("ack", "1");
+    const second = await addBusiness({}, f);
+    expect(second.done).toBe(true);
+  });
+
+  it("adds one business as a draft: one account with no password, the page, and a one-time link stored only as a hash", async () => {
+    const { addBusiness } = await add();
+    const res = await addBusiness({}, fd());
+    if (!res.done) throw new Error(JSON.stringify(res));
+    expect(res).toMatchObject({ name: "Maple Bakery", slug: "maple-bakery", owner: "Priya Raman", email: "priya@maplebakery.ca", draft: true });
+    expect(res.companyId).toMatch(/^[0-9a-f-]{36}$/);
+    expect(state.created).toHaveLength(1);
+    expect(state.created[0]).toMatchObject({ email: "priya@maplebakery.ca", email_confirm: true });
+    expect("password" in state.created[0]).toBe(false);
+    const job = state.db.table("import_jobs")[0];
+    expect(job).toMatchObject({ file_name: "Added by hand", row_count: 1, draft: true, status: "done", created_by: ADMIN });
+    const token = res.link!.split("t=")[1];
+    expect(state.db.table("owner_setup_links").map((l) => l.token_hash)).toEqual([createHash("sha256").update(token).digest("hex")]);
+    expect(JSON.stringify([state.db.writes, state.db.rpcCalls])).not.toContain(token);
+    expect(state.db.rpcCalls.some((c) => c.name === "cms_log" && c.args.p_action === "business.manual_add")).toBe(true);
+  });
+
+  it("Published adds the page as published", async () => {
+    const { addBusiness } = await add();
+    const res = await addBusiness({}, fd({ status: "published" }));
+    expect(res.done && res.draft).toBe(false);
+    expect(state.db.table("import_jobs")[0].draft).toBe(false);
+  });
+
+  it("the 31st add in an hour is refused", async () => {
+    const { addBusiness } = await add();
+    state.db.rpcs.rate_hit = () => ({ data: false });
+    const res = await addBusiness({}, fd());
+    if (res.done) throw new Error("should be refused");
+    expect(res.formError).toContain("30 businesses");
+    expect(state.created).toEqual([]);
+  });
+});

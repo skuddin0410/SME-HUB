@@ -25,7 +25,7 @@ export async function requireImportAdmin() {
 }
 
 /** At most `max` uses per hour of `what` for this admin (rate_hit, migration 0043). */
-export async function withinLimit(supabase: SupabaseClient, what: "import-check" | "import-run", userId: string, max: number): Promise<boolean> {
+export async function withinLimit(supabase: SupabaseClient, what: "import-check" | "import-run" | "manual-add", userId: string, max: number): Promise<boolean> {
   const { data, error } = await supabase.rpc("rate_hit", { p_key: `${what}:${userId}`, p_max: max, p_window: "1 hour" });
   return !error && data !== false;
 }

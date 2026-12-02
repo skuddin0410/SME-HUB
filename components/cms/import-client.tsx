@@ -40,7 +40,7 @@ async function copy(text: string) {
   }
 }
 
-function CopyButton({ text, label = "Copy", className = BTN_OUTLINE, name }: { text: string; label?: string; className?: string; name?: string }) {
+export function CopyButton({ text, label = "Copy", className = BTN_OUTLINE, name }: { text: string; label?: string; className?: string; name?: string }) {
   const [done, setDone] = useState(false);
   return (
     <button
@@ -59,7 +59,7 @@ function CopyButton({ text, label = "Copy", className = BTN_OUTLINE, name }: { t
   );
 }
 
-function ownerMessage(s: SignIn, draft: boolean) {
+export function ownerMessage(s: SignIn, draft: boolean) {
   const first = s.owner.split(" ")[0] || "there";
   const hub = HUB || (typeof window !== "undefined" ? window.location.origin : "");
   const page = !draft && s.companySlug && hub ? `: ${hub}/businesses/${s.companySlug}` : "";

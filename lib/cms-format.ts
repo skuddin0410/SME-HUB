@@ -234,7 +234,7 @@ export function cmsRewrite(host: string | null, path: string): string | null {
 const U = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 /** Every page the CMS has, as the address reads on the CMS subdomain (without /cms). */
 const CMS_ROUTES = new RegExp(
-  `^/(|login|activity|audit|audit/export|blocks|businesses(/import|/${U})?|comments|connections|emails(/[^/]+)?|messages|notifications|reports|reviews|staff` +
+  `^/(|login|activity|audit|audit/export|blocks|businesses(/import|/new|/${U})?|comments|connections|emails(/[^/]+)?|messages|notifications|reports|reviews|staff` +
     `|members(/${U})?|posts(/${U})?|groups(/${U})?|content(/[a-z-]+(/new|/[^/]+)?)?|settings(/[a-z-]+)?)/?$`,
   "i",
 );
