@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireCms, isUuid } from "@/lib/cms";
+import { requireCms, isUuid, cleanSearch } from "@/lib/cms";
+import { BULK_FROM, bulkIds } from "@/lib/cms-business-status";
 import { slugify } from "@/lib/hub";
 
 // Every CMS change goes through the admin's own session, so the database's security rules apply,
@@ -202,6 +203,29 @@ export async function cmsPublishCompany(companyId: string) {
   fail(error);
   if (!data?.length) throw new Error("This page is already published or was deleted.");
   await done(supabase, "business.publish", "companies", companyId);
+}
+
+/** Bulk status change from CMS Business listings: the ticked pages become published, or go back to draft. */
+export async function cmsBulkCompanyStatus(form: FormData) {
+  const { supabase } = await requireCms();
+  const to = String(form.get("to") ?? "");
+  if (to !== "published" && to !== "draft") throw new Error("Choose what to do with the selected businesses.");
+  const ids = bulkIds(form.getAll("ids"));
+  if (!ids.length) throw new Error("Select at least one business.");
+  const { data, error } = await supabase.from("companies").update({ status: to }).in("id", ids).in("status", [...BULK_FROM[to]]).select("id");
+  fail(error);
+  await done(supabase, to === "published" ? "business.bulk_publish" : "business.bulk_draft", "companies", `${(data ?? []).length} pages`, { ids: (data ?? []).map((r) => r.id) });
+}
+
+/** Publish every draft that matches the current search, on every page of results (CMS Business listings). */
+export async function cmsPublishAllDrafts(q: string) {
+  const { supabase } = await requireCms();
+  const term = cleanSearch(q);
+  let query = supabase.from("companies").update({ status: "published" }).eq("status", "draft");
+  if (term) query = query.or(`name.ilike.%${term}%,category.ilike.%${term}%,description.ilike.%${term}%`);
+  const { data, error } = await query.select("id");
+  fail(error);
+  await done(supabase, "business.bulk_publish", "companies", `${(data ?? []).length} pages`, { all_drafts: true, search: term, ids: (data ?? []).map((r) => r.id) });
 }
 
 export async function cmsDeleteCompany(companyId: string) {

@@ -21,3 +21,16 @@ export function bizStatus(status: string): { label: string; tone: Tone; canPubli
 export function statusFilter(v: string | undefined): string {
   return BIZ_STATUSES.some((s) => s.value === v) ? (v as string) : "";
 }
+
+/** Bulk status changes: which pages each change may touch (a deleted page is never brought back this way). */
+export const BULK_FROM = {
+  published: ["draft", "pending", "rejected"],
+  draft: ["published", "pending", "rejected"],
+} as const;
+export type BulkTo = keyof typeof BULK_FROM;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** The ticked businesses: real ids only, once each, at most 500 at a time. */
+export function bulkIds(raw: unknown[]): string[] {
+  return [...new Set(raw.filter((x): x is string => typeof x === "string" && UUID.test(x)))].slice(0, 500);
+}

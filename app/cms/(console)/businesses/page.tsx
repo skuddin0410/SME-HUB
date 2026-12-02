@@ -4,7 +4,8 @@ import { requireCms, pageOf, rangeOf, cleanSearch, fmtDate, CMS_PAGE } from "@/l
 import { ConfirmSubmit } from "@/components/cms/client";
 import { BTN_DANGER, BTN_OUTLINE, BTN_PRIMARY, Badge, Card, Empty, Filters, INPUT, PageHeader, Pager, Person, SELECT } from "@/components/cms/ui";
 import { BIZ_STATUSES, bizStatus, statusFilter } from "@/lib/cms-business-status";
-import { cmsDeleteCompany, cmsPublishCompany, cmsUpdateCompany } from "@/app/cms/actions";
+import { cmsBulkCompanyStatus, cmsDeleteCompany, cmsPublishAllDrafts, cmsPublishCompany, cmsUpdateCompany } from "@/app/cms/actions";
+import { BulkBar } from "@/components/cms/bulk-bar";
 import { isImportAdmin } from "@/lib/import/guard";
 
 export const metadata = { title: "Business listings" };
@@ -54,6 +55,22 @@ export default async function CmsBusinesses({ searchParams }: { searchParams: Pr
           {BIZ_STATUSES.map((s) => <option key={s.value} value={s.value}>{s.value === "draft" ? "Drafts" : s.label}</option>)}
         </select>
       </Filters>
+      {/* bulk status changes: the cards' checkboxes belong to this form (form="bulk-biz") */}
+      {rows.length > 0 && (
+        <form id="bulk-biz" action={cmsBulkCompanyStatus}>
+          <BulkBar formId="bulk-biz" />
+        </form>
+      )}
+      {status === "draft" && (count ?? 0) > 0 && (
+        <form action={cmsPublishAllDrafts.bind(null, q)} className="flex flex-wrap items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50/60 p-3">
+          <span className="text-[0.875rem] text-zinc-700">
+            {count} {count === 1 ? "draft matches" : "drafts match"}{q ? ` “${q}”` : ""}, on every page of results.
+          </span>
+          <ConfirmSubmit className={`${BTN_PRIMARY} ml-auto`} confirm={`Publish all ${count} ${count === 1 ? "draft" : "drafts"}${q ? ` matching “${q}”` : ""}? They will show in the business directory for everyone.`}>
+            Publish all {count} {count === 1 ? "draft" : "drafts"}
+          </ConfirmSubmit>
+        </form>
+      )}
       {rows.length === 0 ? (
         <Card><Empty>No business listings match.</Empty></Card>
       ) : (
@@ -65,6 +82,7 @@ export default async function CmsBusinesses({ searchParams }: { searchParams: Pr
             return (
               <Card key={c.id}>
                 <div className="flex flex-wrap items-start gap-4">
+                  <input type="checkbox" name="ids" value={c.id} form="bulk-biz" aria-label={`Select ${c.name}`} className="mt-4 h-4 w-4 shrink-0" />
                   {c.logo_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={c.logo_url} alt="" className="h-12 w-12 rounded-xl border border-zinc-200 object-cover" />
