@@ -115,7 +115,12 @@ const SOCIAL: Partial<Record<ColumnKey, RegExp>> = {
 const SITE: Partial<Record<ColumnKey, string>> = { instagram: "instagram.com", facebook: "facebook.com", linkedin: "linkedin.com" };
 
 /** Checks every raw row; returns clean records for rows with no errors, and every problem (errors and warnings). */
-export function checkRows(rows: RawRow[], lists: ImportLists): { records: { rowNo: number; data: CompanyRow }[]; issues: RowIssue[] } {
+/**
+ * `required`: the fields that must be filled in. The Excel import uses the template's required columns (the default);
+ * CMS "Add a business" passes a shorter list, and then the description has no minimum length (the rest is edited later).
+ */
+export function checkRows(rows: RawRow[], lists: ImportLists, opts: { required?: readonly ColumnKey[] } = {}): { records: { rowNo: number; data: CompanyRow }[]; issues: RowIssue[] } {
+  const isRequired = (k: ColumnKey) => (opts.required ? opts.required.includes(k) : COLUMNS.some((c) => c.key === k && c.required));
   const issues: RowIssue[] = [];
   const records: { rowNo: number; data: CompanyRow }[] = [];
   const thousands = (n: number) => n.toLocaleString("en-CA");
@@ -129,14 +134,14 @@ export function checkRows(rows: RawRow[], lists: ImportLists): { records: { rowN
     // text cells: required, length, and no formula-like start (a phone may start with +)
     for (const c of COLUMNS) {
       const v = get(c.key);
-      if (c.required && !v && !raw.formulaIn.includes(c.key)) err(c.key, `${labelOf(c.key)} is empty.`);
+      if (isRequired(c.key) && !v && !raw.formulaIn.includes(c.key)) err(c.key, `${labelOf(c.key)} is empty.`);
       if (v && c.key !== "phone" && STARTS_BAD.test(v)) err(c.key, `${labelOf(c.key)} can't start with ${v[0] === "\t" ? "a tab" : v[0] === "\r" ? "a line break" : v[0]}.`);
     }
     for (const [k, rule] of Object.entries(TEXT) as [ColumnKey, Rule][]) {
       const v = get(k);
       if (!v) continue;
       if (rule.max && v.length > rule.max) err(k, `${labelOf(k)} must be ${thousands(rule.max)} characters or fewer.`);
-      if (rule.min && v.length < rule.min) err(k, `${labelOf(k)} needs at least ${rule.min} characters.`);
+      if (rule.min && isRequired(k) && v.length < rule.min) err(k, `${labelOf(k)} needs at least ${rule.min} characters.`);
     }
 
     const ownerEmail = get("ownerEmail").toLowerCase();

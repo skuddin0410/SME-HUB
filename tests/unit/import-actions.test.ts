@@ -434,10 +434,20 @@ describe("CMS Add a business (one business by hand)", () => {
     const { addBusiness } = await add();
     const res = await addBusiness({}, fd({ name: "", ownerEmail: "not-an-email", description: "Too short", province: "XX" }));
     if (res.done) throw new Error("should not add");
-    expect(Object.keys(res.errors ?? {}).sort()).toEqual(["description", "name", "ownerEmail", "province"]);
+    expect(Object.keys(res.errors ?? {}).sort()).toEqual(["name", "ownerEmail", "province"]);
     expect(res.values?.ownerEmail).toBe("not-an-email");
     expect(state.db.table("import_jobs")).toEqual([]);
     expect(state.created).toEqual([]);
+  });
+
+  it("only the business name and the owner's name and email are needed; a short description is fine", async () => {
+    const { addBusiness } = await add();
+    const f = new FormData();
+    for (const [k, v] of Object.entries({ name: "Quick Add Co", ownerFirst: "Sam", ownerLast: "Lee", ownerEmail: "sam@quickadd.ca", description: "Short", category: "", city: "", province: "" })) f.set(k, v);
+    const res = await addBusiness({}, f);
+    if (!res.done) throw new Error(JSON.stringify(res));
+    expect(res).toMatchObject({ name: "Quick Add Co", owner: "Sam Lee", draft: true });
+    expect(state.created).toHaveLength(1);
   });
 
   it("an owner email that already has an account is an error on the email field", async () => {
