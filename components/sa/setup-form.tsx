@@ -4,17 +4,19 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { setUpAccount } from "@/app/auth/actions";
-import { ClockIcon, PasswordField, Spin } from "./fields";
+import { PROVINCES } from "@/lib/auth/provinces";
+import { ClockIcon, Err, PasswordField, Spin } from "./fields";
 
-type Errs = { password?: string; confirm?: string; terms?: string; form?: string };
+type Errs = { password?: string; confirm?: string; terms?: string; province?: string; form?: string };
 
 /** The one-time set-up form for an owner the SME Hub team added: their password, the Terms, and the optional newsletter. */
-export function SetupForm({ token, first, email }: { token: string; first: string; email: string }) {
+export function SetupForm({ token, first, email, needsProvince = false }: { token: string; first: string; email: string; needsProvince?: boolean }) {
   const router = useRouter();
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
   const [terms, setTerms] = useState(false);
   const [news, setNews] = useState(false);
+  const [province, setProvince] = useState("");
   const [errs, setErrs] = useState<Errs>({});
   const [busy, setBusy] = useState(false);
   const [expired, setExpired] = useState(false);
@@ -24,7 +26,7 @@ export function SetupForm({ token, first, email }: { token: string; first: strin
     if (busy) return;
     setErrs({});
     setBusy(true);
-    const res = await setUpAccount({ token, password: pw, confirm: pw2, terms, newsletter: news });
+    const res = await setUpAccount({ token, password: pw, confirm: pw2, terms, newsletter: news, ...(needsProvince ? { province } : {}) });
     if (res.ok) {
       router.replace(`/auth/login?notice=setup-done&email=${encodeURIComponent(res.email)}&next=${encodeURIComponent("/businesses/mine")}`);
       return;
@@ -33,7 +35,7 @@ export function SetupForm({ token, first, email }: { token: string; first: strin
     if (res.error.startsWith("This link has expired")) return setExpired(true);
     const field = res.field ?? "form";
     setErrs({ [field]: res.error });
-    document.getElementById(field === "password" ? "pw" : field === "confirm" ? "pw2" : field === "terms" ? "tm" : "pw")?.focus();
+    document.getElementById(field === "password" ? "pw" : field === "confirm" ? "pw2" : field === "terms" ? "tm" : field === "province" ? "pr" : "pw")?.focus();
   };
 
   if (expired) return <SetupExpired />;
@@ -47,6 +49,18 @@ export function SetupForm({ token, first, email }: { token: string; first: strin
           <input type="email" autoComplete="username" value={email} readOnly hidden />
           <PasswordField id="pw" label="Password" value={pw} onChange={(v) => { setPw(v); setErrs((x) => ({ ...x, password: "" })); }} error={errs.password} email={email} meter />
           <PasswordField id="pw2" label="Type it again" value={pw2} onChange={(v) => { setPw2(v); setErrs((x) => ({ ...x, confirm: "" })); }} error={errs.confirm} />
+          {needsProvince && (
+            <div className="f">
+              <label className="l" htmlFor="pr">Province or territory</label>
+              <select className="t" id="pr" value={province} onChange={(e) => { setProvince(e.target.value); setErrs((x) => ({ ...x, province: "" })); }} aria-invalid={errs.province ? "true" : "false"} aria-describedby="pr-err">
+                <option value="">Choose…</option>
+                {PROVINCES.map((p) => (
+                  <option key={p}>{p}</option>
+                ))}
+              </select>
+              <Err id="pr">{errs.province}</Err>
+            </div>
+          )}
           <label className="cb">
             <input type="checkbox" id="tm" checked={terms} onChange={(e) => { setTerms(e.target.checked); setErrs((x) => ({ ...x, terms: "" })); }} aria-describedby="tm-err" />
             <span>

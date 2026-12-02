@@ -14,7 +14,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
   const who = await peekSetup(token);
   return (
     <AuthFrame right={<Link href="/auth/login">Log in</Link>}>
-      {who.ok ? <SetupForm token={token} first={who.first} email={who.email} /> : <SetupExpired />}
+      {who.ok ? <SetupForm token={token} first={who.first} email={who.email} needsProvince={who.needsProvince} /> : <SetupExpired />}
     </AuthFrame>
   );
 }
