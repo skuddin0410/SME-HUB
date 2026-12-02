@@ -2,6 +2,7 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { createContext, Suspense, useContext, useEffect, useState } from "react";
+import { navKind } from "@/lib/nav-kind";
 import { SkFeed, SkForm, SkList, SkMessages, SkPage, SkProfile, SkRail } from "@/components/zip/skeletons";
 
 /**
@@ -44,7 +45,9 @@ function Settle({ onChange }: { onChange: (key: string) => void }) {
 
 export function NavPending({ header, children }: { header: React.ReactNode; children: React.ReactNode }) {
   const [pending, setPending] = useState<string | null>(null);
-  const [settled] = useState(() => ({ fn: () => setPending(null) }));
+  // a tab or filter on the same page: only the tapped link reacts (data-going), the page stays (lib/nav-kind.ts)
+  const [going] = useState(() => ({ el: null as HTMLAnchorElement | null, clear() { this.el?.removeAttribute("data-going"); this.el = null; } }));
+  const [settled] = useState(() => ({ fn: () => { setPending(null); going.clear(); } }));
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -52,19 +55,26 @@ export function NavPending({ header, children }: { header: React.ReactNode; chil
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       // (Next.js links always cancel the browser's own navigation, so a cancelled click is still a page change)
       if (!a || a.target === "_blank" || a.hasAttribute("download") || a.closest("[data-no-pending], .zoom")) return;
+      const kind = navKind(a.href, location.href);
+      if (!kind) return;
       const url = new URL(a.href, location.href);
-      if (url.origin !== location.origin) return;
-      if (url.pathname === location.pathname && url.search === location.search) return; // same page, or only a #section
-      if (/^\/(api|auth|admin|cms)\b/.test(url.pathname)) return;
       // let Next.js handle the click first; if it did not take it (a plain link), the browser loads the page anyway
       const target = url.pathname + url.search;
-      setTimeout(() => { if (location.pathname + location.search !== target) setPending(target); }, 0);
+      setTimeout(() => {
+        if (location.pathname + location.search === target) return;
+        if (kind === "page") return setPending(target);
+        going.clear();
+        a.setAttribute("data-going", "");
+        going.el = a;
+        // never leave it dimmed if the change fails or is cancelled
+        setTimeout(() => { if (going.el === a) going.clear(); }, 15_000);
+      }, 0);
     };
-    const reset = () => setPending(null);
+    const reset = () => { setPending(null); going.clear(); };
     document.addEventListener("click", onClick);
     window.addEventListener("popstate", reset);
     return () => { document.removeEventListener("click", onClick); window.removeEventListener("popstate", reset); };
-  }, []);
+  }, [going]);
 
   // never leave the shape up if a page change fails or is cancelled
   useEffect(() => {
@@ -72,6 +82,7 @@ export function NavPending({ header, children }: { header: React.ReactNode; chil
     const t = setTimeout(() => setPending(null), 15_000);
     return () => clearTimeout(t);
   }, [pending]);
+
 
   const path = pending?.split("?")[0] ?? null;
   return (

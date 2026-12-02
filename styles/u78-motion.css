@@ -26,3 +26,8 @@
 /* the slider is the dark pill now, so the chosen tab itself is see-through (its text stays light) */
 .zip .pillnav[data-glide] a[aria-current="page"], .dark .zip .pillnav[data-glide] a[aria-current="page"] { background: transparent; }
 
+
+/* Speed card (2 Dec): a tab or filter on the same page reacts the moment it is tapped, while the page stays on screen
+   until its new content arrives (components/nav-pending.tsx, lib/nav-kind.ts) */
+.zip a[data-going]{opacity:.55;cursor:progress;transition:opacity .1s ease}
+@media (prefers-reduced-motion:reduce){.zip a[data-going]{transition:none}}
