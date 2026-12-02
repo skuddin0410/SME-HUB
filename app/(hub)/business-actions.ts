@@ -66,6 +66,9 @@ export async function saveBusiness(_prev: BizState, form: FormData): Promise<Biz
     if (error) return { error: wrap(error.message) };
   }
   refresh();
+  // saved from the CMS edit page (team only): stay there
+  const back = text(form, "back");
+  if (id && profile.role !== "member" && /^\/cms\/businesses\/[0-9a-f-]{36}$/.test(back)) redirect(`${back}?tab=details&saved=1`);
   redirect(text(form, "then") === "preview" ? `/businesses/${slug}` : `/businesses/mine/${slug}`);
 }
 

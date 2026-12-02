@@ -26,7 +26,7 @@ export function Notice({ state }: { state: BizState }) {
 }
 
 /** Five quick details to start a page; everything else lives on the manage screen. */
-export function BusinessForm({ values = {}, categories, specs = {} }: { values?: BusinessValues; categories: string[]; specs?: Record<string, string[]> }) {
+export function BusinessForm({ values = {}, categories, specs = {}, back }: { values?: BusinessValues; categories: string[]; specs?: Record<string, string[]>; back?: string }) {
   const [state, action] = useActionState<BizState, FormData>(saveBusiness, {});
   const [cat, setCat] = useState(values.category ?? "");
   const subs = specs[cat] ?? [];
@@ -35,6 +35,8 @@ export function BusinessForm({ values = {}, categories, specs = {} }: { values?:
   return (
     <form action={action} className="card bzform">
       {values.id && <input type="hidden" name="id" value={values.id} />}
+      {/* the CMS edit page: saving stays there */}
+      {back && <input type="hidden" name="back" value={back} />}
       <label>
         Business name
         <input name="name" required maxLength={100} defaultValue={values.name} className="field" placeholder="For example: Golden Crust Bakery" />
@@ -116,7 +118,7 @@ export function BusinessForm({ values = {}, categories, specs = {} }: { values?:
           <ZipSubmit disabled={logo.busy || cover.busy}>Save changes</ZipSubmit>
         ) : (
           <>
-            <ZipSubmit className="btn ghost" name="then" value="preview" disabled={logo.busy || cover.busy}>Save draft and preview</ZipSubmit>
+            {!back && <ZipSubmit className="btn ghost" name="then" value="preview" disabled={logo.busy || cover.busy}>Save draft and preview</ZipSubmit>}
             <ZipSubmit disabled={logo.busy || cover.busy}>Save draft and add more details</ZipSubmit>
           </>
         )}
