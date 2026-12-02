@@ -470,6 +470,10 @@ html.dark .zip .errtxt,.dark .zip .errtxt,[data-theme="dark"] .zip .errtxt{color
 .zip .tag.pt-hiring{background:#EFE3FA;color:#55237F}.zip .tag.pt-intro{background:#E0F2FE;color:#075985}.zip .tag.pt-update{background:#ECEAE4;color:#3A3F4A}
 .dark .zip .tag.pt-question{background:var(--q-bg);color:var(--q-ink)}.dark .zip .tag.pt-win{background:var(--win-bg);color:var(--win-ink)}.dark .zip .tag.pt-offer{background:var(--offer-bg);color:var(--offer-ink)}
 .dark .zip .tag.pt-hiring{background:var(--hire-bg);color:var(--hire-ink)}.dark .zip .tag.pt-intro,.dark .zip .tag.pt-update{background:var(--intro-bg);color:var(--intro-ink)}
+/* Dec 3 (SK): "Connected" on a post, as a badge beside the post type */
+.zip .tag.pconn{display:inline-flex;align-items:center;gap:3px;background:#DCFCE7;color:#166534;font-weight:700;border-color:transparent}
+.zip .tag.pconn svg{width:11px;height:11px}
+.dark .zip .tag.pconn{background:#052E16;color:#86EFAC}
 
 /* Update 65 (review item 3): business reactions show their names in the picker and in the summary */
 .zip .rxtray{gap:4px;padding:8px 10px 6px;border-radius:16px}

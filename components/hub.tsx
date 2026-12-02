@@ -99,6 +99,8 @@ export async function PostCard({ post, viewer, startOpen }: { post: Post; viewer
           {/* badges first, then when it was posted (and where). Update 64 (review item 16): the post type is shown too */}
           <span className="row phmeta" style={{ gap: 6, flexWrap: "wrap", marginTop: 3, alignItems: "center" }}>
             {post.kind in KINDS && <Link href={`/feed?kind=${post.kind}`} className={`tag ptype pt-${post.kind}`}>{KINDS[post.kind as Kind].label === "Intro" ? "Introduction" : KINDS[post.kind as Kind].label}</Link>}
+            {/* Dec 3 (SK): "Connected" is a badge like the post type, not a button on the right */}
+            {!own && !post.business && !anon && post.link === "connected" && <span className="tag pconn"><Ic n="check" s={11} />Connected</span>}
             {anon && <span className="tag ccanontag"><Ic n="lock" s={11} />Anonymous</span>}
             {post.author.member_type === "advisor" && !post.business && <TypeBadge type="advisor" size="sm" />}
             {post.author.member_type !== "advisor" && post.author.member_type !== "owner" && !post.business && <TierBadge type={post.author.member_type} always />}
@@ -117,7 +119,7 @@ export async function PostCard({ post, viewer, startOpen }: { post: Post; viewer
           </span>
         </div>
         <div className="row" style={{ gap: 6, flex: "none" }}>
-          {!own && !post.business && !anon && <ConnectButton otherId={post.author.id} initial={post.link} signedIn={!!viewer.userId} variant="text" />}
+          {!own && !post.business && !anon && post.link !== "connected" && <ConnectButton otherId={post.author.id} initial={post.link} signedIn={!!viewer.userId} variant="text" />}
           <SaveButton postId={post.id} initial={post.saved} signedIn={!!viewer.userId} />
           <PostMenu postId={post.id} canDelete={own || viewer.isStaff} canReport={!own && !!viewer.userId} canEdit={canEditNow && !anon} />
         </div>
