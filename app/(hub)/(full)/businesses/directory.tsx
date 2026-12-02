@@ -20,6 +20,7 @@ import "@/styles/zip.css";
 import "@/styles/zip-extra.css";
 import "@/styles/forsale.css";
 import "@/styles/categories.css";
+import "@/styles/bdcats-calm.css";
 
 
 const SIZE = 24;
@@ -27,7 +28,6 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 
 const KIND_LABEL: Record<string, string> = { storefront: "Visit in person", service: "Comes to you", online: "Online" };
 // Update 15: icons from the master category list
-const CAT_ICON: Record<string, string> = Object.fromEntries(TAXO.map((t) => [t[0], t[1]]));
 const BCOL = ["#1D4ED8", "#B91C1C", "#047857", "#7C3AED", "#B45309", "#0E7490", "#BE185D", "#4D7C0F"];
 const hsh = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 const hue = (s: string) => [212, 12, 152, 32, 268, 190, 340, 96][hsh(s) % 8];
@@ -280,20 +280,21 @@ export async function DirectoryPage({ sp, land }: { sp: Record<string, string | 
         </section>
         {userId && <ReadyBanner kind="biz" />}
 
-        <nav className="bdcats" aria-label="Browse by category">
-          <Link className="bdcat" aria-current={!category ? "true" : undefined} href={plain && city ? cityHref(city, province) : href({ category: "", page: "" })}>
-            <Ic n="grid" s={18} />
-            <span>All</span>
-            <small>{facets.total}</small>
-          </Link>
-          {facets.categories.map((c) => (
-            <Link key={c.category} className="bdcat" aria-current={category === c.category ? "true" : undefined} href={plain ? catHref(c.category, city ? { city, province } : undefined) : href({ category: c.category, page: "" })}>
-              <Ic n={CAT_ICON[c.category] ?? "grid"} s={18} />
-              <span>{c.category}</span>
-              <small>{c.n}</small>
+        {/* Update 81: one calm row of plain pills (no coloured icons or count badges); all industries is a quiet link */}
+        <nav className="bdcats bdq" aria-label="Browse by category">
+          <div className="bdq-row">
+            <Link className="bdcat" aria-current={!category ? "true" : undefined} href={plain && city ? cityHref(city, province) : href({ category: "", page: "" })}>
+              <span>All</span>
+              <small>{facets.total}</small>
             </Link>
-          ))}
-          <Link className="bdcat xcatmore" href="/categories"><Ic n="grid" s={18} /><span>All {TAXO.length} industries</span><small>{CATSUBN} specialities</small></Link>
+            {facets.categories.map((c) => (
+              <Link key={c.category} className="bdcat" aria-current={category === c.category ? "true" : undefined} href={plain ? catHref(c.category, city ? { city, province } : undefined) : href({ category: c.category, page: "" })}>
+                <span>{c.category}</span>
+                <small>{c.n}</small>
+              </Link>
+            ))}
+          </div>
+          <Link className="bdq-all" href="/categories" title={`${CATSUBN} specialities`}>All {TAXO.length} industries <span aria-hidden="true">→</span></Link>
         </nav>
 
         <div className="bdcols">
