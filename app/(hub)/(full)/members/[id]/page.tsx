@@ -368,31 +368,6 @@ export default async function MemberPage({
                     </Link>
                   )}
                   {connections !== null && <span className="muted">{connections >= 500 ? "500+" : connections} connection{connections === 1 ? "" : "s"}{mutual > 0 ? ` · ${mutual} mutual` : ""}</span>}
-                  <div className={`row prow${isMe ? " pbtns" : ""}`} style={{ flexWrap: "wrap", marginTop: 8 }}>
-                    {isMe ? (
-                      <>
-                        <Link href="/profile/edit" className="btn dark">Edit profile</Link>
-                        <Link href="/mycard" className="btn line"><Ic n="qr" s={14} />Business card</Link>
-                        <AiProfileButton rewrite={!!member.bio} />
-                        {/* Update 54 (SK): My deadlines sits beside Settings and privacy, in amber so owners notice it */}
-                        <span className="pgroup">
-                          <Link href="/settings" className="btn ghost"><Ic n="lock" s={14} />Settings and privacy</Link>
-                          <Link href="/deadlines" className="btn dl"><Ic n="cal2" s={14} />My deadlines</Link>
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        {isAdvisor && <a href={`/members/${id}#advbook`} className="btn"><Ic n="cal" s={14} />Book a free call</a>}
-                        {profileActions(ps).map((a, i) =>
-                          a === "connect" ? <ConnectBtn key={a} otherId={id} initial={link} signedIn={!!userId} primary={i === 0} />
-                          : a === "message" ? link === "connected" && <Link key={a} href={`/messages?with=${id}`} className="btn ghost"><Ic n="msg" s={14} />Message</Link>
-                          : <FollowBtn key={a} otherId={id} initial={following} signedIn={!!userId} />,
-                        )}
-                        {site && <a href={site} target="_blank" rel="noreferrer nofollow" className="btn line">Visit my website</a>}
-                        {userId && <MoreMenu copyPath={`/members/${id}`} blockName={first} onBlock={blockMember.bind(null, id)} />}
-                      </>
-                    )}
-                  </div>
                   {!isMe && userId && candidates.length > 0 && link !== "connected" && (
                     <div className="introbox">
                       <span className="grow small">You both know someone. A warm introduction gets answered far more often than a cold message.</span>
@@ -413,6 +388,32 @@ export default async function MemberPage({
                     {runs.length > 3 && <Link href={`/members/${id}#businesses-run`} className="pallruns">View all {runs.length} businesses</Link>}
                   </div>
                 )}
+                {/* Dec 3 (SK): the buttons run across the whole card under the name and the businesses, so they fit on one row */}
+                <div className={`row prow pacts${isMe ? " pbtns" : ""}`} style={{ flexWrap: "wrap" }}>
+                  {isMe ? (
+                    <>
+                      <Link href="/profile/edit" className="btn dark">Edit profile</Link>
+                      <Link href="/mycard" className="btn line"><Ic n="qr" s={14} />Business card</Link>
+                      <AiProfileButton rewrite={!!member.bio} />
+                      {/* Update 54 (SK): My deadlines sits beside Settings and privacy, in amber so owners notice it */}
+                      <span className="pgroup">
+                        <Link href="/settings" className="btn ghost"><Ic n="lock" s={14} />Settings and privacy</Link>
+                        <Link href="/deadlines" className="btn dl"><Ic n="cal2" s={14} />My deadlines</Link>
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      {isAdvisor && <a href={`/members/${id}#advbook`} className="btn"><Ic n="cal" s={14} />Book a free call</a>}
+                      {profileActions(ps).map((a, i) =>
+                        a === "connect" ? <ConnectBtn key={a} otherId={id} initial={link} signedIn={!!userId} primary={i === 0} />
+                        : a === "message" ? link === "connected" && <Link key={a} href={`/messages?with=${id}`} className="btn ghost"><Ic n="msg" s={14} />Message</Link>
+                        : <FollowBtn key={a} otherId={id} initial={following} signedIn={!!userId} />,
+                      )}
+                      {site && <a href={site} target="_blank" rel="noreferrer nofollow" className="btn line">Visit my website</a>}
+                      {userId && <MoreMenu copyPath={`/members/${id}`} blockName={first} onBlock={blockMember.bind(null, id)} />}
+                    </>
+                  )}
+                </div>
               </div>
               <nav className="ptabs" aria-label="Profile sections">
                 {tabList.map(([k, label]) => (
