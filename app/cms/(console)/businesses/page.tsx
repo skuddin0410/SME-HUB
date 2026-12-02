@@ -2,8 +2,9 @@ import Link from "next/link";
 import { ExternalLink, FileSpreadsheet } from "lucide-react";
 import { requireCms, pageOf, rangeOf, cleanSearch, fmtDate, CMS_PAGE } from "@/lib/cms";
 import { ConfirmSubmit } from "@/components/cms/client";
-import { BTN_DANGER, BTN_OUTLINE, BTN_PRIMARY, Card, Empty, Filters, INPUT, PageHeader, Pager, Person } from "@/components/cms/ui";
-import { cmsDeleteCompany, cmsUpdateCompany } from "@/app/cms/actions";
+import { BTN_DANGER, BTN_OUTLINE, BTN_PRIMARY, Badge, Card, Empty, Filters, INPUT, PageHeader, Pager, Person, SELECT } from "@/components/cms/ui";
+import { BIZ_STATUSES, bizStatus, statusFilter } from "@/lib/cms-business-status";
+import { cmsDeleteCompany, cmsPublishCompany, cmsUpdateCompany } from "@/app/cms/actions";
 import { isImportAdmin } from "@/lib/import/guard";
 
 export const metadata = { title: "Business listings" };
@@ -15,21 +16,24 @@ type Row = {
   description: string;
   website: string;
   logo_url: string | null;
+  status: string;
   created_at: string;
   owner: { id: string; full_name: string; avatar_url: string | null } | null;
   company_reviews: { rating: number }[];
 };
 
-export default async function CmsBusinesses({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
+export default async function CmsBusinesses({ searchParams }: { searchParams: Promise<{ q?: string; page?: string; status?: string }> }) {
   const sp = await searchParams;
   const page = pageOf(sp.page);
   const q = cleanSearch(sp.q);
+  const status = statusFilter(sp.status);
   const { supabase } = await requireCms();
   let query = supabase
     .from("companies")
-    .select("id, slug, name, category, description, website, logo_url, created_at, owner:profiles!companies_owner_id_fkey(id, full_name, avatar_url), company_reviews(rating)", { count: "exact" })
+    .select("id, slug, name, category, description, website, logo_url, status, created_at, owner:profiles!companies_owner_id_fkey(id, full_name, avatar_url), company_reviews(rating)", { count: "exact" })
     .order("created_at", { ascending: false })
     .range(...rangeOf(page));
+  if (status) query = query.eq("status", status);
   if (q) query = query.or(`name.ilike.%${q}%,category.ilike.%${q}%,description.ilike.%${q}%`);
   const [{ data, count, error }, canImport] = await Promise.all([query, isImportAdmin(supabase)]);
   if (error) throw new Error(error.message);
@@ -45,6 +49,10 @@ export default async function CmsBusinesses({ searchParams }: { searchParams: Pr
       />
       <Filters reset="/cms/businesses">
         <input name="q" defaultValue={q} placeholder="Business name, category or description" aria-label="Search businesses" className={`${INPUT} min-w-[15rem] flex-1`} />
+        <select name="status" defaultValue={status} aria-label="Status" className={SELECT}>
+          <option value="">All pages</option>
+          {BIZ_STATUSES.map((s) => <option key={s.value} value={s.value}>{s.value === "draft" ? "Drafts" : s.label}</option>)}
+        </select>
       </Filters>
       {rows.length === 0 ? (
         <Card><Empty>No business listings match.</Empty></Card>
@@ -52,6 +60,7 @@ export default async function CmsBusinesses({ searchParams }: { searchParams: Pr
         <div className="grid gap-3">
           {rows.map((c) => {
             const ratings = c.company_reviews.map((r) => r.rating);
+            const st = bizStatus(c.status);
             const avg = ratings.length ? (ratings.reduce((a, b) => a + b, 0) / ratings.length).toFixed(1) : null;
             return (
               <Card key={c.id}>
@@ -63,7 +72,7 @@ export default async function CmsBusinesses({ searchParams }: { searchParams: Pr
                     <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-100 font-bold text-zinc-500">{c.name.slice(0, 1)}</span>
                   )}
                   <div className="min-w-0 flex-1">
-                    <p className="font-semibold text-zinc-950">{c.name}</p>
+                    <p className="flex flex-wrap items-center gap-2 font-semibold text-zinc-950">{c.name}{c.status !== "published" && <Badge tone={st.tone}>{st.label}</Badge>}</p>
                     <p className="text-[0.8438rem] text-zinc-500">
                       {c.category || "No category"} · listed {fmtDate(c.created_at)} · {avg ? `${avg}★ from ${ratings.length} reviews` : "no reviews"}
                     </p>
@@ -71,6 +80,11 @@ export default async function CmsBusinesses({ searchParams }: { searchParams: Pr
                   </div>
                   <span className="flex gap-2">
                     <a href={`${hub}/businesses/${c.slug}`} target="_blank" rel="noreferrer" className={BTN_OUTLINE}><ExternalLink className="h-3.5 w-3.5" /> View</a>
+                    {st.canPublish && (
+                      <form action={cmsPublishCompany.bind(null, c.id)}>
+                        <ConfirmSubmit className={BTN_PRIMARY} confirm={`Publish ${c.name}? It will show in the business directory for everyone.`}>Publish</ConfirmSubmit>
+                      </form>
+                    )}
                     <form action={cmsDeleteCompany.bind(null, c.id)}>
                       <ConfirmSubmit className={BTN_DANGER} confirm={`Delete the listing for ${c.name} and its reviews?`}>Delete</ConfirmSubmit>
                     </form>
@@ -91,7 +105,7 @@ export default async function CmsBusinesses({ searchParams }: { searchParams: Pr
           })}
         </div>
       )}
-      <Pager page={page} size={CMS_PAGE} shown={rows.length} total={count} path="/cms/businesses" params={{ q }} />
+      <Pager page={page} size={CMS_PAGE} shown={rows.length} total={count} path="/cms/businesses" params={{ q, status }} />
     </>
   );
 }

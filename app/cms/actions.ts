@@ -194,6 +194,16 @@ export async function cmsUpdateCompany(companyId: string, form: FormData) {
   await done(supabase, "business.edit", "companies", companyId, { name });
 }
 
+/** Publish a draft (or a page waiting for approval) straight from CMS Business listings: the team's decision. */
+export async function cmsPublishCompany(companyId: string) {
+  id(companyId);
+  const { supabase } = await requireCms();
+  const { data, error } = await supabase.from("companies").update({ status: "published" }).eq("id", companyId).in("status", ["draft", "pending", "rejected"]).select("id");
+  fail(error);
+  if (!data?.length) throw new Error("This page is already published or was deleted.");
+  await done(supabase, "business.publish", "companies", companyId);
+}
+
 export async function cmsDeleteCompany(companyId: string) {
   id(companyId);
   const { supabase } = await requireCms();
