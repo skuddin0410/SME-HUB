@@ -8,6 +8,7 @@ import "@fontsource/plus-jakarta-sans/700.css";
 import "@fontsource/plus-jakarta-sans/800.css";
 import "./globals.css";
 import { THEME_SCRIPT } from "@/lib/theme";
+import { BOOT_GUARD } from "@/lib/boot-guard";
 import { VersionWatch } from "@/components/version-watch";
 
 export const metadata: Metadata = {
@@ -28,6 +29,8 @@ export default function RootLayout({
   return (
     <html lang="en-CA" suppressHydrationWarning>
       <head>
+        {/* first: if the page's files fail while a new version is deploying, retry quietly (lib/boot-guard.ts) */}
+        <script dangerouslySetInnerHTML={{ __html: BOOT_GUARD }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="antialiased">
