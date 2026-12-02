@@ -269,6 +269,8 @@ export function ImportClient({ history, me, serverKey }: { history: HistoryJob[]
       {screen === "upload" && (
         <Card
           title="Upload a file"
+          // The template is a file download (route handler), not a page, so a plain link is right here.
+          // eslint-disable-next-line @next/next/no-html-link-for-pages
           actions={<a href="/cms/businesses/import/template" className={BTN_OUTLINE}><Download className="h-3.5 w-3.5" /> Download the template</a>}
         >
           <p className="text-[0.875rem] text-zinc-600">Up to 50 companies per file, .xlsx only, 2 MB at most.</p>
