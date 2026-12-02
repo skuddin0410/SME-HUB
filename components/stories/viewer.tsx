@@ -41,6 +41,10 @@ export function StoryViewer(p: ViewerProps) {
   const [counts, setCounts] = useState<Record<string, { views: number; likes: number }>>({});
   const [viewers, setViewers] = useState<Viewers | null>(null);
   const [pct, setPct] = useState(0);
+  // Update 78: the item's picture or video has arrived; until then a spinner shows over a soft preview, not black,
+  // and a photo's 5 seconds don't start counting
+  const [ready, setReady] = useState<string | null>(null);
+  const readyRef = useRef<string | null>(null);
   const vid = useRef<HTMLVideoElement>(null);
   const el = useRef(0);
   const last = useRef(0);
@@ -118,7 +122,8 @@ export function StoryViewer(p: ViewerProps) {
         else if (!hold && v.paused && !v.ended) v.play().catch(() => {});
         setPct(v.duration ? (v.currentTime / v.duration) * 100 : 0);
       } else {
-        if (last.current && !hold) el.current += ts - last.current;
+        const waiting = !!item && readyRef.current !== item.id;
+        if (last.current && !hold && !waiting) el.current += ts - last.current;
         last.current = ts;
         const dur = item ? 5000 : 2500;
         const x = el.current / dur;
@@ -204,17 +209,24 @@ export function StoryViewer(p: ViewerProps) {
             item.kind === "video" ? (
               <>
                 <div className="stbg" style={{ backgroundImage: poster ? `url('${poster}')` : undefined }} />
-                <video key={item.id} ref={vid} className="stfg" src={src} poster={poster} playsInline autoPlay preload="auto" muted={muted} onEnded={() => go(1)} />
+                <video key={item.id} ref={vid} className="stfg" src={src} poster={poster} playsInline autoPlay preload="auto" muted={muted} onEnded={() => go(1)} onLoadedData={() => { readyRef.current = item.id; setReady(item.id); }} />
               </>
             ) : (
               <>
                 <div className="stbg" style={{ backgroundImage: `url('${src}')` }} />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img key={item.id} className="stfg" src={src} alt={s.caption || `Story from ${name}`} />
+                <img key={item.id} className="stfg" src={src} alt={s.caption || `Story from ${name}`} onLoad={() => { readyRef.current = item.id; setReady(item.id); }} onError={() => { readyRef.current = item.id; setReady(item.id); }}
+                  ref={(im) => { if (im?.complete && im.naturalWidth && readyRef.current !== item.id) { readyRef.current = item.id; setReady(item.id); } }} />
               </>
             )
           ) : (
             <div className="stno"><Ic n="lock" s={22} /><strong>This story is not available to you.</strong><span>It may be for connections only, or it was removed.</span></div>
+          )}
+          {item && ready !== item.id && (
+            <div className="stload" role="status" aria-label="Loading">
+              <span className="stloadav"><ZipAv name={name} src={s.company ? s.company.logo : s.author.avatar} size="l" /></span>
+              <span className="stspin" aria-hidden="true" />
+            </div>
           )}
           {ahead.filter((a) => a.kind === "video").map((a) => (
             <video key={`pre-${a.id}`} src={mediaUrl(a.id)} preload="auto" muted playsInline aria-hidden="true" tabIndex={-1} style={{ display: "none" }} />

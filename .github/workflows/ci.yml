@@ -55,6 +55,7 @@ jobs:
           sudo bash supabase/tests/run-speed.sh | tee -a db-tests.txt
           sudo bash supabase/tests/run-speed-rls.sh | tee -a db-tests.txt
           sudo bash supabase/tests/run-hashtag-stats.sh | tee -a db-tests.txt
+          sudo bash supabase/tests/run-round3.sh | tee -a db-tests.txt
           if grep -q '^FAIL' db-tests.txt; then echo "::error::A database security test failed"; exit 1; fi
 
   e2e:

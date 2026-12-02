@@ -4,7 +4,7 @@ import { Radio, Sw, useSettings } from "@/components/zip/settings-ui";
 import { ROLE_LABEL, type MgrKind, type MgrRole } from "@/lib/maple-manager";
 
 /** Update 75: the CMS controls for Maple, the hub manager, and its impact numbers. */
-export type NudgeStat = { kind: string; shown: number; opened: number; dismissed: number; why: number; members: number };
+export type NudgeStat = { kind: string; shown: number; opened: number; dismissed: number; why: number; completed?: number; members: number };
 
 const KINDS: [MgrKind, string, string][] = [
   ["requests", "Connection invitations", "When people are waiting for a reply to their invitation."],
@@ -34,12 +34,12 @@ export function ManagerBody({ stats }: { stats: NudgeStat[] | null }) {
             <Note>Counts only. Nobody&rsquo;s activity is shown. &ldquo;Acted on&rdquo; means the member followed the suggestion&rsquo;s link.</Note>
             <div style={{ overflowX: "auto" }}>
               <table className="modtbl" style={{ minWidth: 560 }}>
-                <thead><tr><th scope="col">Suggestion</th><th scope="col">Shown</th><th scope="col">Acted on</th><th scope="col">Rate</th><th scope="col">Not now</th><th scope="col">Asked why</th><th scope="col">Members</th></tr></thead>
+                <thead><tr><th scope="col">Suggestion</th><th scope="col">Shown</th><th scope="col">Acted on</th><th scope="col">Rate</th><th scope="col">Not now</th><th scope="col">Asked why</th><th scope="col">Completed</th><th scope="col">Members</th></tr></thead>
                 <tbody>
                   {stats.map((s) => (
-                    <tr key={s.kind}><th scope="row">{KIND_NAME[s.kind] ?? s.kind}</th><td>{s.shown}</td><td>{s.opened}</td><td>{pct(Number(s.opened), Number(s.shown))}</td><td>{s.dismissed}</td><td>{s.why}</td><td>{s.members}</td></tr>
+                    <tr key={s.kind}><th scope="row">{KIND_NAME[s.kind] ?? s.kind}</th><td>{s.shown}</td><td>{s.opened}</td><td>{pct(Number(s.opened), Number(s.shown))}</td><td>{s.dismissed}</td><td>{s.why}</td><td>{s.completed ?? 0}</td><td>{s.members}</td></tr>
                   ))}
-                  <tr><th scope="row">All</th><td>{total.shown}</td><td>{total.opened}</td><td>{pct(total.opened, total.shown)}</td><td /><td /><td /></tr>
+                  <tr><th scope="row">All</th><td>{total.shown}</td><td>{total.opened}</td><td>{pct(total.opened, total.shown)}</td><td /><td /><td /><td /></tr>
                 </tbody>
               </table>
             </div>

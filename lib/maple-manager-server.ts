@@ -28,7 +28,7 @@ export async function managerFacts(supabase: SupabaseClient, userId: string, p: 
       return d;
     }
   };
-  const [conns, reqs, details, team, dl] = await Promise.all([
+  const [conns, reqs, details, team, dl, meet] = await Promise.all([
     safe(() => supabase.rpc("connection_count", { member: userId }).then((r) => Number(r.data ?? 0)), 0),
     safe(() => supabase.from("connections").select("requester_id", { count: "exact", head: true }).eq("addressee_id", userId).eq("status", "pending").then((r) => r.count ?? 0), 0),
     safe(() => supabase.rpc("get_profile_details", { p_ids: [userId] }).then((r) => ((r.data ?? []) as { helps_with?: string[] }[])[0]?.helps_with?.length ?? 0), 0),
@@ -51,6 +51,8 @@ export async function managerFacts(supabase: SupabaseClient, userId: string, p: 
       }),
       null,
     ),
+    // Round 3 (item 1): whether the member has said who they want to meet (so Maple stops asking once it's done)
+    safe(() => supabase.from("member_matching").select("want_to_meet").eq("member_id", userId).maybeSingle().then((r) => String((r.data as { want_to_meet?: string } | null)?.want_to_meet ?? "").trim()), ""),
   ]);
 
   let biz: MgrFacts["biz"] = null;
@@ -80,5 +82,6 @@ export async function managerFacts(supabase: SupabaseClient, userId: string, p: 
     requests: reqs,
     biz,
     deadline: dl,
+    meet,
   };
 }

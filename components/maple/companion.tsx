@@ -7,7 +7,8 @@ import { MapleLeaf, MapleTag } from "@/components/maple/leaf";
 import { useMaple } from "@/components/maple/provider";
 import { useReady } from "@/components/ready/provider";
 import { mapleBriefing, mapleNudge, type Briefing } from "@/app/(hub)/maple-manager-actions";
-import { buildInsights, cfgIdleMs, cfgPerDay, launchPlan, ROLE_LABEL, visibility, type Insight, type MgrRole, type NudgeAct } from "@/lib/maple-manager";
+import { buildInsights, cfgIdleMs, cfgPerDay, isMeetLink, launchPlan, ROLE_LABEL, visibility, type Insight, type MgrRole, type NudgeAct } from "@/lib/maple-manager";
+import { MeetModal } from "@/components/maple/meet-modal";
 
 /**
  * Update 75: Maple, the hub manager, on screen. Maple rests while the member is away or the tab is hidden,
@@ -76,6 +77,7 @@ export function MapleCompanion() {
   const [away, setAway] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
   const [why, setWhy] = useState(false);
+  const [meet, setMeet] = useState<{ kind: string; key: string } | null>(null);
   const [welcome, setWelcome] = useState(false);
   const last = useRef(Date.now());
   const active = !!m && m.member && m.settings.on;
@@ -218,7 +220,7 @@ export function MapleCompanion() {
     if (quiet || m?.dock) setOpen(null);
   }, [quiet, m?.dock]);
 
-  if (!active || !brief) return null;
+  if (!active || !brief) return meet ? <div className="zip" style={{ display: "contents" }}><MeetModal onClose={() => setMeet(null)} onSaved={() => log(meet.kind, meet.key, "completed")} /></div> : null;
   const cur = open !== null ? insights[open] : null;
 
   const later = () => {
@@ -242,15 +244,21 @@ export function MapleCompanion() {
           </div>
           <b className="mgrt">{cur.title}</b>
           <p className="mgrx">{cur.text}</p>
+          {cur.gain && <p className="mgrgain"><b>What you get:</b> {cur.gain}</p>}
           {why && <p className="mgrwhy">{cur.why} Maple only suggests. You decide, and nothing changes unless you do it.</p>}
           <div className="mgrbtns">
-            <Link className="btn sm" href={cur.act[1]} onClick={() => { log(cur.kind, cur.key, "opened"); setOpen(null); }}>{cur.act[0]}</Link>
+            {isMeetLink(cur.act[1]) ? (
+              <button type="button" className="btn sm" onClick={() => { log(cur.kind, cur.key, "opened"); setMeet({ kind: cur.kind, key: cur.key }); setOpen(null); }}>{cur.act[0]}</button>
+            ) : (
+              <Link className="btn sm" href={cur.act[1]} onClick={() => { log(cur.kind, cur.key, "opened"); setOpen(null); }}>{cur.act[0]}</Link>
+            )}
             <button type="button" className="btn sm ghost" onClick={later}>Not now</button>
             {insights.length > 1 && <button type="button" className="linkbtn small" onClick={() => show(((open ?? 0) + 1) % insights.length)}>Next</button>}
           </div>
           {!why && <button type="button" className="linkbtn small muted mgrwhyb" onClick={() => { setWhy(true); log(cur.kind, cur.key, "why"); }}>Why am I seeing this?</button>}
         </aside>
       )}
+      {meet && <MeetModal onClose={() => setMeet(null)} onSaved={() => log(meet.kind, meet.key, "completed")} />}
       {welcome && <Welcome brief={brief} onClose={(how) => { setWelcome(false); log("welcome", brief.facts.role, how); }} onAsk={() => { setWelcome(false); log("welcome", brief.facts.role, "opened"); m?.openDock(); }} />}
     </div>
   );

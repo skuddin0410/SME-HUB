@@ -47,6 +47,8 @@ function PostBtn({ disabled, sched, pending }: { disabled: boolean; sched: boole
  * the window holds the post form. Closing the window keeps the draft. Update 10 adds up to 10 photos, 1 video,
  * short links, hashtag suggestions, the Update type and one line of labelled buttons at the bottom.
  */
+const hasFiles = (e: React.DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes("Files");
+
 export function PostBox({
   me, groupId, groups = [], businesses = [], rules, tagHints, tagRules, initialKind, initialText, free, staff, initialBiz,
 }: {
@@ -183,7 +185,7 @@ export function PostBox({
     return () => clearTimeout(t);
   }, [body, open, tagRules]);
 
-  const addPhotos = (files: FileList | null) => {
+  const addPhotos = (files: FileList | File[] | null) => {
     const all = [...(files ?? [])].filter((f) => f.type.startsWith("image/"));
     if (!all.length) return;
     const room = POST_MEDIA.photos - photos.length;
@@ -224,6 +226,18 @@ export function PostBox({
       setVideo((v) => (v && v.preview === preview ? null : v));
       setNote(e instanceof Error ? e.message : "The video did not upload. Try again.");
     }
+  };
+
+  // Update 78: files dropped or pasted into the post window go where they belong
+  const [dropOver, setDropOver] = useState(false);
+  const dropFiles = (files: File[]) => {
+    const imgs = files.filter((f) => f.type.startsWith("image/"));
+    const vid = files.find((f) => f.type.startsWith("video/"));
+    const pdf = files.find((f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name));
+    if (imgs.length) addPhotos(imgs);
+    if (vid) void addVideo(vid);
+    if (pdf) void addPdf(pdf);
+    if (!imgs.length && !vid && !pdf) setNote("You can add photos, a video or a PDF to a post.");
   };
 
   // Update 26: one PDF per post, up to 25 MB; a wrong file or a big one gets a clear message and nothing is attached
@@ -308,7 +322,16 @@ export function PostBox({
       </div>
 
       <div className="overlay" style={open ? undefined : { display: "none" }} onClick={close}>
-        <div className="modal cpm" role="dialog" aria-modal="true" aria-labelledby={lock ? "cplock" : "mt"} onClick={(e) => e.stopPropagation()}>
+        <div
+          className={`modal cpm${dropOver ? " cpdrop" : ""}`} role="dialog" aria-modal="true" aria-labelledby={lock ? "cplock" : "mt"} onClick={(e) => e.stopPropagation()}
+          // Update 78: drag photos, a video or a PDF anywhere onto the post window to add them
+          onDragEnter={(e) => { if (!lock && hasFiles(e)) { e.preventDefault(); setDropOver(true); } }}
+          onDragOver={(e) => { if (!lock && hasFiles(e)) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; } }}
+          onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropOver(false); }}
+          onDrop={(e) => { if (lock || !hasFiles(e)) return; e.preventDefault(); setDropOver(false); dropFiles(Array.from(e.dataTransfer.files)); }}
+          onPaste={(e) => { const f = Array.from(e.clipboardData?.files ?? []); if (!lock && f.length) { e.preventDefault(); dropFiles(f); } }}
+        >
+          {dropOver && <div className="cpdropmsg" aria-hidden="true"><Ic n="upl" s={28} /><b>Drop to add to your post</b><span>Photos, one video or one PDF</span></div>}
           {lock && (
             <div className="stack" style={{ gap: 12, padding: 22 }}>
               <h2 id="cplock" style={{ fontSize: 20 }}>Offers are for Plus members and Advisors</h2>

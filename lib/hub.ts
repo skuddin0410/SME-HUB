@@ -65,7 +65,8 @@ export type Post = {
   images: string[];
   video_url: string | null;
   video_poster: string | null;
-  /** Update 26: one PDF per post, served through /api/post-pdf/<id> */
+  /** Update 26: one PDF per post, served through /api/post-pdf/<id>. Update 78: ?v=<file> changes when the PDF is
+   *  replaced, so the browser shows the new one at once instead of its saved copy of the old one. */
   pdf: PostPdf | null;
 };
 
@@ -277,7 +278,7 @@ export async function fetchPosts(
       images: r.images ?? [],
       video_url: r.video_url ?? null,
       video_poster: r.video_poster ?? null,
-      pdf: pdf_path && pdf_name ? { name: pdf_name, size: pdf_size ?? 0, pages: pdf_pages ?? null, url: `/api/post-pdf/${r.id}` } : null,
+      pdf: pdf_path && pdf_name ? { name: pdf_name, size: pdf_size ?? 0, pages: pdf_pages ?? null, url: `/api/post-pdf/${r.id}?v=${encodeURIComponent(pdf_path.split("/").pop() ?? "").slice(0, 80)}` } : null,
       link: links.get(r.author.id) ?? "none",
       likes,
       comments: r.comments[0]?.count ?? 0,

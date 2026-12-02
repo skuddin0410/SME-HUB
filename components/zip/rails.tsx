@@ -21,9 +21,8 @@ import { GoodMorning } from "@/components/matches/good-morning";
 import { leadsWaiting } from "@/lib/leads";
 import { evWhen } from "@/lib/events";
 import "@/styles/leads.css";
+import { LeftNav, type NavGroup } from "@/components/zip/left-nav";
 
-/** Pages that are built in a later phase: not prefetched, so the browser is not left waiting on them. */
-const LATER: string[] = [];
 const ART_SCENES = ["laptop", "nodes", "solar", "bars", "law", "ship"];
 
 /** Left rail: the member's shortcuts, Entrepreneur of the Day (Update 11), Business of the Day (Update 72), then the newest articles. */
@@ -40,28 +39,29 @@ export async function ZipLeftRail() {
   // Update 30: the "My leads" shortcut, for members with a business or with leads (hidden until the leads table exists)
   const showLeads = waiting !== null && ((owned.count ?? 0) > 0 || (anyLead.count ?? 0) > 0);
   const unread = inbox.count ?? 0;
-  const rows: [string, string, string, React.ReactNode][] = [
-    ["/messages", "msg", "Messages", unread > 0 ? unread : <Ic n="right" s={16} />],
-    ["/matches", "spark", "AI matchmaking", <Ic key="r" n="right" s={16} />],
-    ["/groups", "users", "Groups", <Ic key="r" n="right" s={16} />],
-    ["/write", "edit", "Write a blog post", <Ic key="r" n="right" s={16} />],
-    ["/businesses/mine", "store", "My Businesses", <Ic key="r" n="right" s={16} />],
-    ["/grants", "coin", "Grant Finder", <Ic key="r" n="right" s={16} />],
-    ["/deadlines", "cal2", "My deadlines", <Ic key="r" n="right" s={16} />],
-    ["/tools", "calc", "Business tools", <Ic key="r" n="right" s={16} />],
-    ["/feed?saved=1", "bookmark", "Saved bookmarks", saved.count ?? 0],
+  // Round 3 (item 7): the shortcuts are grouped by what the member is doing, with small section labels
+  const groups: NavGroup[] = [
+    { label: "Quick access", rows: [
+      { href: "/messages", ic: "msg", label: "Messages", count: unread },
+      { href: "/matches", ic: "spark", label: "AI Matches" },
+    ] },
+    { label: "Community", rows: [
+      { href: "/groups", ic: "users", label: "Groups" },
+      { href: "/write", ic: "edit", label: "Write a blog post" },
+    ] },
+    { label: "Business growth", rows: [
+      { href: "/businesses/mine", ic: "store", label: "My Businesses" },
+      { href: "/grants", ic: "coin", label: "Grants" },
+      { href: "/deadlines", ic: "cal2", label: "Deadlines" },
+      { href: "/tools", ic: "calc", label: "Business tools" },
+    ] },
+    { label: "Saved", rows: [
+      { href: "/feed?saved=1", ic: "bookmark", label: "Bookmarks", count: saved.count ?? 0, muted: true },
+    ] },
   ];
   return (
     <>
-      <div className="card mcard">
-        {rows.map(([href, ic, label, end]) => (
-          <Link key={href} className="mrow" href={href} prefetch={LATER.includes(href) ? false : undefined}>
-            <Ic n={ic} s={18} />
-            {label}
-            <span className="end">{end}</span>
-          </Link>
-        ))}
-      </div>
+      <LeftNav groups={groups} />
       <MemberOfTheDay />
       <BusinessOfTheDay />
       <ZipArticles />

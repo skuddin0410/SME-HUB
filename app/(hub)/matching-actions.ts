@@ -92,3 +92,21 @@ export async function pinRecommendation(recId: string, pin: boolean): Promise<R>
   revalidatePath("/members/[id]", "page");
   return { ok: true };
 }
+
+/** Round 3 (item 2): Maple's short "Who do you want to meet?" window. Reads and saves only "Who I want to meet". */
+export async function getWantToMeet(): Promise<string> {
+  const { supabase, userId } = await requireUser();
+  const { data } = await supabase.from("member_matching").select("want_to_meet").eq("member_id", userId).maybeSingle();
+  return String((data as { want_to_meet?: string } | null)?.want_to_meet ?? "");
+}
+
+export async function saveWantToMeet(text: string): Promise<R> {
+  const { supabase, userId } = await requireUser();
+  const want = String(text ?? "").replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 200);
+  if (want.length < 3) return { error: "Say who you’d like to meet." };
+  const { error } = await supabase.from("member_matching").upsert({ member_id: userId, want_to_meet: want, updated_at: new Date().toISOString() }, { onConflict: "member_id" });
+  if (error) return { error: NOT_READY };
+  revalidatePath(`/members/${userId}`);
+  revalidatePath("/matches");
+  return { ok: true };
+}
