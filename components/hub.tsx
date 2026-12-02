@@ -117,7 +117,10 @@ export async function PostCard({ post, viewer, startOpen }: { post: Post; viewer
           </span>
         </div>
         <div className="row" style={{ gap: 6, flex: "none" }}>
-          {!own && !post.business && !anon && <ConnectButton otherId={post.author.id} initial={post.link} signedIn={!!viewer.userId} variant="text" />}
+          {/* Dec 3 (SK): "Connected" stays on the right, as a badge like the post type rather than a button */}
+          {!own && !post.business && !anon && (post.link === "connected"
+            ? <span className="tag pconn" style={{ alignSelf: "center" }}><Ic n="check" s={11} />Connected</span>
+            : <ConnectButton otherId={post.author.id} initial={post.link} signedIn={!!viewer.userId} variant="text" />)}
           <SaveButton postId={post.id} initial={post.saved} signedIn={!!viewer.userId} />
           <PostMenu postId={post.id} canDelete={own || viewer.isStaff} canReport={!own && !!viewer.userId} canEdit={canEditNow && !anon} />
         </div>
