@@ -31,7 +31,8 @@ function flush() {
 
 function add(m: string, v: number, p: string) {
   queue.push({ m, v, p, mob: mobile() });
-  if (queue.length >= 20) flush();
+  // LCP, CLS and INP are often reported as the page is being hidden or left: send them at once
+  if (queue.length >= 20 || document.visibilityState === "hidden") flush();
 }
 
 export function SpeedReport() {

@@ -10,6 +10,7 @@ const COLS: [string, string, number][] = [
   // measure, column title, "slow" from (ms; CLS is a score)
   ["NAV", "Click → page", 600],
   ["TTFB", "Server reply", 800],
+  ["FCP", "First paint", 1800],
   ["LCP", "Main content", 2500],
   ["INP", "Reacts to tap", 200],
   ["CLS", "Layout shift", 0.1],
