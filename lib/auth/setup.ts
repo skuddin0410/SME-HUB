@@ -1,7 +1,7 @@
 import "server-only";
 import { finishFor } from "@/lib/auth/finish";
 import { isBreached, MAX_PASSWORD, passwordOk } from "@/lib/auth/password";
-import { provinceName } from "@/lib/auth/provinces";
+import { PROVINCES, provinceName } from "@/lib/auth/provinces";
 import { hashSetupToken } from "@/lib/import/setup-token";
 import { serviceClient } from "@/lib/supabase/service";
 
@@ -16,9 +16,10 @@ const STRONGER = "Choose a stronger password. Follow the tips below.";
 const BREACHED = "That password has appeared in a data breach. Choose another one.";
 const SAVE_FAILED = "We couldn’t save your password. Try again in a minute.";
 
-export type SetupInput = { token: string; password: string; confirm: string; terms: boolean; newsletter: boolean };
-export type SetupResult = { ok: true; email: string } | { ok: false; error: string; field?: "password" | "confirm" | "terms" };
-type Peeked = { user_id: string; email: string; full_name: string; ok: boolean };
+/** `province`: asked on the page only when the team added the business without one (CMS "Add a business"). */
+export type SetupInput = { token: string; password: string; confirm: string; terms: boolean; newsletter: boolean; province?: string };
+export type SetupResult = { ok: true; email: string } | { ok: false; error: string; field?: "password" | "confirm" | "terms" | "province" };
+type Peeked = { user_id: string; email: string; full_name: string; ok: boolean; province: string };
 
 async function peek(hash: string): Promise<Peeked | null> {
   const admin = serviceClient();
@@ -30,15 +31,15 @@ async function peek(hash: string): Promise<Peeked | null> {
   // only let whoever holds it replace their password
   const { data: got } = await admin.auth.admin.getUserById(row.user_id);
   if (!got?.user || got.user.last_sign_in_at) return null;
-  return row;
+  return { ...row, province: provinceName(String(got.user.user_metadata?.province ?? "")) };
 }
 
 /** For the page: who the link is for, or the expired message. */
-export async function peekSetup(token: string): Promise<{ ok: true; first: string; email: string } | { ok: false; error: string }> {
+export async function peekSetup(token: string): Promise<{ ok: true; first: string; email: string; needsProvince: boolean } | { ok: false; error: string }> {
   const hash = hashSetupToken(String(token ?? ""));
   const row = hash ? await peek(hash) : null;
   if (!row) return { ok: false, error: SETUP_EXPIRED };
-  return { ok: true, first: row.full_name.split(" ")[0] ?? "", email: row.email };
+  return { ok: true, first: row.full_name.split(" ")[0] ?? "", email: row.email, needsProvince: !PROVINCES.includes(row.province) };
 }
 
 /** `rate(key, max)` counts one try per call and says whether it's still allowed (rate_hit, one-hour window). */
@@ -55,6 +56,9 @@ export async function setUpFor(input: SetupInput, ip: string, rate: (key: string
   if (!pw) return { ok: false, error: "Choose a password.", field: "password" };
   if (!passwordOk(pw, row.email) || pw.length > MAX_PASSWORD) return { ok: false, error: STRONGER, field: "password" };
   if (pw !== String(input.confirm ?? "")) return { ok: false, error: input.confirm ? "The passwords don’t match." : "Type your password again.", field: "confirm" };
+  // the team may have added the business without a province: the owner chooses it here (finishFor needs one)
+  const province = PROVINCES.includes(row.province) ? row.province : provinceName(String(input.province ?? ""));
+  if (!PROVINCES.includes(province)) return { ok: false, error: "Choose your province or territory.", field: "province" };
   if (!input.terms) return { ok: false, error: "Please tick the box to agree to the Terms and Community guidelines.", field: "terms" };
   if (await isBreached(pw)) return { ok: false, error: BREACHED, field: "password" };
 
@@ -70,7 +74,7 @@ export async function setUpFor(input: SetupInput, ip: string, rate: (key: string
   const finished = await finishFor(
     admin,
     userId,
-    { first: str("first_name"), last: str("last_name"), business: str("business_name"), website: str("website"), province: provinceName(str("province")), terms: true, newsletter: !!input.newsletter },
+    { first: str("first_name"), last: str("last_name"), business: str("business_name"), website: str("website"), province, terms: true, newsletter: !!input.newsletter },
     async (data) => {
       meta = { ...meta, ...data };
       return !(await admin.auth.admin.updateUserById(userId, { user_metadata: meta })).error;
@@ -79,7 +83,9 @@ export async function setUpFor(input: SetupInput, ip: string, rate: (key: string
   if (!finished.ok) {
     await release();
     console.error("setup: profile not finished", { user: userId });
-    return { ok: false, error: "We couldn’t finish setting up your account. Ask the SME Hub team for help." };
+    // say what's wrong when finishFor said it (for example a protected name), otherwise the general message
+    const why = Object.values(finished.fields ?? {})[0] ?? finished.form;
+    return { ok: false, error: why ? `${why} Ask the SME Hub team for help.` : "We couldn’t finish setting up your account. Ask the SME Hub team for help." };
   }
 
   const { error } = await admin.auth.admin.updateUserById(userId, { password: pw });

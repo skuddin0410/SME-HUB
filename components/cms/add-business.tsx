@@ -121,7 +121,7 @@ function AddForm({ categories, specialities, onAnother }: { categories: string[]
               <option value="">Choose a province (optional)</option>
               {PROVINCES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
             </select>
-            {errors.province && <span className={ERR} role="alert">{errors.province}</span>}
+            {errors.province ? <span className={ERR} role="alert">{errors.province}</span> : <span className={HINT}>If left empty, the owner chooses it when they set up their account.</span>}
           </label>
           {field("street", "Street address", { max: 120 })}
           {field("postal", "Postal code", { max: 7, placeholder: "A1A 1A1" })}

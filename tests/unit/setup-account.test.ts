@@ -80,7 +80,7 @@ describe("set-up links for imported owners", () => {
     const { peekSetup, setUpFor } = await setup();
     expect(await peekSetup("short")).toEqual({ ok: false, error: EXPIRED });
     expect(await peekSetup("Z".repeat(43))).toEqual({ ok: false, error: EXPIRED });
-    expect(await peekSetup(TOKEN)).toEqual({ ok: true, first: "Priya", email: "priya@maplebakery.ca" });
+    expect(await peekSetup(TOKEN)).toEqual({ ok: true, first: "Priya", email: "priya@maplebakery.ca", needsProvince: false });
     s.link = { used: true, expired: false };
     expect(await peekSetup(TOKEN)).toEqual({ ok: false, error: EXPIRED });
     expect(await setUpFor(good, "1.2.3.4", rate)).toEqual({ ok: false, error: EXPIRED });
@@ -129,6 +129,25 @@ describe("set-up links for imported owners", () => {
     const { setUpFor } = await setup();
     s.meta = { ...s.meta, province: "ON" };
     expect(await setUpFor(good, "ip", rate)).toEqual({ ok: true, email: "priya@maplebakery.ca" });
+    expect(s.finishArgs?.input.province).toBe("Ontario");
+  });
+
+  it("an owner added without a province (CMS Add a business) is asked for one; the link isn't used until they choose", async () => {
+    const { peekSetup, setUpFor } = await setup();
+    s.meta = { ...s.meta, province: "" };
+    expect(await peekSetup(TOKEN)).toMatchObject({ ok: true, needsProvince: true });
+    expect(await setUpFor(good, "1.2.3.4", rate)).toEqual({ ok: false, error: "Choose your province or territory.", field: "province" });
+    expect(s.link!.used).toBe(false);
+    expect(s.calls.some((c) => c.name === "setup_link_use")).toBe(false);
+    const res = await setUpFor({ ...good, province: "Quebec" }, "1.2.3.4", rate);
+    expect(res).toEqual({ ok: true, email: "priya@maplebakery.ca" });
+    expect(s.finishArgs?.input.province).toBe("Quebec");
+  });
+
+  it("an owner who already has a province isn't asked, and a province sent anyway doesn't replace it", async () => {
+    const { peekSetup, setUpFor } = await setup();
+    expect(await peekSetup(TOKEN)).toMatchObject({ ok: true, needsProvince: false });
+    await setUpFor({ ...good, province: "Yukon" }, "1.2.3.4", rate);
     expect(s.finishArgs?.input.province).toBe("Ontario");
   });
 
