@@ -21,7 +21,6 @@ import { pageMeta } from "@/lib/seo";
 import { getMyReady, getSignals } from "@/lib/ready";
 import { missLine } from "@/lib/ready-shared";
 import { ReadyCard } from "@/components/ready/card";
-import { Suspense } from "react";
 import { FeedStories } from "@/components/stories/sections";
 
 export const metadata = pageMeta({ title: "Feed", description: "What Canadian small business owners are posting: questions, wins, offers and hiring.", path: "/feed" });
@@ -156,7 +155,12 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
     const week = viewer.profile && !notReady ? await firstWeekSteps(viewer) : null;
     return { notReady, miss, week };
   });
-  const [mayPost, followed, fetchedAll, { notReady, miss, week }, groups, businesses, rules, tagIndex] = await Promise.all([
+  // Speed card (2 Dec): the Stories row and "This week on SME Hub" used to arrive after the feed was on screen and push
+  // everything below them down (layout shift 0.18). They now load at the same time as the posts and appear with them.
+  // If either can't load, the feed still shows without it.
+  const showStories = !saved && !kind && page === 1 && !before;
+  const showWeekly = !saved && !kind && !scope && page === 1 && !before;
+  const [mayPost, followed, fetchedAll, { notReady, miss, week }, groups, businesses, rules, tagIndex, storiesRow, weeklyStrip] = await Promise.all([
     canStartPost(viewer.supabase, viewer.userId),
     followedP,
     postsP,
@@ -165,6 +169,8 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
     getPostingBusinesses(viewer.userId),
     getComposerRules(),
     tr.on && tr.auto ? getTagIndex(viewer.supabase) : Promise.resolve([]),
+    showStories ? FeedStories().catch(() => null) : Promise.resolve(null),
+    showWeekly ? WeeklyStrip().catch(() => null) : Promise.resolve(null),
   ]);
   const fetched = scope === "tags" ? fetchedAll.filter((p) => extractTags(p.body, tr).some((t) => followed.includes(t))) : fetchedAll;
   // Update 50 (SK): members always see the newest posts first; there is no "Most useful" order any more
@@ -178,7 +184,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   return (
     <>
       {/* the handoff's order: stories, then the getting-started card, then the post box */}
-      {!saved && !kind && page === 1 && !before && <Suspense fallback={null}><FeedStories /></Suspense>}
+      {storiesRow}
       {notReady && miss && !saved && !kind && page === 1 && <ReadyCard where="home" miss={miss} />}
       {week && !saved && !kind && page === 1 && <FirstWeek steps={week.steps} connections={week.count} />}
       {mayPost && viewer.profile && (
@@ -197,7 +203,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
         />
       )}
       {/* Update 42: this week's Monday, Wednesday and Friday threads */}
-      {!saved && !kind && !scope && page === 1 && !before && <Suspense fallback={null}><WeeklyStrip /></Suspense>}
+      {weeklyStrip}
 
       {saved ? (
         <div className="tools"><h2 style={{ font: "700 15px var(--display)" }}>Saved bookmarks</h2></div>
