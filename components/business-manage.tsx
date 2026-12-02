@@ -1,4 +1,5 @@
 "use client";
+// The hub stylesheet has a .zip .grid layout rule, so these forms use [display:grid] instead of the grid class.
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { addTeamMember, claimBusiness, replyInquiry, saveBusinessDetails, saveBusinessSettings, saveEvent, saveJob, savePhoto, saveProduct, saveService, sendInquiry, type BizState } from "@/app/(hub)/business-actions";
@@ -7,7 +8,7 @@ import { Notice } from "@/components/business-form";
 import { ACTIONS, DAYS, DAY_LABEL, PRICE_TYPES, ROLES, SOCIALS, type BusinessSettings, type Hours } from "@/lib/business";
 import { useImageUpload } from "@/lib/upload";
 
-const label = "grid gap-1.5 text-sm font-semibold";
+const label = "[display:grid] gap-1.5 text-sm font-semibold";
 const check = "flex items-center gap-2 text-sm";
 
 export type DetailsValues = {
@@ -320,7 +321,7 @@ export function ServiceForm({ companyId, service }: { companyId: string; service
         await action(fd);
         if (!service) ref.current?.reset();
       }}
-      className="grid gap-3 sm:grid-cols-2"
+      className="[display:grid] gap-3 sm:grid-cols-2"
     >
       <input type="hidden" name="company_id" value={companyId} />
       {service && <input type="hidden" name="id" value={service.id} />}
@@ -328,7 +329,7 @@ export function ServiceForm({ companyId, service }: { companyId: string; service
         Service
         <input name="name" required maxLength={80} defaultValue={service?.name} className="field font-normal" />
       </label>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="[display:grid] grid-cols-2 gap-2">
         <label className={label}>
           Pricing
           <select name="price_type" defaultValue={service?.price_type ?? "quote"} className="field font-normal">
@@ -399,7 +400,7 @@ export function TeamAdd({ companyId, candidates }: { companyId: string; candidat
 export function InquiryForm({ companyId, quote }: { companyId: string; quote?: boolean }) {
   const [state, action] = useActionState<BizState, FormData>(sendInquiry, {});
   return (
-    <form action={action} className="grid gap-2">
+    <form action={action} className="[display:grid] gap-2">
       <input type="hidden" name="company_id" value={companyId} />
       <input type="hidden" name="kind" value={quote ? "quote" : "message"} />
       <label className={label}>
@@ -435,7 +436,7 @@ export function ReplyForm({ inquiryId }: { inquiryId: string }) {
 export function ClaimForm({ companyId }: { companyId: string }) {
   const [state, action] = useActionState<BizState, FormData>(claimBusiness, {});
   return (
-    <form action={action} className="grid gap-2">
+    <form action={action} className="[display:grid] gap-2">
       <input type="hidden" name="company_id" value={companyId} />
       <label className={label}>
         How are you connected to this business?
@@ -452,7 +453,7 @@ export function SettingsForm({ s }: { s: BusinessSettings }) {
   const [state, action] = useActionState<BizState, FormData>(saveBusinessSettings, {});
   return (
     <form action={action} className="flex flex-col gap-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="[display:grid] gap-4 sm:grid-cols-2">
         <label className={label}>
           Who can create pages
           <select name="create_mode" defaultValue={s.create_mode} className="field font-normal">
@@ -507,7 +508,7 @@ export function PhotoForm({ companyId }: { companyId: string }) {
   const photo = useImageUpload("post");
   const f = useAddForm(action, state);
   return (
-    <form ref={f.ref} action={f.action} className="grid gap-3 sm:grid-cols-2">
+    <form ref={f.ref} action={f.action} className="[display:grid] gap-3 sm:grid-cols-2">
       <input type="hidden" name="company_id" value={companyId} />
       <input type="hidden" name="url" value={photo.url} />
       <label className={label}>
@@ -533,7 +534,7 @@ export function ProductForm({ companyId }: { companyId: string }) {
   const photo = useImageUpload("post");
   const f = useAddForm(action, state);
   return (
-    <form ref={f.ref} action={f.action} className="grid gap-3 sm:grid-cols-2">
+    <form ref={f.ref} action={f.action} className="[display:grid] gap-3 sm:grid-cols-2">
       <input type="hidden" name="company_id" value={companyId} />
       <input type="hidden" name="photo_url" value={photo.url} />
       <label className={label}>
@@ -567,7 +568,7 @@ export function JobForm({ companyId }: { companyId: string }) {
   const [state, action] = useActionState<BizState, FormData>(saveJob, {});
   const f = useAddForm(action, state);
   return (
-    <form ref={f.ref} action={f.action} className="grid gap-3 sm:grid-cols-2">
+    <form ref={f.ref} action={f.action} className="[display:grid] gap-3 sm:grid-cols-2">
       <input type="hidden" name="company_id" value={companyId} />
       <label className={label}>
         Job title
@@ -609,7 +610,7 @@ export function EventForm({ companyId }: { companyId: string }) {
   const [offset, setOffset] = useState("0");
   useEffect(() => setOffset(String(new Date().getTimezoneOffset())), []);
   return (
-    <form ref={f.ref} action={f.action} className="grid gap-3 sm:grid-cols-2">
+    <form ref={f.ref} action={f.action} className="[display:grid] gap-3 sm:grid-cols-2">
       <input type="hidden" name="company_id" value={companyId} />
       <input type="hidden" name="tz_offset" value={offset} />
       <label className={`${label} sm:col-span-2`}>
