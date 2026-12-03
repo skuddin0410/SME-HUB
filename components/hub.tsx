@@ -61,7 +61,7 @@ export async function PostCard({ post, viewer, startOpen }: { post: Post; viewer
   // Update 26: the author may edit while the window lasts (Forever by default)
   const canEditNow = !anon && own && Date.now() - new Date(post.created_at).getTime() <= rules.editMins * 60_000;
   return (
-    <article id={`post-${post.id}`} className={`card post${post.pinned_at ? " pinnedp" : ""}`}>
+    <article id={`post-${post.id}`} data-view={viewer.userId && post.author.id !== viewer.userId ? post.id : undefined} className={`card post${post.pinned_at ? " pinnedp" : ""}`}>
       {post.pinned_at && <p className="eyebrow">📌 Pinned by the Hub team</p>}
       {post.hidden_at && <p className="phidden"><Ic n="eyeoff" s={14} />Hidden by the Hub team. Only you can see this post.</p>}
       {post.repostedBy && (
@@ -164,6 +164,7 @@ export async function PostCard({ post, viewer, startOpen }: { post: Post; viewer
         counts={post.counts}
         myReaction={post.myReaction}
         reposts={post.reposts}
+        views={post.view_count ?? 0}
         reposted={post.reposted}
         me={viewer.profile ? { id: viewer.profile.id, full_name: viewer.profile.full_name, avatar_url: viewer.profile.avatar_url } : null}
         isStaff={viewer.isStaff}

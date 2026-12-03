@@ -970,6 +970,7 @@ export function PostActions({
   counts,
   myReaction,
   reposts,
+  views = 0,
   reposted,
   me,
   isStaff,
@@ -992,6 +993,8 @@ export function PostActions({
   kinds?: ReactionKind[];
   myReaction: ReactionKind | null;
   reposts: number;
+  /** Dec 4 (SK): how many times members have seen the post */
+  views?: number;
   reposted: boolean;
   me: (Pick<Profile, "id" | "full_name" | "avatar_url"> & { headline?: string | null }) | null;
   isStaff: boolean;
@@ -1112,6 +1115,12 @@ export function PostActions({
             {note}
           </span>
         )}
+        {views > 0 && (
+          <span className="pviews" title={`${views.toLocaleString("en-CA")} views`}>
+            <Ic n="eye" s={14} />
+            {compactCount(views)} {views === 1 ? "view" : "views"}
+          </span>
+        )}
         {(() => {
           const used = REACTIONS.filter((r) => (tally[r.kind] ?? 0) > 0).sort((x, y) => (tally[y.kind] ?? 0) - (tally[x.kind] ?? 0));
           if (!used.length && !repostCount) return null;
@@ -1216,4 +1225,13 @@ export function Thumb({ src, className }: { src?: string; className: string }) {
   ) : (
     <div aria-hidden="true" className={`cover ${className}`} />
   );
+}
+
+/** Dec 4 (SK): 1,284 → "1.2K", 12,840 → "12K", 1,250,000 → "1.2M" (rounded down) */
+export function compactCount(n: number): string {
+  if (n < 1000) return String(n);
+  // rounded down, so a post never shows more views than it has
+  if (n < 10_000) return `${String(Math.floor(n / 100) / 10).replace(/\.0$/, "")}K`;
+  if (n < 1_000_000) return `${Math.floor(n / 1000)}K`;
+  return `${String(Math.floor(n / 100_000) / 10).replace(/\.0$/, "")}M`;
 }

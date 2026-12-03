@@ -347,6 +347,14 @@ export async function setReaction(postId: string, kind: ReactionKind | null) {
   fail(error);
 }
 
+/** Dec 4 (SK): count the posts a signed-in member has had on screen (record_post_views does the checks). */
+export async function recordPostViews(ids: string[]) {
+  const clean = [...new Set((ids ?? []).filter((x) => typeof x === "string" && /^[0-9a-f-]{36}$/i.test(x)))].slice(0, 50);
+  if (!clean.length) return;
+  const supabase = await createClient();
+  await supabase.rpc("record_post_views", { p_ids: clean });
+}
+
 export async function toggleRepost(postId: string, reposted: boolean) {
   uuid(postId);
   const { supabase, userId } = await requireUser();

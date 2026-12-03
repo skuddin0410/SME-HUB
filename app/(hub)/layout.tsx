@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ViewTracker } from "@/components/zip/view-tracker";
 import { SelectEnhancer } from "@/components/zip/select-enhancer";
 import { TaskToastHost } from "@/components/task-toast";
 import { AUTHOR_FIELDS, getViewer, type Author } from "@/lib/hub";
@@ -181,6 +182,7 @@ export default async function HubShell({ children }: { children: React.ReactNode
       <ToastHost />
       <TaskToastHost />
       <SelectEnhancer />
+      <ViewTracker />
       <ExitMotion />
       <SpeedReport />
       <PrefetchIntent />
