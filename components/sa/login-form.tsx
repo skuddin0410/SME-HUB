@@ -1,5 +1,6 @@
 "use client";
 
+import { sfx } from "@/lib/sfx";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -119,6 +120,7 @@ export function LoginForm({ next, notice, email: initialEmail = "", human = fals
    * so it adds about a second. With reduced motion the Home page opens straight away.
    */
   const welcome = (who: Who | null) => {
+    sfx("login"); // Dec 3 (SK): the welcome sound (Marimba), unless sounds are off on this device
     router.prefetch(next);
     const go = () => {
       router.push(next);

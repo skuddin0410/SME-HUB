@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TaskToastHost } from "@/components/task-toast";
 import { AUTHOR_FIELDS, getViewer, type Author } from "@/lib/hub";
 import { CONTACT, EVENTS } from "@/lib/site";
 import { ZipHeader } from "@/components/zip/header";
@@ -177,6 +178,7 @@ export default async function HubShell({ children }: { children: React.ReactNode
         {children}
       </NavPending>
       <ToastHost />
+      <TaskToastHost />
       <ExitMotion />
       <SpeedReport />
       <PrefetchIntent />

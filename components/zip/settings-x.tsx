@@ -1,5 +1,6 @@
 "use client";
 
+import { setSoundOn, sfx, soundOn } from "@/lib/sfx";
 import { PAUSED } from "@/lib/paused";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -117,7 +118,8 @@ export function SettingsX({ data, initial, extra }: { data: SxData; initial: str
   // Update 61: Display (saved on this device) and Verifications
   const [theme, setTheme] = useState<ThemeChoice>("device");
   const [autoplay, setAutoplay] = useState(true);
-  useEffect(() => { setTheme(readTheme()); setAutoplay(readAutoplay()); }, []);
+  const [sounds, setSounds] = useState(true);
+  useEffect(() => { setTheme(readTheme()); setAutoplay(readAutoplay()); setSounds(soundOn()); }, []);
   const [verified, setVerified] = useState(data.verified ?? null);
   const [workEmail, setWorkEmail] = useState(isFreeEmail(data.email) ? "" : data.email);
   const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
@@ -264,6 +266,13 @@ export function SettingsX({ data, initial, extra }: { data: SxData; initial: str
           title="Autoplay videos"
           sub="Videos in posts start playing silently as you scroll past. Saved on this device. Never on when your device asks for reduced motion or data saving."
           onClick={() => { const next = !autoplay; setAutoplay(next); saveAutoplay(next); toast(next ? "Videos will play as you scroll" : "Videos wait until you press play"); }}
+        />
+        {/* Dec 3 (SK): the Marimba sound effects (log in, posting, posted, errors) */}
+        <Sw
+          on={sounds}
+          title="Sound effects"
+          sub="Short, quiet sounds when you log in and when a post is on its way or done. Saved on this device."
+          onClick={() => { const next = !sounds; setSounds(next); setSoundOn(next); if (next) sfx("done"); toast(next ? "Sound effects on" : "Sound effects off"); }}
         />
       </div>
       <Row title="Membership" sub={`${data.planLabel}${data.founding ? " · Founding Member" : ""}`}><Link className="btn sm ghost" href="/billing"><Ic n="crown" s={14} />Plan and billing</Link></Row>
