@@ -61,7 +61,7 @@ export function ProfileDetails({ fields, cells, me, path, nets }: { fields: Fiel
       if (!shown && !me) return [];
       return [(
         <div className="frow" key={f.k}>
-          <span className="fl">{f.l}{me && <span className="fv"><Ic n={c.vis === "public" ? "eye" : "lock"} s={11} />{visLabel(c.vis)}</span>}</span>
+          <span className="fl">{f.l}{me && <span className="fv fvi" title={`Who can see this: ${visLabel(c.vis)}`} aria-label={`Who can see this: ${visLabel(c.vis)}`} role="img"><Ic n={c.vis === "public" ? "eye" : "lock"} s={13} /></span>}</span>
           <span className="fd">{shown ?? <span className="muted">Not filled in yet</span>}</span>
         </div>
       )];
