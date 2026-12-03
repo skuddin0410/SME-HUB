@@ -79,3 +79,26 @@
 .zip .bzgdetails .muted { font-size: 12px; }
 .zip .bzgdlink { color: var(--link); font-weight: 600; text-decoration: none; }
 .zip .bzgdlink:hover { text-decoration: underline; }
+
+/* Update 83 (feedback round 4): the cover becomes a full-width rectangular banner (2000 x 440, the owner's crop) across
+   the top of the header card, with the logo and name layered on its left. The fade stays, from the left and the
+   bottom, so the name is readable on any photo; owners choose light, medium or strong. Phones: a fixed-height crop
+   (the middle of the photo) and the logo and name kept inside the safe area at the bottom-left. */
+.zip .ghero.bzgban { flex-direction: column !important; }
+.zip .bzgban .bzgbanner { position: relative; width: 100%; aspect-ratio: 2000 / 440; min-height: 170px; overflow: hidden; line-height: 0; background: #E4E4E7; }
+.zip .bzgban .bzgbanner > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+.zip .bzgban .bzgbanner::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(255,255,255,var(--fl)) 0%, rgba(255,255,255,calc(var(--fl) * .7)) 30%, rgba(255,255,255,0) 62%), linear-gradient(0deg, rgba(255,255,255,var(--fb)) 0%, rgba(255,255,255,0) 55%); }
+.dark .zip .bzgban .bzgbanner::after { background: linear-gradient(90deg, rgba(24,24,27,var(--fl)) 0%, rgba(24,24,27,calc(var(--fl) * .7)) 30%, rgba(24,24,27,0) 62%), linear-gradient(0deg, rgba(24,24,27,var(--fb)) 0%, rgba(24,24,27,0) 55%); }
+.zip .bzgban.fade-light { --fl: .55; --fb: .35; }
+.zip .bzgban.fade-medium { --fl: .85; --fb: .6; }
+.zip .bzgban.fade-strong { --fl: .97; --fb: .85; }
+.zip .bzgbanid { position: absolute; z-index: 1; left: 24px; bottom: 18px; right: 24px; display: flex; align-items: center; gap: 16px; line-height: 1.2; }
+.zip .bzgbanid .bzglogo { box-shadow: 0 4px 14px rgba(0,0,0,.14); background: #fff; }
+.zip .bzgbanid .bzgname { margin: 0; text-shadow: 0 1px 2px rgba(255,255,255,.7); max-width: 60%; overflow-wrap: anywhere; }
+.dark .zip .bzgbanid .bzgname { text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.zip .bzgban .ginfo { padding-top: 14px; }
+@media (max-width: 640px) {
+  .zip .bzgban .bzgbanner { aspect-ratio: auto; height: 168px; min-height: 0; }
+  .zip .bzgbanid { left: 14px; right: 14px; bottom: 12px; gap: 12px; }
+  .zip .bzgbanid .bzgname { max-width: none; font-size: 22px; }
+}

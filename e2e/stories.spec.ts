@@ -161,7 +161,9 @@ test("Maple answers on /ask with Hub tools, members who can help, and counts the
   await expect(page.getByText(/Start with your full cost/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Open Business tools" })).toHaveAttribute("href", "/tools");
   await expect(page.getByText("9 of 10 questions left this month")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Ask a person instead" })).toHaveAttribute("href", /\/feed\?compose=question&text=How/);
+  // Update 83: "Ask a person instead" became "Get human help", which opens Maple's own window of matched people
+  await page.getByRole("button", { name: "Get human help" }).first().click();
+  await expect(page.getByRole("dialog", { name: "Get human help" })).toBeVisible();
 });
 
 test("visitors are asked to join before asking Maple", async ({ page }) => {

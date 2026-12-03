@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Ic } from "@/components/zip/ic";
-import { MAPLE_LEAF, MapleLeaf, MapleTag } from "@/components/maple/leaf";
+import { MAPLE_LEAF, MAPLE_TAGLINE, MapleLeaf, MapleTag } from "@/components/maple/leaf";
 import { useMaple } from "@/components/maple/provider";
 import { MapleComposer, MapleThread } from "@/components/maple/chat";
 import { mapleRemaining, type MapleLeft } from "@/lib/maple";
@@ -47,10 +47,11 @@ export function MapleProfile({ left, history, setup }: { left: MapleLeft | null;
             </svg>
           </div>
           <div className="mlhead">
-            <MapleLeaf size={104} big />
+            <MapleLeaf size={104} big mood="success" />
             <div className="stack grow" style={{ gap: 4, minWidth: 0 }}>
               <h1>Maple <MapleTag lg /></h1>
-              <p className="mlhl">SME Hub’s AI assistant · Built by CanadianSME</p>
+              <p className="mlhl">{MAPLE_TAGLINE}</p>
+              <p className="small muted">SME Hub’s AI assistant · Built by CanadianSME</p>
               <p className="small muted">Plain-language answers · Any time of day · Points you to real people</p>
             </div>
           </div>

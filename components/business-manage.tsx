@@ -109,12 +109,34 @@ function HoursEditor({ v }: { v: DetailsValues }) {
     if (!v.tz) setTz(Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Toronto");
   }, [v.tz]);
   const set = (d: string, f: (x: DayState) => DayState) => setDays((all) => ({ ...all, [d]: f(all[d]) }));
-  const copy = (to: readonly string[]) => setDays((all) => Object.fromEntries(DAYS.map((d) => [d, to.includes(d) ? { ...all.mon, spans: all.mon.spans.map((s) => [...s] as Span) } : all[d]])));
+  const copy = (to: readonly string[], from = "mon") => setDays((all) => Object.fromEntries(DAYS.map((d) => [d, to.includes(d) && d !== from ? { ...all[from], spans: all[from].spans.map((s) => [...s] as Span) } : all[d]])));
+  // Update 83 (feedback round 4): "Apply to selected days": copy one day's hours to the days the owner ticks
+  const [src, setSrc] = useState<(typeof DAYS)[number]>("mon");
+  const [sel, setSel] = useState<(typeof DAYS)[number][]>([]);
+  const [applied, setApplied] = useState("");
+  const apply = () => {
+    copy(sel, src);
+    setApplied(`${DAY_LABEL[src]}’s hours applied to ${sel.filter((d) => d !== src).map((d) => DAY_LABEL[d]).join(", ")}.`);
+    setSel([]);
+  };
   const hours = toHours(days);
-  const problems = DAYS.flatMap((d) => (days[d].open && !days[d].allDay ? [
-    ...days[d].spans.filter(([a, b]) => a && b && a === b).map(() => `${DAY_LABEL[d]}: the opening and closing times are the same.`),
-    ...(overlaps(days[d].spans) ? [`${DAY_LABEL[d]}: two time periods overlap. They’ll be saved as one.`] : []),
-  ] : []));
+  // Update 83: every invalid or overlapping period is named, and its day is marked, before the owner saves
+  const dayProblems = (d: (typeof DAYS)[number]): string[] => {
+    const x = days[d];
+    if (!x.open || x.allDay) return [];
+    const out: string[] = [];
+    if (x.spans.some(([a, b]) => !a || !b)) out.push(`${DAY_LABEL[d]}: enter both an opening and a closing time.`);
+    if (x.spans.some(([a, b]) => a && b && a === b)) out.push(`${DAY_LABEL[d]}: the opening and closing times are the same.`);
+    if (overlaps(x.spans)) out.push(`${DAY_LABEL[d]}: two time periods overlap. They’ll be saved as one.`);
+    if (x.spans.filter(([a, b]) => a && b && b < a).length > 1) out.push(`${DAY_LABEL[d]}: only one period can run past midnight.`);
+    // an overnight period that runs into the next day's opening
+    const night = x.spans.find(([a, b]) => a && b && b < a);
+    const next = DAYS[(DAYS.indexOf(d) + 1) % 7];
+    const n = days[next];
+    if (night && n.open && !n.allDay && n.spans.some(([a]) => a && a < night[1])) out.push(`${DAY_LABEL[d]}: the late period runs past ${DAY_LABEL[next]}’s opening time.`);
+    return out;
+  };
+  const problems = DAYS.flatMap(dayProblems);
   const overnight = DAYS.filter((d) => days[d].open && !days[d].allDay && days[d].spans.some(([a, b]) => a && b && b < a));
   const today = new Date().toISOString().slice(0, 10);
   return (
@@ -127,11 +149,27 @@ function HoursEditor({ v }: { v: DetailsValues }) {
         <button type="button" className="btn sm ghost" onClick={() => copy(DAYS)}>Copy Monday to every day</button>
         <label className="bzcheck"><input type="checkbox" name="appointments" checked={appt} onChange={(e) => setAppt(e.target.checked)} /> By appointment</label>
       </div>
+      <div className="bzapply" role="group" aria-labelledby="bzapplyl">
+        <span id="bzapplyl" className="bzlabel">Apply to selected days</span>
+        <label className="bzfield bzsrc">Copy the hours of
+          <select className="field" value={src} onChange={(e) => setSrc(e.target.value as (typeof DAYS)[number])}>{DAYS.map((d) => <option key={d} value={d}>{DAY_LABEL[d]}</option>)}</select>
+        </label>
+        <span className="bzdaypick" role="group" aria-label="Days to apply them to">
+          {DAYS.map((d) => (
+            <label key={d} className={`bzdp${sel.includes(d) ? " on" : ""}${d === src ? " src" : ""}`}>
+              <input type="checkbox" checked={sel.includes(d)} disabled={d === src} onChange={(e) => setSel((x) => (e.target.checked ? [...x, d] : x.filter((y) => y !== d)))} />
+              {DAY_LABEL[d].slice(0, 3)}
+            </label>
+          ))}
+        </span>
+        <button type="button" className="btn sm" disabled={!sel.filter((d) => d !== src).length} onClick={apply}>Apply</button>
+        <span className="small muted" aria-live="polite">{applied}</span>
+      </div>
       <ul className="bzdays">
         {DAYS.map((d) => {
           const x = days[d];
           return (
-            <li key={d} className={x.open ? "" : "closed"}>
+            <li key={d} className={`${x.open ? "" : "closed"}${dayProblems(d).length ? " bad" : ""}`}>
               <span className="bzday">{DAY_LABEL[d]}</span>
               <label className="bzswitch">
                 <input type="checkbox" role="switch" checked={x.open} onChange={(e) => set(d, (y) => ({ ...y, open: e.target.checked }))} aria-label={`${DAY_LABEL[d]} open`} />
@@ -143,9 +181,9 @@ function HoursEditor({ v }: { v: DetailsValues }) {
                   {!x.allDay &&
                     x.spans.map(([a, b], i) => (
                       <span key={i} className="bzspan">
-                        <input type="time" value={a} aria-label={`${DAY_LABEL[d]} opens${i ? ` (period ${i + 1})` : ""}`} className="field" onChange={(e) => set(d, (y) => ({ ...y, spans: y.spans.map((s, j) => (j === i ? [e.target.value, s[1]] : s)) }))} />
+                        <input type="time" value={a} aria-invalid={dayProblems(d).length ? true : undefined} aria-label={`${DAY_LABEL[d]} opens${i ? ` (period ${i + 1})` : ""}`} className="field" onChange={(e) => set(d, (y) => ({ ...y, spans: y.spans.map((s, j) => (j === i ? [e.target.value, s[1]] : s)) }))} />
                         <span aria-hidden="true">to</span>
-                        <input type="time" value={b} aria-label={`${DAY_LABEL[d]} closes${i ? ` (period ${i + 1})` : ""}`} className="field" onChange={(e) => set(d, (y) => ({ ...y, spans: y.spans.map((s, j) => (j === i ? [s[0], e.target.value] : s)) }))} />
+                        <input type="time" value={b} aria-invalid={dayProblems(d).length ? true : undefined} aria-label={`${DAY_LABEL[d]} closes${i ? ` (period ${i + 1})` : ""}`} className="field" onChange={(e) => set(d, (y) => ({ ...y, spans: y.spans.map((s, j) => (j === i ? [s[0], e.target.value] : s)) }))} />
                         {i > 0 && <button type="button" className="btn sm ghost" aria-label={`Remove ${DAY_LABEL[d]} period ${i + 1}`} onClick={() => set(d, (y) => ({ ...y, spans: y.spans.filter((_, j) => j !== i) }))}>Remove</button>}
                       </span>
                     ))}
@@ -158,7 +196,7 @@ function HoursEditor({ v }: { v: DetailsValues }) {
           );
         })}
       </ul>
-      {problems.length > 0 && <p role="alert" className="bzwarn">{problems.join(" ")}</p>}
+      {problems.length > 0 && <div role="alert" className="bzwarn"><b>Check these hours before saving:</b>{problems.map((t) => <span key={t} className="bzwl">{t}</span>)}</div>}
       {overnight.length > 0 && <p className="bzhint">{overnight.map((d) => DAY_LABEL[d]).join(", ")}: closes after midnight.</p>}
 
       <div className="bzclosed">

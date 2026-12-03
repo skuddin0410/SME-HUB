@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AskSource } from "@/lib/ask";
 import type { MapleAnswer, MaplePerson, MaplePost } from "@/supabase/functions/_shared/maple-rules";
 import type { MapleMsg, MapleLeft, MapleSettings } from "@/lib/maple";
+import { expandTerms, isBroad, scoreMatches, whyLine, type PoolRow } from "@/lib/maple-match-shared";
 
 /**
  * Updates 46 to 48: Maple on the Hub's server. The answering itself runs in the maple-ask Edge Function
@@ -108,7 +109,21 @@ export async function mapleEnrich(supabase: SupabaseClient, userId: string, q: s
     .filter((p) => p.author.id && p.author.id !== userId && !SPAM.test(p.text))
     .map((p) => ({ id: p.id, name: p.author.name, avatar: p.author.avatar, authorId: p.author.id, reply: !!p.about, role: p.author.role, text: p.text }));
   let people: MaplePerson[] = [];
-  if (need?.members) {
+  // Update 83: a request with no topic ("who can help me?") gets a clarifying question before anyone is suggested
+  if (a.kind === "people" && isBroad(q)) {
+    delete out.kind;
+    return {
+      t: ["Happy to find the right people. What do you need help with? The more specific, the better the match (for example: “a bookkeeper who knows GST/HST for a small bakery in Toronto”)."],
+      chips: ["Find a bookkeeper for GST/HST", "Find a marketing expert for local customers", "Find a lawyer to review a lease", "Find someone to help me hire my first employee"],
+      acts: [["Search all members", "nav", "/members"]],
+    };
+  }
+  // Update 83: matched on meaning across what members made visible, 3 to 5 people, each with "why this match"
+  const matched = a.kind === "people" || need?.members ? await mapleMatch(supabase, userId, q, a.pro ? 5 : 5) : null;
+  if (matched && matched.length) {
+    people = matched;
+    out.match = true;
+  } else if (need?.members) {
     let ms = found.members.filter((m) => m.id !== userId);
     if (need.members.match && ms.length) {
       const { data: d } = await supabase.rpc("get_profile_details", { p_ids: ms.map((m) => m.id) });
@@ -118,9 +133,13 @@ export async function mapleEnrich(supabase: SupabaseClient, userId: string, q: s
     }
     people = await describe(supabase, ms.slice(0, need.members.n).map((m) => m.id));
   }
-  if (need?.advisors && (!need.members || !people.length)) people = await advisors(supabase, userId, need.advisors.n, need.advisors.kw);
+  if (need?.advisors && !people.length) people = await advisors(supabase, userId, need.advisors.n, need.advisors.kw);
+  else if (need?.advisors && a.pro && people.length < 5) {
+    const extra = (await advisors(supabase, userId, need.advisors.n, need.advisors.kw)).filter((x) => !people.some((p) => p.id === x.id));
+    people = [...people.filter((p) => p.advisor), ...extra, ...people.filter((p) => !p.advisor)].slice(0, 5);
+  }
   if (a.kind === "people") {
-    out.t = [people.length ? "Here are members who say they can help with that. Message them, or ask a shared connection for a warm introduction." : "I couldn’t find a member who lists that yet."];
+    out.t = [people.length ? `Here ${people.length === 1 ? "is a member" : `are ${people.length} members`} who match what you asked, with why I picked each one. Message them, request a warm introduction, or ask the community.` : "I couldn’t find a member who lists that yet. Ask the community and I’ll point your question to people who can help."];
   }
   out.people = people;
   // a reply from someone already listed under "people" isn't shown twice
@@ -164,5 +183,34 @@ async function advisors(supabase: SupabaseClient, userId: string, n: number, kw:
   if (kw.length && scored.length && scored[0].sc > 0) scored = scored.filter((x) => x.sc > 0);
   return (await describe(supabase, scored.slice(0, n).map((x) => x.id))).map((p) => ({ ...p, advisor: true }));
 }
+
+/**
+ * Update 83: members matched to a request, best first: what they say they help with, the business they run, their
+ * headline, recent posts and recommendations, then availability and recent activity. Null before migration 0118.
+ */
+export async function mapleMatch(supabase: SupabaseClient, userId: string, q: string, n = 5): Promise<MaplePerson[] | null> {
+  const terms = expandTerms(q);
+  if (!terms.length) return [];
+  const [pool, fb, me] = await Promise.all([
+    supabase.rpc("maple_match_pool", { p_terms: terms, p_limit: 40 }),
+    supabase.from("maple_match_feedback").select("person_id, good").eq("user_id", userId).eq("query", matchKey(q)),
+    supabase.from("profiles").select("location").eq("id", userId).maybeSingle(),
+  ]);
+  if (pool.error) return null;
+  const marks = (fb.data ?? []) as { person_id: string; good: boolean }[];
+  const ranked = scoreMatches((pool.data ?? []) as PoolRow[], terms, {
+    city: (me.data as { location?: string | null } | null)?.location ?? "",
+    bad: new Set(marks.filter((m) => !m.good).map((m) => m.person_id)),
+    good: new Set(marks.filter((m) => m.good).map((m) => m.person_id)),
+  }).slice(0, n);
+  return ranked.map(({ row: r, why }) => {
+    const city = (r.location ?? "").trim();
+    const helps = (r.helps ?? []).slice(0, 3).join(", ");
+    return { id: r.id, name: r.full_name || "A member", avatar: r.avatar_url, sub: `${helps || r.headline || ""}${city ? ` · ${city}` : ""}`.replace(/^ · /, ""), advisor: r.profile_type === "advisor" || r.plan === "advisor", why: whyLine(why) };
+  });
+}
+
+/** The request as stored with match feedback (lower case, single spaces, no end punctuation). */
+export const matchKey = (q: string) => String(q ?? "").toLowerCase().replace(/\s+/g, " ").trim().replace(/[?.!]+$/, "").slice(0, 600);
 
 export const mapleMissing = (message: string) => NOT_THERE.test(message);

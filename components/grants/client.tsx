@@ -223,7 +223,7 @@ export function ReadyCard({ p, save, ai }: { p: Grant; save: GrantSave | null; a
     if (r.left) setLeft(r.left);
   });
   return (
-    <section className="card">
+    <section className="card" id="ready">
       <h2>Am I ready to apply?</h2>
       <p className="small muted">{done} of {READY_ITEMS.length} done</p>
       <div className="gfbar"><span style={{ width: `${Math.round((done / READY_ITEMS.length) * 100)}%` }} /></div>
@@ -235,7 +235,7 @@ export function ReadyCard({ p, save, ai }: { p: Grant; save: GrantSave | null; a
   );
 }
 
-/** My funding: the tracker, Saved → Preparing → Submitted → Approved (free for every member). */
+/** My funding: the tracker, Saved → Preparing → Submitted → Decision pending → Completed (free for every member). */
 export function Tracker({ all, saves }: { all: Grant[]; saves: GrantSave[] }) {
   const g = useGf();
   const router = useRouter();

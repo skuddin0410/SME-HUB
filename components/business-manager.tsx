@@ -12,9 +12,10 @@ import "@/styles/bizgroup.css";
 import { SubmitButton } from "@/components/hub-client";
 import { BusinessForm } from "@/components/business-form";
 import { getTaxo } from "@/lib/categories-server";
-import { DetailsForm, EventForm, JobForm, PhotoForm, ProductForm, ServiceForm, type DetailsValues } from "@/components/business-manage";
+import { DetailsForm, EventForm, JobForm, ProductForm, ServiceForm, type DetailsValues } from "@/components/business-manage";
+import { PhotoManager, type BizPhoto } from "@/components/business-photos";
 import { TeamEditor, type TeamRow } from "@/components/business-team";
-import { deleteBusiness, deleteEvent, deleteJob, deletePhoto, deleteProduct, deleteService, submitBusiness } from "@/app/(hub)/business-actions";
+import { deleteBusiness, deleteEvent, deleteJob, deleteProduct, deleteService, submitBusiness } from "@/app/(hub)/business-actions";
 import { ROLES, ROLE_CAN, STATUS_LABEL, money } from "@/lib/business";
 import { getBusinessSettings } from "@/lib/business-server";
 
@@ -48,7 +49,11 @@ export async function BusinessManager({ by, tab: rawTab, cms = false }: { by: { 
   const isOwner = isStaff || role === "owner";
   const settings = await getBusinessSettings();
   const [photos, products, jobs, events] = await Promise.all([
-    settings.tabs.photos ? supabase.from("business_photos").select("id, url, caption").eq("company_id", c.id).order("position").order("created_at") : { data: [] },
+    // Update 83: with migration 0118 each photo also says whether it is the featured one (without it, the first is)
+    settings.tabs.photos
+      ? supabase.from("business_photos").select("id, url, caption, featured").eq("company_id", c.id).order("position").order("created_at")
+          .then((r) => (r.error ? supabase.from("business_photos").select("id, url, caption").eq("company_id", c.id).order("position").order("created_at") : r))
+      : { data: [] },
     settings.tabs.shop ? supabase.from("business_products").select("id, name, price, available").eq("company_id", c.id).order("position").order("created_at") : { data: [] },
     settings.tabs.jobs ? supabase.from("business_jobs").select("id, title, job_type, open").eq("company_id", c.id).order("created_at", { ascending: false }) : { data: [] },
     settings.tabs.events ? supabase.from("business_events").select("id, title, starts_at").eq("company_id", c.id).order("starts_at") : { data: [] },
@@ -112,7 +117,7 @@ export async function BusinessManager({ by, tab: rawTab, cms = false }: { by: { 
 <>
       <>
         <h2 style={{ font: "700 16px var(--display)" }}>Basics</h2>
-        <BusinessForm key={c.updated_at} categories={settings.categories} specs={Object.fromEntries((await getTaxo()).map((t) => [t[0], t[2]]))} values={{ id: c.id, name: c.name, kind: c.kind, category: c.category, sub: c.sub, city: c.city, province: c.province, description: c.description, website: c.website, logo_url: c.logo_url, cover_url: c.cover_url }} back={cms ? base : undefined} />
+        <BusinessForm key={c.updated_at} categories={settings.categories} specs={Object.fromEntries((await getTaxo()).map((t) => [t[0], t[2]]))} values={{ id: c.id, name: c.name, kind: c.kind, category: c.category, sub: c.sub, city: c.city, province: c.province, description: c.description, website: c.website, logo_url: c.logo_url, cover_url: c.cover_url, cover_fade: (c as { cover_fade?: string | null }).cover_fade ?? "medium" }} back={cms ? base : undefined} />
       </>
 
       <div className="card">
@@ -148,10 +153,7 @@ export async function BusinessManager({ by, tab: rawTab, cms = false }: { by: { 
       {settings.tabs.photos && (
         <div className="card">
           <h2>Photos</h2>
-          <ul className="mb-4 divide-y">
-            {((photos.data ?? []) as { id: string; caption: string }[]).map((x) => <Row key={x.id} label={x.caption || "Photo"} remove={deletePhoto.bind(null, x.id)} />)}
-          </ul>
-          <PhotoForm companyId={c.id} />
+          <PhotoManager companyId={c.id} photos={(photos.data ?? []) as BizPhoto[]} />
         </div>
       )}
 

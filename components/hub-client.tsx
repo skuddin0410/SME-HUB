@@ -1,4 +1,5 @@
 "use client";
+import { Check, UnsavedMark, saveWords, useSaveFeedback } from "@/components/save-feedback";
 
 import { toast } from "@/components/toast";
 import { parseSafety, safetyPlain, showSafety } from "@/lib/safety/client";
@@ -259,7 +260,10 @@ function SigningOut() {
   );
 }
 
-/** Submit button that shows a spinner while its form is being sent. */
+/**
+ * Submit button that shows a spinner while its form is being sent.
+ * Update 83: "Saving…" while sending, "Saved ✓" when done, and "Unsaved changes" beside it (components/save-feedback).
+ */
 export function SubmitButton({
   children,
   className,
@@ -273,6 +277,9 @@ export function SubmitButton({
   disabled?: boolean;
 }) {
   const { pending } = useFormStatus();
+  const ref = useRef<HTMLButtonElement>(null);
+  const st = useSaveFeedback(ref, pending);
+  const words = saveWords(children);
   const tones = {
     primary: "bg-blue-600 text-white shadow-sm hover:bg-blue-700",
     dark: "bg-zinc-900 text-white hover:bg-zinc-800",
@@ -281,18 +288,24 @@ export function SubmitButton({
     danger: "border border-rose-200 text-rose-600 hover:bg-rose-50",
   }[tone];
   return (
-    <button
-      type="submit"
-      disabled={pending || disabled}
-      className={cx(
-        "press inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition-all disabled:opacity-60",
-        tones,
-        className,
-      )}
-    >
-      {pending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-      {children}
-    </button>
+    <>
+      <button
+        ref={ref}
+        type="submit"
+        disabled={pending || disabled}
+        aria-busy={pending || undefined}
+        className={cx(
+          "press inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition-all disabled:opacity-60",
+          st.phase === "done" ? "bg-emerald-600 text-white" : tones,
+          className,
+        )}
+      >
+        {pending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+        {st.phase === "done" && <Check />}
+        {pending && words ? words.busy : st.phase === "done" && words ? words.done : children}
+      </button>
+      {st.dirty && !pending && st.phase !== "done" && <UnsavedMark />}
+    </>
   );
 }
 

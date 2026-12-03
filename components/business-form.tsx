@@ -1,6 +1,7 @@
 "use client";
+import { toast } from "@/components/toast";
 
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { saveBusiness, type BizState } from "@/app/(hub)/business-actions";
 import { ZipSubmit } from "@/components/zip/submit";
 import { Ic } from "@/components/zip/ic";
@@ -23,11 +24,20 @@ export type BusinessValues = {
   /** the current pictures, shown as previews (and re-adjustable) on the edit screen */
   logo_url?: string | null;
   cover_url?: string | null;
+  cover_fade?: string | null;
 };
 
-export function Notice({ state }: { state: BizState }) {
-  if (state.error) return <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{state.error}</p>;
-  if (state.ok) return <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">Saved.</p>;
+/**
+ * What a business form says after saving. Update 83: a success also shows a toast in the top-right corner
+ * ("Details saved successfully"), an error a red one, and the save button reads the result from data-save.
+ */
+export function Notice({ state, saved = "Details saved successfully" }: { state: BizState; saved?: string }) {
+  useEffect(() => {
+    if (state.error) toast(state.error, "error");
+    else if (state.ok) toast(saved, "ok");
+  }, [state, saved]);
+  if (state.error) return <p role="alert" data-save="error" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{state.error}</p>;
+  if (state.ok) return <p role="status" data-save="ok" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700"><span aria-hidden="true">✓ </span>Saved</p>;
   return null;
 }
 
@@ -107,7 +117,7 @@ export function BusinessForm({ values = {}, categories, specs = {}, back }: { va
           onError={(m) => logo.fail(m)}
         />
         <PictureField
-          kind="cover" label="Cover photo" hint="Shown across the top of your page, faded on the left behind your name."
+          kind="cover" label="Cover photo" hint="A wide banner across the top of your page (2000 × 440). Keep faces and text in the middle; the left side sits behind your logo and name."
           preview={cover.preview} busy={cover.busy} logo={logo.preview} name={name}
           onFile={(file) => setCrop({ kind: "cover", file })}
           onError={(m) => cover.fail(m)}
@@ -122,6 +132,18 @@ export function BusinessForm({ values = {}, categories, specs = {}, back }: { va
       )}
       <input type="hidden" name="logo_url" value={logo.url} />
       <input type="hidden" name="cover_url" value={cover.url} />
+      {cover.preview && (
+        <label className="stf bzfade">
+          <span>Fade behind your logo and name</span>
+          <select name="cover_fade" defaultValue={values.cover_fade ?? "medium"}>
+            <option value="light">Light: more of the photo shows</option>
+            <option value="medium">Medium (recommended)</option>
+            <option value="strong">Strong: easiest to read</option>
+          </select>
+          <small className="muted">Your logo and name sit on the left of the banner. On phones the middle of the photo is shown.</small>
+        </label>
+      )}
+      <input type="hidden" name="cover_fade_was" value={values.cover_fade ?? "medium"} />
       {(logo.error || cover.error) && <p className="small sterr" role="alert">{logo.error || cover.error}</p>}
       {state.error && <p role="alert" className="small sterr">{state.error}</p>}
       {state.ok && <p role="status" className="small" style={{ color: "#15803D" }}>Saved.</p>}
