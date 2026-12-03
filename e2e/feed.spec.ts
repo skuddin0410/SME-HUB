@@ -95,6 +95,8 @@ test("posting closes the window and empties the box; a missing post keeps it ope
   await dlg.getByLabel("Write a post").fill("Landed our first wholesale account today");
   await dlg.getByRole("button", { name: "Post", exact: true }).click();
   await expect(dlg).toBeHidden({ timeout: 20_000 });
+  // Dec 3 (SK): a toast at the bottom left says it is posting, then that it posted
+  await expect(page.locator(".ttoast.done")).toHaveText(/Posted/, { timeout: 20_000 });
   await expect(page.locator(".cpbar")).toHaveText("Start a post");
   await page.locator(".cpbar").click();
   await expect(dlg.getByRole("button", { name: "Update", pressed: true })).toBeVisible(); // the type goes back to Update

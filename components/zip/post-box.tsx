@@ -6,6 +6,7 @@ import { provinceOf } from "@/lib/threads-shared";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { task } from "@/components/task-toast";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Ic } from "@/components/zip/ic";
 import { ZipAv } from "@/components/zip/bits";
@@ -80,22 +81,42 @@ export function PostBox({
   // is saved, even when Next.js is slow to show the refreshed page (vercel/next.js#83386).
   const [state, setState] = useState<FormState>({});
   const [pending, setPending] = useState(false);
+  /**
+   * Dec 3 (SK): on Post the window closes straight away and a toast at the bottom left shows "Posting…" with a
+   * spinner, then "Posted" (or "Couldn't post", and the window opens again with everything still in it), each with
+   * its sound. What was typed stays in the box until the post is saved.
+   */
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (pending) return;
     setPending(true);
+    // nothing to post yet: say so in the window, without closing it
+    if (!body.trim() && !title.trim() && !photos.length && !video && !pdf) { setPending(false); setState({ error: "Write something before posting." }); return; }
+    const fd = new FormData(e.currentTarget);
+    const scheduled = !!fd.get("scheduled_local");
+    const tid = `post-${Date.now()}`;
+    setOpen(false);
+    setSug(null);
+    task.start(tid, scheduled ? "Scheduling your post…" : asBusiness ? `Posting as ${asBusiness.name}…` : "Posting your update…");
+    let r: FormState;
     try {
-      const fd = new FormData(e.currentTarget);
       fd.set("human", await humanToken());
-      const r = await createPost({}, fd);
-      // Update 41: a welcome-week limit opens its window and keeps the post; other safety words read plainly
-      if (r.error && showSafety(r.error)) setState({});
-      else setState(r.error ? { ...r, error: safetyPlain(r.error) ?? r.error } : r);
+      r = await createPost({}, fd);
     } catch {
-      setState({ error: "Your post was not saved. Check your connection and try again." });
-    } finally {
-      setPending(false);
+      r = { error: "Your post was not saved. Check your connection and try again." };
     }
+    setPending(false);
+    if (r.error) {
+      task.fail(tid, "Couldn’t post. Your post is still in the box.");
+      // Update 41: a welcome-week limit opens its window and keeps the post; other safety words read plainly
+      if (showSafety(r.error)) { setState({}); return; }
+      setState({ ...r, error: safetyPlain(r.error) ?? r.error });
+      setLock(false);
+      setOpen(true);
+      return;
+    }
+    task.done(tid, r.held ? "Sent for a quick check by the Hub team" : scheduled ? "Scheduled" : r.anon ? "Posted anonymously" : "Posted");
+    setState(r);
   };
   const [open, setOpen] = useState(!!initialKind || !!initialText);
   const [lock, setLock] = useState(false);
@@ -180,7 +201,6 @@ export function PostBox({
     setPhotos([]); setVideo(null); setPdf(null); setAiTags(null);
     setOpen(false);
     if (state.held) toast("Thanks. Your post is being checked by the Hub team and will appear once it’s approved.");
-    else if (state.anon) toast("Posted anonymously. Only the SME Hub team can see it’s you.");
     router.refresh();
   }, [state.ok, state.held, state.anon, router]);
   // better hashtag suggestions from AI, when the server has it, after a pause in typing
