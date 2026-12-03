@@ -41,6 +41,9 @@ export type MapleCtx = { first: string; city: string; industry: string; ontario:
 /** What the Hub's search found for the question (counts only). */
 export type MapleFound = { posts: number; members: number };
 
+/** Dec 3 (SK): SME Hub Jobs is paused for now (keep in step with PAUSED.jobs in lib/paused.ts). */
+export const JOBS_PAUSED = true;
+
 export const MAPLE_SUGGEST = ["Are there grants for my business?", "When is my next GST/HST payment due?", "Find a bookkeeper who can help me", "How should I price a new service?"];
 export const MAPLE_TRY = [...MAPLE_SUGGEST, "What events are coming up?", "How do I post a job?"];
 
@@ -91,7 +94,7 @@ export function mapleHubAnswer(q: string, ctx: MapleCtx, found: MapleFound): Map
   const t = q.toLowerCase();
   const city = ctx.city.split(",")[0].trim();
   if (/^(hi|hello|hey|bonjour|good (morning|afternoon|evening))\b/.test(t)) {
-    return { t: [`Hi ${ctx.first || "there"}! I can answer business questions, find people who can help, and point you to grants, deadlines, events and jobs. What are you working on?`], chips: MAPLE_SUGGEST };
+    return { t: [`Hi ${ctx.first || "there"}! I can answer business questions, find people who can help, and point you to grants, deadlines and events. What are you working on?`], chips: MAPLE_SUGGEST };
   }
   if (/scam|phish|fraud|fake (invoice|email|account)|suspicious/.test(t)) {
     return {
@@ -151,6 +154,13 @@ export function mapleHubAnswer(q: string, ctx: MapleCtx, found: MapleFound): Map
     };
   }
   if (/\bjob|hire|hiring|staff|employee|candidate|resume|work for/.test(t)) {
+    // Dec 3 (SK): SME Hub Jobs is paused for a few months (lib/paused.ts in the app); point to a Hiring post instead
+    if (JOBS_PAUSED) {
+      return {
+        t: ["SME Hub Jobs is coming back soon. For now, share a **Hiring** post in the feed: say what the job is, where it is and the pay range, and members can message you."],
+        acts: [["Write a hiring post", "nav", "/feed?compose=hiring"]],
+      };
+    }
     if (/post|hire|hiring|staff|employee|candidate/.test(t)) {
       return {
         t: [

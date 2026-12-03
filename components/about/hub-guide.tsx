@@ -14,8 +14,8 @@ const GROUPS: [string, string, string, F[]][] = [
     ["/businesses", "Business Directory", "A free page for your business, searchable across Canada.", "store"],
     ["/categories", "All categories", "32 industries and 335 specialities, so customers find the right business.", "grid"],
     ["/pavilion", "Made in Canada Pavilion", "A showcase for products made by Canadian businesses.", "flag"],
-    ["/for-sale", "Business for sale", "Buy or sell a small business, with the seller’s name hidden if they like.", "tag"],
-    ["/jobs", "Jobs", "Find work at Canadian small businesses, or post a job of your own.", "brief"],
+    // ["/for-sale", "Business for sale", "Buy or sell a small business, with the seller’s name hidden if they like.", "tag"], // Dec 3 (SK): paused for a few months (lib/paused.ts); bring back with the section.
+    // ["/jobs", "Jobs", "Find work at Canadian small businesses, or post a job of your own.", "brief"], // Dec 3 (SK): paused for a few months (lib/paused.ts); bring back with the section.
     ["/member-blogs", "Member blogs", "Write about what you know and reach other owners.", "edit"]]],
   ["Funding, tools and advice", "coin", "#C37D16", [
     ["/grants", "Grant Finder", "Grants, loans and tax credits matched to your business, with checked sources.", "coin"],
@@ -26,7 +26,7 @@ const GROUPS: [string, string, string, F[]][] = [
   ["Learn", "book", "#7C3AED", [
     ["/guides", "Province guides", "How to start and run a business in each of the 13 provinces and territories.", "pin"],
     ["/resources", "Resource centres", "Support for women, Black, Indigenous, immigrant and 2SLGBTQI+ entrepreneurs.", "hand"],
-    ["/courses", "Courses", "Short courses from owners and experts.", "cap"],
+    // ["/courses", "Courses", "Short courses from owners and experts.", "cap"], // Dec 3 (SK): paused for a few months (lib/paused.ts); bring back with the section.
     ["/news", "News and blog", "Small business news and how-to articles, every week.", "doc"],
     ["/podcast", "Small Business Podcast", "Founders and experts on the problems owners face.", "play"]]],
 ];

@@ -15,7 +15,7 @@ const ITEMS: Item[] = [
   { label: "Business tools", href: "/tools", kind: "tools", text: "Calculators and templates for pricing, HST, payroll and cash flow." },
   { label: "My deadlines", href: "/deadlines", kind: "tools", text: "CRA and provincial dates, with reminders before each one." },
   { label: "Business guides", href: "/guides", kind: "guides", text: "Step-by-step guides to starting, registering and growing a business." },
-  { label: "Courses", href: "/courses", kind: "guides", text: "Short courses from Canadian experts, many free." },
+  // { label: "Courses", href: "/courses", kind: "guides", text: "Short courses from Canadian experts, many free." }, // Dec 3 (SK): paused for a few months (lib/paused.ts); bring back with the section.
   ...PROVINCE_MENU.map((p) => ({ label: p.label, href: p.href, kind: "province" as const, text: `Registering, taxes, funding and support in ${p.label}.` })),
   ...RESOURCES_MENU.map((r) => ({ label: r.label, href: r.href, kind: "audience" as const, text: "Funding, programs, step-by-step guides and community." })),
 ];

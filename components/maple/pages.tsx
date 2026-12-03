@@ -18,7 +18,7 @@ const CAN: [string, string, string, string][] = [
   ["clock", "Deadlines", "Your GST/HST and other dates, with reminders.", "When is my next GST/HST payment due?"],
   ["calc", "Business tools", "Pricing, cash flow, loans and landed cost.", "How should I price a new service?"],
   ["cal", "Events", "Online and in-person events for owners.", "What events are coming up?"],
-  ["brief", "Jobs", "Find work, or post a job of your own.", "How do I post a job?"],
+  // ["brief", "Jobs", "Find work, or post a job of your own.", "How do I post a job?"], // Dec 3 (SK): paused for a few months (lib/paused.ts); bring back with the section.
   ["user", "Your profile", "Draft your introduction so the right people find you.", "Help me improve my profile"],
 ];
 const NEVER = ["Pretend to be a person", "Post, message, connect or apply in your name", "Read your private messages, unless you share one with me", "Like or react to posts to make them look busier", "Share your details with sponsors or partners"];

@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { memberCookie } from "./personas";
+import { PAUSED } from "../lib/paused";
+
+// Dec 3 (SK): Businesses for sale is paused for now (lib/paused.ts); these run again when it comes back.
+test.skip(PAUSED.forSale, "Businesses for sale is paused");
 
 // Update 5: Businesses for sale, with the hand-off's 8 sample listings (e2e/forsale-fixture.json) in the mock.
 const MOCK = "http://127.0.0.1:54398";

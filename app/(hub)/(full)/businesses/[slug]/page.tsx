@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { PAUSED } from "@/lib/paused";
 import { absolute, jsonLd, pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { payText } from "@/lib/jobs-shared";
@@ -129,7 +130,8 @@ export default async function BusinessPage({ params, searchParams }: { params: P
   const events = tab === "events" ? await tabRows("business_events", "id, title, description, starts_at, ends_at, location, url", "starts_at") : [];
   const jobs = tab === "jobs" ? await tabRows("business_jobs", "id, title, description, job_type, location, apply_url, open", "created_at", false) : [];
   // Update 43: jobs posted on SME Hub Jobs for this business
-  const hubJobs = tab === "jobs"
+  // Dec 3 (SK): not while SME Hub Jobs is paused (lib/paused.ts)
+  const hubJobs = tab === "jobs" && !PAUSED.jobs
     ? (((await supabase.from("jobs").select("id, title, job_type, pay_from, pay_to, pay_per, work_where").eq("company_id", company.id).eq("status", "open").gt("closes_at", new Date().toISOString()).order("created_at", { ascending: false })).data ?? []) as { id: string; title: string; job_type: string; pay_from: number | null; pay_to: number | null; pay_per: "hour" | "year" | "project"; work_where: string }[])
     : [];
   const posts = tab === "feed" ? await fetchPosts(supabase, userId, { businessId: company.id, limit: 20 }) : [];
