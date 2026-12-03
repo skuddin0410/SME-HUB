@@ -100,6 +100,14 @@ export async function cmsPinPost(postId: string, pin: boolean) {
   await done(supabase, pin ? "post.pin" : "post.unpin", "posts", postId);
 }
 
+/** Dec 3 (SK): hide a post from the hub without deleting it (the author keeps it on their own profile), or show it again */
+export async function cmsHidePost(postId: string, hide: boolean) {
+  id(postId);
+  const { supabase } = await requireCms();
+  fail((await supabase.from("posts").update({ hidden_at: hide ? new Date().toISOString() : null }).eq("id", postId)).error);
+  await done(supabase, hide ? "post.hide" : "post.unhide", "posts", postId);
+}
+
 export async function cmsDeletePost(postId: string, back?: string) {
   id(postId);
   const { supabase } = await requireCms();
