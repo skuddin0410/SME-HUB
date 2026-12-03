@@ -203,7 +203,7 @@ export function NavLink({
   );
 }
 
-export function SignOutButton({ className, to = "/auth/login" }: { className?: string; to?: string }) {
+export function SignOutButton({ className, to = "/auth/login", icon }: { className?: string; to?: string; icon?: React.ReactNode }) {
   const router = useRouter();
   const [leaving, setLeaving] = useState(false);
   return (
@@ -226,6 +226,7 @@ export function SignOutButton({ className, to = "/auth/login" }: { className?: s
           router.refresh();
         }}
       >
+        {icon}
         {leaving ? "Signing out…" : "Sign out"}
       </button>
       {leaving && <SigningOut />}

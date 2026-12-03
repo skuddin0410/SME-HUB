@@ -249,37 +249,38 @@ export function ZipHeader({
                   <Chev />
                 </button>
                 {open === "me" && (
-                  // Dec 3 (SK): the name and role on top (one line each), the plan, View your profile, then grouped links with icons
+                  // Dec 3 (SK): option A: photo, name and role on top, View profile and Edit, then the links in named groups
                   <div className="menu memenu">
                     <div className="mehead">
-                      <b className="mename">{me.full_name}</b>
-                      {me.headline && <span className="merole">{me.headline}</span>}
-                      {me.plan === "plus" || me.plan === "advisor" ? (
-                        <span className="meplan on">{me.plan === "plus" ? "Plus member" : "Advisor plan"}</span>
-                      ) : (
-                        <Link href="/membership-plans" className="meplan">Free plan · Upgrade</Link>
-                      )}
-                      <Link href={`/members/${me.id}`} className="meview">View your profile</Link>
+                      <ZipAv name={me.full_name} src={me.avatar_url} />
+                      <span className="mewho">
+                        <b className="mename">{me.full_name}</b>
+                        {me.headline && <span className="merole">{me.headline}</span>}
+                      </span>
+                    </div>
+                    <div className="mebtns">
+                      <Link href={`/members/${me.id}`} className="meview">View profile</Link>
+                      <Link href="/profile/edit" className="meedit">Edit</Link>
                     </div>
                     <hr />
-                    <Link href="/profile/edit"><Ic n="edit" s={16} />Edit profile and headline</Link>
+                    <p className="melab">Your network</p>
                     <Link href="/network/connections"><Ic n="users" s={16} />Connections and invitations</Link>
                     <Link href="/profile/views"><Ic n="eye" s={16} />Who viewed your profile</Link>
                     <Link href="/feed?saved=1"><Ic n="bookmark" s={16} />Saved bookmarks</Link>
-                    <hr />
                     {/* Update 66 (review item 17): personal tools live here now */}
+                    <p className="melab">Your tools</p>
                     <Link href="/businesses/mine"><Ic n="store" s={16} />My businesses</Link>
                     <Link href="/leads"><Ic n="mail" s={16} />My leads</Link>
                     <Link href="/deadlines"><Ic n="cal" s={16} />My deadlines</Link>
                     <Link href="/mycard"><Ic n="idcard" s={16} />My business card</Link>
-                    <hr />
-                    <Link href="/settings"><Ic n="shield" s={16} />Settings and privacy</Link>
+                    <p className="melab">Account</p>
+                    <Link href="/settings"><Ic n="settings" s={16} />Settings and privacy</Link>
                     <Link href="/blocked"><Ic n="ban" s={16} />Blocked members</Link>
                     {isStaff && <Link href="/admin"><Ic n="gauge" s={16} />Admin panel</Link>}
                     <Link href="/billing"><Ic n="ccard" s={16} />Plan and billing</Link>
                     <ThemeToggle label className="themerow" />
                     <hr />
-                    <SignOutButton className="signout" />
+                    <SignOutButton className="signout" icon={<Ic n="logout" s={16} />} />
                   </div>
                 )}
               </div>
