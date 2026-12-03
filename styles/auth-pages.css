@@ -27,13 +27,26 @@
 @keyframes saOut{to{opacity:0;transform:translateY(-14px) scale(.96)}}
 .sa .btn.p.ok,.sa .btn.p.ok[disabled]{background:var(--ok);opacity:1}
 .sa .sawel{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:min(14vh,140px) 20px 0;animation:saFade .4s both}
-.sa .sawel .ava{width:84px;height:84px;border-radius:50%;object-fit:cover;background:#1E3A8A;color:#fff;font:700 30px/84px var(--display);display:grid;place-items:center;box-shadow:0 0 0 6px #fff,0 20px 50px rgba(24,24,27,.18);margin-bottom:12px;animation:saPop .6s .1s cubic-bezier(.2,1.4,.4,1) both}
-.sa .sawel h1{font-size:30px;margin:0}
+.sa .sawel .ava{width:96px;height:96px;border-radius:50%;object-fit:cover;background:#1E3A8A;color:#fff;font:700 34px/96px var(--display);display:grid;place-items:center;box-shadow:0 0 0 6px #fff,0 20px 50px rgba(24,24,27,.18);margin-bottom:16px;animation:saPop .6s .1s cubic-bezier(.2,1.4,.4,1) both}
+.sa .sawel h1{font-size:40px;letter-spacing:-.8px;margin:0;animation:saWRise .7s .35s cubic-bezier(.2,.8,.2,1) both}
 .sa .sawel .sub{margin:0}
+/* Dec 3 (SK): the welcome's glow, greeting, blue name and pills */
+.sa .sawel{position:relative}
+.sa .sawel .whalo{position:absolute;left:50%;top:calc(min(14vh,140px) - 150px);width:560px;height:440px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(37,99,235,.10),rgba(37,99,235,0));pointer-events:none;z-index:-1}
+.sa .sawel .wname{color:#2563EB}
+.sa .sawel .weye{margin:0 0 2px;min-height:16px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#E5322D;animation:saWRise .6s .25s both}
+.sa .sawel .wpills{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px;animation:saWRise .7s .6s both}
+.sa .sawel .wpills span{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid #E4E4E7;font-size:12.5px;font-weight:600;color:#52525B}
+.sa .sawel .wpills .go{color:#2563EB}
+.sa .sawel .wsp{width:12px;height:12px;border-radius:50%;border:2px solid #DBEAFE;border-top-color:#2563EB;animation:saWSpin .8s linear infinite}
+.sa .sawel .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@keyframes saWRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes saWSpin{to{transform:rotate(360deg)}}
+@media (max-width:640px){.sa .sawel h1{font-size:30px}.sa .sawel .whalo{width:360px;height:320px}}
 @keyframes saPop{from{transform:scale(.6);opacity:0}}
 @media(max-width:640px){.sa .samap{position:absolute;bottom:64px;height:250px}.sa.withmap>main{padding-bottom:230px}}
 @media(max-height:560px){.sa .samap{display:none}.sa.withmap>main{padding-bottom:40px}}
-@media(prefers-reduced-motion:reduce){.sa.enter>main>.card,.sa.enter>main>.split,.sa.enter>.top,.sa .card.leaving,.sa .sawel,.sa .sawel .ava{animation:none}.sa .samc{transition:none}}
+@media(prefers-reduced-motion:reduce){.sa.enter>main>.card,.sa.enter>main>.split,.sa.enter>.top,.sa .card.leaving,.sa .sawel,.sa .sawel .ava,.sa .sawel h1,.sa .sawel .weye,.sa .sawel .wpills{animation:none}.sa .samc{transition:none}}
 /* Google / LinkedIn: the chosen button says it is connecting, the other steps back, the rest of the card dims */
 .sa .sso .btn{transition:opacity .2s,background .15s,box-shadow .15s,border-color .2s}
 .sa .sso.busy .btn:not(.going){opacity:.45}

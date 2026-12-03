@@ -1,19 +1,35 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { Who } from "@/lib/auth/who";
 import { cityFor } from "./canada-map";
 
-/** "Welcome back, Syed" with the member's photo (or initial), shown for a moment after logging in. */
+/**
+ * "Welcome back, Syed" with the member's photo (or initial), shown for a moment after logging in.
+ * Dec 3 (SK): a soft glow behind the photo, "Good morning / afternoon / evening" above the welcome, the member's name
+ * in blue, and three small pills: today's date, their city, and "Opening Home" with a spinner. The map below is
+ * unchanged. The greeting and date use the member's own clock, so they are filled in after the page loads.
+ */
 export function WelcomeCard({ who, joined }: { who: Who | null; joined?: boolean }) {
   const initial = (who?.first || "").slice(0, 1).toUpperCase();
   const hello = joined ? "Welcome to SME Hub" : "Welcome back";
+  const [when, setWhen] = useState<{ greet: string; date: string } | null>(null);
+  useEffect(() => {
+    const now = new Date();
+    const h = now.getHours();
+    setWhen({
+      greet: h < 5 ? "Good evening" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening",
+      date: now.toLocaleDateString("en-CA", { weekday: "long", month: "long", day: "numeric" }),
+    });
+  }, []);
+  const place = (who?.location || "").trim().slice(0, 40);
   return (
     <section className="sawel" role="status" aria-live="polite">
+      <div className="whalo" aria-hidden="true" />
       {who?.avatar ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img className="ava" src={who.avatar} alt="" width={84} height={84} />
+        <img className="ava" src={who.avatar} alt="" width={96} height={96} />
       ) : (
         <span className="ava" aria-hidden="true">
           {initial || (
@@ -21,8 +37,14 @@ export function WelcomeCard({ who, joined }: { who: Who | null; joined?: boolean
           )}
         </span>
       )}
-      <h1>{who?.first ? `${hello}, ${who.first}` : hello}</h1>
-      <p className="sub">Taking you to your Home page…</p>
+      <p className="weye">{when?.greet ?? "\u00a0"}</p>
+      <h1>{who?.first ? <>{hello}, <span className="wname">{who.first}</span></> : hello}</h1>
+      <div className="wpills">
+        {when && <span>{when.date}</span>}
+        {place && <span>{place}</span>}
+        <span className="go"><b className="wsp" aria-hidden="true" />Opening Home</span>
+      </div>
+      <p className="sr">Taking you to your Home page.</p>
     </section>
   );
 }
