@@ -16,6 +16,9 @@ import { ACTIONS, DAYS, DAY_LABEL, KINDS, STATUS_LABEL, dayLine, money, type Hou
 
 import { getBusinessSettings } from "@/lib/business-server";
 import { Empty, PostCard } from "@/components/hub";
+import { PostBox } from "@/components/zip/post-box";
+import { getComposerRules } from "@/lib/zip/settings-load";
+import { getTagRules } from "@/lib/zip/hashtags-server";
 import { Reviews, type Review } from "@/components/business-client";
 import { ClaimForm, InquiryForm } from "@/components/business-manage";
 import { BusinessSeen } from "@/components/business-seen";
@@ -110,6 +113,8 @@ export default async function BusinessPage({ params, searchParams }: { params: P
   const canEdit = isStaff || role === "owner" || role === "manager";
   const canReply = canEdit;
   const onTeam = !!role;
+  // Dec 3 (SK): the owner, managers and editors post updates as the business right here (the database checks it too)
+  const canPost = !!role && ["owner", "manager", "editor"].includes(role);
   const contact = ((contactRes.data ?? []) as { street: string | null; postal: string | null; email: string | null; phone: string | null; whatsapp: string | null }[])[0] ?? null;
   const isOpen = openRes.data === true;
   const services = (servicesRes.data ?? []) as { id: string; name: string; description: string; photo_url: string | null; price_type: string; price: number | null }[];
@@ -298,7 +303,17 @@ export default async function BusinessPage({ params, searchParams }: { params: P
           <div className="bztab">
             {tab === "feed" && (
               <>
-                {posts.length === 0 && <div className="card"><p className="muted">No updates yet. {onTeam ? "Post as this business from the feed composer." : "Follow to see new updates in your feed."}</p></div>}
+                {published && canPost && profile && (
+                  <PostBox
+                    me={profile}
+                    asBusiness={{ id: company.id, name: company.name, logo_url: company.logo_url }}
+                    rules={await getComposerRules()}
+                    tagRules={await (async () => { const tr = await getTagRules(); return tr.on ? { per: tr.per, min: tr.min, max: tr.max, blocked: tr.blocked, removed: tr.removed, merge: tr.merge } : null; })()}
+                    free={!isStaff && !["plus", "advisor"].includes(String((profile as { plan?: string }).plan))}
+                    staff={isStaff}
+                  />
+                )}
+                {posts.length === 0 && <div className="card"><p className="muted">No updates yet. {canPost ? (published ? "Your first update shows here and in the home feed of everyone who follows this business." : "You can post updates once the page is published.") : "Follow to see new updates in your feed."}</p></div>}
                 {posts.map((p) => <PostCard key={p.id} post={p} viewer={viewer} />)}
               </>
             )}

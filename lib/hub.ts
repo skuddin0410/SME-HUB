@@ -195,14 +195,18 @@ export async function fetchPosts(
   }
   if (userId && opts.relevant) {
     // posts from me, my connections, people I follow, and my groups; nothing hidden or ranked
-    const [{ data: f }, { data: g }] = await Promise.all([
+    // Dec 3 (SK): plus updates from businesses I follow or run (posted as the business, shown in my home feed)
+    const [{ data: f }, { data: g }, { data: bf }, { data: bt }] = await Promise.all([
       supabase.from("follows").select("followee_id").eq("follower_id", userId).limit(500),
       supabase.from("group_members").select("group_id").eq("user_id", userId).limit(200),
+      supabase.from("business_follows").select("company_id").eq("user_id", userId).limit(500),
+      supabase.from("business_team").select("company_id").eq("user_id", userId).limit(50),
     ]);
     const links = await getLinks();
     const authors = [userId, ...[...links].filter(([, v]) => v === "connected").map(([k]) => k), ...(f ?? []).map((x) => x.followee_id as string)];
     const groups = (g ?? []).map((x) => x.group_id as string);
-    query = query.or(`author_id.in.(${authors.join(",")})${groups.length ? `,group_id.in.(${groups.join(",")})` : ""}`);
+    const bizIds = [...new Set([...(bf ?? []), ...(bt ?? [])].map((x) => x.company_id as string))];
+    query = query.or(`author_id.in.(${authors.join(",")})${groups.length ? `,group_id.in.(${groups.join(",")})` : ""}${bizIds.length ? `,business_id.in.(${bizIds.join(",")})` : ""}`);
   }
   if (opts.groupsOnly) query = query.not("group_id", "is", null);
   if (opts.groupId) query = query.eq("group_id", opts.groupId);

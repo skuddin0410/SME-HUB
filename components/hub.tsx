@@ -67,13 +67,19 @@ export async function PostCard({ post, viewer, startOpen }: { post: Post; viewer
         {anon ? (
           <span className="ccav" style={{ width: 40, height: 40 }} aria-hidden="true"><Ic n="lock" s={20} /></span>
         ) : post.business ? (
-          <Link href={`/businesses/${post.business.slug}`} className="shrink-0">
-            {post.business.logo_url ? (
-              <img src={post.business.logo_url} alt="" className="av bzav" />
-            ) : (
-              <span className="av bzav" aria-hidden="true">{post.business.name.charAt(0)}</span>
-            )}
-          </Link>
+          // Dec 3 (SK): a business post shows the business first, with the person who posted it on the logo's corner
+          <span className="bzface">
+            <Link href={`/businesses/${post.business.slug}`} style={{ display: "flex" }} aria-label={post.business.name}>
+              {post.business.logo_url ? (
+                <img src={post.business.logo_url} alt="" className="av bzav" />
+              ) : (
+                <span className="av bzav" aria-hidden="true">{post.business.name.charAt(0).toUpperCase()}</span>
+              )}
+            </Link>
+            <Link href={`/members/${post.author.id}`} className="bzfme" aria-label={`Posted by ${post.author.full_name || "a team member"}`}>
+              <ZipAv name={post.author.full_name || "Member"} src={post.author.avatar_url} size="s" />
+            </Link>
+          </span>
         ) : (
           <Link href={`/members/${post.author.id}`} style={{ display: "flex", flex: "none" }} aria-label={post.author.full_name || "Member"}>
             <ZipAv name={post.author.full_name || "Member"} src={post.author.avatar_url} />
@@ -90,7 +96,7 @@ export async function PostCard({ post, viewer, startOpen }: { post: Post; viewer
           <span className="muted small">
             {anon ? `Asked anonymously · ${anon.where}` : post.business ? (
               <>
-                Business page · posted by <Link href={`/members/${post.author.id}`}>{post.author.full_name || "a team member"}</Link>
+                Posted by <Link href={`/members/${post.author.id}`} className="bzby">{post.author.full_name || "a team member"}</Link> · Business page
               </>
             ) : (
               post.author.headline || "SME Hub member"

@@ -50,7 +50,7 @@ function PostBtn({ disabled, sched, pending }: { disabled: boolean; sched: boole
 const hasFiles = (e: React.DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes("Files");
 
 export function PostBox({
-  me, groupId, groups = [], businesses = [], rules, tagHints, tagRules, initialKind, initialText, free, staff, initialBiz,
+  me, groupId, groups = [], businesses = [], rules, tagHints, tagRules, initialKind, initialText, free, staff, initialBiz, asBusiness,
 }: {
   me: Me;
   groupId?: string;
@@ -59,6 +59,11 @@ export function PostBox({
   businesses?: { id: string; name: string }[];
   /** Update 40: "Post an update" from My businesses opens the box posting as that business. */
   initialBiz?: string;
+  /**
+   * Dec 3 (SK): the box on a business page's Updates tab, for its owner and team. Every post goes out as this business
+   * (shown in the feed with the business first and the person who posted beside it); there is no "Post to" / "Post as".
+   */
+  asBusiness?: { id: string; name: string; logo_url: string | null };
   rules?: ComposerRules;
   tagHints?: { tag: string; uses: number }[];
   /** the team's hashtag rules, when hashtags are on in posts; suggestions follow them */
@@ -308,9 +313,9 @@ export function PostBox({
     <>
       <div className="card cpbox" id="composer">
         <div className="cptop">
-          <ZipAv name={me.full_name || "Member"} src={me.avatar_url} />
+          {asBusiness ? <BizFace biz={asBusiness} me={me} /> : <ZipAv name={me.full_name || "Member"} src={me.avatar_url} />}
           <button type="button" className="cpbar" aria-haspopup="dialog" onClick={() => show()}>
-            {has ? <><span className="cpdraft">Continue your draft:</span> {draftLine}</> : "Start a post"}
+            {has ? <><span className="cpdraft">Continue your draft:</span> {draftLine}</> : asBusiness ? `Post an update as ${asBusiness.name}` : "Start a post"}
           </button>
         </div>
         <div className="cprow">
@@ -359,15 +364,17 @@ export function PostBox({
             {cover && firstPhoto && <input type="hidden" name="cover_url" value={firstPhoto} />}
             {groupId && <input type="hidden" name="group_id" value={groupId} />}
             {!groupId && toGroup && <input type="hidden" name="group_id" value={toGroup} />}
-            {!groupId && <input type="hidden" name="visibility" value={toGroup ? "public" : to} />}
+            {!groupId && !asBusiness && <input type="hidden" name="visibility" value={toGroup ? "public" : to} />}
+            {asBusiness && <><input type="hidden" name="business_id" value={asBusiness.id} /><input type="hidden" name="visibility" value="public" /></>}
             {closeC && <input type="hidden" name="comments_closed" value="1" />}
             {sched && <input type="hidden" name="tz_offset" value={new Date().getTimezoneOffset()} />}
 
             <div className="cph">
-              <ZipAv name={me.full_name || "Member"} src={me.avatar_url} />
+              {asBusiness ? <BizFace biz={asBusiness} me={me} /> : <ZipAv name={me.full_name || "Member"} src={me.avatar_url} />}
               <div className="stack" style={{ gap: 1, minWidth: 0 }}>
-                <b id="mt">{me.full_name || "Member"}</b>
-                {!groupId && (
+                <b id="mt">{asBusiness ? asBusiness.name : me.full_name || "Member"}</b>
+                {asBusiness && <span className="small muted">Posting as the business · by {me.full_name || "you"} · everyone can see it</span>}
+                {!groupId && !asBusiness && (
                   <>
                     <label className="sr" htmlFor="dg">Post to</label>
                     <select id="dg" className="cpaud" value={to} onChange={(e) => setTo(e.target.value)}>
@@ -409,7 +416,7 @@ export function PostBox({
                   required={rules?.title === "required"} placeholder={rules?.title === "required" ? "Title" : "Title (optional)"} />
               </>
             )}
-            {kind === "question" && (
+            {kind === "question" && !asBusiness && (
               <div className={`ccanon${anon ? " on" : ""}`}>
                 <button type="button" className="ccsw" role="switch" aria-checked={anon} aria-label="Ask anonymously" onClick={() => setAnon((v) => !v)}><i /></button>
                 <span>
@@ -419,7 +426,7 @@ export function PostBox({
                 {anon && <span className="ccav" style={{ width: 28, height: 28 }} aria-hidden="true"><Ic n="lock" s={14} /></span>}
               </div>
             )}
-            {kind === "question" && anon && <input type="hidden" name="anonymous" value="1" />}
+            {kind === "question" && anon && !asBusiness && <input type="hidden" name="anonymous" value="1" />}
             <label className="sr" htmlFor="draft">Write a post</label>
             <textarea className="cpta" id="draft" ref={textRef} name="body" maxLength={5000} value={body}
               placeholder={PROMPT[kind] ?? "What do you want to talk about?"}
@@ -579,5 +586,16 @@ export function PostBox({
         </div>
       </div>
     </>
+  );
+}
+
+/** Dec 3 (SK): the business's logo with the poster's photo on its corner (business posts in the box and the feed). */
+function BizFace({ biz, me }: { biz: { name: string; logo_url: string | null }; me: Me }) {
+  return (
+    <span className="bzface" aria-hidden="true">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {biz.logo_url ? <img src={biz.logo_url} alt="" className="av bzav" /> : <span className="av bzav">{biz.name.charAt(0).toUpperCase()}</span>}
+      <span className="bzfme"><ZipAv name={me.full_name || "Member"} src={me.avatar_url} size="s" /></span>
+    </span>
   );
 }
