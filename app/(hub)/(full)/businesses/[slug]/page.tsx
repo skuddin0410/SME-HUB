@@ -13,12 +13,16 @@ import "@/styles/zip-extra.css";
 import "@/styles/bizgroup.css";
 import { AUTHOR_FIELDS, fetchPosts, getViewer, type Author } from "@/lib/hub";
 import { ACTIONS, DAYS, DAY_LABEL, KINDS, STATUS_LABEL, dayLine, money, type Hours } from "@/lib/business";
+
 import { getBusinessSettings } from "@/lib/business-server";
 import { Empty, PostCard } from "@/components/hub";
 import { Reviews, type Review } from "@/components/business-client";
 import { ClaimForm, InquiryForm } from "@/components/business-manage";
 import { BusinessSeen } from "@/components/business-seen";
 import { catHref, cityHref } from "@/lib/directory-seo";
+
+/** Dec 3 (SK): the business type, said plainly, in Business details */
+const KIND_LINE: Record<keyof typeof KINDS, string> = { storefront: "Storefront: customers visit", service: "Service business: comes to you or by appointment", online: "Online only" };
 
 type Company = {
   id: string;
@@ -214,11 +218,7 @@ export default async function BusinessPage({ params, searchParams }: { params: P
               <div className="bzgid">
                 {company.logo_url ? <span className="bzglogo"><img src={company.logo_url} alt={`${company.name} logo`} /></span> : <span className="bzglogo" aria-hidden="true">{company.name.charAt(0).toUpperCase()}</span>}
                 <div className="stack" style={{ gap: 6, minWidth: 0 }}>
-                  <div className="row bzgtags" style={{ gap: 8, flexWrap: "wrap" }}>
-                    {company.category && (published ? <Link href={catHref(company.category)} className="tag">{company.category}</Link> : <span className="tag">{company.category}</span>)}
-                    {company.sub && <span className="tag">{company.sub}</span>}
-                    {KINDS[company.kind] && <span className="tag">{KINDS[company.kind]}</span>}
-                  </div>
+                  {/* Dec 3 (SK): the category and type moved out of the header, to "Business details" in the left column */}
                   <h1 className="bzgname">{company.name}</h1>
                 </div>
               </div>
@@ -253,6 +253,19 @@ export default async function BusinessPage({ params, searchParams }: { params: P
           {/* Update 80: three columns, exactly like a group page: owner, contact and hours on the left (like Group host and
               Group rules), the page in the middle, the owner, team and similar businesses on the right (like Members and Related groups) */}
           <aside className="rail grleft bzgleft" aria-label={`About ${company.name}`}>
+            {/* Dec 3 (SK): what kind of business this is, in its own card (option A), instead of badges in the header */}
+            {(company.category || company.sub || KINDS[company.kind]) && (
+              <div className="card">
+                <h2>Business details</h2>
+                <div className="list small bzgcontact bzgdetails">
+                  {company.category && (
+                    <div className="row"><Ic n="grid" s={15} /><span className="grow"><span className="muted">Category</span>{published ? <Link href={catHref(company.category)} className="bzgdlink">{company.category}</Link> : <span>{company.category}</span>}</span></div>
+                  )}
+                  {company.sub && <div className="row"><Ic n="tag" s={15} /><span className="grow"><span className="muted">Speciality</span><span>{company.sub}</span></span></div>}
+                  {KINDS[company.kind] && <div className="row"><Ic n="store" s={15} /><span className="grow"><span className="muted">Type</span><span>{KIND_LINE[company.kind]}</span></span></div>}
+                </div>
+              </div>
+            )}
             <div className="card">
               <h2>Contact</h2>
               <div className="list small bzgcontact">
