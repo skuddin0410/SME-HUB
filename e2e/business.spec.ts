@@ -87,3 +87,20 @@ test("the owner sees Manage and the rating form asks for each criterion", async 
   await page.goto("/businesses/mine/maple-demo?tab=team");
   await expect(page.getByRole("heading", { name: "Team", exact: true })).toBeVisible();
 });
+
+test("the owner posts updates as the business from its Updates tab", async ({ page, context, baseURL }) => {
+  await context.addCookies([memberCookie(baseURL!)]);
+  await page.goto("/businesses/maple-demo?tab=feed");
+  const bar = page.getByRole("button", { name: "Post an update as Maple Demo Bakery" });
+  await expect(bar).toBeVisible();
+  await bar.click();
+  await expect(page.getByText(/Posting as the business/)).toBeVisible();
+  // no "Post to" / "Post as" choice: it always goes out as the business
+  await expect(page.locator("#dbiz")).toHaveCount(0);
+  await expect(page.locator("#dg")).toHaveCount(0);
+});
+
+test("a visitor sees no business post box", async ({ page }) => {
+  await page.goto("/businesses/maple-demo?tab=feed");
+  await expect(page.getByRole("button", { name: /Post an update as/ })).toHaveCount(0);
+});
