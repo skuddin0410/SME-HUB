@@ -1,4 +1,4 @@
--- Dec 3 (SK): reposts notify the author (migration 0118). Run by run-repost-notes.sh.
+-- Dec 3 (SK): reposts notify the author (migration 0119). Run by run-repost-notes.sh.
 \set ON_ERROR_STOP on
 \set QUIET on
 \pset tuples_only on
