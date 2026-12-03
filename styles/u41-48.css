@@ -569,3 +569,6 @@
 .zip .newpillwrap .newpill{pointer-events:auto;display:inline-flex;align-items:center;gap:6px}
 @media (prefers-reduced-motion:no-preference){.zip .newpillwrap .newpill{animation:npin .25s ease-out}}
 @keyframes npin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+/* Dec 3 (SK): Cloudflare's own light widget, full width */
+.zip .sfcf{min-height:65px}
+.zip .sffail{margin:6px 0 0;font-size:13px;color:#B91C1C}
