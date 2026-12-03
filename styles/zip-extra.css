@@ -620,3 +620,7 @@ html.dark .zip .errtxt,.dark .zip .errtxt,[data-theme="dark"] .zip .errtxt{color
 .zip .memenu > a,.zip .memenu .themerow,.zip .memenu .signout{min-height:34px;font-size:13.5px;gap:10px}
 .zip .memenu > a svg,.zip .memenu .themerow svg,.zip .memenu .signout svg{color:#71717A;flex:none;width:16px;height:16px}
 .zip .memenu .signout svg{color:inherit}
+/* Dec 3 (SK): "<name> reposted this" above a post shown because someone reposted it */
+.zip .post .prepost{display:flex;align-items:center;gap:6px;margin:-4px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line);font-size:12.5px;color:#71717A}
+.zip .post .prepost a{font-weight:600;color:var(--ink);text-decoration:none}
+.zip .post .prepost a:hover{text-decoration:underline}

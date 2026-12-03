@@ -24,6 +24,8 @@ export type Author = Pick<Profile, "id" | "full_name" | "headline" | "avatar_url
 export const ANON_AUTHOR: Author = { id: "", full_name: "A business owner", headline: "Asked anonymously", avatar_url: null, member_type: "owner" } as Author;
 
 export type Post = {
+  /** Dec 3 (SK): shown because this member reposted it (their profile, or the home feed of people in their network) */
+  repostedBy?: { id: string; full_name: string | null } | null;
   /** Update 42: asked anonymously; mine = the viewer asked it */
   anon?: { mine: boolean; where: string } | null;
   id: string;
@@ -159,6 +161,15 @@ export async function fetchPosts(
 ): Promise<Post[]> {
   const page = Math.max(1, opts.page ?? 1);
   const size = opts.limit ?? PAGE_SIZE;
+  // Dec 3 (SK): reposts. A member's profile lists the posts they reposted, and the home feed shows posts reposted by
+  // the people in your network, each with "<name> reposted this" on top (like LinkedIn)
+  const reposters = new Map<string, string>(); // post id -> who reposted it
+  const repostIds = async (who: string[]) => {
+    if (!who.length) return [] as string[];
+    const { data } = await supabase.from("reposts").select("post_id, user_id, created_at").in("user_id", who.slice(0, 500)).order("created_at", { ascending: false }).limit(300);
+    for (const r of (data ?? []) as { post_id: string; user_id: string }[]) if (!reposters.has(r.post_id)) reposters.set(r.post_id, r.user_id);
+    return [...reposters.keys()];
+  };
 
   // bookmarks: only posts this member saved (the table's rules show each member their own)
   // the feed only shows published posts; an author's own scheduled posts are listed on their own page
@@ -206,12 +217,16 @@ export async function fetchPosts(
     const authors = [userId, ...[...links].filter(([, v]) => v === "connected").map(([k]) => k), ...(f ?? []).map((x) => x.followee_id as string)];
     const groups = (g ?? []).map((x) => x.group_id as string);
     const bizIds = [...new Set([...(bf ?? []), ...(bt ?? [])].map((x) => x.company_id as string))];
-    query = query.or(`author_id.in.(${authors.join(",")})${groups.length ? `,group_id.in.(${groups.join(",")})` : ""}${bizIds.length ? `,business_id.in.(${bizIds.join(",")})` : ""}`);
+    const shared = await repostIds(authors.filter((a) => a !== userId));
+    query = query.or(`author_id.in.(${authors.join(",")})${groups.length ? `,group_id.in.(${groups.join(",")})` : ""}${bizIds.length ? `,business_id.in.(${bizIds.join(",")})` : ""}${shared.length ? `,id.in.(${shared.join(",")})` : ""}`);
   }
   if (opts.groupsOnly) query = query.not("group_id", "is", null);
   if (opts.groupId) query = query.eq("group_id", opts.groupId);
   if (opts.businessId) query = query.eq("business_id", opts.businessId);
-  if (opts.authorId) query = query.eq("author_id", opts.authorId);
+  if (opts.authorId) {
+    const shared = opts.scheduledBy ? [] : await repostIds([opts.authorId]);
+    query = shared.length ? query.or(`author_id.eq.${opts.authorId},id.in.(${shared.join(",")})`) : query.eq("author_id", opts.authorId);
+  }
   if (opts.postId) query = query.eq("id", opts.postId);
   // hashtags: a rough match in the database; the screen then keeps only posts that really use the tag
   if (opts.tags?.length) query = query.or(opts.tags.filter((t) => /^[a-zà-ſ0-9_]+$/i.test(t)).map((t) => `body.ilike.%#${t}%`).join(","));
@@ -260,6 +275,15 @@ export async function fetchPosts(
     supabase.from("poll_options").select("id, post_id, label, votes, position").in("post_id", ids),
   ]);
   const extras = new Map(((extraRows ?? []) as Extra[]).map((e) => [e.post_id, e]));
+  // who reposted the posts shown because of a repost (not the author's own posts)
+  const sharedBy = new Map<string, { id: string; full_name: string | null }>();
+  const needNames = rows.filter((r) => reposters.has(r.id) && reposters.get(r.id) !== r.author.id && (!opts.authorId || r.author.id !== opts.authorId));
+  if (needNames.length) {
+    const ids2 = [...new Set(needNames.map((r) => reposters.get(r.id)!))];
+    const { data: people } = await supabase.from("profiles").select("id, full_name").in("id", ids2);
+    const byId = new Map(((people ?? []) as { id: string; full_name: string | null }[]).map((p) => [p.id, p]));
+    for (const r of needNames) { const p = byId.get(reposters.get(r.id)!); if (p) sharedBy.set(r.id, p); }
+  }
   const quotedMap = new Map<string, QuotedPost>();
   for (const x of (quoted.data ?? []) as unknown as QuotedPost[]) quotedMap.set(x.id, x.author ? x : { ...x, author: { id: "", full_name: "A business owner", avatar_url: null } as QuotedPost["author"] });
   const pollMap = new Map<string, PollData>();
@@ -294,6 +318,7 @@ export async function fetchPosts(
       saved: !!userId && !!e?.saved,
       quoted: r.quoted_post_id ? (quotedMap.get(r.quoted_post_id) ?? null) : null,
       poll: pollMap.get(r.id) ?? null,
+      repostedBy: sharedBy.get(r.id) ?? null,
     };
   });
 }
