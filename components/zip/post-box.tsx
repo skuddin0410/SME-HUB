@@ -351,7 +351,7 @@ export function PostBox({
         </div>
       </div>
 
-      <div className="overlay" style={open ? undefined : { display: "none" }} onClick={close}>
+      <div className="overlay cpov" style={open ? undefined : { display: "none" }} onClick={close}>
         <div
           className={`modal cpm${dropOver ? " cpdrop" : ""}`} role="dialog" aria-modal="true" aria-labelledby={lock ? "cplock" : "mt"} onClick={(e) => e.stopPropagation()}
           // Update 78: drag photos, a video or a PDF anywhere onto the post window to add them
