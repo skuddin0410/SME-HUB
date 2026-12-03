@@ -190,3 +190,17 @@ button[aria-busy="true"]{cursor:progress}
 @media (max-width:640px){.bzphprev{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.bzprog span,.bzdrop{transition:none}}
 .bzph .btn:disabled,.bzph .btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+
+/* dark mode: Grant Finder matches keep readable contrast */
+.dark .zip .gfok{color:#86EFAC}
+.dark .zip .gfmiss{color:#FCD34D}
+.dark .zip .gfmrow{background:#18181B}
+.dark .zip .gfsoon{background:#2A2110;border-color:#713F12;color:#FCD34D}
+.dark .zip .gflvl.strong{background:#14532D;color:#DCFCE7}
+.dark .zip .gflvl.moderate{background:#0C4A6E;color:#E0F2FE}
+.dark .zip .gflvl.possible{background:#27272A;color:#E4E4E7}
+.dark .zip .gfurg.later,.dark .zip .gfurg.open{background:#27272A;color:#E4E4E7}
+.dark .zip .gfurg.soon,.dark .zip .gfeff.high{background:#450A0A;color:#FECACA}
+.dark .zip .gfurg.month,.dark .zip .gfeff.medium{background:#422006;color:#FDE68A}
+.dark .zip .gfeff.low{background:#14532D;color:#DCFCE7}
+.dark .zip .gfwhy{color:#D4D4D8}
