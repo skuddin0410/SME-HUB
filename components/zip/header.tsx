@@ -20,15 +20,15 @@ const DISCOVER_MENU: NavItem[] = [
   { label: "Hashtags", href: "/hashtags" },
   { label: "Your network, live", href: "/network/live" },
   { label: "Business Directory", href: "/businesses" },
-  { label: "Businesses for Sale", href: "/for-sale" },
+  // { label: "Businesses for Sale", href: "/for-sale" }, // Dec 3 (SK): paused for a few months (lib/paused.ts); bring back with the section.
   { label: "SME Advisors", href: "/smb-advisor" },
   { label: "Get unstuck", href: "/unstuck" },
   { label: "Member Spotlight", href: "/spotlight" },
 ];
 const HAPPENING_MENU: NavItem[] = [
   { label: "Events", href: "/events" },
-  { label: "Jobs", href: "/jobs" },
-  { label: "Courses", href: "/courses" },
+  // { label: "Jobs", href: "/jobs" }, // Dec 3 (SK): paused for a few months (lib/paused.ts); bring back with the section.
+  // { label: "Courses", href: "/courses" }, // Dec 3 (SK): paused for a few months (lib/paused.ts); bring back with the section.
   { label: "Member blogs", href: "/member-blogs" },
   { label: "News", href: "/news" },
   { label: "Small Business Podcast", href: "/podcast" },
@@ -66,8 +66,8 @@ const TEAM_MENU: [string, NavItem[]][] = [
     ],
   ],
   ["Business Directory", [{ label: "Business Profiles", href: "/bizadmin" }]],
-  ["Courses", [{ label: "Manage courses", href: "/courses/manage" }]],
-  ["Businesses for sale", [{ label: "For-sale listings", href: "/team/for-sale" }]],
+  // ["Courses", [{ label: "Manage courses", href: "/courses/manage" }]], // Dec 3 (SK): paused for a few months (lib/paused.ts); bring back with the section.
+  // ["Businesses for sale", [{ label: "For-sale listings", href: "/team/for-sale" }]], // Dec 3 (SK): paused for a few months (lib/paused.ts); bring back with the section.
   ["Maple (AI)", [{ label: "Answer library and tokens", href: "/mapleadmin" }, { label: "Hub manager", href: "/maplemanager" }]],
 ];
 

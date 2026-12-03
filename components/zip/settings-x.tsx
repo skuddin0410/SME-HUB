@@ -1,5 +1,6 @@
 "use client";
 
+import { PAUSED } from "@/lib/paused";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -396,6 +397,8 @@ export function SettingsX({ data, initial, extra }: { data: SxData; initial: str
         {/* Update 64 (review item 16): new posts by type */}
         {alert("alert_questions", "New questions in my industry", "When a member in your industry asks a question")}
         {alert("alert_hiring", "New hiring posts", "When a member posts a job or hiring update")}
+        {/* Dec 3 (SK): hidden while Businesses for sale is paused (lib/paused.ts) */}
+        {!PAUSED.forSale && (
         <Sw
           on={forsale}
           title="Businesses for sale"
@@ -410,6 +413,7 @@ export function SettingsX({ data, initial, extra }: { data: SxData; initial: str
             }
           }}
         />
+        )}
       </div>
       <div className="sxsub">
         <h3>Marketing email <span className="polopt">Optional</span></h3>

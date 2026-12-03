@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PAUSED } from "@/lib/paused";
 import { Ic } from "@/components/zip/ic";
 import { PGD, PGREG, pgByC, pgSlug, type Prov } from "@/lib/guides/data";
 import { pgLink } from "@/lib/guides/links";
@@ -129,10 +130,10 @@ export function ProvincePage({ p, counts }: { p: Prov; counts: [number, number, 
             <aside className="pgaside">
               <div className="pgcard pghub">
                 <p className="pgkick3">SME Hub in {p.n}</p>
-                <div className="pghubn"><div><b>{counts[0]}</b><span>members</span></div><div><b>{counts[1]}</b><span>businesses</span></div><div><b>{counts[2]}</b><span>for sale</span></div></div>
+                <div className="pghubn"><div><b>{counts[0]}</b><span>members</span></div><div><b>{counts[1]}</b><span>businesses</span></div>{!PAUSED.forSale && <div><b>{counts[2]}</b><span>for sale</span></div>}</div>
                 <Link className="btn sm" href="/members">Meet owners here</Link>
                 <Link className="btn sm ghost" href={`/businesses?prov=${c}`}>Find local businesses</Link>
-                <Link className="btn sm ghost" href={`/for-sale?prov=${c}`}>Businesses for sale here</Link>
+                {!PAUSED.forSale && <Link className="btn sm ghost" href={`/for-sale?prov=${c}`}>Businesses for sale here</Link>}
               </div>
               <div className="pgcard pgfundc">
                 <p className="pgkick3">Funding finder</p>

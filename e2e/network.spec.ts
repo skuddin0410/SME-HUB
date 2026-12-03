@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { PAUSED } from "../lib/paused";
 import { memberCookie, SCREEN_WIDTHS } from "./personas";
 
 // Phase 2: profile details, settings, who-viewed and the member directory, as a signed-in member.
@@ -38,6 +39,7 @@ test("blocked members page explains how to block and lists nobody when empty", a
 });
 
 test("courses page is the catalogue from the guide", async ({ page }) => {
+  test.skip(PAUSED.courses, "Courses is paused");
   await page.goto("/courses", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: /Learn what your business needs/, level: 1 })).toBeVisible();
   await expect(page.getByRole("link", { name: "My learning" }).first()).toBeVisible();

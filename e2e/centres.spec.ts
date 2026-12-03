@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { PAUSED } from "../lib/paused";
 
 // Update 12/13: the province guides, by name
 const GPROVS: [string, string][] = [["Alberta", "A commercially active province with strong resources, market access and government support."], ["British Columbia", "A strong entrepreneurial ecosystem with good market access and support."], ["Manitoba", "A diverse central-province economy for establishing, operating and expanding a business."], ["New Brunswick", "Local economic conditions, market access and government support for every stage of a business."], ["Newfoundland and Labrador", "A resource-based coastal economy with a long fisheries history and varied sectors."], ["Northwest Territories", "Abundant resources, business opportunities and entrepreneurial incubators."], ["Nova Scotia", "Opportunities in technology, ocean industries, agriculture, fisheries, tourism and sustainable energy."], ["Nunavut", "Resources and insights for establishing, managing and growing an enterprise in the territory."], ["Ontario", "Tools and information for starting, running and growing an Ontario business, organised by stage."], ["Prince Edward Island", "Startup, management and scaling resources, including help with regulation and working capital."], ["Quebec", "The key steps for establishing, operating and expanding a small business in Quebec."], ["Saskatchewan", "Resources and advice for starting, operating and scaling a company in the province."], ["Yukon", "Tools and insights for setting up, running and expanding a small business in the territory."]];
@@ -31,6 +32,7 @@ test("the hand-off's guide addresses and the old site's open the right guide", a
 });
 
 test("Businesses for Sale still lists provinces by name, kept apart from the guides", async ({ page }) => {
+  test.skip(PAUSED.forSale, "Businesses for sale is paused");
   await page.goto("/for-sale", { waitUntil: "domcontentloaded" });
   const prov = page.locator("select").filter({ has: page.locator('option[value="AB"]') }).first();
   await expect(prov.locator('option[value="AB"]')).toHaveText("Alberta");

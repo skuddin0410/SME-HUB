@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { memberCookie } from "./personas";
+import { PAUSED } from "../lib/paused";
+
+// Dec 3 (SK): Courses is paused for now (lib/paused.ts); these run again when it comes back.
+test.skip(PAUSED.courses, "Courses is paused");
 
 // Update 4: Courses, with the hand-off's sample courses (e2e/courses-fixture.json) in the mock.
 const MOCK = "http://127.0.0.1:54398";

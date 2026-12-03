@@ -26,7 +26,7 @@ export const EXPLORE_MENU: NavItem[] = [
   { label: "Membership plans", href: "/membership-plans" },
   { label: "Blog", href: "/blog" },
   { label: "News", href: "/news" },
-  { label: "Courses", href: "/courses" },
+  // { label: "Courses", href: "/courses" }, // Dec 3 (SK): paused for a few months (lib/paused.ts); bring back with the section.
   { label: "Small Business Podcast", href: "/podcast" },
 ];
 

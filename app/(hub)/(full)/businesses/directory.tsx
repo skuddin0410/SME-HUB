@@ -1,5 +1,6 @@
 import { Crumbs } from "@/components/zip/crumbs";
 /* eslint-disable @next/next/no-img-element */
+import { PAUSED } from "@/lib/paused";
 import Link from "next/link";
 import { ftsQuery, getViewer } from "@/lib/hub";
 import { Stars } from "@/components/business-client";
@@ -280,6 +281,8 @@ export async function DirectoryPage({ sp, land }: { sp: Record<string, string | 
             )}
           </div>
         </section>
+        {/* Dec 3 (SK): hidden while Businesses for sale is paused (lib/paused.ts) */}
+        {!PAUSED.forSale && (<>
         {/* Update 82: a slim for-sale strip: the title, the live count and the two actions on one line */}
         <section className="bfsale bfslim" aria-labelledby="bfsale-h">
           <span className="bfsk"><Ic n="key" s={20} /></span>
@@ -294,6 +297,7 @@ export async function DirectoryPage({ sp, land }: { sp: Record<string, string | 
             <Link className="bfsl" href="/for-sale/new">List your business</Link>
           </div>
         </section>
+        </>)}
         {userId && <ReadyBanner kind="biz" />}
 
         <div className="bdcols">

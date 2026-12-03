@@ -110,7 +110,7 @@ export function ZipPolicy({ slug }: { slug: string }) {
 const BEN: [string, string, string, string, string, string][] = [
   ["Guidance and mentorship", "Manuals, plus direct advice from experienced SME Advisors.", "/smb-advisor", "users", "#2563EB", "Meet the advisors"],
   ["Access to resources", "How-to guides on everything from your first idea to regulatory compliance.", "/guides", "book", "#0F766E", "Open the guides"],
-  ["Access to training courses", "Expert-led courses on marketing, sales, finance and strategy.", "/courses", "book", "#7C3AED", "Browse courses"],
+  // ["Access to training courses", "Expert-led courses on marketing, sales, finance and strategy.", "/courses", "book", "#7C3AED", "Browse courses"], // Dec 3 (SK): paused for a few months (lib/paused.ts); bring back with the section.
   ["Exclusive offers from partners", "Member discounts from partners that lower your early costs.", "/membership-plans", "tag", "#B45309", "See the plans"],
   ["Buy or sell a business", "A marketplace that connects business buyers with sellers.", "/businesses", "store", "#BE185D", "Explore businesses"],
   ["Community and networking", "Meet other owners, share ideas and form partnerships.", "/groups", "msg", "#15803D", "Join a group"],
