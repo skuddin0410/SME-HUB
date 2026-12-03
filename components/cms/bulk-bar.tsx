@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmThenSubmit } from "@/components/cms/confirm";
 import { useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { Loader2 } from "lucide-react";
@@ -68,7 +69,7 @@ function Act({ n, to, className, label, ask }: { n: number; to: string; classNam
       disabled={!n || pending}
       className={className}
       onClick={(e) => {
-        if (!window.confirm(ask(n))) e.preventDefault();
+        confirmThenSubmit(e, ask(n));
       }}
     >
       {mine && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
