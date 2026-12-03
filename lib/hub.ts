@@ -36,6 +36,8 @@ export type Post = {
   pinned_at: string | null;
   /** Dec 3 (SK): hidden by the Hub team (kept, not deleted); only the author (on their own profile) and the team see it */
   hidden_at?: string | null;
+  /** Dec 4 (SK): how many times signed-in members have seen it (once per member per day) */
+  view_count?: number;
   kind: "update" | "question" | "win" | "offer" | "hiring" | "intro";
   group_id: string | null;
   author: Author;
@@ -138,7 +140,7 @@ export async function requireStaff() {
   return { ...viewer, userId: viewer.userId, profile: viewer.profile as Profile };
 }
 
-const POST_BASE = `id, body, image_url, images, video_url, video_poster, visibility, kind, created_at, pinned_at, group_id, title, cover_url, edited_at, comments_closed, profile_pinned, profile_pin_order, profile_pin_until, status, scheduled_at, quoted_post_id, hidden_at, author:profiles!posts_author_id_fkey(${AUTHOR_FIELDS}), business:companies!posts_business_id_fkey(id, name, slug, logo_url), group:groups!posts_group_id_fkey(name, slug), reactions(count), comments(count)`;
+const POST_BASE = `id, body, image_url, images, video_url, video_poster, visibility, kind, created_at, pinned_at, group_id, title, cover_url, edited_at, comments_closed, profile_pinned, profile_pin_order, profile_pin_until, status, scheduled_at, quoted_post_id, hidden_at, view_count, author:profiles!posts_author_id_fkey(${AUTHOR_FIELDS}), business:companies!posts_business_id_fkey(id, name, slug, logo_url), group:groups!posts_group_id_fkey(name, slug), reactions(count), comments(count)`;
 // Update 26: the PDF columns come from migration 0066; until it is applied the feed asks without them
 // Update 42: anonymous questions (migration 0078); asked for with the PDF columns, so the same fallback covers both
 const POST_SELECT = `${POST_BASE}, pdf_path, pdf_name, pdf_size, pdf_pages, is_anonymous, anon_where`;
