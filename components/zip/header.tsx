@@ -11,7 +11,7 @@ import { SignOutButton } from "@/components/hub-client";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { PROVINCE_MENU, RESOURCES_MENU, type NavItem } from "@/lib/site";
 
-type Me = { id: string; full_name: string; avatar_url: string | null; headline?: string | null } | null;
+type Me = { id: string; full_name: string; avatar_url: string | null; headline?: string | null; plan?: string | null } | null;
 
 /** Update 66 (review item 17): Explore is for discovery only; personal tools moved to Me, resources to Resources. */
 const DISCOVER_MENU: NavItem[] = [
@@ -249,25 +249,36 @@ export function ZipHeader({
                   <Chev />
                 </button>
                 {open === "me" && (
-                  <div className="menu" style={{ minWidth: 240 }}>
-                    <Link href={`/members/${me.id}`}>
-                      <b style={{ display: "block" }}>{me.full_name}</b>
-                      <span className="muted small">{me.headline || "View your profile"}</span>
-                    </Link>
-                    <Link href="/profile/edit">Edit profile &amp; headline</Link>
-                    <Link href="/network/connections">My connections and invitations</Link>
-                    <Link href="/profile/views">Who viewed your profile</Link>
-                    <Link href="/settings">Settings &amp; privacy</Link>
-                    <Link href="/blocked">Blocked members</Link>
-                    <Link href="/feed?saved=1">Saved bookmarks</Link>
+                  // Dec 3 (SK): the name and role on top (one line each), the plan, View your profile, then grouped links with icons
+                  <div className="menu memenu">
+                    <div className="mehead">
+                      <b className="mename">{me.full_name}</b>
+                      {me.headline && <span className="merole">{me.headline}</span>}
+                      {me.plan === "plus" || me.plan === "advisor" ? (
+                        <span className="meplan on">{me.plan === "plus" ? "Plus member" : "Advisor plan"}</span>
+                      ) : (
+                        <Link href="/membership-plans" className="meplan">Free plan · Upgrade</Link>
+                      )}
+                      <Link href={`/members/${me.id}`} className="meview">View your profile</Link>
+                    </div>
+                    <hr />
+                    <Link href="/profile/edit"><Ic n="edit" s={16} />Edit profile and headline</Link>
+                    <Link href="/network/connections"><Ic n="users" s={16} />Connections and invitations</Link>
+                    <Link href="/profile/views"><Ic n="eye" s={16} />Who viewed your profile</Link>
+                    <Link href="/feed?saved=1"><Ic n="bookmark" s={16} />Saved bookmarks</Link>
+                    <hr />
                     {/* Update 66 (review item 17): personal tools live here now */}
-                    <Link href="/businesses/mine">My businesses</Link>
-                    <Link href="/leads">My leads</Link>
-                    <Link href="/deadlines">My deadlines</Link>
-                    <Link href="/mycard">My business card</Link>
-                    {isStaff && <Link href="/admin">Admin panel</Link>}
-                    <Link href="/billing">Plan and billing</Link>
+                    <Link href="/businesses/mine"><Ic n="store" s={16} />My businesses</Link>
+                    <Link href="/leads"><Ic n="mail" s={16} />My leads</Link>
+                    <Link href="/deadlines"><Ic n="cal" s={16} />My deadlines</Link>
+                    <Link href="/mycard"><Ic n="idcard" s={16} />My business card</Link>
+                    <hr />
+                    <Link href="/settings"><Ic n="shield" s={16} />Settings and privacy</Link>
+                    <Link href="/blocked"><Ic n="ban" s={16} />Blocked members</Link>
+                    {isStaff && <Link href="/admin"><Ic n="gauge" s={16} />Admin panel</Link>}
+                    <Link href="/billing"><Ic n="ccard" s={16} />Plan and billing</Link>
                     <ThemeToggle label className="themerow" />
+                    <hr />
                     <SignOutButton className="signout" />
                   </div>
                 )}

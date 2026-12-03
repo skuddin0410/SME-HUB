@@ -156,7 +156,7 @@ export default async function HubShell({ children }: { children: React.ReactNode
           <>
       <div className="zip" style={{ display: "contents" }}>
       <ZipHeader
-        me={profile ? { id: profile.id, full_name: profile.full_name, avatar_url: profile.avatar_url, headline: profile.headline } : null}
+        me={profile ? { id: profile.id, full_name: profile.full_name, avatar_url: profile.avatar_url, headline: profile.headline, plan: (profile as { plan?: string | null }).plan ?? null } : null}
         isStaff={isStaff}
         requests={requests.count ?? 0}
         messages={msgCount}
