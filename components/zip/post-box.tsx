@@ -40,7 +40,12 @@ type Video = { preview: string; name: string; url: string; poster: string; busy:
 type Pdf = { name: string; size: number; path: string; busy: boolean };
 
 function PostBtn({ disabled, sched, pending }: { disabled: boolean; sched: boolean; pending: boolean }) {
-  return <button type="submit" className="btn" disabled={pending || disabled}>{pending ? "Posting…" : sched ? "Schedule" : "Post"}</button>;
+  // Dec 4 (SK): a fixed size, so "Posting" (with its spinner) never makes the button grow
+  return (
+    <button type="submit" className="btn cppost" disabled={pending || disabled} aria-busy={pending}>
+      {pending ? <><span className="cpspin" aria-hidden="true" />Posting</> : sched ? "Schedule" : "Post"}
+    </button>
+  );
 }
 
 /**
