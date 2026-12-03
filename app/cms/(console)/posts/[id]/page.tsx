@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink, Pin } from "lucide-react";
+import { ArrowLeft, ExternalLink, Eye, EyeOff, Pin } from "lucide-react";
 import { requireCms, fmtDate, isUuid } from "@/lib/cms";
 
 /** The hub's three reactions, as members see them. */
@@ -11,7 +11,7 @@ const REACTIONS = [
 ] as const;
 import { ConfirmSubmit } from "@/components/cms/client";
 import { Badge, BTN_DANGER, BTN_OUTLINE, BTN_PRIMARY, Card, Empty, Facts, INPUT, Person, SELECT } from "@/components/cms/ui";
-import { cmsDeleteComment, cmsDeletePost, cmsPinPost, cmsUpdatePost } from "@/app/cms/actions";
+import { cmsDeleteComment, cmsDeletePost, cmsHidePost, cmsPinPost, cmsUpdatePost } from "@/app/cms/actions";
 
 export const metadata = { title: "Post" };
 
@@ -24,7 +24,7 @@ export default async function CmsPost({ params }: { params: Promise<{ id: string
   const [{ data: post }, { data: comments }, { data: reactions }, { data: st }, { data: reports }] = await Promise.all([
     supabase
       .from("posts")
-      .select("id, body, kind, visibility, image_url, created_at, pinned_at, author:profiles!posts_author_id_fkey(id, full_name, avatar_url, headline), group:groups!posts_group_id_fkey(id, name)")
+      .select("id, body, kind, visibility, image_url, created_at, pinned_at, hidden_at, author:profiles!posts_author_id_fkey(id, full_name, avatar_url, headline), group:groups!posts_group_id_fkey(id, name)")
       .eq("id", id)
       .maybeSingle(),
     supabase.from("comments").select("id, body, created_at, author:profiles!comments_author_id_fkey(id, full_name, avatar_url)").eq("post_id", id).order("created_at"),
@@ -54,6 +54,7 @@ export default async function CmsPost({ params }: { params: Promise<{ id: string
                 <Badge>{post.kind}</Badge>
                 <Badge>{post.visibility}</Badge>
                 {post.pinned_at && <Badge tone="blue">Pinned</Badge>}
+                {post.hidden_at && <Badge tone="amber">Hidden from members</Badge>}
               </span>
             }
           >
@@ -123,6 +124,11 @@ export default async function CmsPost({ params }: { params: Promise<{ id: string
               <form action={cmsPinPost.bind(null, post.id, !post.pinned_at)}>
                 <ConfirmSubmit className={BTN_OUTLINE}>
                   <Pin className="h-3.5 w-3.5" /> {post.pinned_at ? "Unpin" : "Pin to top of feed"}
+                </ConfirmSubmit>
+              </form>
+              <form action={cmsHidePost.bind(null, post.id, !post.hidden_at)}>
+                <ConfirmSubmit className={BTN_OUTLINE} confirm={post.hidden_at ? undefined : "Hide this post? Members won’t see it anywhere on the hub. It stays saved, the author still sees it on their own profile, and you can show it again any time."}>
+                  {post.hidden_at ? <><Eye className="h-3.5 w-3.5" /> Show on the hub again</> : <><EyeOff className="h-3.5 w-3.5" /> Hide from the hub</>}
                 </ConfirmSubmit>
               </form>
               <form action={cmsDeletePost.bind(null, post.id, "/cms/posts")}>

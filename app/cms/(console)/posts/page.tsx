@@ -1,14 +1,14 @@
 import Link from "next/link";
-import { Pin } from "lucide-react";
+import { Eye, EyeOff, Pin } from "lucide-react";
 import { requireCms, pageOf, rangeOf, cleanSearch, fmtDate, isUuid, CMS_PAGE } from "@/lib/cms";
 import { ConfirmSubmit } from "@/components/cms/client";
 import { Badge, BTN_DANGER, BTN_OUTLINE, Card, Empty, Filters, INPUT, PageHeader, Pager, Person, SELECT, TABLE, TD, TH } from "@/components/cms/ui";
-import { cmsDeletePost, cmsPinPost } from "@/app/cms/actions";
+import { cmsDeletePost, cmsHidePost, cmsPinPost } from "@/app/cms/actions";
 
 export const metadata = { title: "Posts" };
 
 const KINDS = ["update", "question", "win", "offer", "hiring", "intro"];
-type Params = { q?: string; kind?: string; author?: string; group?: string; pinned?: string; page?: string };
+type Params = { q?: string; kind?: string; author?: string; group?: string; pinned?: string; hidden?: string; page?: string };
 type Row = {
   id: string;
   body: string;
@@ -17,6 +17,7 @@ type Row = {
   image_url: string | null;
   created_at: string;
   pinned_at: string | null;
+  hidden_at: string | null;
   author: { id: string; full_name: string; avatar_url: string | null } | null;
   group: { id: string; name: string } | null;
 };
@@ -32,12 +33,13 @@ export default async function CmsPosts({ searchParams }: { searchParams: Promise
     author: isUuid(sp.author) ? sp.author : "",
     group: isUuid(sp.group) ? sp.group : "",
     pinned: sp.pinned === "yes" ? "yes" : "",
+    hidden: sp.hidden === "yes" || sp.hidden === "no" ? sp.hidden : "",
   };
 
   let query = supabase
     .from("posts")
     .select(
-      "id, body, kind, visibility, image_url, created_at, pinned_at, author:profiles!posts_author_id_fkey(id, full_name, avatar_url), group:groups!posts_group_id_fkey(id, name)",
+      "id, body, kind, visibility, image_url, created_at, pinned_at, hidden_at, author:profiles!posts_author_id_fkey(id, full_name, avatar_url), group:groups!posts_group_id_fkey(id, name)",
       { count: "exact" },
     )
     .order("created_at", { ascending: false })
@@ -47,6 +49,8 @@ export default async function CmsPosts({ searchParams }: { searchParams: Promise
   if (params.author) query = query.eq("author_id", params.author);
   if (params.group) query = query.eq("group_id", params.group);
   if (params.pinned) query = query.not("pinned_at", "is", null);
+  if (params.hidden === "yes") query = query.not("hidden_at", "is", null);
+  if (params.hidden === "no") query = query.is("hidden_at", null);
   const { data, count, error } = await query;
   if (error) throw new Error(error.message);
   const rows = (data ?? []) as unknown as Row[];
@@ -67,6 +71,12 @@ export default async function CmsPosts({ searchParams }: { searchParams: Promise
         <select name="pinned" defaultValue={params.pinned} aria-label="Pinned" className={SELECT}>
           <option value="">Pinned or not</option>
           <option value="yes">Pinned only</option>
+        </select>
+        {/* Dec 3 (SK): hidden posts (kept, not deleted) */}
+        <select name="hidden" defaultValue={params.hidden} aria-label="Hidden" className={SELECT}>
+          <option value="">Shown or hidden</option>
+          <option value="no">Shown only</option>
+          <option value="yes">Hidden only</option>
         </select>
         {params.author && <input type="hidden" name="author" value={params.author} />}
         {params.group && <input type="hidden" name="group" value={params.group} />}
@@ -109,6 +119,7 @@ export default async function CmsPosts({ searchParams }: { searchParams: Promise
                           {p.visibility !== "public" && <Badge>{p.visibility}</Badge>}
                           {p.image_url && <Badge>photo</Badge>}
                           {p.pinned_at && <Badge tone="blue">pinned</Badge>}
+                          {p.hidden_at && <Badge tone="amber">hidden</Badge>}
                         </span>
                       </td>
                       <td className={`${TD} max-w-[12.5rem]`}>
@@ -126,6 +137,11 @@ export default async function CmsPosts({ searchParams }: { searchParams: Promise
                           <form action={cmsPinPost.bind(null, p.id, !p.pinned_at)}>
                             <ConfirmSubmit className={`${BTN_OUTLINE} h-8 px-2.5`}>
                               <Pin className="h-3.5 w-3.5" /> {p.pinned_at ? "Unpin" : "Pin"}
+                            </ConfirmSubmit>
+                          </form>
+                          <form action={cmsHidePost.bind(null, p.id, !p.hidden_at)}>
+                            <ConfirmSubmit className={`${BTN_OUTLINE} h-8 px-2.5`} confirm={p.hidden_at ? undefined : "Hide this post? Members won’t see it anywhere on the hub. It stays saved, the author still sees it on their own profile, and you can show it again any time."}>
+                              {p.hidden_at ? <><Eye className="h-3.5 w-3.5" /> Show</> : <><EyeOff className="h-3.5 w-3.5" /> Hide</>}
                             </ConfirmSubmit>
                           </form>
                           <form action={cmsDeletePost.bind(null, p.id, undefined)}>
