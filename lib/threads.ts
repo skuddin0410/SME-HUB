@@ -146,3 +146,64 @@ export async function threadArchive(supabase: DB, opts: { kind?: "mon" | "wed" |
   }
   return { threads: list, matches };
 }
+
+/* ---------- Update 83 (feedback round 4): Ask an Advisor topics and the Advisor Knowledge Library ---------- */
+
+/** The topic each Wednesday question was filed under (migration 0118; empty before it runs). */
+export async function replyTopics(supabase: DB, ids: string[]): Promise<Record<string, string>> {
+  if (!ids.length) return {};
+  const { data, error } = await supabase.from("thread_reply_topics").select("reply_id, topic").in("reply_id", ids);
+  if (error) return {};
+  return Object.fromEntries(((data ?? []) as { reply_id: string; topic: string }[]).map((r) => [r.reply_id, r.topic]));
+}
+
+export type LibraryItem = {
+  id: string; thread_id: string; question: string; asked: string; topic: string; solved: boolean;
+  answer: { body: string; advisor: Person | null; field: string };
+};
+
+const KEY = (q: string) => [...new Set(q.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 3 && !["what", "with", "have", "should", "would", "does", "that", "this", "when", "where", "which", "about", "there", "their", "your"].includes(w)))].slice(0, 5);
+
+/**
+ * Questions from past Ask an Advisor threads that an SME Advisor answered, newest first: the Advisor Knowledge Library
+ * (/thread/library) and the "answered before" suggestions under the question box. Search matches the question's words.
+ */
+export async function advisorLibrary(supabase: DB, opts: { q?: string; topic?: string; limit?: number } = {}): Promise<LibraryItem[]> {
+  const limit = Math.min(opts.limit ?? 30, 60);
+  const { data: th } = await supabase.from("weekly_threads").select("id").eq("kind", "wed").order("opens_at", { ascending: false }).limit(60);
+  const tids = ((th ?? []) as { id: string }[]).map((t) => t.id);
+  if (!tids.length) return [];
+  const words = KEY(opts.q ?? "");
+  let qq = supabase
+    .from("thread_replies")
+    .select(`id, thread_id, body, created_at, author_id`)
+    .in("thread_id", tids)
+    .is("parent_id", null)
+    .is("hidden_at", null)
+    .order("created_at", { ascending: false })
+    .limit(300);
+  if (words.length) qq = qq.or(words.map((w) => `body.ilike.%${w}%`).join(","));
+  const { data: qs } = await qq;
+  const Q = (qs ?? []) as { id: string; thread_id: string; body: string; created_at: string }[];
+  if (!Q.length) return [];
+  const { data: ans } = await supabase
+    .from("thread_replies")
+    .select(`id, parent_id, body, solved_at, created_at, author:profiles!thread_replies_author_id_fkey(${PERSON})`)
+    .in("parent_id", Q.map((q) => q.id))
+    .eq("is_advisor", true)
+    .is("hidden_at", null)
+    .order("created_at", { ascending: true });
+  const A = (ans ?? []) as unknown as { parent_id: string; body: string; solved_at: string | null; author: Person | null }[];
+  const best = new Map<string, (typeof A)[number]>();
+  for (const a of A) { const cur = best.get(a.parent_id); if (!cur || (!cur.solved_at && a.solved_at)) best.set(a.parent_id, a); }
+  const topics = await replyTopics(supabase, Q.map((q) => q.id));
+  const info = await advisorInfo(supabase, [...new Set(A.map((a) => a.author?.id).filter(Boolean) as string[])]);
+  const score = (q: string) => words.filter((w) => q.toLowerCase().includes(w)).length;
+  return Q.filter((q) => best.has(q.id) && (!opts.topic || topics[q.id] === opts.topic))
+    .sort((a, b) => (words.length ? score(b.body) - score(a.body) : 0) || b.created_at.localeCompare(a.created_at))
+    .slice(0, limit)
+    .map((q) => {
+      const a = best.get(q.id)!;
+      return { id: q.id, thread_id: q.thread_id, question: q.body, asked: q.created_at, topic: topics[q.id] ?? "", solved: A.some((x) => x.parent_id === q.id && x.solved_at), answer: { body: a.body, advisor: a.author, field: (a.author && info.get(a.author.id)?.field) || "" } };
+    });
+}

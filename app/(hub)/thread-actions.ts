@@ -1,4 +1,6 @@
 "use server";
+import { isTopic } from "@/lib/unstuck";
+import { advisorLibrary } from "@/lib/threads";
 
 import { revalidatePath } from "next/cache";
 import { getViewer } from "@/lib/hub";
@@ -8,7 +10,7 @@ import { getViewer } from "@/lib/hub";
 type Done = { ok?: boolean; error?: string; held?: boolean };
 const isId = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 
-export async function replyToThread(threadId: string, body: string, parentId: string | null = null, promo: Record<string, string> | null = null): Promise<Done> {
+export async function replyToThread(threadId: string, body: string, parentId: string | null = null, promo: Record<string, string> | null = null, topic: string | null = null): Promise<Done> {
   const v = await getViewer();
   if (!v.userId) return { error: "Sign in to reply." };
   if (!isId(threadId) || (parentId !== null && !isId(parentId))) return { error: "This thread has ended." };
@@ -24,7 +26,21 @@ export async function replyToThread(threadId: string, body: string, parentId: st
   const d = data as { held?: boolean; blocked?: boolean } | null;
   // Update 76: stopped by the content rules (the member also sees the warning window)
   if (d?.blocked) return { error: "safety: This wasn’t shared. It breaks SME Hub’s community rules." };
+  // Update 83 (migration 0118): an Ask an Advisor question carries its topic, so the right Advisors hear about it
+  if (!d?.held && !parentId && isTopic(topic)) {
+    const { data: mine } = await v.supabase.from("thread_replies").select("id").eq("thread_id", threadId).eq("author_id", v.userId).is("parent_id", null).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    if (mine) await v.supabase.rpc("set_reply_topic", { p_reply: (mine as { id: string }).id, p_topic: topic });
+  }
   return d?.held ? { held: true } : { ok: true };
+}
+
+/** Update 83: earlier Ask an Advisor answers that look like the question being typed (shown before it is posted). */
+export async function similarAnswers(q: string): Promise<{ id: string; thread_id: string; question: string; advisor: string; field: string }[]> {
+  const text = String(q ?? "").trim().slice(0, 300);
+  if (text.length < 12) return [];
+  const v = await getViewer();
+  const L = await advisorLibrary(v.supabase, { q: text, limit: 3 }).catch(() => []);
+  return L.map((x) => ({ id: x.id, thread_id: x.thread_id, question: x.question.slice(0, 160), advisor: x.answer.advisor?.full_name ?? "An SME Advisor", field: x.answer.field }));
 }
 
 export async function voteReply(replyId: string, on: boolean): Promise<Done & { n?: number }> {

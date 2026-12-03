@@ -25,3 +25,4 @@ import "@/styles/u75.css";
 import "@/styles/u76.css";
 import "@/styles/u77.css";
 import "@/styles/u78-motion.css";
+import "@/styles/u83.css";

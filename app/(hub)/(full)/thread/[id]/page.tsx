@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getViewer } from "@/lib/hub";
-import { advisorInfo, findThread, isFollowing, people, threadReplies } from "@/lib/threads";
+import { advisorInfo, findThread, isFollowing, people, replyTopics, threadReplies } from "@/lib/threads";
 import { THREAD_DAYS } from "@/lib/threads-shared";
 import { ThreadView } from "@/components/threads/thread-view";
 import { ZipAv } from "@/components/zip/bits";
@@ -29,6 +29,7 @@ export default async function ThreadPage({ params }: { params: Promise<{ id: str
   // Update 75: each Advisor's field and province, for this week's Advisors and anyone who answered as one
   const advisorIds = [...new Set([...t.advisors, ...replies.flatMap((r) => [r, ...r.answers]).filter((r) => r.is_advisor && r.author).map((r) => r.author!.id)])];
   const info = t.kind === "wed" || advisorIds.length ? await advisorInfo(supabase, advisorIds) : new Map();
+  const topics = t.kind === "wed" ? await replyTopics(supabase, replies.map((r) => r.id)) : {};
   const advisors = t.advisors.map((a) => who.get(a)).filter((x): x is NonNullable<typeof x> => !!x);
   const host = t.host_id ? who.get(t.host_id) : null;
   const open = new Date(t.closes_at).getTime() > Date.now();
@@ -66,6 +67,7 @@ export default async function ThreadPage({ params }: { params: Promise<{ id: str
               </div>
             )}
             <ul className="ccrules">{t.rules.map((r) => <li key={r}><Ic n="check" s={13} />{r}</li>)}</ul>
+            {t.kind === "wed" && <p className="cclib"><Ic n="search" s={13} /><Link href="/thread/library">Search the Advisor Knowledge Library</Link> for questions Advisors have already answered.</p>}
           </article>
           <ThreadView
             threadId={t.id}
@@ -73,6 +75,7 @@ export default async function ThreadPage({ params }: { params: Promise<{ id: str
             kind={t.kind}
             following={following}
             advisors={Object.fromEntries(info)}
+            topics={topics}
             replies={replies}
             me={userId && profile ? { id: userId, full_name: profile.full_name, avatar_url: profile.avatar_url, province: ((profile as { location?: string | null }).location ?? "").match(/\b(AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT)\b/)?.[1] ?? "" } : null}
             open={open}

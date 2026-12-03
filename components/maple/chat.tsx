@@ -6,6 +6,7 @@ import { Ic } from "@/components/zip/ic";
 import { ZipAv } from "@/components/zip/bits";
 import { useReady } from "@/components/ready/provider";
 import { MapleLeaf, MapleTag } from "@/components/maple/leaf";
+import { MapleHelpHost, MatchFeedback, MyRequests, openMapleHelp } from "@/components/maple/help";
 import { useMaple } from "@/components/maple/provider";
 import { mapleRemaining, type MapleMsg } from "@/lib/maple";
 import { MAPLE_SRC_CHECKED, MAPLE_SUGGEST, type MapleAct, type MapleAnswer, type MaplePerson, type MaplePost } from "@/supabase/functions/_shared/maple-rules";
@@ -16,7 +17,6 @@ function Md({ s }: { s: string }) {
   return <>{parts.map((p, i) => (i % 2 ? <b key={i}>{p}</b> : <Fragment key={i}>{p}</Fragment>))}</>;
 }
 
-const askHref = (q: string) => `/feed?compose=question&text=${encodeURIComponent(q)}`;
 const fmtDate = (d: string) => {
   const x = new Date(`${d}T12:00:00`);
   return Number.isNaN(x.getTime()) ? d : x.toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
@@ -28,7 +28,8 @@ function Act({ a, first }: { a: MapleAct; first: boolean }) {
   const cls = `btn sm${first ? "" : " ghost"}`;
   const [label, kind, arg] = a;
   if (kind === "nav") return <Link className={cls} href={arg}>{label}</Link>;
-  if (kind === "ask") return <Link className={cls} href={askHref(arg)}>{label}</Link>;
+  // Update 83: Ask the community opens a structured request (title, topic, place, timing) with a preview
+  if (kind === "ask") return <button type="button" className={cls} onClick={() => openMapleHelp("community", arg)}>{label}</button>;
   // the profile builder (Update 3), or the profile editor where it isn't on the page
   return ready ? (
     <button type="button" className={cls} onClick={() => { m?.closeDock(); ready.openAi(); }}>{label}</button>
@@ -37,13 +38,16 @@ function Act({ a, first }: { a: MapleAct; first: boolean }) {
   );
 }
 
-function Person({ p }: { p: MaplePerson }) {
+function Person({ p, q, rate }: { p: MaplePerson; q?: string; rate: boolean }) {
   return (
     <div className="mlp">
       <ZipAv name={p.name} src={p.avatar} size="s" />
       <span className="stack grow" style={{ minWidth: 0, gap: 1 }}>
         <Link className="namebtn" href={`/members/${p.id}`}>{p.name}</Link>
         <small>{p.sub}</small>
+        {/* Update 83: why Maple picked this person, and the member's feedback on the match */}
+        {p.why && <small className="mlwhy"><b>Why this match:</b> {p.why}</small>}
+        {rate && q && <MatchFeedback personId={p.id} q={q} />}
       </span>
       {p.advisor && <span className="mltag adv">Advisor</span>}
       <Link className="btn sm ghost" href={`/messages?with=${p.id}`}>Message</Link>
@@ -73,7 +77,7 @@ export function MapleBubble({ x, compact }: { x: MapleMsg; compact: boolean }) {
   const fb = x.fb === 1 ? "up" : x.fb === -1 ? "dn" : "";
   return (
     <div className="mlrow">
-      {!compact && <MapleLeaf size={30} />}
+      {!compact && <MapleLeaf size={30} mood={A.match ? "matching" : A.people?.length ? "searching" : "idle"} />}
       <div className="mlb">
         <span className="mlwho">Maple <MapleTag /></span>
         {A.lib && <span className="mllib"><Ic n="check" s={12} />Approved by the SME Hub team{typeof A.lib === "string" ? ` · checked ${fmtDate(A.lib)}` : ""}</span>}
@@ -88,7 +92,7 @@ export function MapleBubble({ x, compact }: { x: MapleMsg; compact: boolean }) {
         {!!A.people?.length && (
           <>
             <p className="mleye">{A.pro ? "SME Advisors who can help" : "People who can help"}</p>
-            <div className="mlpl">{A.people.map((p) => <Person key={p.id} p={p} />)}</div>
+            <div className="mlpl">{A.people.map((p) => <Person key={p.id} p={p} q={x.q} rate={!!A.match} />)}</div>
           </>
         )}
         {!!A.acts?.length && <div className="mlacts">{A.acts.map((a, k) => <Act key={k} a={a} first={k === 0} />)}</div>}
@@ -116,7 +120,8 @@ export function MapleBubble({ x, compact }: { x: MapleMsg; compact: boolean }) {
               <button type="button" className={`mlic${fb === "up" ? " on" : ""}`} aria-pressed={fb === "up"} aria-label="Helpful" onClick={() => m?.rate(x.id, "up")}><Ic n="mlup" s={14} /></button>
               <button type="button" className={`mlic${fb === "dn" ? " on" : ""}`} aria-pressed={fb === "dn"} aria-label="Not helpful" onClick={() => m?.rate(x.id, "dn")}><Ic n="mldn" s={14} /></button>
             </span>
-            <Link className="linkbtn" href={askHref(x.q)}>Ask a person instead</Link>
+            {/* Update 83: private one-to-one help, different from the public Ask the community */}
+            <button type="button" className="linkbtn" onClick={() => openMapleHelp("human", x.q!)}>Get human help</button>
           </div>
         )}
       </div>
@@ -143,10 +148,12 @@ export function MapleThread({ compact, id }: { compact: boolean; id: string }) {
   return (
     <div className={compact ? "dbody mlbody" : "mlbody"} id={id} ref={ref} aria-live="polite">
       <MapleBubble x={greeting(m.first, m.isNew)} compact={compact} />
+      <MyRequests />
+      <MapleHelpHost />
       {list.map((x) => <MapleBubble key={x.id} x={x} compact={compact} />)}
       {m.busy && (
         <div className="mlrow">
-          {!compact && <MapleLeaf size={30} />}
+          {!compact && <MapleLeaf size={30} mood="thinking" />}
           <div className="mlb mltyping" role="status" aria-label="Maple is writing"><i /><i /><i /></div>
         </div>
       )}

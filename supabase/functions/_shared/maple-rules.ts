@@ -32,8 +32,14 @@ export type MapleAnswer = {
   /** filled in by the Hub server */
   people?: MaplePerson[];
   posts?: MaplePost[];
+  /** Update 83: the people were matched to the request, so each can be rated "good match" or "not a match" */
+  match?: boolean;
 };
-export type MaplePerson = { id: string; name: string; avatar: string | null; sub: string; advisor: boolean };
+export type MaplePerson = {
+  id: string; name: string; avatar: string | null; sub: string; advisor: boolean;
+  /** Update 83: "Why this match", in plain words (what they list, their business, recommendations, activity) */
+  why?: string;
+};
 export type MaplePost = { id: string; name: string; avatar: string | null; authorId: string; reply: boolean; role: string; text: string };
 
 /** What Maple may know about the member (only when they allow it in Settings). */

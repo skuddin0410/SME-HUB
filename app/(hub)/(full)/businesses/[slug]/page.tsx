@@ -39,6 +39,7 @@ type Company = {
   website: string;
   logo_url: string | null;
   cover_url: string | null;
+  cover_fade?: string | null;
   kind: keyof typeof KINDS;
   status: string;
   city: string;
@@ -215,20 +216,35 @@ export default async function BusinessPage({ params, searchParams }: { params: P
         <p style={{ marginBottom: 12 }}><Link href="/businesses" className="btn sm ghost">← Business Directory</Link></p>
         {/* Update 79: the same layout as a group page: a header card with the picture on the right, round tab buttons,
             the page's content in the middle and a side column (contact, hours, team, similar businesses) */}
-        <section className={`card ghero bzg${company.cover_url ? " bzgfull" : ""}`} aria-label={company.name}>
-          <div className="gcover">
-            {company.cover_url ? <img src={company.cover_url} alt="" /> : <Scene n={scene} h={190} />}
-          </div>
+        {/* Update 83 (feedback round 4): with a cover photo, a full-width rectangular banner across the top of the card
+            (the 2000 x 440 crop the owner chose), the logo and name layered on its left, where the fade keeps them
+            readable. The owner picks how strong the fade is. Phones keep a fixed-height crop with the logo inside the safe area. */}
+        <section className={`card ghero bzg${company.cover_url ? ` bzgban fade-${["light", "medium", "strong"].includes(company.cover_fade ?? "") ? company.cover_fade : "medium"}` : ""}`} aria-label={company.name}>
+          {company.cover_url ? (
+            <div className="bzgbanner">
+              <img src={company.cover_url} alt="" />
+              <div className="bzgbanid">
+                {company.logo_url ? <span className="bzglogo"><img src={company.logo_url} alt={`${company.name} logo`} /></span> : <span className="bzglogo" aria-hidden="true">{company.name.charAt(0).toUpperCase()}</span>}
+                <h1 className="bzgname">{company.name}</h1>
+              </div>
+            </div>
+          ) : (
+            <div className="gcover">
+              <Scene n={scene} h={190} />
+            </div>
+          )}
           <div className="ginfo">
             <div className="stack grow" style={{ flexBasis: 340, gap: 8, minWidth: 0 }}>
               {/* Update 80: a bigger logo first, with the name and labels beside it */}
-              <div className="bzgid">
-                {company.logo_url ? <span className="bzglogo"><img src={company.logo_url} alt={`${company.name} logo`} /></span> : <span className="bzglogo" aria-hidden="true">{company.name.charAt(0).toUpperCase()}</span>}
-                <div className="stack" style={{ gap: 6, minWidth: 0 }}>
-                  {/* Dec 3 (SK): the category and type moved out of the header, to "Business details" in the left column */}
-                  <h1 className="bzgname">{company.name}</h1>
+              {!company.cover_url && (
+                <div className="bzgid">
+                  {company.logo_url ? <span className="bzglogo"><img src={company.logo_url} alt={`${company.name} logo`} /></span> : <span className="bzglogo" aria-hidden="true">{company.name.charAt(0).toUpperCase()}</span>}
+                  <div className="stack" style={{ gap: 6, minWidth: 0 }}>
+                    {/* Dec 3 (SK): the category and type moved out of the header, to "Business details" in the left column */}
+                    <h1 className="bzgname">{company.name}</h1>
+                  </div>
                 </div>
-              </div>
+              )}
               {/* About us, under the name, as on member profiles */}
               {aboutLine && (
                 <p className="bzgabout">

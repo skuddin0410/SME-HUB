@@ -53,6 +53,10 @@ export async function saveBusiness(_prev: BizState, form: FormData): Promise<Biz
   if (logo) fields.logo_url = logo;
   const cover = ownUpload(form, "cover_url", userId);
   if (cover) fields.cover_url = cover;
+  // Update 83 (migration 0118): how strongly the cover fades behind the logo and name. "medium" is the column's
+  // default, so it is only sent when the owner picked another strength (pages keep saving before the migration runs).
+  const fade = text(form, "cover_fade");
+  if (form.has("cover_fade") && ["light", "medium", "strong"].includes(fade) && (fade !== "medium" || form.get("cover_fade_was") !== "medium")) fields.cover_fade = fade;
 
   let slug: string;
   if (id) {
@@ -206,6 +210,85 @@ export async function savePhoto(_prev: BizState, form: FormData): Promise<BizSta
   return saveRow("business_photos", form, { url, caption: text(form, "caption").slice(0, 140) });
 }
 export const deletePhoto = async (id: string) => removeRow("business_photos", id);
+
+/* ---------- Update 83 (feedback round 4): the photo manager ---------- */
+type PhotoR = { ok?: boolean; error?: string; id?: string };
+
+/** "Upload photo": the picture is already in the member's storage folder; this adds it to the page with its caption. */
+export async function addBusinessPhoto(companyId: string, url: string, caption: string): Promise<PhotoR> {
+  try {
+    const { supabase, userId } = await requireUser();
+    const fd = new FormData();
+    fd.set("url", url);
+    const clean = ownUpload(fd, "url", userId);
+    if (!clean) return { error: "Choose a photo to upload." };
+    const cid = uuid(companyId);
+    const { count } = await supabase.from("business_photos").select("id", { count: "exact", head: true }).eq("company_id", cid);
+    const { data, error } = await supabase.from("business_photos").insert({ company_id: cid, url: clean, caption: String(caption ?? "").trim().slice(0, 140), position: count ?? 0 }).select("id").maybeSingle();
+    if (error) return { error: wrap(error.message) };
+    refresh();
+    return { ok: true, id: (data as { id: string } | null)?.id };
+  } catch (e) {
+    return { error: e instanceof Error ? wrap(e.message) : "The photo didn’t upload. Try again." };
+  }
+}
+
+export async function setPhotoCaption(id: string, caption: string): Promise<PhotoR> {
+  try {
+    const { supabase } = await requireUser();
+    const { data, error } = await supabase.from("business_photos").update({ caption: String(caption ?? "").trim().slice(0, 140) }).eq("id", uuid(id)).select("id").maybeSingle();
+    if (error) return { error: wrap(error.message) };
+    if (!data) return { error: "You cannot edit this photo." };
+    refresh();
+    return { ok: true };
+  } catch {
+    return { error: "The caption didn’t save. Try again." };
+  }
+}
+
+/** New order of the page's photos (the first is shown first on the page). */
+export async function orderPhotos(companyId: string, ids: string[]): Promise<PhotoR> {
+  try {
+    const { supabase } = await requireUser();
+    const cid = uuid(companyId);
+    const list = ids.slice(0, 30).map((x) => uuid(x));
+    const res = await Promise.all(list.map((id, i) => supabase.from("business_photos").update({ position: i }).eq("id", id).eq("company_id", cid)));
+    if (res.some((r) => r.error)) return { error: "The new order didn’t save. Try again." };
+    refresh();
+    return { ok: true };
+  } catch {
+    return { error: "The new order didn’t save. Try again." };
+  }
+}
+
+/**
+ * The featured photo: shown first on the page and used where the page needs one picture. It moves to the front;
+ * with migration 0118 it is also marked (one per page).
+ */
+export async function featurePhoto(companyId: string, id: string, ids: string[]): Promise<PhotoR> {
+  const order = [id, ...ids.filter((x) => x !== id)];
+  const r = await orderPhotos(companyId, order);
+  if (r.error) return r;
+  try {
+    const { supabase } = await requireUser();
+    const cid = uuid(companyId);
+    const off = await supabase.from("business_photos").update({ featured: false }).eq("company_id", cid).eq("featured", true);
+    if (!off.error) await supabase.from("business_photos").update({ featured: true }).eq("id", uuid(id)).eq("company_id", cid);
+  } catch {
+    /* before migration 0118 the order alone shows it first */
+  }
+  refresh();
+  return { ok: true };
+}
+
+export async function removeBusinessPhoto(id: string): Promise<PhotoR> {
+  try {
+    await removeRow("business_photos", id);
+    return { ok: true };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "The photo wasn’t removed. Try again." };
+  }
+}
 
 export async function saveProduct(_prev: BizState, form: FormData): Promise<BizState> {
   const { userId } = await requireUser();

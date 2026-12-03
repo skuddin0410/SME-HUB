@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
-import { followThread, replyToThread, solveAnswer, voteReply } from "@/app/(hub)/thread-actions";
+import { useEffect, useMemo, useState, useTransition } from "react";
+import { followThread, replyToThread, similarAnswers, solveAnswer, voteReply } from "@/app/(hub)/thread-actions";
+import { TOPICS, topicLabel } from "@/lib/unstuck";
 import { ZipAv } from "@/components/zip/bits";
 import { Ic } from "@/components/zip/ic";
 import { LinkedText } from "@/components/zip/short-link";
@@ -32,6 +33,8 @@ type Props = {
   nextDay: string;
   following: boolean;
   advisors: Record<string, AdvisorInfo>;
+  /** Update 83: the topic each Ask an Advisor question was filed under */
+  topics?: Record<string, string>;
 };
 
 const PLACEHOLDER = { wed: "Your question for the Advisors", mon: "Write your reply", group: "Write your reply", fri: "" };
@@ -45,6 +48,14 @@ function AdvisorLine({ info }: { info?: AdvisorInfo }) {
   return <small className="ccadinfo">{[info.field, info.province].filter(Boolean).join(" · ")}</small>;
 }
 
+/** Update 83 (feedback round 4): Advisors carry a "Verified SME Advisor" badge wherever they answer. */
+const VerifiedBadge = () => <em className="ccad ccverified" title="Checked by the CanadianSME team"><Ic n="check" s={10} />Verified SME Advisor</em>;
+
+/** Waiting (no Advisor answer yet), Answered, or Resolved (the member marked an answer as solved). */
+const qStatus = (r: Reply, solved: Record<string, boolean>) =>
+  r.answers.some((a) => solved[a.id] ?? !!a.solved_at) ? "resolved" : r.answers.some((a) => a.is_advisor) ? "answered" : "waiting";
+const Q_LABEL = { waiting: "Waiting for an Advisor", answered: "Answered", resolved: "Resolved" } as const;
+
 function Who({ r, info }: { r: Reply; info?: AdvisorInfo }) {
   const a = r.author;
   return (
@@ -53,7 +64,7 @@ function Who({ r, info }: { r: Reply; info?: AdvisorInfo }) {
       <span>
         {a ? <Link href={`/members/${a.id}`} className="namebtn"><b>{a.full_name}</b></Link> : <b>A member</b>}
         {r.is_host && <em className="cchost">Host</em>}
-        {r.is_advisor && <em className="ccad">SME Advisor</em>}
+        {r.is_advisor && <VerifiedBadge />}
         <small>{a?.headline ?? ""}</small>
         {r.is_advisor && <AdvisorLine info={info} />}
       </span>
@@ -82,7 +93,7 @@ function PromoCard({ r }: { r: Reply }) {
   );
 }
 
-export function ThreadView({ threadId, title, kind, replies, me, open, promoted, canAnswer, nextDay, following, advisors }: Props) {
+export function ThreadView({ threadId, title, kind, replies, me, open, promoted, canAnswer, nextDay, following, advisors, topics = {} }: Props) {
   const router = useRouter();
   const fri = kind === "fri";
   const [sort, setSort] = useState<"top" | "new" | "near">(fri ? "new" : "top");
@@ -95,6 +106,15 @@ export function ThreadView({ threadId, title, kind, replies, me, open, promoted,
   const [follow, setFollow] = useState(following);
   const [busy, start] = useTransition();
   const [done, setDone] = useState(promoted);
+  // Update 83: Ask an Advisor questions choose a topic, and earlier answers that look alike show before posting
+  const wed = kind === "wed";
+  const [topic, setTopic] = useState("");
+  const [similar, setSimilar] = useState<Awaited<ReturnType<typeof similarAnswers>>>([]);
+  useEffect(() => {
+    if (!wed || draft.trim().length < 12) { setSimilar([]); return; }
+    const t = setTimeout(() => { similarAnswers(draft).then(setSimilar).catch(() => setSimilar([])); }, 700);
+    return () => clearTimeout(t);
+  }, [draft, wed]);
 
   const list = useMemo(() => {
     const l = [...replies];
@@ -109,7 +129,7 @@ export function ThreadView({ threadId, title, kind, replies, me, open, promoted,
 
   const send = (text: string, parent: string | null, after: () => void, fields: Promo | null = null) =>
     start(async () => {
-      const r = await replyToThread(threadId, text, parent, fields as Record<string, string> | null).catch(() => ({ error: "Your reply didn’t post. Try again." }) as { error: string });
+      const r = await replyToThread(threadId, text, parent, fields as Record<string, string> | null, wed && !parent ? topic || null : null).catch(() => ({ error: "Your reply didn’t post. Try again." }) as { error: string });
       if ("error" in r && r.error) {
         if (!showSafety(r.error)) toast(safetyPlain(r.error) ?? r.error);
         return;
@@ -214,12 +234,34 @@ export function ThreadView({ threadId, title, kind, replies, me, open, promoted,
           </div>
         </form>
       ) : (
-        <form className="cccomp" onSubmit={(e) => { e.preventDefault(); if (!draft.trim()) return toast("Write your reply first"); send(draft, null, () => setDraft("")); }}>
+        <>
+        <form className="cccomp" onSubmit={(e) => { e.preventDefault(); if (!draft.trim()) return toast("Write your reply first"); if (wed && !topic) return toast("Choose a topic so the right Advisor sees your question"); send(draft, null, () => { setDraft(""); setTopic(""); }); }}>
           <span className="ccme"><ZipAv name={me.full_name || "Me"} src={me.avatar_url} size="s" /></span>
           <label className="sr" htmlFor="ccdraft">Your reply</label>
           <textarea id="ccdraft" rows={2} maxLength={2000} placeholder={PLACEHOLDER[kind]} value={draft} onChange={(e) => setDraft(e.target.value)} />
+          {wed && (
+            <label className="cctopic">
+              <span className="sr">Topic</span>
+              <select value={topic} onChange={(e) => setTopic(e.target.value)} aria-label="Topic of your question">
+                <option value="">Choose a topic…</option>
+                {TOPICS.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
+              </select>
+            </label>
+          )}
           <button type="submit" className="btn sm dark" disabled={busy}>Post</button>
         </form>
+        {wed && similar.length > 0 && (
+          <div className="ccsimilar" aria-live="polite">
+            <p><Ic n="info" s={13} /> <b>Answered before.</b> One of these may already help:</p>
+            <ul>
+              {similar.map((x) => (
+                <li key={x.id}><Link href={`/thread/${x.thread_id}#q-${x.id}`}>{x.question}</Link> <small className="muted">· answered by {x.advisor}{x.field ? ` (${x.field})` : ""}</small></li>
+              ))}
+            </ul>
+            <Link className="small" href={`/thread/library?q=${encodeURIComponent(draft.slice(0, 80))}`}>Search the Advisor Knowledge Library</Link>
+          </div>
+        )}
+        </>
       )}
 
       <div className="ccbar">
@@ -240,8 +282,14 @@ export function ThreadView({ threadId, title, kind, replies, me, open, promoted,
             const label = replyLabel(r);
             const asker = kind === "wed" && me?.id === r.author?.id;
             return (
-              <li key={r.id} className={`ccr${r.is_host ? " host" : ""}${fri && ended(r.promo) ? " ended" : ""}`}>
+              <li key={r.id} id={`q-${r.id}`} className={`ccr${r.is_host ? " host" : ""}${fri && ended(r.promo) ? " ended" : ""}`}>
                 <Who r={r} info={r.author ? advisors[r.author.id] : undefined} />
+                {wed && !r.is_advisor && (
+                  <span className="ccqmeta">
+                    <span className={`ccqst ${qStatus(r, solved)}`}>{Q_LABEL[qStatus(r, solved)]}</span>
+                    {topics[r.id] && <span className="tag">{topicLabel(topics[r.id])}</span>}
+                  </span>
+                )}
                 {fri && r.promo ? <PromoCard r={r} /> : <p><LinkedText text={r.body} /></p>}
                 {r.answers.map((a) => {
                   const isSolved = solved[a.id] ?? !!a.solved_at;
@@ -249,8 +297,8 @@ export function ThreadView({ threadId, title, kind, replies, me, open, promoted,
                     <div key={a.id} className={`ccans${a.is_advisor ? "" : " member"}${isSolved ? " solved" : ""}`}>
                       <ZipAv name={a.author?.full_name || "Member"} src={a.author?.avatar_url} size="s" />
                       <div>
-                        <b>{a.author?.full_name ?? "A member"}</b>
-                        {a.is_advisor ? <em className="ccad">SME Advisor</em> : a.is_host ? <em className="cchost">Host</em> : null}
+                        {a.author ? <Link href={`/members/${a.author.id}`} className="namebtn"><b>{a.author.full_name ?? "A member"}</b></Link> : <b>A member</b>}
+                        {a.is_advisor ? <VerifiedBadge /> : a.is_host ? <em className="cchost">Host</em> : null}
                         {a.is_advisor && <AdvisorLine info={a.author ? advisors[a.author.id] : undefined} />}
                         {isSolved && <em className="ccsolved"><Ic n="check" s={11} />Solved</em>}
                         <p><LinkedText text={a.body} /></p>

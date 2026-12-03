@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Ic } from "@/components/zip/ic";
-import { MapleLeaf, MapleTag } from "@/components/maple/leaf";
+import { MAPLE_TAGLINE, MapleLeaf, MapleTag } from "@/components/maple/leaf";
 import { useMaple } from "@/components/maple/provider";
 import { MapleComposer, MapleThread } from "@/components/maple/chat";
 import { MapleBriefStrip } from "@/components/maple/companion";
@@ -23,7 +23,7 @@ export function MapleDockPanel() {
             <MapleLeaf size={32} />
             <span className="stack grow" style={{ minWidth: 0 }}>
               <Link className="namebtn" href="/maple">Maple</Link>
-              <span className="muted" style={{ fontSize: 11.5 }}>SME Hub’s AI assistant</span>
+              <span className="muted" style={{ fontSize: 11.5 }}>{MAPLE_TAGLINE}</span>
             </span>
             <Link className="dx" href="/ask" aria-label="Open full chat" onClick={() => m.closeDock()}><Ic n="expand" s={15} /></Link>
             <button type="button" className="dx" aria-label="Close Maple" onClick={() => m.closeDock()}>×</button>

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getViewer } from "@/lib/hub";
 import { getGrant, getGrantMe } from "@/lib/grants-server";
-import { ASK_CHIPS, PROV_NAMES, READY_ITEMS, STAGES, type AiLeft, type Grant, type Stage } from "@/lib/grants";
+import { ASK_CHIPS, PROV_NAMES, READY_ITEMS, STAGES, deadlineDays, type AiLeft, type Grant, type Stage } from "@/lib/grants";
 
 type R = { ok?: boolean; error?: string; signin?: boolean };
 const SIGNIN: R = { error: "Sign in to save programs", signin: true };
@@ -27,7 +27,7 @@ export async function saveGrant(id: string, on: boolean): Promise<R> {
   return { ok: true };
 }
 
-/** Moves a saved program along the tracker: Saved, Preparing, Submitted, Approved. */
+/** Moves a saved program along the tracker: Saved, Preparing, Submitted, Decision pending, Completed. */
 export async function setGrantStage(id: string, stage: string): Promise<R> {
   const m = await me();
   if (!m) return SIGNIN;
@@ -53,13 +53,17 @@ export async function setGrantReady(id: string, i: number, on: boolean): Promise
   return { ok: true };
 }
 
-/** "Add to My deadlines": a reminder 45 days out, which the member can move. */
+/**
+ * "Add to My deadlines". Update 83: when the program has a real closing date, the reminder uses it; otherwise a
+ * reminder 45 days out, which the member can move.
+ */
 export async function addGrantDeadline(id: string): Promise<R> {
   const m = await me();
   if (!m) return { error: "Sign in to add deadlines", signin: true };
   const p = await getGrant(id);
   if (!p) return { error: "That program was not found." };
-  const d = new Date(); d.setDate(d.getDate() + 45);
+  const days = deadlineDays(p.deadline);
+  const d = new Date(); d.setDate(d.getDate() + (days !== null && days > 0 ? days : 45));
   const { error } = await m.supabase.from("deadline_custom").insert({ user_id: m.userId, title: `${p.name} (funding deadline)`.slice(0, 120), due: d.toISOString().slice(0, 10), rep: "none", note: "From Grant Finder" });
   if (error) return { error: error.message.includes("100") ? "You can keep up to 100 of your own deadlines." : "Could not add it. Try again." };
   revalidatePath("/deadlines");
@@ -148,4 +152,41 @@ export async function draftGrant(id: string): Promise<AiR> {
   );
   const fallback = `About the business\n${pr?.headline || "[What your business does, where, and for whom]"}\n\nThe project\n[What you want to do, in 2 or 3 sentences, and how it fits “${p.use_for}”]\n\nHow the money will be used\n[Your budget, with quotes]\n\nWhy it helps the business grow\n[Sales, jobs or new markets you expect]`;
   return { text: ai ?? fallback, left: (await m.supabase.rpc("grant_ai_left")).data as AiLeft | null };
+}
+
+/** Update 83: "Not relevant" hides a program from the member's matches (and "Show again" brings it back). */
+export async function hideGrant(id: string, on: boolean): Promise<R> {
+  const m = await me();
+  if (!m) return SIGNIN;
+  if (!(await getGrant(id))) return { error: "That program was not found." };
+  const { error } = on
+    ? await m.supabase.from("grant_hidden").upsert({ user_id: m.userId, program_id: id }, { onConflict: "user_id,program_id", ignoreDuplicates: true })
+    : await m.supabase.from("grant_hidden").delete().eq("user_id", m.userId).eq("program_id", id);
+  if (error) return { error: "Could not update your matches. Try again." };
+  fresh();
+  return { ok: true };
+}
+
+/** Update 83: the two funding alerts, new matches and programs closing soon (both on unless the member turns them off). */
+export async function setGrantAlerts(newMatches: boolean, closingSoon: boolean): Promise<R> {
+  const m = await me();
+  if (!m) return SIGNIN;
+  const { error } = await m.supabase.from("grant_alerts").upsert({ user_id: m.userId, new_matches: !!newMatches, closing_soon: !!closingSoon, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+  if (error) return { error: "Could not save your alerts. Try again." };
+  return { ok: true };
+}
+
+/** Update 83: "Create checklist" saves the program (if it isn't yet) and moves it to Preparing. */
+export async function startGrantChecklist(id: string): Promise<R> {
+  const m = await me();
+  if (!m) return SIGNIN;
+  if (!(await getGrant(id))) return { error: "That program was not found." };
+  const { data } = await m.supabase.from("grant_saves").select("stage").eq("user_id", m.userId).eq("program_id", id).maybeSingle();
+  const stage = (data as { stage?: string } | null)?.stage;
+  if (!stage || stage === "Saved") {
+    const { error } = await m.supabase.from("grant_saves").upsert({ user_id: m.userId, program_id: id, stage: "Preparing" }, { onConflict: "user_id,program_id" });
+    if (error) return { error: "Could not start the checklist. Try again." };
+  }
+  fresh();
+  return { ok: true };
 }

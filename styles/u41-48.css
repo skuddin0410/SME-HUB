@@ -497,7 +497,7 @@
 /* U48 Ask Maple tab */
 .zip .mltab{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:26;display:flex;align-items:center;gap:6px;background:none;border:0;padding:0;cursor:pointer;font:inherit}
 .zip .mltin{display:flex;flex-direction:column;align-items:center;gap:10px;background:linear-gradient(160deg,#C4201F,#8E1416);color:#fff;border-radius:4px 0 0 4px;padding:12px 8px 14px;box-shadow:0 6px 20px rgba(142,20,22,.35);animation:mlglow 2.4s ease-in-out infinite}
-.zip .mltin .mlav{background:#fff;box-shadow:none}.zip .mltin .mlav svg path{fill:#C4201F}
+.zip .mltin .mlav{background:#fff;box-shadow:none}.zip .mltin .mlav:not(.mlchar) svg path{fill:#C4201F}
 .zip .mltxt{writing-mode:vertical-rl;transform:rotate(180deg);font-size:13.5px;font-weight:700;letter-spacing:.04em;white-space:nowrap}
 .zip .mltai{font-size:9.5px;font-weight:800;letter-spacing:.06em;background:rgba(255,255,255,.2);border-radius:3px;padding:2px 4px}
 .zip .mltarr{color:#C4201F;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--surface);box-shadow:0 2px 8px rgba(0,0,0,.15);animation:mlblink 1.2s ease-in-out infinite}
