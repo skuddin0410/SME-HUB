@@ -90,10 +90,15 @@ export function MapleBuddySvg({ mood = "idle", size }: { mood?: MapleMood; size:
   );
 }
 
+/**
+ * Dec 4 (SK): Maple's identity everywhere on the Hub is the blue-and-red maple leaf badge (public/brand/maple-128.png and maple-256.png).
+ * `mood` is kept so callers don't change; a small, quiet motion marks Maple at work.
+ */
 export function MapleLeaf({ size, big = false, mood = "idle" }: { size: number; big?: boolean; mood?: MapleMood }) {
   return (
-    <span className={`mlav mlchar${big ? " big" : ""}`} style={{ width: size, height: size }} aria-hidden="true">
-      <MapleBuddySvg mood={mood} size={Math.round(size * 0.86)} />
+    <span className={`mlav mlmark${big ? " big" : ""} m-${mood}`} style={{ width: size, height: size }} aria-hidden="true">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={size > 56 ? "/brand/maple-256.png" : "/brand/maple-128.png"} alt="" width={size} height={size} decoding="async" draggable={false} />
     </span>
   );
 }

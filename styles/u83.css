@@ -204,3 +204,10 @@ button[aria-busy="true"]{cursor:progress}
 .dark .zip .gfurg.month,.dark .zip .gfeff.medium{background:#422006;color:#FDE68A}
 .dark .zip .gfeff.low{background:#14532D;color:#DCFCE7}
 .dark .zip .gfwhy{color:#D4D4D8}
+/* Dec 4 (SK): Maple's badge (blue and red maple leaf) everywhere */
+.zip .mlav.mlmark,.mlav.mlmark{background:#fff;box-shadow:0 0 0 1px rgba(15,23,42,.06);overflow:hidden;border-radius:50%}
+.mlav.mlmark img{display:block;width:100%;height:100%;object-fit:contain}
+.zip .mlav.mlmark.big,.mlav.mlmark.big{box-shadow:0 0 0 4px var(--surface,#fff),0 6px 18px rgba(30,64,175,.18)}
+.mlav.mlmark.m-thinking img,.mlav.mlmark.m-searching img,.mlav.mlmark.m-matching img{animation:mlmarkWork 1.6s ease-in-out infinite}
+@keyframes mlmarkWork{0%,100%{transform:scale(1)}50%{transform:scale(.92)}}
+@media (prefers-reduced-motion:reduce){.mlav.mlmark img{animation:none!important}}
