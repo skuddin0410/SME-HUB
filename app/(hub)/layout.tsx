@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SelectEnhancer } from "@/components/zip/select-enhancer";
 import { TaskToastHost } from "@/components/task-toast";
 import { AUTHOR_FIELDS, getViewer, type Author } from "@/lib/hub";
 import { CONTACT, EVENTS } from "@/lib/site";
@@ -179,6 +180,7 @@ export default async function HubShell({ children }: { children: React.ReactNode
       </NavPending>
       <ToastHost />
       <TaskToastHost />
+      <SelectEnhancer />
       <ExitMotion />
       <SpeedReport />
       <PrefetchIntent />

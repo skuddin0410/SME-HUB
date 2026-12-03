@@ -323,8 +323,12 @@ function Composer({ draft, setDraft, rules, postAs, meId, me, staff, onClose, on
       >
         <Ic n="up" s={20} />
         <strong>{over ? "Drop to add to your story" : <>Drag and drop files here, or <span className="stbrowse">browse</span></>}</strong>
-        <span className="muted small">Up to {rules.perStory} per story · {typesLine} · up to {rules.maxMB} MB · videos up to {rules.maxVid} seconds</span>
-        <span className="muted small">You can also paste a copied picture</span>
+        {/* Dec 3 (SK): the types, then the limits on their own line, lighter, with more room between the lines */}
+        <span className="stlimits">
+          <span>Up to {rules.perStory} per story · {typesLine}</span>
+          <span>Up to {rules.maxMB} MB each · videos up to {rules.maxVid} seconds</span>
+          <span>You can also paste a copied picture</span>
+        </span>
         <input id="stfile" ref={fileRef} type="file" accept={accept} multiple className="sr" onChange={(e) => add(e.target.files)} />
       </label>
       {D.items.length > 0 && (

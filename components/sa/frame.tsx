@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CanadaHorizon } from "./canada-map";
+import { SelectEnhancer } from "@/components/zip/select-enhancer";
 import "@/styles/auth-pages.css";
 
 /**
@@ -19,6 +20,7 @@ export function AuthFrame({ right, children, map, enter }: { right?: React.React
       </header>
       <main>{children}</main>
       <SiteFoot />
+      <SelectEnhancer />
     </div>
   );
 }
