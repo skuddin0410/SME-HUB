@@ -63,6 +63,9 @@ export async function PostCard({ post, viewer, startOpen }: { post: Post; viewer
   return (
     <article id={`post-${post.id}`} className={`card post${post.pinned_at ? " pinnedp" : ""}`}>
       {post.pinned_at && <p className="eyebrow">📌 Pinned by the Hub team</p>}
+      {post.repostedBy && (
+        <p className="prepost"><Ic n="repost" s={14} /><Link href={`/members/${post.repostedBy.id}`}>{post.repostedBy.full_name || "A member"}</Link> reposted this</p>
+      )}
       <div className="row" style={{ alignItems: "flex-start" }}>
         {anon ? (
           <span className="ccav" style={{ width: 40, height: 40 }} aria-hidden="true"><Ic n="lock" s={20} /></span>

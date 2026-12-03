@@ -201,7 +201,8 @@ export default async function MemberPage({
       reactions: Object.values(p.counts).reduce<number>((a, n) => a + (n ?? 0), 0),
       comments: p.comments,
       reposts: p.reposts,
-      repostOf: shown ? shown.author.full_name : null,
+      // Dec 3 (SK): a plain repost of someone else's post shows "<name> reposted this" too
+      repostOf: shown ? shown.author.full_name : p.repostedBy ? (p.author.full_name || "A member") : null,
       author: shown
         ? { name: shown.author.full_name || "A member", avatar: shown.author.avatar_url, headline: "" }
         : { name: p.business ? p.business.name : p.author.full_name || "A member", avatar: p.business ? p.business.logo_url : p.author.avatar_url, headline: p.business ? "Business page" : p.author.headline || "" },
