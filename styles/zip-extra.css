@@ -651,3 +651,5 @@ html.dark .zip .errtxt,.dark .zip .errtxt,[data-theme="dark"] .zip .errtxt{color
 /* Dec 3 (SK): post box switches with room between them */
 .zip .cpextra{display:flex;flex-direction:column;gap:12px}
 .zip .cpextra > .sw{min-height:28px}
+/* Dec 3 (SK): who can see a profile detail as an icon only (eye = public, lock = limited); the words show on hover */
+.zip .frow .fv.fvi{border:0;padding:0;color:#A1A1AA;cursor:help}
