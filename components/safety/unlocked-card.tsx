@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { PartyPopper } from "lucide-react";
 import { Ic } from "@/components/zip/ic";
 
 /** Round 3 (item 3): the success state after Welcome week. Closing it hides it for good on this device. */
@@ -16,16 +17,19 @@ export function UnlockedCard({ userId }: { userId: string }) {
     try { localStorage.setItem(key, "1"); } catch {}
     setShow(false);
   };
+  // Dec 4 (SK): option B. A light green header with the news, then what's open and one clear next step.
   return (
-    <div className="card sfwel sfdone" role="status">
-      <div className="sfwh">
-        <span className="sfwi"><Ic n="check" s={16} /></span>
-        <div><b>🎉 You’re fully unlocked</b><small>Welcome week is over. Links, groups, offers and messaging are all open to you.</small></div>
-        <button type="button" className="iconbtn sfx" aria-label="Close" onClick={close}><Ic n="x" s={14} /></button>
+    <div className="card unlk" role="status">
+      <div className="unlkhead">
+        <button type="button" className="unlkx" aria-label="Close" onClick={close}><Ic n="x" s={14} /></button>
+        <span className="unlkic" aria-hidden="true"><PartyPopper size={20} strokeWidth={2} /></span>
+        <b className="unlkt">You’re fully unlocked</b>
+        <span className="unlks">Welcome week is over.</span>
       </div>
-      <div className="sfdacts">
-        <Link className="btn sm" href="/how-sme-hub-works" onClick={close}>Explore everything</Link>
-        <Link className="linkbtn" href="/help/new-member-limits">New-member limits</Link>
+      <div className="unlkbody">
+        <p>Post links, join groups, share offers and message any member.</p>
+        <Link className="unlkgo" href="/how-sme-hub-works" onClick={close}>Explore SME Hub</Link>
+        <Link className="unlklim" href="/help/new-member-limits">See the new-member limits</Link>
       </div>
     </div>
   );

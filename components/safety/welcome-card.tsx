@@ -67,7 +67,7 @@ async function JustUnlocked() {
   ]);
   if (!p?.created_at || (team ?? 0) > 0) return null;
   const age = (Date.now() - Date.parse(p.created_at)) / 86_400_000;
-  // shown from the day it unlocks until 14 days after joining, and the member can close it
-  if (age < 2 || age > 14) return null;
+  // shown from the day it unlocks until one week after joining (Dec 4, SK: was 14 days); the member can close it sooner
+  if (age < 2 || age > 7) return null;
   return <UnlockedCard userId={userId} />;
 }

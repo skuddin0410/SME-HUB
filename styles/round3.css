@@ -148,3 +148,22 @@
 .zip .stspin { position: absolute; width: 44px; height: 44px; border-radius: 50%; border: 3px solid rgba(255,255,255,.25); border-top-color: #fff; animation: stspin .8s linear infinite; }
 @keyframes stspin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .zip .stspin { animation-duration: 2.4s; } }
+/* Dec 4 (SK): "You're fully unlocked", option B */
+.zip .card.unlk{padding:0;overflow:hidden;border:1px solid #E4E4E7;border-radius:16px;background:var(--surface,#fff)}
+.zip .unlkhead{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:18px 18px 14px;background:#F0FDF4;border-bottom:1px solid #DCFCE7}
+.zip .unlkic{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;background:#fff;color:#15803D;box-shadow:0 4px 12px rgba(21,128,61,.15)}
+.zip .unlkt{margin-top:12px;font:700 16px/1.3 var(--display);letter-spacing:-.01em;color:#18181B}
+.zip .unlks{margin-top:2px;font-size:13px;color:#166534}
+.zip .unlkx{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:0;border-radius:8px;background:none;color:#71717A;cursor:pointer}
+.zip .unlkx:hover{background:rgba(21,128,61,.08);color:#18181B}
+.zip .unlkbody{display:flex;flex-direction:column;gap:10px;padding:14px 18px 16px}
+.zip .unlkbody p{margin:0;font-size:13.5px;line-height:1.5;color:#52525B}
+.zip .unlkgo{display:flex;align-items:center;justify-content:center;height:38px;border-radius:999px;background:#18181B;color:#fff!important;font-size:13.5px;font-weight:600;text-decoration:none!important}
+.zip .unlkgo:hover{background:#27272A}
+.zip .unlklim{align-self:center;font-size:12.5px;color:#71717A!important;text-decoration:none}
+.zip .unlklim:hover{color:#18181B!important;text-decoration:underline}
+.dark .zip .card.unlk{border-color:#27272A}
+.dark .zip .unlkhead{background:#052E16;border-color:#14532D}
+.dark .zip .unlkic{background:#0B3B1F;color:#86EFAC;box-shadow:none}
+.dark .zip .unlkt{color:#F4F4F5}.dark .zip .unlks{color:#86EFAC}.dark .zip .unlkbody p{color:#A1A1AA}
+.dark .zip .unlkgo{background:#F4F4F5;color:#18181B!important}
