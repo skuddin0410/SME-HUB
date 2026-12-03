@@ -1,5 +1,6 @@
 "use client";
 
+import { askConfirm } from "@/components/cms/confirm";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Check, Copy, Download, FileSpreadsheet, Upload, X } from "lucide-react";
@@ -252,8 +253,8 @@ export function ImportClient({ history, me, serverKey }: { history: HistoryJob[]
     }
   };
 
-  const leaveResults = () => {
-    if (outcome?.kind === "done" && !window.confirm("Have you copied the set-up links? They can't be shown again.")) return;
+  const leaveResults = async () => {
+    if (outcome?.kind === "done" && !(await askConfirm("Have you copied the set-up links? They can't be shown again.", { ok: "Yes, I copied them" }))) return;
     restart();
     router.refresh();
   };
@@ -660,7 +661,7 @@ function History({ history, me, onContinue, onChanged }: { history: HistoryJob[]
                           className={BTN_DANGER}
                           disabled={busy === j.id}
                           onClick={async () => {
-                            if (!window.confirm("Undo this import? Its accounts and pictures are deleted.")) return;
+                            if (!(await askConfirm("Undo this import? Its accounts and pictures are deleted."))) return;
                             setBusy(j.id);
                             setError("");
                             try {
@@ -704,7 +705,7 @@ export function NewSetupLink({ userId, name }: { userId: string; name: string })
         className={BTN_OUTLINE}
         disabled={busy}
         onClick={async () => {
-          if (!window.confirm(`Create a new set-up link for ${name || "this owner"}? Any earlier link stops working.`)) return;
+          if (!(await askConfirm(`Create a new set-up link for ${name || "this owner"}? Any earlier link stops working.`))) return;
           setBusy(true);
           setError("");
           try {

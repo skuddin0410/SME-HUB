@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmThenSubmit } from "@/components/cms/confirm";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -124,7 +125,7 @@ export function ConfirmSubmit({
       disabled={pending}
       className={className}
       onClick={(e) => {
-        if (confirm && !window.confirm(confirm)) e.preventDefault();
+        if (confirm) confirmThenSubmit(e, confirm);
       }}
     >
       {pending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}

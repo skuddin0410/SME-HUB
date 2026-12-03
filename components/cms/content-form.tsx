@@ -1,5 +1,6 @@
 "use client";
 
+import { askConfirm } from "@/components/cms/confirm";
 import { useActionState, useState, useTransition } from "react";
 import { Loader2 } from "lucide-react";
 import { cmsContentStatus, cmsDeleteContent, cmsSaveContent, type RowState } from "@/app/cms/content-actions";
@@ -87,8 +88,8 @@ export function DeleteContent({ slug, id, noun }: { slug: string; id: string; no
   return (
     <div className="flex flex-col items-start gap-2">
       <button type="button" className={BTN_DANGER} disabled={pending}
-        onClick={() => {
-          if (!window.confirm(`Delete this ${noun} for good? This can't be undone.`)) return;
+        onClick={async () => {
+          if (!(await askConfirm(`Delete this ${noun} for good? This can't be undone.`))) return;
           start(async () => {
             const r = await cmsDeleteContent(slug, id);
             if (r?.error) setErr(r.error);
@@ -110,8 +111,8 @@ export function StatusButtons({ slug, id, current, options }: { slug: string; id
     <div className="flex flex-wrap items-center gap-2">
       {options.filter(([v]) => v !== current).map(([v, label]) => (
         <button key={v} type="button" disabled={pending} className={v === "removed" ? BTN_DANGER : BTN_OUTLINE}
-          onClick={() => {
-            if (v === "removed" && !window.confirm("Remove this job from the Hub?")) return;
+          onClick={async () => {
+            if (v === "removed" && !(await askConfirm("Remove this job from the Hub?"))) return;
             setErr("");
             start(async () => {
               const r = await cmsContentStatus(slug, id, v);
