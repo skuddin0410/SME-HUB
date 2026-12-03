@@ -96,7 +96,8 @@
 .zip .bzgbanid .bzglogo { box-shadow: 0 4px 14px rgba(0,0,0,.14); background: #fff; }
 .zip .bzgbanid .bzgname { margin: 0; text-shadow: 0 1px 2px rgba(255,255,255,.7); max-width: 60%; overflow-wrap: anywhere; }
 .dark .zip .bzgbanid .bzgname { text-shadow: 0 1px 2px rgba(0,0,0,.6); }
-.zip .bzgban .ginfo { padding-top: 14px; }
+.zip .bzgban .ginfo { padding-top: 14px; flex: none; min-height: 0; }
+.zip .bzgban .bzgbanner { flex: none; }
 @media (max-width: 640px) {
   .zip .bzgban .bzgbanner { aspect-ratio: auto; height: 168px; min-height: 0; }
   .zip .bzgbanid { left: 14px; right: 14px; bottom: 12px; gap: 12px; }
