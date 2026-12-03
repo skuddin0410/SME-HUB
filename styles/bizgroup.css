@@ -73,3 +73,9 @@
   .dark .zip .bzg.bzgfull .gcover::after { background: linear-gradient(0deg, #18181B 0%, rgba(24,24,27,.75) 30%, rgba(24,24,27,0) 70%); }
   .zip .bzg.bzgfull .ginfo { padding-top: 120px; min-height: 0; }
 }
+
+/* Dec 3 (SK): Business details card (category, speciality, type), the first card in the left column */
+.zip .bzgdetails .grow { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.zip .bzgdetails .muted { font-size: 12px; }
+.zip .bzgdlink { color: var(--link); font-weight: 600; text-decoration: none; }
+.zip .bzgdlink:hover { text-decoration: underline; }
