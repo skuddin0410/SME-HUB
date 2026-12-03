@@ -76,10 +76,11 @@ create table if not exists maple_match_feedback (
 );
 alter table maple_match_feedback enable row level security;
 drop policy if exists "own match feedback" on maple_match_feedback;
-create policy "own match feedback" on maple_match_feedback for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "own match feedback" on maple_match_feedback for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 drop policy if exists "team reads match feedback" on maple_match_feedback;
 create policy "team reads match feedback" on maple_match_feedback for select to authenticated using (is_staff());
 grant select, insert, update, delete on maple_match_feedback to authenticated;
+create index if not exists maple_match_feedback_person on maple_match_feedback (person_id);
 
 -- ---------- 2. Ask the community: structured help requests ----------
 create table if not exists help_requests (
@@ -100,9 +101,9 @@ drop policy if exists "help requests readable" on help_requests;
 create policy "help requests readable" on help_requests for select to authenticated using (true);
 drop policy if exists "own help requests" on help_requests;
 create policy "own help requests" on help_requests for insert to authenticated
-  with check (user_id = auth.uid() and exists (select 1 from posts p where p.id = post_id and p.author_id = auth.uid()));
+  with check (user_id = (select auth.uid()) and exists (select 1 from posts p where p.id = post_id and p.author_id = (select auth.uid())));
 drop policy if exists "own help requests change" on help_requests;
-create policy "own help requests change" on help_requests for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "own help requests change" on help_requests for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 grant select, insert, update on help_requests to authenticated;
 
 -- a short note to the members Maple matched (at most 5, once per request, only to active members)
@@ -135,8 +136,9 @@ create table if not exists help_contacts (
 create index if not exists help_contacts_user on help_contacts (user_id, created_at desc);
 alter table help_contacts enable row level security;
 drop policy if exists "own help contacts" on help_contacts;
-create policy "own help contacts" on help_contacts for select to authenticated using (user_id = auth.uid());
+create policy "own help contacts" on help_contacts for select to authenticated using (user_id = (select auth.uid()));
 grant select on help_contacts to authenticated;
+create index if not exists help_contacts_to on help_contacts (to_id);
 
 -- true when the member may start one more private conversation from Maple today (it is then counted)
 create or replace function help_contact_take(p_to uuid) returns boolean
@@ -164,8 +166,9 @@ create table if not exists grant_hidden (
 );
 alter table grant_hidden enable row level security;
 drop policy if exists "own hidden programs" on grant_hidden;
-create policy "own hidden programs" on grant_hidden for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "own hidden programs" on grant_hidden for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 grant select, insert, delete on grant_hidden to authenticated;
+create index if not exists grant_hidden_program on grant_hidden (program_id);
 
 create table if not exists grant_alerts (
   user_id uuid primary key references profiles (id) on delete cascade,
@@ -175,7 +178,7 @@ create table if not exists grant_alerts (
 );
 alter table grant_alerts enable row level security;
 drop policy if exists "own grant alerts" on grant_alerts;
-create policy "own grant alerts" on grant_alerts for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "own grant alerts" on grant_alerts for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 grant select, insert, update on grant_alerts to authenticated;
 
 -- ---------- 6. Business pages: the cover fade ----------
