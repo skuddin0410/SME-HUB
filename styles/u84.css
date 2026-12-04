@@ -1,0 +1,45 @@
+/* Update 84 (product feedback round 5) */
+
+/* 1. Comments: the full name always shows; the headline goes on its own line and is the part that shortens */
+.cmwho{display:flex;flex-direction:column;gap:1px;min-width:0}
+.cmnameline{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;min-width:0}
+.cmname{white-space:normal;overflow-wrap:anywhere}
+.cmhl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;line-height:1.35}
+@media (max-width:640px){.cmhl{-webkit-line-clamp:1;line-clamp:1}}
+
+/* 2. Save is a labelled action in every post's action row */
+.zip .act.psave{display:inline-flex;align-items:center;gap:6px}
+.zip .act.psave .psaveic{width:20px;height:20px}
+.zip .act.psave.on{color:var(--brand-ink,#1E3A8A)}
+.zip .act.psave:focus-visible{outline:2px solid #2563EB;outline-offset:2px;border-radius:8px}
+@media (max-width:480px){.zip .act.psave span{font-size:13px}}
+.zip .toast2 .t2act{border:0;background:none;color:#2563EB;font-weight:700;font-size:14px;cursor:pointer;padding:2px 4px;border-radius:6px}
+.zip .toast2 .t2act:focus-visible{outline:2px solid #2563EB;outline-offset:2px}
+
+/* 3. The Business Page, one click from the profile card */
+.zip .pbiz{margin:10px 0 2px;padding:10px;border:1px solid var(--line,#E4E4E7);border-radius:12px;background:var(--surface-2,#F8FAFC);display:grid;gap:8px}
+.zip .pbizrow{display:flex;align-items:center;gap:8px;min-width:0}
+.zip .pbizlogo{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:8px;overflow:hidden;background:#fff;border:1px solid var(--line,#E4E4E7);font-weight:800;font-size:14px;color:var(--ink,#18181B)}
+.zip .pbizlogo.sm{width:24px;height:24px;font-size:12px;border-radius:6px}
+.zip .pbizlogo img{width:100%;height:100%;object-fit:cover}
+.zip .pbizname{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.2}
+.zip .pbizname small{font-size:11px;color:var(--muted,#71717A);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.zip .pbizname b{font-size:13.5px;overflow-wrap:anywhere}
+.zip .pbizgo{display:flex}
+.zip .pbizgo > .btn,.zip .pbizgo .pbizpick,.zip .pbizgo .pbizpick > .btn{width:100%;justify-content:center}
+.zip .pbizbtn{flex:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.zip .pbizbtn.finish{background:#FEF3C7;border-color:#FCD34D;color:#78350F}
+.zip .pbizleft{font-size:12.5px;color:var(--muted,#52525B)}
+.zip .pbizleft ul{margin:4px 0 0;padding-left:18px;display:grid;gap:2px}
+.zip .pbizview{justify-self:start}
+.zip .pbizadd{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;font-size:13px;font-weight:600;color:var(--link,#2563EB)}
+.zip .pbizpick{position:relative;flex:none}
+.zip .pbizmenu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;min-width:230px;list-style:none;margin:0;padding:6px;background:var(--surface,#fff);border:1px solid var(--line,#E4E4E7);border-radius:12px;box-shadow:0 12px 30px rgba(15,23,42,.16)}
+.zip .pbizmenu a{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;font-size:13.5px;color:inherit;text-decoration:none}
+.zip .pbizmenu a:hover,.zip .pbizmenu a:focus-visible{background:var(--surface-2,#F4F4F5)}
+.zip .pbizmenu small{color:var(--muted,#71717A)}
+.zip .pbizmenu .pbizmanage{border-top:1px solid var(--line,#E4E4E7);margin-top:4px;padding-top:4px}
+.dark .zip .pbiz{background:#1C1C20}
+.dark .zip .pbizbtn.finish{background:#422006;border-color:#713F12;color:#FDE68A}
+/* phones: the actions keep their labels; the views and reactions summary drops to its own line when space runs out */
+@media (max-width:480px){.zip .acts.rxrow{flex-wrap:wrap;row-gap:2px}.zip .acts.rxrow .spacer{flex-basis:0}}

@@ -13,12 +13,14 @@ const EVENT = "hub:toast";
  * so a save is never in doubt ("Details saved successfully"). A plain toast stays at the bottom as before.
  */
 export type ToastKind = "info" | "ok" | "error";
-type Msg = { text: string; kind: ToastKind };
-export function toast(text: string, kind: ToastKind = "info") {
+/** Round 5: a toast can carry one action, such as Undo after "Saved to Bookmarks". */
+export type ToastAction = { label: string; run: () => void };
+type Msg = { text: string; kind: ToastKind; action?: ToastAction };
+export function toast(text: string, kind: ToastKind = "info", action?: ToastAction) {
   // Update 41: a welcome-week or daily limit opens its window instead; other safety messages lose their marker
   if (showSafety(text)) return;
   const plain = safetyPlain(text) ?? text;
-  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent<Msg>(EVENT, { detail: { text: plain, kind } }));
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent<Msg>(EVENT, { detail: { text: plain, kind, action } }));
 }
 
 export function ToastHost() {
@@ -34,7 +36,7 @@ export function ToastHost() {
   }, []);
   useEffect(() => {
     if (!msg) return;
-    const t = setTimeout(() => setMsg(null), msg.kind === "error" ? 6000 : 3500);
+    const t = setTimeout(() => setMsg(null), msg.kind === "error" || msg.action ? 6000 : 3500);
     return () => clearTimeout(t);
   }, [msg]);
   return (
@@ -46,6 +48,9 @@ export function ToastHost() {
         <div key={msg.n} className={`toast2 ${msg.kind}`} data-hub-toast="">
           <span className="t2i" aria-hidden="true">{msg.kind === "ok" ? "✓" : "!"}</span>
           <span>{msg.text}</span>
+          {msg.action && (
+            <button type="button" className="t2act" onClick={() => { msg.action?.run(); setMsg(null); }}>{msg.action.label}</button>
+          )}
           <button type="button" className="t2x" aria-label="Close" onClick={() => setMsg(null)}>×</button>
         </div>
       ))}
