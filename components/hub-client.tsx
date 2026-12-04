@@ -1134,6 +1134,7 @@ export function PostActions({
         >
           <Ic n="send" s={20} />
         </button>}
+        <span className="spacer" style={{ flex: 1 }} />
         <button
           type="button"
           onClick={save}
@@ -1151,7 +1152,6 @@ export function PostActions({
             {compactCount(views)}
           </span>
         )}
-        <span className="spacer" style={{ flex: 1 }} />
         {note && (
           <span role="status" className="small" style={{ background: "var(--ink)", color: "var(--bg)", borderRadius: 999, padding: "4px 10px" }}>
             {note}
