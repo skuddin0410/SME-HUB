@@ -17,6 +17,8 @@ create function t.expect(label text, ok boolean) returns text language sql as $$
 grant usage on schema t to anon, authenticated;
 
 -- every test member has a photo and a headline unless a test says otherwise (Update 3: connecting needs both)
+-- and joined a while ago, so Welcome week limits (Update 64, reworked in 0113) don't stop the tests that start groups or post offers
+alter table profiles alter column created_at set default now() - interval '60 days';
 alter table profiles alter column avatar_url set default 'https://kjxbjqcmtjopamxyojzs.supabase.co/storage/v1/object/public/media/t/p.jpg', alter column headline set default 'Owner, Test Co';
 insert into auth.users (id, email) values
  ('00000000-0000-0000-0000-00000000000a','alice@x.ca'), ('00000000-0000-0000-0000-00000000000b','bob@x.ca'),
@@ -104,7 +106,9 @@ select t.expect('stranger cannot see invitations', (select count(*) = 0 from gro
 insert into blocks values (auth.uid(), :a);
 select t.expect('blocking hides the blocked member''s posts', (select count(*) = 0 from posts));
 do $$ begin for i in 1..14 loop begin insert into posts (author_id, body) values (auth.uid(), 'spam'); exception when others then null; end; end loop; end $$;
-select t.expect('post rate limit: 14 tries, exactly 10 saved', (select count(*) = 10 from posts where author_id = auth.uid()));
+select t.expect('post rate limit: 14 tries, exactly 5 saved (the safety cap)', (select count(*) = 5 from posts where author_id = auth.uid()));
+-- the cap is checked above; raise it so the later tests can post freely (safety cap tested in full by the safety tests)
+reset role; update safety_config set cfg = coalesce(cfg, '{}'::jsonb) || '{"posts": 100}' where id = 1;
 
 -- ===== visitor (not signed in) =====
 set role anon; set request.jwt.claim.sub = '';
@@ -133,14 +137,14 @@ select t.expect('admin sees every post for moderation', (select count(*) >= 5 fr
 -- ===== reactions, reposts, connection count (0006) =====
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 insert into reposts (post_id, user_id) select id, auth.uid() from posts where body = 'pub';
-insert into reactions (post_id, user_id, kind) select id, auth.uid(), 'love' from posts where body = 'pub'
+insert into reactions (post_id, user_id, kind) select id, auth.uid(), 'support' from posts where body = 'pub'
   on conflict (post_id, user_id) do update set kind = excluded.kind;
 select t.expect_denied('member cannot repost in someone else''s name', $$insert into reposts (post_id, user_id) select id, '00000000-0000-0000-0000-00000000000c' from posts where body = 'pub'$$);
 select t.expect_denied('unknown reaction kind is refused', $$update reactions set kind = 'angry' where user_id = auth.uid()$$);
 update reactions set kind = 'celebrate' where user_id <> auth.uid();
 select t.expect('member cannot change another member''s reaction', (select count(*) = 0 from reactions where user_id <> auth.uid() and kind = 'celebrate'));
 select t.expect('post_extras reports kinds, own reaction and reposts',
-  (select reposts = 1 and reposted and my_kind = 'love' and 'love' = any (kinds) from post_extras(array(select id from posts where body = 'pub'))));
+  (select reposts = 1 and reposted and my_kind = 'support' and 'support' = any (kinds) from post_extras(array(select id from posts where body = 'pub'))));
 select t.expect('post_extras says nothing about posts the caller cannot see',
   (select count(*) = 0 from post_extras(array(select id from posts where body = 'priv'))));
 reset role;
@@ -189,7 +193,7 @@ select t.expect('the claim is stored once', (select count(*) = 1 from welcome_em
 set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 insert into saved_posts (user_id, post_id) select auth.uid(), id from posts where body = 'pub';
 select t.expect('post_extras counts each reaction and shows the viewer saved it',
-  (select (counts ->> 'love')::int = 1 and saved from post_extras(array(select id from posts where body = 'pub'))));
+  (select (counts ->> 'support')::int = 1 and saved from post_extras(array(select id from posts where body = 'pub'))));
 select t.expect_denied('member cannot save a post in someone else''s name', $$insert into saved_posts (user_id, post_id) select '00000000-0000-0000-0000-00000000000c', id from posts where body = 'pub'$$);
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
 select t.expect('bookmarks are private to their owner', (select count(*) = 0 from saved_posts));
@@ -544,14 +548,19 @@ select t.expect_denied('a published post cannot go back to scheduled', $$update 
 -- edit window and pinning
 update posts set body = 'g-public edited' where body = 'g-public';
 select t.expect('author can edit inside the window and it is marked edited', (select edited_at is not null from posts where body = 'g-public edited'));
-reset role; select set_config('app.now', (now() + interval '11 minutes')::text, false); set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000005f1';
+-- the edit limit defaults to Forever since Update 66; this test needs the 10 minute choice
+reset role; insert into hub_settings (key, value) values ('feed', '{"edit": "10"}') on conflict (key) do update set value = hub_settings.value || '{"edit": "10"}';
+select set_config('app.now', (now() + interval '11 minutes')::text, false); set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000005f1';
 select t.expect_denied('editing after the window is refused', $$update posts set body = 'too late' where body = 'g-public edited'$$);
 update posts set visibility = 'members', comments_closed = true where body = 'g-public edited';
 select t.expect('visibility and closing comments are allowed any time', (select visibility = 'members' and comments_closed from posts where body = 'g-public edited'));
 update posts set profile_pinned = true where body = 'g-public edited';
 select t.expect('author can pin a post to their profile', (select count(*) = 1 from posts where profile_pinned and author_id = :f1));
-select t.expect_denied('only one profile pin at a time', $$update posts set profile_pinned = true where body = 'g-members'$$);
-reset role; reset app.now; set role authenticated;
+-- up to three profile pins since Update 75 (0105)
+update posts set profile_pinned = true where body in ('g-conn', 'g-cover');
+select t.expect('three profile pins are allowed', (select count(*) = 3 from posts where profile_pinned and author_id = :f1));
+select t.expect_denied('a fourth profile pin is refused', $$update posts set profile_pinned = true where body = 'g-members'$$);
+reset role; reset app.now; delete from hub_settings where key = 'feed'; set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000005f2';
 update posts set profile_pinned = true, body = 'hijack', comments_closed = true where body = 'g-members';
 select t.expect('nobody else can change or pin a member''s post', (select profile_pinned = false and body = 'g-members' and not comments_closed from posts where body = 'g-members'));
@@ -570,12 +579,12 @@ select t.expect_denied('quoting someone''s private post is refused', format($q$i
 set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000005f2';
 do $$ declare k text; pid uuid; begin
   select id into pid from posts where body = 'g-members';
-  foreach k in array array['like','celebrate','support','love','insight','funny'] loop
+  foreach k in array array['like','insight','interested','support','collaborate','celebrate'] loop
     delete from reactions where post_id = pid and user_id = auth.uid();
     insert into reactions (post_id, user_id, kind) values (pid, auth.uid(), k);
   end loop;
 end $$;
-select t.expect('all six reactions are accepted', (select kind = 'funny' from reactions where user_id = :f2 and post_id = (select id from posts where body = 'g-members')));
+select t.expect('all six reactions are accepted', (select kind = 'celebrate' from reactions where user_id = :f2 and post_id = (select id from posts where body = 'g-members')));
 select t.expect_denied('an unknown reaction is refused', $$update reactions set kind = 'angry' where user_id = auth.uid()$$);
 
 -- threaded comments
@@ -1010,7 +1019,7 @@ update hub_settings set value = '{"edit": "0", "cedit": "forever"}' where key = 
 select t.expect('edit window can be switched off', edit_window() = interval '0 minutes');
 select t.expect('comment edit window can be unlimited', comment_edit_window() > interval '1 year');
 update hub_settings set value = '{"polls": true}' where key = 'feed';
-select t.expect('edit window falls back to 10 minutes', edit_window() = interval '10 minutes');
+select t.expect('edit window falls back to Forever (Update 66)', edit_window() > interval '1 year');
 
 -- member blogs (0041)
 reset role; set request.jwt.claim.sub = '';
@@ -1145,6 +1154,8 @@ insert into auth.users (id, email, raw_user_meta_data) values
  ('00000000-0000-0000-0000-0000000006a1', 'zed@x.ca', '{"first_name":"Zed","last_name":"Blank"}'),
  ('00000000-0000-0000-0000-0000000006a2', 'yara@x.ca', '{"first_name":"Yara","last_name":"Seen"}'),
  ('00000000-0000-0000-0000-0000000006a3', 'xena@x.ca', '{"first_name":"Xena","last_name":"Other"}');
+-- these three joined this week (the tests below count new members)
+update profiles set created_at = now() where id in ('00000000-0000-0000-0000-0000000006a1','00000000-0000-0000-0000-0000000006a2','00000000-0000-0000-0000-0000000006a3');
 update profiles set avatar_url = null, headline = '', location = '' where id = '00000000-0000-0000-0000-0000000006a1';
 select t.expect('a new profile with nothing filled in is 0 of 5', (select ready_count = 0 and ready_at is null from profiles where id = '00000000-0000-0000-0000-0000000006a1'));
 select t.expect('the member with a photo and headline from the start is 2 of 5', (select ready_count = 2 from profiles where id = '00000000-0000-0000-0000-0000000006a3'));
@@ -1491,8 +1502,12 @@ select t.expect_denied('a post has 10 photos at most', $$insert into posts (auth
 select t.expect_denied('a post video must be in the post-videos bucket', $$insert into posts (author_id, body, video_url) values (auth.uid(), 'x', 'https://kjxbjqcmtjopamxyojzs.supabase.co/storage/v1/object/public/media/x.mp4')$$);
 insert into posts (author_id, body, images, video_url) select auth.uid(), 'media post', array_agg('https://kjxbjqcmtjopamxyojzs.supabase.co/storage/v1/object/public/media/00000000-0000-0000-0000-00000000000a/post-' || g || '.jpg'), 'https://kjxbjqcmtjopamxyojzs.supabase.co/storage/v1/object/public/post-videos/00000000-0000-0000-0000-00000000000a/video-1.mp4' from generate_series(1, 10) g;
 select t.expect('a post keeps 10 photos and a video', (select cardinality(images) = 10 and video_url like '%/post-videos/%' from posts where body = 'media post'));
-select t.expect_denied('photos cannot be changed after posting', $$update posts set images = '{}' where body = 'media post'$$);
-reset role;
+-- the edit limit defaults to Forever since Update 66; with the 10 minute choice, photos are locked once the window has passed
+reset role; select set_config('app.now', (now() + interval '11 minutes')::text, false);
+insert into hub_settings (key, value) values ('feed', '{"edit": "10"}') on conflict (key) do update set value = hub_settings.value || '{"edit": "10"}';
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select t.expect_denied('photos cannot be changed after the edit window', $$update posts set images = '{}' where body = 'media post'$$);
+reset role; reset app.now; update hub_settings set value = value - 'edit' where key = 'feed';
 select t.expect('videos have their own public bucket: MP4 or MOV, up to 500 MB', (select public and file_size_limit = 524288000 and allowed_mime_types = array['video/mp4', 'video/quicktime'] from storage.buckets where id = 'post-videos'));
 
 -- ===== Update 11: Member of the Day =====

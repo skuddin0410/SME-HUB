@@ -51,7 +51,8 @@ select t.expect('someone else does not see it', (select count(*) from connection
 reset role;
 
 -- the rollback puts the original wording back, and running 0111 again makes it fast again
-select t.expect('0111 kept the original wording of every rule', (select count(*) from private.policy_backup_0111) = (select count(*) from pg_policies where schemaname = 'public'));
+-- every rule that existed when 0111 ran is still there; rules added by later migrations are fine
+select t.expect('0111 kept the original wording of every rule', (select count(*) from private.policy_backup_0111) = (select count(*) from private.policy_backup_0111 b join pg_policies p on p.schemaname = 'public' and p.tablename = b.tbl and p.policyname = b.pol));
 \i :rollback
 select t.expect('after the rollback the rules read exactly as before',
   (select count(*) from private.policy_backup_0111 b join pg_policies p on p.schemaname = 'public' and p.tablename = b.tbl and p.policyname = b.pol
