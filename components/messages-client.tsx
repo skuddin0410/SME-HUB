@@ -12,10 +12,14 @@ import { markThreadRead, sendMessage } from "@/app/(hub)/actions";
 import { sendBizMessage, setInquiryStatus } from "@/app/(hub)/business-actions";
 import type { Author } from "@/lib/hub";
 import { ZipAv } from "@/components/zip/bits";
+import { FileInMessage, useAttachment } from "@/components/zip/message-file";
+import type { MessageFile } from "@/lib/message-files";
 
-export type Msg = { id: string; sender_id: string; recipient_id: string; body: string; created_at: string; read_at: string | null };
+export type Msg = { id: string; sender_id: string; recipient_id: string; body: string; created_at: string; read_at: string | null } & Partial<MessageFile> & { preview?: string | null };
 /** Dec 3 (SK): a conversation with a business. `mine`: the viewer wrote to the business (otherwise the viewer is on its team). */
-export type BizMsg = { id: string; body: string; as_business: boolean; author_id: string; created_at: string };
+export type BizMsg = { id: string; body: string; as_business: boolean; author_id: string; created_at: string } & Partial<MessageFile> & { preview?: string | null };
+/** Dec 4: what a conversation list shows for the last message (a file with no words shows its name) */
+const lastLine = (m: { body: string; file_name?: string | null }) => m.body || (m.file_name ? `📎 ${m.file_name}` : "");
 export type BizThread = {
   id: string;
   kind: "message" | "quote";
@@ -99,6 +103,8 @@ export function MessagingApp({
   const end = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLInputElement>(null);
   const byId = useMemo(() => new Map(people.map((p) => [p.id, p])), [people]);
+  // Dec 4: one file per message (uploaded as soon as it's picked)
+  const file = useAttachment(setError);
 
   // conversations, newest first
   const threads = useMemo(() => {
@@ -118,7 +124,7 @@ export function MessagingApp({
 
   const q = query.trim().toLowerCase();
   const listed = threads.filter(
-    (t) => filter !== "business" && (filter !== "unread" || t.unread > 0) && (!q || t.person!.full_name.toLowerCase().includes(q) || t.last.body.toLowerCase().includes(q)),
+    (t) => filter !== "business" && (filter !== "unread" || t.unread > 0) && (!q || t.person!.full_name.toLowerCase().includes(q) || t.last.body.toLowerCase().includes(q) || (t.last.file_name ?? "").toLowerCase().includes(q)),
   );
   // business conversations: the team sees "New" until someone replies (status open); the writer sees none
   const needsReply = (b: BizThread) => !b.mine && b.status === "open";
@@ -142,6 +148,7 @@ export function MessagingApp({
     : [];
 
   const open = (id: string) => {
+    if (id !== active && file.att) file.clear();
     setActive(id);
     setError(null);
     if (pendingShare) {
@@ -179,25 +186,32 @@ export function MessagingApp({
   }, [me.id]);
 
   const send = () => {
-    if (!active) return;
+    if (!active || file.busy) return;
     const body = (drafts[active] ?? "").trim();
-    if (!body) return;
-    const temp: Msg = { id: `tmp-${Date.now()}`, sender_id: me.id, recipient_id: active, body, created_at: new Date().toISOString(), read_at: null };
+    const att = file.ready ? file.att : null;
+    if (!body && !att) return;
+    const temp: Msg = {
+      id: `tmp-${Date.now()}`, sender_id: me.id, recipient_id: active, body, created_at: new Date().toISOString(), read_at: null,
+      ...(att ? { file_path: att.path, file_name: att.name, file_size: att.size, file_type: att.type, preview: att.preview } : {}),
+    };
     setMessages((all) => [...all, temp]);
     setDrafts((d) => ({ ...d, [active]: "" }));
+    file.clear();
     setError(null);
-    sendMessage(active, body)
+    sendMessage(active, body, att ? { path: att.path, name: att.name } : null)
       .then((saved) => {
-        if ("id" in saved) return setMessages((all) => all.map((m) => (m.id === temp.id ? { ...m, id: saved.id, created_at: saved.created_at } : m)));
+        if ("id" in saved) return setMessages((all) => all.map((m) => (m.id === temp.id ? { ...m, id: saved.id, created_at: saved.created_at, ...(att ? { file_name: saved.file_name, file_size: saved.file_size, file_type: saved.file_type } : {}) } : m)));
         // Update 41: a welcome-week or daily limit, or held for the Hub team to check
         setMessages((all) => all.filter((m) => m.id !== temp.id));
         if ("held" in saved) return setError("Your message is being checked by the Hub team. It’s delivered once it’s approved.");
         setDrafts((d) => ({ ...d, [active]: body }));
+        if (att) file.restore(att);
         if (!showSafety(saved.error)) setError(safetyPlain(saved.error) ?? "Could not send. Try again.");
       })
       .catch((e) => {
         setMessages((all) => all.filter((m) => m.id !== temp.id));
         setDrafts((d) => ({ ...d, [active]: body }));
+        if (att) file.restore(att);
         setError(e instanceof Error ? e.message : "Could not send. Try again.");
       });
   };
@@ -205,22 +219,30 @@ export function MessagingApp({
   const sendBiz = (b: BizThread) => {
     const key = BIZ + b.id;
     const body = (drafts[key] ?? "").trim();
-    if (!body) return;
-    const temp: BizMsg = { id: `tmp-${Date.now()}`, body, as_business: !b.mine, author_id: me.id, created_at: new Date().toISOString() };
+    if (file.busy) return;
+    const att = file.ready ? file.att : null;
+    if (!body && !att) return;
+    const temp: BizMsg = {
+      id: `tmp-${Date.now()}`, body, as_business: !b.mine, author_id: me.id, created_at: new Date().toISOString(),
+      ...(att ? { file_path: att.path, file_name: att.name, file_size: att.size, file_type: att.type, preview: att.preview } : {}),
+    };
     const put = (fn: (x: BizThread) => BizThread) => setBiz((all) => all.map((x) => (x.id === b.id ? fn(x) : x)));
     put((x) => ({ ...x, messages: [...x.messages, temp], status: x.mine ? "open" : "answered" }));
     setDrafts((d) => ({ ...d, [key]: "" }));
+    file.clear();
     setError(null);
-    sendBizMessage(b.id, body)
+    sendBizMessage(b.id, body, att ? { path: att.path, name: att.name } : null)
       .then((saved) => {
-        if ("id" in saved) return put((x) => ({ ...x, messages: x.messages.map((m) => (m.id === temp.id ? { ...m, id: saved.id, created_at: saved.created_at } : m)) }));
+        if ("id" in saved) return put((x) => ({ ...x, messages: x.messages.map((m) => (m.id === temp.id ? { ...m, id: saved.id, created_at: saved.created_at, ...(att ? { file_name: saved.file_name, file_size: saved.file_size, file_type: saved.file_type } : {}) } : m)) }));
         put((x) => ({ ...x, messages: x.messages.filter((m) => m.id !== temp.id), status: b.status }));
         setDrafts((d) => ({ ...d, [key]: body }));
+        if (att) file.restore(att);
         setError(saved.error);
       })
       .catch(() => {
         put((x) => ({ ...x, messages: x.messages.filter((m) => m.id !== temp.id), status: b.status }));
         setDrafts((d) => ({ ...d, [key]: body }));
+        if (att) file.restore(att);
         setError("Could not send. Try again.");
       });
   };
@@ -261,7 +283,7 @@ export function MessagingApp({
                 <strong style={{ fontWeight: needsReply(b) ? 700 : 600 }}>{b.mine ? b.company.name : b.customer.full_name}</strong>
                 <BizFlag b={b} />
                 <span className="muted small" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  {(() => { const m = b.messages[b.messages.length - 1]; if (!m) return ""; const mineSide = b.mine ? !m.as_business : m.as_business; return `${mineSide ? (m.author_id === me.id ? "You: " : `${b.company.name}: `) : ""}${m.body}`; })()}
+                  {(() => { const m = b.messages[b.messages.length - 1]; if (!m) return ""; const mineSide = b.mine ? !m.as_business : m.as_business; return `${mineSide ? (m.author_id === me.id ? "You: " : `${b.company.name}: `) : ""}${lastLine(m)}`; })()}
                 </span>
               </span>
               <span className="muted small">{short(bizAt(b))}</span>
@@ -275,7 +297,7 @@ export function MessagingApp({
                 <strong style={{ fontWeight: t.unread ? 700 : 600 }}>{t.person!.full_name}</strong>
                 <span className="muted small" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {t.last.sender_id === me.id ? "You: " : ""}
-                  {t.last.body}
+                  {lastLine(t.last)}
                 </span>
               </span>
               <span className="muted small">{short(t.last.created_at)}</span>
@@ -318,6 +340,7 @@ export function MessagingApp({
             onBack={() => setActive(null)}
             error={error}
             scamWords={scamWords}
+            attach={file}
           />
         ) : other ? (
           <>
@@ -337,8 +360,9 @@ export function MessagingApp({
                   <div key={m.id} className="stack" style={{ gap: 8 }}>
                     {newDay && <span className="muted small" style={{ textAlign: "center" }}>{dayLabel(m.created_at)}</span>}
                     {m.sender_id !== me.id && <ScamWarning body={m.body} words={scamWords} from={m.sender_id} />}
-                    <div className={cx("bubble", m.sender_id === me.id && "mine")} style={m.id.startsWith("tmp-") ? { opacity: 0.6 } : undefined} title={clock(m.created_at)}>
-                      <LinkedText text={m.body} />
+                    <div className={cx("bubble", m.sender_id === me.id && "mine", m.file_name && "hasfile")} style={m.id.startsWith("tmp-") ? { opacity: 0.6 } : undefined} title={clock(m.created_at)}>
+                      {m.file_name && <FileInMessage id={m.id} file={m as MessageFile} pending={m.id.startsWith("tmp-")} />}
+                      {m.body && <LinkedText text={m.body} />}
                     </div>
                   </div>
                 );
@@ -346,7 +370,9 @@ export function MessagingApp({
               <div ref={end} />
             </div>
             {error && <p className="small sterr" role="alert">{error}</p>}
+            {file.chip}
             <div className="row">
+              {file.button}
               <label className="sr" htmlFor="mdraft">Write a message</label>
               <input
                 id="mdraft"
@@ -363,7 +389,7 @@ export function MessagingApp({
                   }
                 }}
               />
-              <button type="button" className="btn" onClick={send} disabled={!(drafts[other.id] ?? "").trim()}>Send</button>
+              <button type="button" className="btn" onClick={send} disabled={file.busy || (!(drafts[other.id] ?? "").trim() && !file.ready)}>Send</button>
             </div>
           </>
         ) : (
@@ -378,9 +404,9 @@ export function MessagingApp({
 }
 
 /** Dec 3 (SK): one business conversation. The writer talks to the business; the owner and team reply as the business. */
-function BizConversation({ b, me, draft, setDraft, onSend, onStatus, onBack, error, scamWords }: {
+function BizConversation({ b, me, draft, setDraft, onSend, onStatus, onBack, error, scamWords, attach }: {
   b: BizThread; me: Author; draft: string; setDraft: (v: string) => void; onSend: () => void; onStatus: (s: "open" | "closed") => void;
-  onBack: () => void; error: string | null; scamWords: string[];
+  onBack: () => void; error: string | null; scamWords: string[]; attach: ReturnType<typeof useAttachment>;
 }) {
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [b.id, b.messages.length]);
@@ -411,8 +437,9 @@ function BizConversation({ b, me, draft, setDraft, onSend, onStatus, onBack, err
               {newDay && <span className="muted small" style={{ textAlign: "center" }}>{dayLabel(m.created_at)}</span>}
               {!mineSide && <ScamWarning body={m.body} words={scamWords} from={m.author_id} />}
               {who && mineSide && <span className="muted small" style={{ alignSelf: "flex-end" }}>{who}</span>}
-              <div className={cx("bubble", mineSide && "mine")} style={m.id.startsWith("tmp-") ? { opacity: 0.6 } : undefined} title={clock(m.created_at)}>
-                <LinkedText text={m.body} />
+              <div className={cx("bubble", mineSide && "mine", m.file_name && "hasfile")} style={m.id.startsWith("tmp-") ? { opacity: 0.6 } : undefined} title={clock(m.created_at)}>
+                {m.file_name && <FileInMessage id={m.id} biz file={m as MessageFile} pending={m.id.startsWith("tmp-")} />}
+                {m.body && <LinkedText text={m.body} />}
               </div>
             </div>
           );
@@ -423,7 +450,10 @@ function BizConversation({ b, me, draft, setDraft, onSend, onStatus, onBack, err
       {closed ? (
         <p className="muted small" style={{ textAlign: "center" }}>{b.mine ? "The business closed this conversation." : "This conversation is closed. Reopen it to reply."}</p>
       ) : (
+        <>
+        {attach.chip}
         <div className="row">
+          {attach.button}
           <label className="sr" htmlFor="bdraft">Write a message</label>
           <input
             id="bdraft"
@@ -434,8 +464,9 @@ function BizConversation({ b, me, draft, setDraft, onSend, onStatus, onBack, err
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onSend(); } }}
           />
-          <button type="button" className="btn" onClick={onSend} disabled={!draft.trim()}>Send</button>
+          <button type="button" className="btn" onClick={onSend} disabled={attach.busy || (!draft.trim() && !attach.ready)}>Send</button>
         </div>
+        </>
       )}
     </>
   );

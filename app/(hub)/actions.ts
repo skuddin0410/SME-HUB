@@ -12,6 +12,7 @@ import { humanPostOk, NOT_HUMAN_POST } from "@/lib/safety/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isTopic } from "@/lib/unstuck";
+import { isMessageFilePath, messageFileError as fileError } from "@/lib/message-files";
 
 const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 
@@ -626,22 +627,25 @@ export async function adminDeleteGroup(groupId: string) {
 }
 
 // ---------- messages ----------
-export async function sendMessage(recipientId: string, body: string) {
+export async function sendMessage(recipientId: string, body: string, file?: { path: string; name: string } | null) {
   uuid(recipientId);
   const { supabase, userId } = await requireUser();
   const clean = body.trim().slice(0, 4000);
-  if (!clean) throw new Error("Empty message");
+  // Dec 4: a message can be a file with no words (the database checks the file, migration 0122)
+  if (file && !isMessageFilePath(String(file.path), userId)) return { error: "That file cannot be sent. Attach it again." };
+  if (!clean && !file) throw new Error("Empty message");
   const { data, error } = await supabase
     .from("messages")
-    .insert({ sender_id: userId, recipient_id: recipientId, body: clean })
-    .select("id, created_at")
+    .insert({ sender_id: userId, recipient_id: recipientId, body: clean, ...(file ? { file_path: file.path, file_name: String(file.name).slice(0, 200) } : {}) })
+    .select("id, created_at, file_name, file_size, file_type")
     .maybeSingle();
   const stop = await wasHeld(supabase, error, data);
   if (stop === "blocked") return { error: BLOCKED };
   if (stop === "held") return { held: true as const };
   if (error?.message.includes("safety: ")) return { error: error.message };
+  if (error && file && /file|25 MB/i.test(error.message)) return { error: fileError(error.message) };
   if (error) throw new Error(error.message.includes("only_connections") ? "This member only takes messages from their connections." : "You can only message members you are connected with.");
-  return data as { id: string; created_at: string };
+  return data as { id: string; created_at: string; file_name: string | null; file_size: number | null; file_type: string | null };
 }
 
 export async function markThreadRead(otherId: string) {

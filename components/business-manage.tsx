@@ -7,6 +7,7 @@ import { SubmitButton } from "@/components/hub-client";
 import { Notice } from "@/components/business-form";
 import { ACTIONS, DAYS, DAY_LABEL, PRICE_TYPES, ROLES, SOCIALS, type BusinessSettings, type Hours } from "@/lib/business";
 import { useImageUpload } from "@/lib/upload";
+import { useAttachment } from "@/components/zip/message-file";
 
 const label = "[display:grid] gap-1.5 text-sm font-semibold";
 const check = "flex items-center gap-2 text-sm";
@@ -454,19 +455,35 @@ export function InquiryForm({ companyId, quote }: { companyId: string; quote?: b
 export function ReplyForm({ inquiryId }: { inquiryId: string }) {
   const [state, action] = useActionState<BizState, FormData>(replyInquiry, {});
   const ref = useRef<HTMLFormElement>(null);
+  const [fileErr, setFileErr] = useState<string | null>(null);
+  // Dec 4: a reply can carry one file (a quote, a price list, a photo)
+  const file = useAttachment(setFileErr);
   return (
     <form
       ref={ref}
       action={async (fd) => {
+        if (file.busy) return;
         await action(fd);
         ref.current?.reset();
+        file.clear();
       }}
       className="flex flex-col gap-2"
     >
       <input type="hidden" name="inquiry_id" value={inquiryId} />
-      <textarea name="body" required rows={2} maxLength={2000} aria-label="Your reply" className="field" />
+      {file.ready && file.att && (
+        <>
+          <input type="hidden" name="file_path" value={file.att.path} />
+          <input type="hidden" name="file_name" value={file.att.name} />
+        </>
+      )}
+      <textarea name="body" required={!file.att} rows={2} maxLength={2000} aria-label="Your reply" className="field" />
+      {file.chip}
+      {fileErr && <p role="alert" className="text-sm text-rose-700">{fileErr}</p>}
       <Notice state={state} />
-      <SubmitButton className="self-start">Reply</SubmitButton>
+      <div className="flex items-center gap-2">
+        {file.button}
+        <SubmitButton className="self-start" disabled={file.busy}>Reply</SubmitButton>
+      </div>
     </form>
   );
 }

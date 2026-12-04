@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Upload } from "tus-js-client";
+import { fileKind, fileLabel, MESSAGE_FILE_BYTES, MESSAGE_FILE_HELP, MESSAGE_FILE_MB, sniffOk } from "@/lib/message-files";
 
 /**
  * Photos go from the browser straight to storage, shrunk first.
@@ -207,4 +208,31 @@ export async function uploadPdf(file: File): Promise<{ path: string; name: strin
   if (!/\.pdf$/i.test(name)) name += ".pdf";
   if (name.length > 200) name = name.slice(0, 196) + ".pdf";
   return { path, name, size: file.size };
+}
+
+/**
+ * Dec 4: a file for a message (PDF, photo, Office, CSV, text; up to 25 MB), into the sender's own folder of the
+ * private message-files bucket. It can only be opened once it is sent, and then only by the people in that
+ * conversation (migration 0122). Returns what the message is sent with.
+ */
+export async function uploadMessageFile(file: File): Promise<{ path: string; name: string; size: number; type: string }> {
+  const kind = fileKind(file.name);
+  if (!kind) throw new Error(MESSAGE_FILE_HELP);
+  if (file.size === 0) throw new Error("That file is empty.");
+  if (file.size > MESSAGE_FILE_BYTES) throw new Error(`Files can be up to ${MESSAGE_FILE_MB} MB. This one is ${fileLabel(file.size)}.`);
+  if (!sniffOk(kind.ext, new Uint8Array(await file.slice(0, 8).arrayBuffer()))) throw new Error(`That file doesn’t look like a .${kind.ext} file. Try saving it again.`);
+  const supabase = createClient();
+  const { data } = await supabase.auth.getSession();
+  const userId = data.session?.user.id;
+  if (!userId) throw new Error("Sign in again to send a file.");
+  const path = `${userId}/msg-${crypto.randomUUID()}.${kind.ext}`;
+  const { error } = await supabase.storage.from("message-files").upload(path, file, { contentType: kind.mime, cacheControl: "3600" });
+  if (error) throw new Error(/bucket not found/i.test(error.message) ? "Files can’t be sent yet. Try again later." : `Upload failed: ${error.message}`);
+  const name = file.name.trim().replace(/[\u0000-\u001f\\/]+/g, "-").slice(0, 200) || `file.${kind.ext}`;
+  return { path, name, size: file.size, type: kind.mime };
+}
+
+/** Removes an upload the member took back before sending (sent files can't be removed). */
+export async function dropMessageFile(path: string) {
+  await createClient().storage.from("message-files").remove([path]).catch(() => {});
 }

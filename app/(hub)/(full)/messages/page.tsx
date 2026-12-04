@@ -17,7 +17,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
     supabase
       .from("messages")
       .select(
-        `id, sender_id, recipient_id, body, created_at, read_at, sender:profiles!messages_sender_id_fkey(${AUTHOR_FIELDS}), recipient:profiles!messages_recipient_id_fkey(${AUTHOR_FIELDS})`,
+        `id, sender_id, recipient_id, body, created_at, read_at, file_path, file_name, file_size, file_type, sender:profiles!messages_sender_id_fkey(${AUTHOR_FIELDS}), recipient:profiles!messages_recipient_id_fkey(${AUTHOR_FIELDS})`,
       )
       .order("created_at", { ascending: false })
       .limit(500),
@@ -32,7 +32,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
     supabase
       .from("business_inquiries")
       .select(
-        `id, kind, status, last_at, sender_id, company:companies!business_inquiries_company_id_fkey(id, name, slug, logo_url), customer:profiles!business_inquiries_sender_id_fkey(${AUTHOR_FIELDS}), messages:business_inquiry_messages(id, body, as_business, author_id, created_at)`,
+        `id, kind, status, last_at, sender_id, company:companies!business_inquiries_company_id_fkey(id, name, slug, logo_url), customer:profiles!business_inquiries_sender_id_fkey(${AUTHOR_FIELDS}), messages:business_inquiry_messages(id, body, as_business, author_id, created_at, file_path, file_name, file_size, file_type)`,
       )
       .order("last_at", { ascending: false })
       .limit(100),
@@ -54,7 +54,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
     .filter((b) => b.company && b.customer)
     .map(({ sender_id, ...b }) => ({ ...b, mine: sender_id === userId, messages: [...(b.messages ?? [])].sort((x, y) => x.created_at.localeCompare(y.created_at)) }));
   const startBiz = bizParam && biz.some((b) => b.id === bizParam) ? bizParam : null;
-  const messages: Msg[] = rows.map(({ id, sender_id, recipient_id, body, created_at, read_at }) => ({ id, sender_id, recipient_id, body, created_at, read_at }));
+  const messages: Msg[] = rows.map(({ id, sender_id, recipient_id, body, created_at, read_at, file_path, file_name, file_size, file_type }) => ({ id, sender_id, recipient_id, body, created_at, read_at, file_path, file_name, file_size, file_type }));
   const startWith = withParam && people.has(withParam) ? withParam : null;
   const me: Author = {
     id: userId,
