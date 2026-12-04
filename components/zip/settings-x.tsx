@@ -388,7 +388,7 @@ export function SettingsX({ data, initial, extra }: { data: SxData; initial: str
     </Sec>
   );
 
-  const alert = (k: "alert_messages" | "alert_requests" | "alert_leads" | "alert_deadlines" | "alert_events" | "alert_news" | "alert_mag" | "alert_partner" | "alert_questions" | "alert_hiring", title: string, sub = "") => (
+  const alert = (k: "alert_messages" | "alert_requests" | "alert_leads" | "alert_deadlines" | "alert_events" | "alert_news" | "alert_mag" | "alert_partner" | "alert_questions" | "alert_hiring" | "alert_mentions", title: string, sub = "") => (
     <Sw on={s[k]} title={title} sub={sub || undefined} onClick={() => put(k, !s[k], { [k]: !s[k] } as Partial<MemberSettings>)} />
   );
   const notif = (
@@ -400,6 +400,7 @@ export function SettingsX({ data, initial, extra }: { data: SxData; initial: str
         <h3>Tell me right away about</h3>
         {alert("alert_messages", "New messages")}
         {alert("alert_requests", "Connection requests")}
+        {alert("alert_mentions", "Mentions", "When a member mentions you in a post or comment")}
         {alert("alert_leads", "New leads", "Enquiries in My leads waiting for your reply")}
         {alert("alert_deadlines", "Deadline reminders", "GST/HST and other dates in My deadlines")}
         {alert("alert_events", "Event reminders", "Before events you saved or registered for")}

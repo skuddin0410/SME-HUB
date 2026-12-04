@@ -1,5 +1,6 @@
 "use client";
 
+import { MentionPicker, mentionsIn } from "@/components/zip/mention-picker";
 import { toast } from "@/components/toast";
 import { safetyPlain, showSafety } from "@/lib/safety/client";
 import { provinceOf } from "@/lib/threads-shared";
@@ -106,6 +107,7 @@ export function PostBox({
     let r: FormState;
     try {
       fd.set("human", await humanToken());
+      fd.set("mentions", JSON.stringify(mentionsIn(body)));
       r = await createPost({}, fd);
     } catch {
       r = { error: "Your post was not saved. Check your connection and try again." };
@@ -457,6 +459,8 @@ export function PostBox({
               placeholder={PROMPT[kind] ?? "What do you want to talk about?"}
               onChange={(e) => { setBody(e.target.value); suggest(e.target); }}
               onKeyUp={(e) => suggest(e.currentTarget)} />
+            {/* Dec 4: type @ to mention a member (not in anonymous questions: a mention would say who asked) */}
+            {!anon && <MentionPicker target={textRef} value={body} onChange={setBody} />}
             <div className="hsug" aria-live="polite">
               {sug && (sug.list.length ? (
                 <>
