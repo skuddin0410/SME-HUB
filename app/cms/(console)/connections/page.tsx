@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireCms, pageOf, rangeOf, fmtDate, isUuid, CMS_PAGE } from "@/lib/cms";
 import { ConfirmSubmit } from "@/components/cms/client";
-import { Badge, BTN_DANGER, Card, Empty, Filters, PageHeader, Pager, Person, SELECT, TABLE, TD, TH } from "@/components/cms/ui";
+import { Badge, BTN_DANGER, Card, Empty, Filters, PageHeader, Pager, Person, SELECT, TABLE, TD, TH, TH_ACT, TD_ACT, TR } from "@/components/cms/ui";
 import { cmsRemoveConnection } from "@/app/cms/actions";
 
 export const metadata = { title: "Connections" };
@@ -43,15 +43,15 @@ export default async function CmsConnections({ searchParams }: { searchParams: P
         ) : (
           <div className="overflow-x-auto">
             <table className={TABLE}>
-              <thead><tr><th className={TH}>Requested by</th><th className={TH}>Sent to</th><th className={TH}>Status</th><th className={TH}>Since</th><th className={`${TH} text-right`}>Actions</th></tr></thead>
+              <thead><tr><th className={TH}>Requested by</th><th className={TH}>Sent to</th><th className={TH}>Status</th><th className={TH}>Since</th><th className={TH_ACT}>Actions</th></tr></thead>
               <tbody>
                 {rows.map((c) => (
-                  <tr key={`${c.requester_id}:${c.addressee_id}`}>
+                  <tr key={`${c.requester_id}:${c.addressee_id}`} className={TR}>
                     <td className={`${TD} max-w-[15rem]`}><Person person={c.requester} size={28} /></td>
                     <td className={`${TD} max-w-[15rem]`}><Person person={c.addressee} size={28} /></td>
                     <td className={TD}>{c.status === "accepted" ? <Badge tone="green">Connected</Badge> : <Badge tone="amber">Pending</Badge>}</td>
                     <td className={`${TD} whitespace-nowrap text-zinc-600`}>{fmtDate(c.created_at)}</td>
-                    <td className={`${TD} text-right`}>
+                    <td className={TD_ACT}>
                       <form action={cmsRemoveConnection.bind(null, c.requester_id, c.addressee_id)}>
                         <ConfirmSubmit className={`${BTN_DANGER} h-8 px-2.5`} confirm="Remove this connection? Neither member is told.">
                           {c.status === "accepted" ? "Disconnect" : "Withdraw"}

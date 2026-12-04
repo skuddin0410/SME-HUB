@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Eye, EyeOff, Pin } from "lucide-react";
 import { requireCms, pageOf, rangeOf, cleanSearch, fmtDate, isUuid, CMS_PAGE } from "@/lib/cms";
 import { ConfirmSubmit } from "@/components/cms/client";
-import { Badge, BTN_DANGER, BTN_OUTLINE, Card, Empty, Filters, INPUT, PageHeader, Pager, Person, SELECT, TABLE, TD, TH } from "@/components/cms/ui";
+import { Badge, BTN_DANGER, BTN_OUTLINE, Card, Empty, Filters, INPUT, PageHeader, Pager, Person, SELECT, TABLE, TD, TH, TH_ACT, TD_ACT, TR } from "@/components/cms/ui";
 import { cmsDeletePost, cmsHidePost, cmsPinPost } from "@/app/cms/actions";
 
 export const metadata = { title: "Posts" };
@@ -102,15 +102,15 @@ export default async function CmsPosts({ searchParams }: { searchParams: Promise
                   <th className={`${TH} text-right`}>Comments</th>
                   <th className={`${TH} text-right`}>Reports</th>
                   <th className={TH}>Posted</th>
-                  <th className={`${TH} text-right`}>Actions</th>
+                  <th className={TH_ACT}>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((p) => {
                   const s = stats.get(p.id);
                   return (
-                    <tr key={p.id} className="hover:bg-zinc-50/70">
-                      <td className={`${TD} max-w-[23.75rem]`}>
+                    <tr key={p.id} className={TR}>
+                      <td className={`${TD} min-w-[16rem] max-w-[28rem]`}>
                         <Link href={`/cms/posts/${p.id}`} className="block hover:underline">
                           <span className="line-clamp-2 text-zinc-900">{p.body}</span>
                         </Link>
@@ -132,7 +132,7 @@ export default async function CmsPosts({ searchParams }: { searchParams: Promise
                       <td className={`${TD} text-right tabular-nums`}>{s?.comments ?? 0}</td>
                       <td className={`${TD} text-right tabular-nums ${s?.reports ? "font-semibold text-rose-600" : ""}`}>{s?.reports ?? 0}</td>
                       <td className={`${TD} whitespace-nowrap text-zinc-600`}>{fmtDate(p.created_at)}</td>
-                      <td className={`${TD} text-right`}>
+                      <td className={TD_ACT}>
                         <span className="inline-flex gap-1.5">
                           <form action={cmsPinPost.bind(null, p.id, !p.pinned_at)}>
                             <ConfirmSubmit className={`${BTN_OUTLINE} h-8 px-2.5`}>

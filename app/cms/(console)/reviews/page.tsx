@@ -1,7 +1,7 @@
 import { Star } from "lucide-react";
 import { requireCms, pageOf, rangeOf, fmtDate, CMS_PAGE } from "@/lib/cms";
 import { ConfirmSubmit } from "@/components/cms/client";
-import { BTN_DANGER, Card, Empty, Filters, PageHeader, Pager, Person, SELECT, TABLE, TD, TH } from "@/components/cms/ui";
+import { BTN_DANGER, Card, Empty, Filters, PageHeader, Pager, Person, SELECT, TABLE, TD, TH, TH_ACT, TD_ACT, TR } from "@/components/cms/ui";
 import { cmsDeleteReview } from "@/app/cms/actions";
 
 export const metadata = { title: "Reviews" };
@@ -37,20 +37,20 @@ export default async function CmsReviews({ searchParams }: { searchParams: Promi
         ) : (
           <div className="overflow-x-auto">
             <table className={TABLE}>
-              <thead><tr><th className={TH}>Business</th><th className={TH}>Rating</th><th className={TH}>Review</th><th className={TH}>By</th><th className={TH}>When</th><th className={`${TH} text-right`}>Actions</th></tr></thead>
+              <thead><tr><th className={TH}>Business</th><th className={TH}>Rating</th><th className={TH}>Review</th><th className={TH}>By</th><th className={TH}>When</th><th className={TH_ACT}>Actions</th></tr></thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={`${r.company_id}:${r.author_id}`}>
+                  <tr key={`${r.company_id}:${r.author_id}`} className={TR}>
                     <td className={`${TD} font-semibold text-zinc-900`}>{r.company?.name ?? "Deleted listing"}</td>
                     <td className={TD}>
                       <span className="inline-flex items-center gap-1 tabular-nums" aria-label={`${r.rating} out of 5`}>
                         <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {r.rating}
                       </span>
                     </td>
-                    <td className={`${TD} max-w-[22.5rem]`}><span className="line-clamp-2 text-zinc-800">{r.body || "No text"}</span></td>
+                    <td className={`${TD} min-w-[16rem] max-w-[28rem]`}><span className="line-clamp-2 text-zinc-800">{r.body || "No text"}</span></td>
                     <td className={`${TD} max-w-[12.5rem]`}><Person person={r.author} size={26} /></td>
                     <td className={`${TD} whitespace-nowrap text-zinc-600`}>{fmtDate(r.created_at)}</td>
-                    <td className={`${TD} text-right`}>
+                    <td className={TD_ACT}>
                       <form action={cmsDeleteReview.bind(null, r.company_id, r.author_id)}>
                         <ConfirmSubmit className={`${BTN_DANGER} h-8 px-2.5`} confirm="Delete this review?">Delete</ConfirmSubmit>
                       </form>

@@ -27,7 +27,7 @@ export default async function CmsAddBusiness() {
   }
   const lists = await importLists(supabase);
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
+    <div className="flex w-full flex-col gap-4">
       {back}
       <PageHeader title="Add a business" description="Add one business page by hand, with the same checks as Import from Excel. The owner gets an account and a one-time link to choose their own password." />
       <AddBusiness categories={lists.categories} specialities={lists.specialities} />

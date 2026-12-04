@@ -295,6 +295,14 @@ http
       const STAFF = { ...MEMBER, id: sub, full_name: "Team Lead", role: "admin" };
       if (url.pathname === "/auth/v1/user") return res.end(JSON.stringify({ id: sub, aud: "authenticated", role: "authenticated", email: "team@example.test", app_metadata: {}, user_metadata: {}, created_at: MEMBER.created_at }));
       if (url.pathname === "/rest/v1/profiles" && url.searchParams.get("id") === `eq.${sub}`) return res.end(JSON.stringify(String(req.headers.accept).includes("vnd.pgrst.object") ? STAFF : [STAFF]));
+      // CMS > Posts: a full page of rows, so the table's width and its button column can be checked
+      if (url.pathname === "/rest/v1/posts" && (url.searchParams.get("select") || "").replace(/\s/g, "").includes("author:profiles!posts_author_id_fkey(id,full_name,avatar_url)")) {
+        const who = [["Alexis Rob", "p-priya.jpg"], ["Nina Ray", "p-priya.jpg"], ["Kripa Anand", "p-priya.jpg"], ["Ashraf Shaik", "p-priya.jpg"]];
+        const rows = Array.from({ length: 8 }, (_, i) => ({ id: `00000000-0000-4000-8000-00000000c${i}00`, body: "40% of Canadian businesses told Statistics Canada that AI isn't relevant to their work, even as adoption keeps climbing across the country.", kind: i % 3 === 1 ? "question" : "update", visibility: i === 4 ? "connections" : "public", image_url: "/zip/img/p-priya.jpg", created_at: `2026-12-0${4 - (i % 3)}T12:00:00Z`, pinned_at: i === 2 ? "2026-12-04T12:00:00Z" : null, hidden_at: i === 5 ? "2026-12-04T12:00:00Z" : null, author: { id: `00000000-0000-4000-8000-00000000d${i % 4}00`, full_name: who[i % 4][0], avatar_url: `/zip/img/${who[i % 4][1]}` }, group: i === 6 ? { id: "00000000-0000-4000-8000-00000000e100", name: "Women in Business" } : null }));
+        res.setHeader("content-range", "0-7/8");
+        return res.end(JSON.stringify(rows));
+      }
+      if (url.pathname === "/rest/v1/rpc/cms_post_stats") return res.end(JSON.stringify(Array.from({ length: 8 }, (_, i) => ({ post_id: `00000000-0000-4000-8000-00000000c${i}00`, reactions: i % 4, comments: i % 2, reports: i === 3 ? 2 : 0 }))));
       if (url.pathname === "/rest/v1/reports") return res.end(JSON.stringify([
         { id: "r1", reason: "Spam or disguised advertising", created_at: "2026-11-19T09:00:00Z", post_id: "00000000-0000-4000-8000-0000000000a1", profile_id: null, reporter: { full_name: "Sara Haddad" } },
         { id: "r2", reason: "Scam or fraud", created_at: "2026-11-19T10:00:00Z", post_id: "00000000-0000-4000-8000-0000000000a1", profile_id: null, reporter: { full_name: "Kwame Asante" } },

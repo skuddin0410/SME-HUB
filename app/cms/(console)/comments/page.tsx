@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireCms, pageOf, rangeOf, cleanSearch, fmtDate, CMS_PAGE } from "@/lib/cms";
 import { ConfirmSubmit } from "@/components/cms/client";
-import { BTN_DANGER, Card, Empty, Filters, INPUT, PageHeader, Pager, Person, TABLE, TD, TH } from "@/components/cms/ui";
+import { BTN_DANGER, Card, Empty, Filters, INPUT, PageHeader, Pager, Person, TABLE, TD, TH, TH_ACT, TD_ACT, TR } from "@/components/cms/ui";
 import { cmsDeleteComment } from "@/app/cms/actions";
 
 export const metadata = { title: "Comments" };
@@ -41,19 +41,19 @@ export default async function CmsComments({ searchParams }: { searchParams: Prom
                   <th className={TH}>Author</th>
                   <th className={TH}>On post</th>
                   <th className={TH}>When</th>
-                  <th className={`${TH} text-right`}>Actions</th>
+                  <th className={TH_ACT}>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((c) => (
-                  <tr key={c.id} className="hover:bg-zinc-50/70">
-                    <td className={`${TD} max-w-[22.5rem]`}><span className="line-clamp-2 text-zinc-900">{c.body}</span></td>
+                  <tr key={c.id} className={TR}>
+                    <td className={`${TD} min-w-[16rem] max-w-[28rem]`}><span className="line-clamp-2 text-zinc-900">{c.body}</span></td>
                     <td className={`${TD} max-w-[12.5rem]`}><Person person={c.author} size={28} /></td>
                     <td className={`${TD} max-w-[16.25rem]`}>
                       <Link href={`/cms/posts/${c.post_id}`} className="line-clamp-1 text-zinc-600 hover:underline">{c.post?.body ?? "Post"}</Link>
                     </td>
                     <td className={`${TD} whitespace-nowrap text-zinc-600`}>{fmtDate(c.created_at, true)}</td>
-                    <td className={`${TD} text-right`}>
+                    <td className={TD_ACT}>
                       <form action={cmsDeleteComment.bind(null, c.id)}>
                         <ConfirmSubmit className={`${BTN_DANGER} h-8 px-2.5`} confirm="Delete this comment?">Delete</ConfirmSubmit>
                       </form>
