@@ -39,6 +39,7 @@ const MEMBER = {
 const HELP = JSON.parse(fs.readFileSync(process.env.HELP_FIXTURE || new URL("./help-fixture.json", import.meta.url), "utf8"));
 const HELP_VOTES = [];
 const NEW_POSTS = [];
+const MSGS = [{ id: "00000000-0000-4000-8000-000000000a01", sender_id: "00000000-0000-4000-8000-000000000011", recipient_id: "00000000-0000-4000-8000-000000000001", body: "Could you send me your price list?", created_at: new Date(Date.now() - 3600_000).toISOString(), read_at: null, file_path: null, file_name: null, file_size: null, file_type: null }];
 const UPLOADS = new Map();
 const BOTD_PICKS = [];
 const MOTD_PICKS = [];
@@ -202,6 +203,41 @@ http
     if (url.pathname === "/rest/v1/profiles" && url.searchParams.get("ready_count") === "eq.5") {
       return res.end(JSON.stringify([{ id: "00000000-0000-4000-8000-000000000011", full_name: "Priya Raman", headline: "Founder, Maple Bakery" }, { id: "00000000-0000-4000-8000-000000000012", full_name: "Kwame Asante", headline: "Owner, Asante Legal" }]));
     }
+    // Dec 4: files in messages: upload, send, list and open (one connection, Priya)
+    if (req.method === "POST" && url.pathname.startsWith("/storage/v1/object/message-files/")) {
+      req.resume(); req.on("end", () => res.end(JSON.stringify({ Key: url.pathname.replace("/storage/v1/object/", ""), Id: "x" })));
+      return;
+    }
+    if (req.method === "DELETE" && url.pathname.startsWith("/storage/v1/object/message-files")) { req.resume(); return res.end("[]"); }
+    if (req.method === "POST" && url.pathname.startsWith("/storage/v1/object/sign/message-files/")) {
+      const img = /\.(png|jpe?g|webp|gif)$/.test(url.pathname);
+      req.resume(); req.on("end", () => res.end(JSON.stringify({ signedURL: img ? "/object/sign/message-files/photo.jpg?token=e2e" : "/object/sign/post-pdfs/sample.pdf?token=e2e" })));
+      return;
+    }
+    if (req.method === "GET" && url.pathname === "/storage/v1/object/sign/message-files/photo.jpg") {
+      res.setHeader("content-type", "image/jpeg");
+      return res.end(fs.readFileSync(new URL("../public/email-assets/p-priya.jpg", import.meta.url)));
+    }
+    if (url.pathname === "/rest/v1/messages" && req.method === "POST") {
+      let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => {
+        let row = {}; try { row = JSON.parse(b); } catch {}
+        const kinds = { pdf: "application/pdf", png: "image/png", jpg: "image/jpeg", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
+        const ext = String(row.file_path || "").split(".").pop();
+        const saved = { id: `00000000-0000-4000-8000-${String(700000000000 + MSGS.length)}`, created_at: new Date().toISOString(), read_at: null, ...row, ...(row.file_path ? { file_size: 120000, file_type: kinds[ext] || "application/pdf" } : {}) };
+        MSGS.push(saved);
+        res.end(JSON.stringify(String(req.headers.accept).includes("vnd.pgrst.object") ? saved : [saved]));
+      });
+      return;
+    }
+    if (url.pathname === "/rest/v1/messages" && req.method === "GET" && (url.searchParams.get("select") || "").includes("file_")) {
+      const id = (url.searchParams.get("id") || "").replace(/^eq\./, "");
+      const PR = { id: "00000000-0000-4000-8000-000000000011", full_name: "Priya Raman", headline: "Founder, Maple Bakery", avatar_url: null, member_type: "owner" };
+      const ME = { id: "00000000-0000-4000-8000-000000000001", full_name: "Test Member", headline: "", avatar_url: null, member_type: "owner" };
+      const rows = MSGS.map((m) => ({ ...m, sender: m.sender_id === ME.id ? ME : PR, recipient: m.recipient_id === ME.id ? ME : PR }));
+      if (id) { const r = rows.find((m) => m.id === id); return res.end(String(req.headers.accept).includes("vnd.pgrst.object") ? JSON.stringify(r ?? null) : JSON.stringify(r ? [r] : [])); }
+      return res.end(JSON.stringify(rows.reverse()));
+    }
+    if (url.pathname === "/__msgs") return res.end(JSON.stringify(MSGS));
     // Update 10: photo uploads land in storage, and videos use resumable (tus) uploads
     // Update 26/27: post PDFs: uploads, signing and the signed file itself (the hand-off's sample)
     if (req.method === "POST" && url.pathname.startsWith("/storage/v1/object/post-pdfs/")) {

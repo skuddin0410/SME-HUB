@@ -7,6 +7,7 @@ import { getBusinessSettings } from "@/lib/business-server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { humanPostOk, NOT_HUMAN_POST } from "@/lib/safety/server";
+import { isMessageFilePath, messageFileError } from "@/lib/message-files";
 
 export type BizState = { error?: string; ok?: boolean };
 
@@ -501,27 +502,33 @@ export async function sendInquiry(_prev: BizState, form: FormData): Promise<BizS
 }
 
 /** Messages: a message in a business conversation, from the customer or from the business's team. */
-export async function sendBizMessage(inquiryId: string, body: string): Promise<{ id: string; created_at: string } | { error: string }> {
+export async function sendBizMessage(inquiryId: string, body: string, file?: { path: string; name: string } | null): Promise<{ id: string; created_at: string; file_name?: string | null; file_size?: number | null; file_type?: string | null } | { error: string }> {
   const { supabase, userId } = await requireUser();
   const msg = String(body ?? "").trim().slice(0, 2000);
-  if (!msg) return { error: "Write your message first." };
+  // Dec 4: a file with or without words (the database checks the file, migration 0122)
+  if (file && !isMessageFilePath(String(file.path), userId)) return { error: "That file cannot be sent. Attach it again." };
+  if (!msg && !file) return { error: "Write your message first." };
   const { data, error } = await supabase
     .from("business_inquiry_messages")
-    .insert({ inquiry_id: uuid(inquiryId), author_id: userId, body: msg })
-    .select("id, created_at")
+    .insert({ inquiry_id: uuid(inquiryId), author_id: userId, body: msg, ...(file ? { file_path: file.path, file_name: String(file.name).slice(0, 200) } : {}) })
+    .select("id, created_at, file_name, file_size, file_type")
     .single();
-  if (error) return { error: /closed/i.test(error.message) ? "This conversation is closed." : wrap(error.message) };
+  if (error) return { error: /closed/i.test(error.message) ? "This conversation is closed." : file && /file|25 MB/i.test(error.message) ? messageFileError(error.message) : wrap(error.message) };
   refresh();
-  return { id: String(data.id), created_at: String(data.created_at) };
+  const row = data as { id: string; created_at: string; file_name: string | null; file_size: number | null; file_type: string | null };
+  return { id: String(row.id), created_at: String(row.created_at), file_name: row.file_name, file_size: row.file_size, file_type: row.file_type };
 }
 
 export async function replyInquiry(_prev: BizState, form: FormData): Promise<BizState> {
   const { supabase, userId } = await requireUser();
   const inquiryId = uuid(text(form, "inquiry_id"));
   const body = text(form, "body").slice(0, 2000);
-  if (!body) return { error: "Write your reply first." };
-  const { error } = await supabase.from("business_inquiry_messages").insert({ inquiry_id: inquiryId, author_id: userId, body });
-  if (error) return { error: wrap(error.message) };
+  // Dec 4: a reply can carry one file (uploaded by the browser first)
+  const filePath = text(form, "file_path");
+  if (filePath && !isMessageFilePath(filePath, userId)) return { error: "That file cannot be sent. Attach it again." };
+  if (!body && !filePath) return { error: "Write your reply first." };
+  const { error } = await supabase.from("business_inquiry_messages").insert({ inquiry_id: inquiryId, author_id: userId, body, ...(filePath ? { file_path: filePath, file_name: text(form, "file_name").slice(0, 200) } : {}) });
+  if (error) return { error: filePath && /file|25 MB/i.test(error.message) ? messageFileError(error.message) : wrap(error.message) };
   refresh();
   return { ok: true };
 }
