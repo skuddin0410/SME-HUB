@@ -8,7 +8,7 @@ import {
   cancelImport, checkImport, finishImport, newOwnerLink, runImportChunk, startImport,
   type CheckResult, type PreviewRow, type SignIn,
 } from "@/app/cms/(console)/businesses/import/actions";
-import { Badge, BTN_DANGER, BTN_OUTLINE, BTN_PRIMARY, Card, Empty, TABLE, TD, TH } from "@/components/cms/ui";
+import { Badge, BTN_DANGER, BTN_OUTLINE, BTN_PRIMARY, Card, Empty, TABLE, TD, TD_ACT, TH, TH_ACT } from "@/components/cms/ui";
 
 /**
  * CMS › Businesses › Import from Excel. One page that moves through four screens: Upload → Preview (the check) →
@@ -566,12 +566,12 @@ function Results({ outcome, onDone }: { outcome: Outcome; onDone: () => void }) 
               <th className={TH}>Owner</th>
               <th className={TH}>Set-up link</th>
               <th className={TH}>Status</th>
-              <th className={TH}><span className="sr-only">Actions</span></th>
+              <th className={TH_ACT}><span className="sr-only">Actions</span></th>
             </tr>
           </thead>
           <tbody>
             {signIns.map((s) => (
-              <tr key={s.rowNo} className="align-top">
+              <tr key={s.rowNo} className="group align-top hover:bg-zinc-50/70">
                 <td className={TD}>
                   {s.companySlug ? (
                     <a href={`${HUB}/businesses/${s.companySlug}`} target="_blank" rel="noreferrer" className="font-semibold text-zinc-900 hover:underline">{s.company}</a>
@@ -597,7 +597,7 @@ function Results({ outcome, onDone }: { outcome: Outcome; onDone: () => void }) 
                   {s.link ? <Badge tone="green">Ready to share</Badge> : <Badge tone="rose">Link not made</Badge>}
                   {s.expiresAt && <span className="mt-1 block text-[0.75rem] text-zinc-500">Expires {dateOf(s.expiresAt)}</span>}
                 </td>
-                <td className={TD}>
+                <td className={TD_ACT}>
                   {s.link ? <CopyButton text={ownerMessage(s, draft)} label="Copy message" name={`Copy message for ${s.owner}`} /> : <NewSetupLink userId={s.userId} name={s.owner} />}
                 </td>
               </tr>
@@ -637,12 +637,12 @@ function History({ history, me, onContinue, onChanged }: { history: HistoryJob[]
                 <th className={TH}>File</th>
                 <th className={TH}>Rows</th>
                 <th className={TH}>Status</th>
-                <th className={TH}><span className="sr-only">Actions</span></th>
+                <th className={TH_ACT}><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody>
               {history.map((j) => (
-                <tr key={j.id} className="align-top">
+                <tr key={j.id} className="group align-top hover:bg-zinc-50/70">
                   <td className={`${TD} whitespace-nowrap`}>{dateOf(j.created_at)}</td>
                   <td className={TD}>{j.created_by_name || "An admin"}</td>
                   <td className={`${TD} max-w-[16rem] truncate`} title={j.file_name}>{j.file_name}</td>
@@ -652,7 +652,7 @@ function History({ history, me, onContinue, onChanged }: { history: HistoryJob[]
                     {j.draft && j.status === "done" && <span className="ml-1.5 text-[0.75rem] text-zinc-500">drafts</span>}
                     {j.error && <span className="mt-1 block max-w-[22rem] text-[0.75rem] text-zinc-500">{j.error}</span>}
                   </td>
-                  <td className={TD}>
+                  <td className={TD_ACT}>
                     {j.status === "importing" && j.created_by === me && (
                       <span className="flex flex-wrap gap-2">
                         <button type="button" className={BTN_PRIMARY} onClick={() => onContinue(j)}>Continue</button>

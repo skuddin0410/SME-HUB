@@ -138,7 +138,7 @@ export default async function CmsLayout({ children }: { children: React.ReactNod
           <LiveSync />
           <CmsLight />
         </header>
-        <main className="mx-auto flex w-full max-w-[80rem] flex-col gap-5 p-5 lg:p-8">
+        <main className="flex w-full min-w-0 flex-col gap-5 p-5 lg:p-8">
           <Suspense fallback={null}><CmsFlash /></Suspense>
           {children}
         </main>

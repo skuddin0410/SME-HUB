@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { requireCms, fmtDate, isUuid } from "@/lib/cms";
 import { ConfirmSubmit } from "@/components/cms/client";
-import { Badge, BTN_DANGER, BTN_OUTLINE, BTN_PRIMARY, Card, Empty, Facts, INPUT, Person, TABLE, TD, TH } from "@/components/cms/ui";
+import { Badge, BTN_DANGER, BTN_OUTLINE, BTN_PRIMARY, Card, Empty, Facts, INPUT, Person, TABLE, TD, TH, TH_ACT, TD_ACT, TR } from "@/components/cms/ui";
 import { cmsCancelInvite, cmsDeleteGroup, cmsRemoveFromGroup, cmsSetGroupRole, cmsUpdateGroup } from "@/app/cms/actions";
 
 export const metadata = { title: "Group" };
@@ -47,7 +47,7 @@ export default async function CmsGroup({ params }: { params: Promise<{ id: strin
                     <th className={TH}>Member</th>
                     <th className={TH}>Role</th>
                     <th className={TH}>Joined</th>
-                    <th className={`${TH} text-right`}>Actions</th>
+                    <th className={TH_ACT}>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -55,11 +55,11 @@ export default async function CmsGroup({ params }: { params: Promise<{ id: strin
                     const u = m.user as unknown as Who;
                     if (!u) return null;
                     return (
-                      <tr key={u.id}>
+                      <tr key={u.id} className={TR}>
                         <td className={`${TD} max-w-[17.5rem]`}><Person person={u} sub={u.headline} size={28} /></td>
                         <td className={TD}>{m.role === "admin" ? <Badge tone="violet">Group admin</Badge> : <Badge>Member</Badge>}</td>
                         <td className={`${TD} whitespace-nowrap text-zinc-600`}>{fmtDate(m.created_at)}</td>
-                        <td className={`${TD} text-right`}>
+                        <td className={TD_ACT}>
                           <span className="inline-flex gap-1.5">
                             <form action={cmsSetGroupRole.bind(null, g.id, u.id, m.role === "admin" ? "member" : "admin")}>
                               <ConfirmSubmit className={`${BTN_OUTLINE} h-8 px-2.5`}>{m.role === "admin" ? "Remove admin" : "Make admin"}</ConfirmSubmit>
