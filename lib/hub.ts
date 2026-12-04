@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import type { Mention } from "@/lib/mentions";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
@@ -24,6 +25,8 @@ export type Author = Pick<Profile, "id" | "full_name" | "headline" | "avatar_url
 export const ANON_AUTHOR: Author = { id: "", full_name: "A business owner", headline: "Asked anonymously", avatar_url: null, member_type: "owner" } as Author;
 
 export type Post = {
+  /** Dec 4: who is @mentioned in the text (migration 0121) */
+  mentions?: Mention[] | null;
   /** Dec 3 (SK): shown because this member reposted it (their profile, or the home feed of people in their network) */
   repostedBy?: { id: string; full_name: string | null } | null;
   /** Update 42: asked anonymously; mine = the viewer asked it */
@@ -82,7 +85,7 @@ export type QuotedPost = { id: string; body: string; title: string; created_at: 
 export type PollData = { closesAt: string; options: { id: string; label: string; votes: number }[]; myVote: string | null };
 
 
-export type CommentRow = { id: string; body: string; created_at: string; edited_at: string | null; parent_id: string | null; author: Author };
+export type CommentRow = { id: string; body: string; mentions?: Mention[] | null; created_at: string; edited_at: string | null; parent_id: string | null; author: Author };
 
 export const MEMBER_TYPES: Record<Profile["member_type"], string> = {
   owner: "Business Owner",
@@ -140,7 +143,7 @@ export async function requireStaff() {
   return { ...viewer, userId: viewer.userId, profile: viewer.profile as Profile };
 }
 
-const POST_BASE = `id, body, image_url, images, video_url, video_poster, visibility, kind, created_at, pinned_at, group_id, title, cover_url, edited_at, comments_closed, profile_pinned, profile_pin_order, profile_pin_until, status, scheduled_at, quoted_post_id, hidden_at, view_count, author:profiles!posts_author_id_fkey(${AUTHOR_FIELDS}), business:companies!posts_business_id_fkey(id, name, slug, logo_url), group:groups!posts_group_id_fkey(name, slug), reactions(count), comments(count)`;
+const POST_BASE = `id, body, mentions, image_url, images, video_url, video_poster, visibility, kind, created_at, pinned_at, group_id, title, cover_url, edited_at, comments_closed, profile_pinned, profile_pin_order, profile_pin_until, status, scheduled_at, quoted_post_id, hidden_at, view_count, author:profiles!posts_author_id_fkey(${AUTHOR_FIELDS}), business:companies!posts_business_id_fkey(id, name, slug, logo_url), group:groups!posts_group_id_fkey(name, slug), reactions(count), comments(count)`;
 // Update 26: the PDF columns come from migration 0066; until it is applied the feed asks without them
 // Update 42: anonymous questions (migration 0078); asked for with the PDF columns, so the same fallback covers both
 const POST_SELECT = `${POST_BASE}, pdf_path, pdf_name, pdf_size, pdf_pages, is_anonymous, anon_where`;

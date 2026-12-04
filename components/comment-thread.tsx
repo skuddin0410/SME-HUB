@@ -14,6 +14,7 @@ import { canEdit } from "@/lib/feed-rules";
 import { LinkedText } from "@/components/zip/short-link";
 import { humanToken } from "@/components/safety/human-token";
 import { EmojiButton, insertAt } from "@/components/zip/emoji-button";
+import { MentionPicker, mentionsIn, rememberMentions } from "@/components/zip/mention-picker";
 
 type Me = (Pick<Profile, "id" | "full_name" | "avatar_url"> & { headline?: string | null }) | null;
 
@@ -58,6 +59,8 @@ function CommentBox({ value, onChange, onSend, ...rest }: Omit<React.TextareaHTM
         }
       }}
     />
+      {/* Dec 4: type @ to mention a member */}
+      <MentionPicker target={ref} value={value} onChange={onChange} />
       {/* Update 78: emoji for comments and replies */}
       <EmojiButton disabled={rest.disabled} onPick={(x) => {
         const { next, caret } = insertAt(ref.current, value, x);
@@ -128,14 +131,14 @@ export function CommentThread({
   const send = (body: string, parentId: string | null, done: () => void) => {
     if (!body.trim() || !me) return;
     const tmp: CommentRow = {
-      id: `tmp-${Date.now()}`, body: body.trim().slice(0, 2000), created_at: new Date().toISOString(), edited_at: null, parent_id: parentId,
+      id: `tmp-${Date.now()}`, body: body.trim().slice(0, 2000), mentions: mentionsIn(body), created_at: new Date().toISOString(), edited_at: null, parent_id: parentId,
       author: { id: me.id, full_name: me.full_name, avatar_url: me.avatar_url, headline: me.headline ?? "", member_type: "owner" } as CommentRow["author"],
     };
     setList((l) => [...(l ?? []), tmp]);
     onCount(1);
     done();
     humanToken()
-      .then((human) => addComment(postId, body, parentId, human))
+      .then((human) => addComment(postId, body, parentId, human, mentionsIn(body)))
       .then((r) => {
         if ("id" in r) return setList((l) => (l ?? []).map((c) => (c.id === tmp.id ? r : c)));
         // Update 41: stopped by a welcome-week limit, or held for the Hub team to check
@@ -156,7 +159,7 @@ export function CommentThread({
   const save = (c: CommentRow) => {
     start(async () => {
       try {
-        const updated = await editComment(c.id, text);
+        const updated = await editComment(c.id, text, mentionsIn(text));
         setList((l) => (l ?? []).map((x) => (x.id === c.id ? updated : x)));
         setEditing(null);
       } catch {
@@ -195,7 +198,7 @@ export function CommentThread({
           </div>
           <div className="flex items-center gap-2 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
             {own && canEdit(c.created_at) && (
-              <button type="button" aria-label="Edit comment" onClick={() => { setEditing(c.id); setText(c.body); }} className="text-zinc-400 hover:text-zinc-900">
+              <button type="button" aria-label="Edit comment" onClick={() => { rememberMentions(c.mentions); setEditing(c.id); setText(c.body); }} className="text-zinc-400 hover:text-zinc-900">
                 <Pencil className="h-3.5 w-3.5" />
               </button>
             )}
@@ -213,7 +216,7 @@ export function CommentThread({
             <button type="button" onClick={() => setEditing(null)} className="text-xs text-zinc-500">Cancel</button>
           </div>
         ) : (
-          <p className="text-xs text-zinc-800 mt-1 leading-relaxed whitespace-pre-wrap break-words"><LinkedText text={c.body} /></p>
+          <p className="text-xs text-zinc-800 mt-1 leading-relaxed whitespace-pre-wrap break-words"><LinkedText text={c.body} mentions={c.mentions} /></p>
         )}
       </div>
         {me && !sending && (

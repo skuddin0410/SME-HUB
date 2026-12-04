@@ -13,6 +13,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isTopic } from "@/lib/unstuck";
 import { isMessageFilePath, messageFileError as fileError } from "@/lib/message-files";
+import { after } from "next/server";
+import { keepMentions, parseMentions, type Mention } from "@/lib/mentions";
+import { emailMentions } from "@/lib/mention-mail";
 
 const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 
@@ -163,9 +166,12 @@ export async function createPost(_prev: FormState, form: FormData): Promise<Form
 
   // posting as a business page: the database checks the member's role on that page and that it is published
   const business_id = text(form, "business_id") ? uuid(text(form, "business_id")) : null;
+  // Dec 4: @mentions (the database checks the list again and tells each person, migration 0121)
+  const mentions = keepMentions(body, parseMentions(form.get("mentions")));
+  const since = new Date(Date.now() - 5_000).toISOString();
   const { data, error } = await supabase
     .from("posts")
-    .insert({ author_id: userId, body, visibility: business_id ? "public" : visibility, kind, ...(topic ? { topic } : {}), group_id: business_id ? null : groupId, business_id, image_url, cover_url, title, comments_closed, scheduled_at, quoted_post_id, ...(images.length ? { images } : {}), ...(video_url ? { video_url, video_poster } : {}), ...pdf })
+    .insert({ author_id: userId, body, visibility: business_id ? "public" : visibility, kind, ...(topic ? { topic } : {}), group_id: business_id ? null : groupId, business_id, image_url, cover_url, title, comments_closed, scheduled_at, quoted_post_id, ...(images.length ? { images } : {}), ...(video_url ? { video_url, video_poster } : {}), ...(mentions.length ? { mentions } : {}), ...pdf })
     .select("id")
     .maybeSingle();
   const stop = await wasHeld(supabase, error, data);
@@ -180,6 +186,7 @@ export async function createPost(_prev: FormState, form: FormData): Promise<Form
       return { error: res.error.message };
     }
   }
+  if (mentions.length && !scheduled_at) after(() => emailMentions(userId, data.id, "post", body, since));
   revalidatePath("/", "layout");
   return { ok: Date.now() };
 }
@@ -193,6 +200,8 @@ export type PostEdit = {
   images: string[];
   /** the PDF: unchanged, removed (null) or a newly uploaded one */
   pdf: "keep" | null | { path: string; name: string };
+  /** Dec 4: who is @mentioned in the text (left out: the list stays as it was, minus names taken out) */
+  mentions?: Mention[];
 };
 
 /**
@@ -253,11 +262,14 @@ export async function editPost(postId: string, input: PostEdit): Promise<{ error
   // photos are only written when they changed, so an untouched post never trips the media rules
   const before = row.images?.length ? row.images : row.image_url ? [row.image_url] : [];
   const same = before.length === images.length && before.every((u, i) => u === images[i]);
+  const mentions = input.mentions ? keepMentions(body, parseMentions(input.mentions)) : null;
+  const since = new Date(Date.now() - 5_000).toISOString();
   const { error } = await supabase
     .from("posts")
-    .update({ kind, body, ...(title !== undefined ? { title } : {}), ...(same ? {} : { images, image_url: images[0] ?? null }), ...pdf })
+    .update({ kind, body, ...(title !== undefined ? { title } : {}), ...(same ? {} : { images, image_url: images[0] ?? null }), ...(mentions ? { mentions } : {}), ...pdf })
     .eq("id", postId);
   if (error) return { error: /edit window/i.test(error.message) ? "The edit window for this post has closed." : "Could not save your changes. Try again." };
+  if (mentions?.length) after(() => emailMentions(userId, postId, "post", body, since));
   revalidatePath("/", "layout");
   return {};
 }
@@ -375,7 +387,7 @@ export async function toggleSave(postId: string, saved: boolean) {
   fail(error);
 }
 
-const COMMENT_SELECT = `id, body, created_at, edited_at, parent_id, author:profiles!comments_author_id_fkey(${AUTHOR_FIELDS})`;
+const COMMENT_SELECT = `id, body, mentions, created_at, edited_at, parent_id, author:profiles!comments_author_id_fkey(${AUTHOR_FIELDS})`;
 
 export async function loadComments(postId: string): Promise<CommentRow[]> {
   uuid(postId);
@@ -384,7 +396,7 @@ export async function loadComments(postId: string): Promise<CommentRow[]> {
   return (data ?? []) as unknown as CommentRow[];
 }
 
-export async function addComment(postId: string, body: string, parentId?: string | null, human?: string): Promise<CommentRow | { error: string } | { held: true }> {
+export async function addComment(postId: string, body: string, parentId?: string | null, human?: string, picked?: Mention[]): Promise<CommentRow | { error: string } | { held: true }> {
   uuid(postId);
   if (parentId) uuid(parentId);
   const { supabase, userId } = await requireUser();
@@ -393,9 +405,11 @@ export async function addComment(postId: string, body: string, parentId?: string
   if (!clean) throw new Error("Empty comment");
   const rules = await getHubSettings("feed");
   if (!rules.comments) throw new Error("Comments are turned off.");
+  const mentions = keepMentions(clean, parseMentions(picked ?? []));
+  const since = new Date(Date.now() - 5_000).toISOString();
   const { data, error } = await supabase
     .from("comments")
-    .insert({ post_id: postId, author_id: userId, body: clean, parent_id: parentId ?? null })
+    .insert({ post_id: postId, author_id: userId, body: clean, parent_id: parentId ?? null, ...(mentions.length ? { mentions } : {}) })
     .select(COMMENT_SELECT)
     .maybeSingle();
   const stop = await wasHeld(supabase, error, data);
@@ -403,20 +417,25 @@ export async function addComment(postId: string, body: string, parentId?: string
   if (stop === "held") return { held: true };
   if (error?.message.includes("safety: ")) return { error: error.message };
   fail(error);
+  if (mentions.length) after(() => emailMentions(userId, postId, "comment", clean, since));
   return data as unknown as CommentRow;
 }
 
-export async function editComment(commentId: string, body: string): Promise<CommentRow> {
+export async function editComment(commentId: string, body: string, picked?: Mention[]): Promise<CommentRow> {
   uuid(commentId);
-  const { supabase } = await requireUser();
+  const { supabase, userId } = await requireUser();
   const clean = body.trim().slice(0, 2000);
   if (!clean) throw new Error("Empty comment");
   const rules = await getHubSettings("feed");
   const { data: row } = await supabase.from("comments").select("created_at").eq("id", commentId).maybeSingle();
   const mins = editMinutes(rules.cedit);
   if (row && Date.now() - new Date((row as { created_at: string }).created_at).getTime() > mins * 60_000) throw new Error("The edit window for this comment has closed.");
-  const { data, error } = await supabase.from("comments").update({ body: clean }).eq("id", commentId).select(COMMENT_SELECT).single();
+  const mentions = picked ? keepMentions(clean, parseMentions(picked)) : null;
+  const since = new Date(Date.now() - 5_000).toISOString();
+  const { data, error } = await supabase.from("comments").update({ body: clean, ...(mentions ? { mentions } : {}) }).eq("id", commentId).select(`${COMMENT_SELECT}, post_id`).single();
   fail(error);
+  const postId = (data as unknown as { post_id: string }).post_id;
+  if (mentions?.length) after(() => emailMentions(userId, postId, "comment", clean, since));
   return data as unknown as CommentRow;
 }
 
@@ -718,4 +737,13 @@ export async function sendContactMessage(_prev: FormState, form: FormData): Prom
   const { error } = await supabase.from("contact_messages").insert({ name, email, message, user_id: data.user?.id ?? null });
   if (error) return { error: "Your message could not be sent. Please email support@smehub.ca." };
   return { ok: Date.now() };
+}
+
+/** Dec 4: the name list under "@" (connections first; only people who can be mentioned). */
+export type MentionHit = { id: string; full_name: string; headline: string | null; avatar_url: string | null; connected: boolean };
+export async function searchMentions(q: string): Promise<MentionHit[]> {
+  const { supabase } = await requireUser();
+  const { data, error } = await supabase.rpc("mention_search", { p_q: String(q ?? "").slice(0, 40) });
+  if (error) return [];
+  return (data ?? []) as MentionHit[];
 }

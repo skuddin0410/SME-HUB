@@ -675,6 +675,24 @@ html.dark .zip .errtxt,.dark .zip .errtxt,[data-theme="dark"] .zip .errtxt{color
 .zip .post .pviews{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:#71717A;white-space:nowrap;margin-right:10px}
 .zip .post .pviews svg{color:#A1A1AA}
 
+/* Dec 4: @mention list, opened at the caret in posts and comments (components/zip/mention-picker.tsx). Not scoped to .zip: comment boxes appear on pages outside it */
+.mnpick{position:fixed;z-index:1300;width:320px;max-width:calc(100vw - 16px);background:#fff;color:#18181B;border:1px solid #E4E4E7;border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 16px 36px -10px rgba(16,24,40,.22);padding:6px;font-family:Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;animation:mnin .14s cubic-bezier(.2,.8,.2,1)}
+.mnpick.up{transform:translateY(-100%)}
+.mnpick .mnhead{padding:6px 10px 4px;font-size:12px;font-weight:600;color:#71717A}
+.mnpick ul{list-style:none;margin:0;padding:0;max-height:264px;overflow-y:auto}
+.mnpick li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;cursor:pointer}
+.mnpick li.on{background:#F1F4FD}
+.mnpick .mnt{display:flex;flex-direction:column;min-width:0;flex:1}
+.mnpick .mnt b{font-size:14px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mnpick .mnt small{font-size:12px;color:#71717A;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mnpick .mnc{flex:none;font-size:11px;font-weight:600;color:#2449B8;background:#EEF2FD;border-radius:999px;padding:2px 8px}
+.mnpick .mnempty{padding:10px;font-size:13px;color:#71717A}
+@keyframes mnin{from{opacity:0;margin-top:4px}to{opacity:1;margin-top:0}}
+@media (prefers-reduced-motion:reduce){.mnpick{animation:none}}
+/* a mentioned name in a post or comment */
+.mlink{color:#2449B8;font-weight:600;text-decoration:none}
+.mlink:hover{text-decoration:underline}
+
 /* Dec 4: files in messages (components/zip/message-file.tsx). Not scoped to .zip: the business inbox page uses them too */
 .mfatt{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:999px;border:1px solid #E4E4E7;background:#fff;color:#52525B;cursor:pointer;transition:background .15s,color .15s}
 .mfatt:hover{background:#F4F4F5;color:#18181B}
