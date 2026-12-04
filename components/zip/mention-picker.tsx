@@ -157,6 +157,8 @@ export function MentionPicker({ target, value, onChange }: { target: React.RefOb
   if (!q || !pos || typeof document === "undefined") return null;
   const host = document.body;
   return createPortal(
+    // inside a .zip wrapper so the Hub's avatar and text styles apply on every page
+    <div className="zip" style={{ display: "contents" }}>
     <div
       className={`mnpick${pos.up ? " up" : ""}`}
       style={{ left: pos.left, top: pos.top }}
@@ -177,6 +179,7 @@ export function MentionPicker({ target, value, onChange }: { target: React.RefOb
       </ul>
       {!hits.length && !busy && q.q.trim().length >= 1 && <div className="mnempty">No members match “{q.q.trim()}”</div>}
       {busy && !hits.length && <div className="mnempty">Searching…</div>}
+    </div>
     </div>,
     host,
   );
