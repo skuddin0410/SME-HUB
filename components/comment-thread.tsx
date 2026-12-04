@@ -189,12 +189,16 @@ export function CommentThread({
       <div className="min-w-0 flex-1">
       <div className="cin group p-2.5 rounded-xl bg-[#F5F5F6]/75 border border-[#E5E5E8]/70">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-1.5">
-            <Link href={`/members/${c.author.id}`} className="truncate text-xs font-bold text-zinc-900 hover:underline">
-              {c.author.full_name || "Member"}
-            </Link>
-            {c.author.headline && <span className="truncate text-[0.6562rem] text-zinc-500">• {c.author.headline}</span>}
-            {c.edited_at && <span className="text-[0.6562rem] text-zinc-400">(edited)</span>}
+          {/* Round 5 (item 1): the full name always shows and never shortens; the headline moves to a second line,
+              at most two lines (one on phones), and is the part that gets shortened. Hover or focus shows both in full. */}
+          <div className="cmwho min-w-0" title={c.author.headline ? `${c.author.full_name || "Member"} · ${c.author.headline}` : undefined}>
+            <span className="cmnameline">
+              <Link href={`/members/${c.author.id}`} className="cmname text-xs font-bold text-zinc-900 hover:underline" aria-label={c.author.headline ? `${c.author.full_name || "Member"}, ${c.author.headline}` : undefined}>
+                {c.author.full_name || "Member"}
+              </Link>
+              {c.edited_at && <span className="text-[0.6562rem] text-zinc-400">(edited)</span>}
+            </span>
+            {c.author.headline && <span className="cmhl text-[0.6562rem] text-zinc-500">{c.author.headline}</span>}
           </div>
           <div className="flex items-center gap-2 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
             {own && canEdit(c.created_at) && (

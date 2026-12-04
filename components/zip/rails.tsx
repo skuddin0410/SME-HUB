@@ -22,6 +22,7 @@ import { leadsWaiting } from "@/lib/leads";
 import { evWhen } from "@/lib/events";
 import "@/styles/leads.css";
 import { LeftNav, type NavGroup } from "@/components/zip/left-nav";
+import { BusinessPageShortcut, myBusinessPages } from "@/components/business/page-shortcut";
 
 const ART_SCENES = ["laptop", "nodes", "solar", "bars", "law", "ship"];
 
@@ -103,7 +104,7 @@ function ZipArticles() {
 export async function ZipRightRail() {
   const { supabase, userId, profile } = await getViewer();
   if (!userId || !profile) return <ZipJoinCard />;
-  const [connections, ev, groups, mine, rsv, quest, ready] = await Promise.all([
+  const [connections, ev, groups, mine, rsv, quest, ready, bizPages] = await Promise.all([
     supabase.rpc("connection_count", { member: userId }),
     supabase.from("hub_events").select("*").eq("status", "published").order("position").limit(2),
     supabase.from("groups").select("id, slug, name, is_private, group_members(count)").eq("status", "active").order("created_at", { ascending: false }).limit(4),
@@ -111,6 +112,7 @@ export async function ZipRightRail() {
     supabase.from("event_rsvps").select("event_id").eq("user_id", userId),
     supabase.from("posts").select("id, body, kind, author:profiles!posts_author_id_fkey(full_name)").eq("kind", "question").order("created_at", { ascending: false }).limit(12),
     getMyReady(),
+    myBusinessPages(supabase, userId).catch(() => []),
   ]);
   const nConn = (connections.data as number | null) ?? 0;
   const event = (ev.data ?? [])[1] ?? (ev.data ?? [])[0];
@@ -134,12 +136,14 @@ export async function ZipRightRail() {
               <ZipAv name={profile.full_name ?? "Member"} src={profile.avatar_url} size="pf" />
               <span className="on" role="img" aria-label="Online" />
             </div>
-            <Link className="btn sm ghost" style={{ marginTop: 10, background: "var(--surface-2)", borderColor: "transparent" }} href="/profile/edit">Edit</Link>
+            {/* Round 5 (item 3): "Edit profile" (the person) is labelled apart from the Business Page below */}
+            <Link className="btn sm ghost" style={{ marginTop: 10, background: "var(--surface-2)", borderColor: "transparent" }} href="/profile/edit" aria-label="Edit your profile"><Ic n="user" s={13} />Edit profile</Link>
           </div>
           <div className="stack">
             <Link className="namebtn pname" href={`/members/${userId}`}>{profile.full_name}</Link>
             {profile.headline ? <span className="muted small">{profile.headline}</span> : <Link className="linkbtn" href="/profile/edit">+ Add a headline</Link>}
           </div>
+          <BusinessPageShortcut list={bizPages} />
           {ready && <ReadyStrength items={ready.items} />}
           <Link className="linkbtn pbcta" href="/profile/edit"><Ic n="spark" s={14} />Build my profile with AI</Link>
           <div className="pstats">

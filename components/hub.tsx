@@ -8,7 +8,6 @@ import { getPostRules } from "@/lib/zip/settings-load";
 import { TypeBadge } from "@/components/zip/type-badge";
 import { PollView, PostManage, QuoteButton, QuoteEmbed } from "@/components/post-extras";
 import { ConnectButton } from "@/components/network-client";
-import { SaveButton } from "@/components/feed-client";
 import { ZipAv } from "@/components/zip/bits";
 import { KINDS, type Kind } from "@/lib/demo";
 import { PostMedia } from "@/components/zip/post-media";
@@ -131,7 +130,6 @@ export async function PostCard({ post, viewer, startOpen }: { post: Post; viewer
           {!own && !post.business && !anon && (post.link === "connected"
             ? <span className="tag pconn" style={{ alignSelf: "center" }}><Ic n="check" s={11} />Connected</span>
             : <ConnectButton otherId={post.author.id} initial={post.link} signedIn={!!viewer.userId} variant="text" />)}
-          <SaveButton postId={post.id} initial={post.saved} signedIn={!!viewer.userId} />
           <PostMenu postId={post.id} canDelete={own || viewer.isStaff} canReport={!own && !!viewer.userId} canEdit={canEditNow && !anon} />
         </div>
       </div>
@@ -166,6 +164,7 @@ export async function PostCard({ post, viewer, startOpen }: { post: Post; viewer
         reposts={post.reposts}
         views={post.view_count ?? 0}
         reposted={post.reposted}
+        saved={post.saved}
         me={viewer.profile ? { id: viewer.profile.id, full_name: viewer.profile.full_name, avatar_url: viewer.profile.avatar_url } : null}
         isStaff={viewer.isStaff}
         startOpen={startOpen}

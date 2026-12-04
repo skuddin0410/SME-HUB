@@ -12,7 +12,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useActionState, useCallback, useEffect, useRef, useState } from "react";
 import { usePostLive, type PostCounts } from "@/components/live";
 import { createPortal, useFormStatus } from "react-dom";
-import { CircleHelp, ImagePlus, Loader2, Megaphone, Trophy, X, Banknote, Bot, Factory, Ship, ShieldCheck, Store, UsersRound, MapPin, House } from "lucide-react";
+import { Bookmark, CircleHelp, ImagePlus, Loader2, Megaphone, Trophy, X, Banknote, Bot, Factory, Ship, ShieldCheck, Store, UsersRound, MapPin, House } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useImageUpload } from "@/lib/upload";
 import {
@@ -22,6 +22,7 @@ import {
   reportPost,
   setReaction,
   toggleRepost,
+  toggleSave,
   updateProfile,
   type FormState,
 } from "@/app/(hub)/actions";
@@ -975,6 +976,7 @@ export function PostActions({
   reposts,
   views = 0,
   reposted,
+  saved: savedAtFirst = false,
   me,
   isStaff,
   startOpen = false,
@@ -999,6 +1001,8 @@ export function PostActions({
   /** Dec 4 (SK): how many times members have seen the post */
   views?: number;
   reposted: boolean;
+  /** Round 5 (item 2): whether the member has saved this post (the Save action sits in this row) */
+  saved?: boolean;
   me: (Pick<Profile, "id" | "full_name" | "avatar_url"> & { headline?: string | null }) | null;
   isStaff: boolean;
   startOpen?: boolean;
@@ -1012,6 +1016,7 @@ export function PostActions({
   const [list, setList] = useState<CommentRow[] | null>(null);
   const [commentCount, setCommentCount] = useState(comments);
   const [note, setNote] = useState<string | null>(null);
+  const [saved, setSaved] = useState(savedAtFirst);
 
   // live: other members' reactions and comments show as they happen (while the post is on screen)
   const actsRef = useRef<HTMLDivElement>(null);
@@ -1074,6 +1079,23 @@ export function PostActions({
     });
   };
 
+  // Round 5 (item 2): Save is a labelled action in this row. It turns into "Saved" with a filled bookmark straight
+  // away, and a message says "Saved to Bookmarks" with Undo; the saved state shows whenever the post appears again.
+  const save = () => {
+    if (needAccount()) return;
+    const was = saved;
+    setSaved(!was);
+    toggleSave(postId, was)
+      .then(() => {
+        if (was) { toast("Removed from Bookmarks"); return; }
+        toast("Saved to Bookmarks", "ok", {
+          label: "Undo",
+          run: () => { setSaved(false); toggleSave(postId, true).catch(() => { setSaved(true); toast("Could not undo. Try again.", "error"); }); },
+        });
+      })
+      .catch(() => { setSaved(was); toast("Your bookmark didn’t save. Try again.", "error"); });
+  };
+
   return (
     <>
       <div className="acts rxrow" ref={actsRef}>
@@ -1112,6 +1134,17 @@ export function PostActions({
         >
           <Ic n="send" s={17} />
         </button>}
+        <button
+          type="button"
+          onClick={save}
+          aria-pressed={saved}
+          aria-label={saved ? "Saved to Bookmarks. Remove from Bookmarks" : "Save to Bookmarks"}
+          title={saved ? "Saved. Press to remove from Bookmarks" : "Save to Bookmarks"}
+          className={`act plain psave${saved ? " on" : ""}`}
+        >
+          <Bookmark className="psaveic" aria-hidden="true" fill={saved ? "currentColor" : "none"} />
+          <span>{saved ? "Saved" : "Save"}</span>
+        </button>
         <span className="spacer" style={{ flex: 1 }} />
         {note && (
           <span role="status" className="small" style={{ background: "var(--ink)", color: "var(--bg)", borderRadius: 999, padding: "4px 10px" }}>

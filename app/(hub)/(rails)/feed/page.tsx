@@ -35,6 +35,15 @@ const FILTERS: { key: string; label: string }[] = [
 ];
 
 
+const SAVED_TYPES: { key: string; label: string }[] = [
+  { key: "", label: "All saved" },
+  { key: "update", label: "Posts" },
+  { key: "question", label: "Questions" },
+  { key: "hiring", label: "Jobs" },
+  { key: "offer", label: "Offers and resources" },
+  { key: "win", label: "Wins" },
+];
+
 type Params = { tag?: string; page?: string; n?: string; before?: string; scope?: string; kind?: string; sort?: string; saved?: string; compose?: string; text?: string; as?: string };
 
 // the "Show:" choices, worded as in the design (Update 9)
@@ -215,8 +224,13 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
       {(fs.topics || saved) && <nav className="chips" aria-label="Filter the feed">
         {saved ? (
           <>
-            <span className="chip" aria-current="true">Saved bookmarks</span>
-            <Link href={href({})} className="chip">Back to everything</Link>
+            {/* Round 5 (item 2): saved posts sorted by type: posts, questions, jobs and offers or resources */}
+            {SAVED_TYPES.map((f) => (
+              <Link key={f.key} href={href({ saved: "1", kind: f.key || undefined })} aria-current={(kind ?? "") === f.key ? "true" : undefined} className="chip">
+                {f.label}
+              </Link>
+            ))}
+            <Link href={href({})} className="chip">Back to the feed</Link>
           </>
         ) : (
           FILTERS.map((f) => (
@@ -238,7 +252,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
 
       {posts.length === 0 && (
         <Empty title={saved ? "No saved bookmarks yet" : kind ? `No ${KINDS[kind].label.toLowerCase()} posts yet` : "The feed is quiet"}>
-          <p>{saved ? "Tap the bookmark on any post to keep it here." : "Switch back to Everything or share the first update with Canadian founders."}</p>
+          <p>{saved ? kind ? "Nothing of this type saved yet. Try All saved." : "Press Save under any post to keep it here." : "Switch back to Everything or share the first update with Canadian founders."}</p>
           {(saved || kind) && (
             <Link href="/feed" className="btn sm" style={{ alignSelf: "flex-start" }}>Reset filter</Link>
           )}
