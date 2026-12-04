@@ -1,6 +1,6 @@
 import { requireCms, fmtDate, timeAgo, type CmsUser } from "@/lib/cms";
 import { ConfirmSubmit } from "@/components/cms/client";
-import { BTN_DANGER, BTN_PRIMARY, Card, Empty, INPUT, PageHeader, Person, TABLE, TD, TH } from "@/components/cms/ui";
+import { BTN_DANGER, BTN_PRIMARY, Card, Empty, INPUT, PageHeader, Person, TABLE, TD, TH, TH_ACT, TD_ACT, TR } from "@/components/cms/ui";
 import { cmsGrantAdmin, cmsRevokeAdmin } from "@/app/cms/actions";
 
 export const metadata = { title: "Admins" };
@@ -20,15 +20,15 @@ export default async function CmsStaff() {
             <Empty>No admins.</Empty>
           ) : (
             <table className={TABLE}>
-              <thead><tr><th className={TH}>Admin</th><th className={TH}>Email</th><th className={TH}>Member since</th><th className={TH}>Last sign-in</th><th className={`${TH} text-right`}>Access</th></tr></thead>
+              <thead><tr><th className={TH}>Admin</th><th className={TH}>Email</th><th className={TH}>Member since</th><th className={TH}>Last sign-in</th><th className={TH_ACT}>Access</th></tr></thead>
               <tbody>
                 {admins.map((a) => (
-                  <tr key={a.id}>
+                  <tr key={a.id} className={TR}>
                     <td className={`${TD} max-w-[15rem]`}><Person person={a} sub={a.id === me.id ? "You" : a.headline} /></td>
                     <td className={`${TD} text-zinc-700`}>{a.email}</td>
                     <td className={`${TD} whitespace-nowrap text-zinc-600`}>{fmtDate(a.created_at)}</td>
                     <td className={`${TD} whitespace-nowrap text-zinc-600`}>{timeAgo(a.last_sign_in_at)}</td>
-                    <td className={`${TD} text-right`}>
+                    <td className={TD_ACT}>
                       {a.id === me.id ? (
                         <span className="text-[0.8125rem] text-zinc-400">—</span>
                       ) : (

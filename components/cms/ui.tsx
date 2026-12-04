@@ -8,6 +8,11 @@ import { withParams } from "@/lib/cms-format";
 export const TABLE = "w-full text-left text-[0.875rem]";
 export const TH = "px-4 py-2.5 text-[0.75rem] font-semibold uppercase tracking-wider text-zinc-500 bg-zinc-50/80 border-b border-zinc-200 whitespace-nowrap";
 export const TD = "px-4 py-3 align-middle border-b border-zinc-100";
+// The button column of a table: stays pinned to the right edge, so Pin / Hide / Delete are never cut off or hidden behind a sideways scroll.
+// Put `group` on the row (as TR does) so the pinned cell takes the row's hover colour.
+export const TH_ACT = "sticky right-0 z-[1] bg-zinc-50 px-4 py-2.5 text-right text-[0.75rem] font-semibold uppercase tracking-wider text-zinc-500 border-b border-zinc-200 whitespace-nowrap shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.12)]";
+export const TD_ACT = "sticky right-0 z-[1] bg-white px-4 py-3 align-middle border-b border-zinc-100 text-right whitespace-nowrap shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.12)] group-hover:bg-zinc-50";
+export const TR = "group hover:bg-zinc-50/70";
 export const INPUT = "h-9 rounded-lg border border-zinc-300 bg-white px-3 text-[0.875rem] text-zinc-900 placeholder:text-zinc-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15";
 export const SELECT = `${INPUT} pr-8`;
 export const BTN = "inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-[0.875rem] font-semibold transition-colors disabled:opacity-50";

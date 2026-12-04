@@ -713,3 +713,18 @@ html.dark .zip .errtxt,.dark .zip .errtxt,[data-theme="dark"] .zip .errtxt{color
 .mfdl:hover{background:rgba(0,0,0,.06);color:#18181B}
 .mfimg{display:block;border-radius:10px;overflow:hidden;line-height:0}
 .mfimg img{display:block;max-width:240px;max-height:240px;width:auto;height:auto;object-fit:cover}
+
+/* Post footer (Dec 5): outline icons, views styled like them, reaction picker as a pill with a scale-on-hover dock */
+.zip .acts.rxrow .act.plain.pviews { cursor: default; }
+.zip .acts.rxrow .act.plain.pviews:hover { background: none; color: var(--soft); }
+.zip .post .acts.rxrow .pviews svg { color: inherit; }
+.zip .rxtray { align-items: flex-end; gap: 6px; padding: 8px 12px; border-radius: 999px; }
+.zip .rxopt { position: relative; width: auto; gap: 0; }
+.zip .rxtray .rxpick { width: 36px; height: 36px; }
+.zip .rxtray .rxpick > span:first-child { transform-origin: center bottom; transition: transform .16s cubic-bezier(.2, .9, .3, 1.4); }
+.zip .rxtray .rxpick:hover > span:first-child, .zip .rxtray .rxpick:focus-visible > span:first-child { transform: translateY(-10px) scale(1.5); }
+.zip .rxopt:has(+ .rxopt:hover) .rxpick > span:first-child, .zip .rxopt:hover + .rxopt .rxpick > span:first-child { transform: translateY(-3px) scale(1.18); }
+.zip .rxname { position: absolute; bottom: calc(100% + 18px); left: 50%; transform: translateX(-50%) scale(.8); background: #18181B; color: #fff; font: 600 11px/1 var(--body); padding: 5px 9px; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity .12s, transform .12s; z-index: 2; }
+.zip .rxopt:hover .rxname, .zip .rxopt:focus-within .rxname { opacity: 1; transform: translateX(-50%) scale(1); }
+@media (max-width: 520px) { .zip .rxopt { width: auto; } .zip .rxtray { gap: 3px; padding: 8px 10px; } .zip .rxname { font-size: 11px; } }
+@media (prefers-reduced-motion: reduce) { .zip .rxtray .rxpick > span:first-child, .zip .rxname { transition: none; } .zip .rxtray .rxpick:hover > span:first-child, .zip .rxtray .rxpick:focus-visible > span:first-child, .zip .rxopt:has(+ .rxopt:hover) .rxpick > span:first-child, .zip .rxopt:hover + .rxopt .rxpick > span:first-child { transform: none; } }

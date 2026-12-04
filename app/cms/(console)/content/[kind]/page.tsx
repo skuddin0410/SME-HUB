@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ExternalLink, Plus } from "lucide-react";
 import { requireCms, pageOf, rangeOf, cleanSearch, fmtDate, CMS_PAGE } from "@/lib/cms";
 import { contentKind, type Col, type ContentKind } from "@/lib/cms-content";
-import { Badge, BTN_OUTLINE, BTN_PRIMARY, Card, Empty, Filters, INPUT, PageHeader, Pager, Person, SELECT, TABLE, TD, TH, type Tone } from "@/components/cms/ui";
+import { Badge, BTN_OUTLINE, BTN_PRIMARY, Card, Empty, Filters, INPUT, PageHeader, Pager, Person, SELECT, TABLE, TD, TH, type Tone, TH_ACT, TD_ACT, TR } from "@/components/cms/ui";
 
 type Sp = { q?: string; status?: string; page?: string; saved?: string; deleted?: string };
 const TONE: Record<string, Tone> = { published: "green", open: "green", live: "green", draft: "zinc", pending: "amber", review: "amber", held: "amber", paused: "amber", offer: "blue", scheduled: "blue", closed: "zinc", sold: "violet", removed: "rose", hidden: "rose", sent_back: "rose" };
@@ -83,7 +83,7 @@ export default async function CmsContentList({ params, searchParams }: { params:
                 <tr>
                   {k.cols.map((c) => <th key={c.key} className={TH}>{c.label}</th>)}
                   {k.owner && <th className={TH}>By</th>}
-                  <th className={TH}><span className="sr-only">Actions</span></th>
+                  <th className={TH_ACT}><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -91,14 +91,14 @@ export default async function CmsContentList({ params, searchParams }: { params:
                   const id = String(r[k.idCol]);
                   const view = viewHref(k, r);
                   return (
-                    <tr key={id}>
+                    <tr key={id} className={TR}>
                       {k.cols.map((c, i) => (
                         <td key={c.key} className={`${TD} ${i === 0 ? "max-w-[22rem] font-medium text-zinc-900" : "text-zinc-600"}`}>
                           {i === 0 ? <Link href={`/cms/content/${k.slug}/${encodeURIComponent(id)}`} className="block truncate hover:underline">{String(r[c.key] ?? "Untitled")}</Link> : cell(c, r[c.key])}
                         </td>
                       ))}
                       {k.owner && <td className={`${TD} max-w-[12rem]`}><Person person={who.get(String(r[k.owner]))} size={24} /></td>}
-                      <td className={`${TD} whitespace-nowrap text-right`}>
+                      <td className={TD_ACT}>
                         {view && <a href={view} target="_blank" rel="noreferrer" className="text-[0.8125rem] text-zinc-500 hover:text-zinc-900" aria-label={`View ${String(r[k.cols[0].key] ?? "")} on the hub`}><ExternalLink className="inline h-3.5 w-3.5" /></a>}
                       </td>
                     </tr>
