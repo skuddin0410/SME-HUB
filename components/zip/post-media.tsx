@@ -10,7 +10,7 @@ import { readAutoplay } from "@/lib/display-prefs";
  * 1 photo is full width, 2 side by side, 3 one large and two stacked, 4 or more a 2 × 2 grid with +N on the last.
  * Selecting a photo opens it large; arrows, swiping and the Previous / Next buttons go through all of them.
  */
-export function PostMedia({ images, video, poster }: { images: string[]; video: string | null; poster: string | null }) {
+export function PostMedia({ images, video }: { images: string[]; video: string | null; poster?: string | null }) {
   const [open, setOpen] = useState<number | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   const touch = useRef<number | null>(null);
@@ -50,7 +50,7 @@ export function PostMedia({ images, video, poster }: { images: string[]; video: 
     <>
       {video && (
         <div className="cpvpost">
-          <video ref={vid} src={video} poster={poster ?? undefined} controls playsInline preload="metadata" aria-label="Video in this post" />
+          <video ref={vid} src={`${video.split("#")[0]}#t=0.001`} controls playsInline preload="auto" aria-label="Video in this post" />
         </div>
       )}
       {n > 0 && (
