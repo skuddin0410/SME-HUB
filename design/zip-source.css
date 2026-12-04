@@ -906,7 +906,8 @@ html,body{overflow-x:clip}
 .strail{display:flex;gap:14px;overflow-x:auto;scrollbar-width:thin;padding:2px 2px 4px;scroll-snap-type:x proximity}
 .stb{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;width:70px;scroll-snap-align:start}
 .stbw{position:relative;display:inline-flex}
-.stav{all:unset;cursor:pointer;box-sizing:border-box;width:66px;height:66px;border-radius:50%;padding:3px;display:flex;align-items:center;justify-content:center;background:var(--line)}
+.stav{all:unset;cursor:pointer;box-sizing:border-box;width:62px;height:62px;border-radius:50%;padding:1.5px;display:flex;align-items:center;justify-content:center;background:var(--line)}
+.stav:not(.un):not(.none):not(.hl){background:repeating-conic-gradient(#A3A9B3 0 5deg,transparent 5deg 10deg)}
 .stav.un{background:conic-gradient(var(--accent),#7C3AED,var(--accent))}
 .stav.none{background:transparent;border:2px dashed var(--line)}
 .stav .av{width:56px!important;height:56px!important;border:2px solid var(--surface);margin:0!important}
