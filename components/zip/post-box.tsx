@@ -249,11 +249,9 @@ export function PostBox({
     const preview = URL.createObjectURL(file);
     setVideo({ preview, name: file.name, url: "", poster: "", busy: true, pct: 0 });
     try {
-      const [url, poster] = await Promise.all([
-        uploadVideo(file, (pct) => setVideo((v) => (v && v.preview === preview ? { ...v, pct } : v))),
-        meta.poster ? uploadImage(new File([meta.poster], "poster.jpg", { type: "image/jpeg" }), "post").catch(() => "") : Promise.resolve(""),
-      ]);
-      setVideo((v) => (v && v.preview === preview ? { ...v, url, poster, busy: false, pct: 100 } : v));
+      // No separate cover picture any more: the feed shows the video's own first frame at full quality.
+      const url = await uploadVideo(file, (pct) => setVideo((v) => (v && v.preview === preview ? { ...v, pct } : v)));
+      setVideo((v) => (v && v.preview === preview ? { ...v, url, poster: "", busy: false, pct: 100 } : v));
     } catch (e) {
       setVideo((v) => (v && v.preview === preview ? null : v));
       setNote(e instanceof Error ? e.message : "The video did not upload. Try again.");
