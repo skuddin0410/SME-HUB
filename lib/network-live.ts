@@ -37,6 +37,7 @@ const NOTE: Record<string, [LiveKind, string]> = {
   like: ["react", "reacted to your post"],
   comment: ["comment", "commented on your post"],
   repost: ["react", "reposted your post"],
+  mention: ["comment", "mentioned you"],
   connection_accepted: ["connect", "accepted your invitation"],
   match_booked: ["booking", "booked a meeting with you"],
   advisor_booking: ["booking", "booked a free call with you"],

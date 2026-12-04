@@ -6,6 +6,8 @@ import { Ic } from "@/components/zip/ic";
 import { ZipAv } from "@/components/zip/bits";
 import { PdfCard } from "@/components/zip/post-pdf";
 import { editPost } from "@/app/(hub)/actions";
+import { MentionPicker, mentionsIn, rememberMentions } from "@/components/zip/mention-picker";
+import type { Mention } from "@/lib/mentions";
 import { POST_MEDIA, uploadImage, uploadPdf } from "@/lib/upload";
 import { FEED } from "@/lib/feed-rules";
 import { KINDS, type Kind } from "@/lib/demo";
@@ -28,7 +30,7 @@ type Pdf = { name: string; size: number; pages?: number | null; url?: string; pa
 export function EditPostWindow({
   post, me, free, titleRule,
 }: {
-  post: { id: string; kind: string; title: string; body: string; images: string[]; image_url: string | null; video_url: string | null; pdf: PostPdf | null };
+  post: { id: string; kind: string; title: string; body: string; mentions?: Mention[] | null; images: string[]; image_url: string | null; video_url: string | null; pdf: PostPdf | null };
   me: { full_name: string | null; avatar_url: string | null };
   free: boolean;
   titleRule: "optional" | "required" | "off";
@@ -44,6 +46,9 @@ export function EditPostWindow({
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
   const photoRef = useRef<HTMLInputElement>(null);
+  const textRef = useRef<HTMLTextAreaElement>(null);
+  // Dec 4: people already mentioned stay linked while editing
+  useEffect(() => rememberMentions(post.mentions), [post.mentions]);
   const pdfRef = useRef<HTMLInputElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const pid = post.id.slice(0, 8);
@@ -123,6 +128,7 @@ export function EditPostWindow({
     try {
       const r = await editPost(post.id, {
         kind, title, body,
+        mentions: mentionsIn(body),
         images: photos.map((p) => p.url).filter(Boolean),
         pdf: !pdfChanged ? "keep" : pdf?.path ? { path: pdf.path, name: pdf.name } : null,
       });
@@ -172,7 +178,8 @@ export function EditPostWindow({
           </>
         )}
         <label className="sr" htmlFor={`ept-x-${pid}`}>Post</label>
-        <textarea className="cpta" id={`ept-x-${pid}`} maxLength={5000} value={body} autoFocus onChange={(e) => setBody(e.target.value)} />
+        <textarea className="cpta" id={`ept-x-${pid}`} ref={textRef} maxLength={5000} value={body} autoFocus onChange={(e) => setBody(e.target.value)} />
+        <MentionPicker target={textRef} value={body} onChange={setBody} />
 
         <div className="cpmedia">
           {photos.length > 0 && (

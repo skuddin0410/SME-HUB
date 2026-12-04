@@ -29,7 +29,8 @@ import type { CommentRow, Profile } from "@/lib/hub";
 import { REACTION_LABEL, reactionLabel, reactionOrder, type ReactionKind } from "@/lib/reactions";
 import { splitTags, type TagRules } from "@/lib/zip/hashtags";
 import { splitLinks } from "@/lib/zip/post-text";
-import { ShortLink } from "@/components/zip/short-link";
+import { MentionText, ShortLink } from "@/components/zip/short-link";
+import type { Mention } from "@/lib/mentions";
 import { RxGlyph, RxIcon } from "@/components/zip/rx-icon";
 import { CommentThread } from "@/components/comment-thread";
 import { WhoReacted } from "@/components/zip/who-reacted";
@@ -141,14 +142,16 @@ export function GroupLogo({ seed, name, size = 40, className }: { seed: string; 
 }
 
 /** Long posts start folded so the feed stays scannable. */
-export function PostBody({ text, tags }: { text: string; tags?: TagRules | null }) {
+export function PostBody({ text, tags, mentions }: { text: string; tags?: TagRules | null; mentions?: Mention[] | null }) {
   const long = text.length > 420 || text.split("\n").length > 7;
   const [open, setOpen] = useState(false);
   return (
     <div>
       <p className={cx("text-[0.9062rem] text-zinc-900 leading-[1.6] whitespace-pre-line break-words", long && !open && "line-clamp-5")}>
         {splitLinks(text).map((seg, j) =>
-          seg.href ? <ShortLink key={j} piece={seg} /> : tags ? splitTags(seg.text, tags).map((x, i) => (x.tag ? <Link key={`${j}-${i}`} href={`/hashtags/${x.tag}`} className="hlink">{x.text}</Link> : x.text)) : seg.text,
+          seg.href ? <ShortLink key={j} piece={seg} /> : (
+            <MentionText key={j} text={seg.text} mentions={mentions} rest={(t, k) => (tags ? splitTags(t, tags).map((x, i) => (x.tag ? <Link key={`${k}-${i}`} href={`/hashtags/${x.tag}`} className="hlink">{x.text}</Link> : x.text)) : t)} />
+          ),
         )}
       </p>
       {long && (

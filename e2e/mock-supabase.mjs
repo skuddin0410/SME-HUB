@@ -83,6 +83,19 @@ http
       return;
     }
     if (url.pathname === "/__posts") return res.end(JSON.stringify(NEW_POSTS));
+    // Dec 4: the @mention name list
+    if (url.pathname === "/rest/v1/rpc/mention_search") {
+      let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => {
+        let q = ""; try { q = String(JSON.parse(b).p_q || "").toLowerCase(); } catch {}
+        const all = [
+          { id: "00000000-0000-4000-8000-000000000011", full_name: "Priya Raman", headline: "Founder, Maple Bakery", avatar_url: null, connected: true },
+          { id: "00000000-0000-4000-8000-000000000012", full_name: "Priyanka Desai", headline: "Bookkeeper, Desai & Co", avatar_url: null, connected: false },
+          { id: "00000000-0000-4000-8000-000000000013", full_name: "Luc Tremblay", headline: "Lawyer, Asante Legal", avatar_url: null, connected: true },
+        ];
+        res.end(JSON.stringify(all.filter((m) => m.full_name.toLowerCase().split(" ").some((w) => w.startsWith(q)) || m.full_name.toLowerCase().startsWith(q))));
+      });
+      return;
+    }
     // Update 71: another member posts while the feed is open (only for a test whose token carries "live")
     if (url.pathname === "/__feed_live") { LIVE_POST.at = url.searchParams.get("off") ? null : new Date().toISOString(); return res.end("{}"); }
     // Motion phase 2: two notifications for the member, so the list's movement can be tested
@@ -91,6 +104,7 @@ http
       const at = new Date(Date.now() - 3600_000).toISOString();
       return res.end(JSON.stringify([
         { id: "00000000-0000-4000-8000-0000000000f1", type: "like", post_id: null, href: "/feed", note: null, read_at: null, created_at: at, actor, post: null },
+        { id: "00000000-0000-4000-8000-0000000000f3", type: "mention", post_id: "00000000-0000-4000-8000-0000000000a1", href: null, note: "comment", read_at: null, created_at: at, actor, post: { body: "Thanks for the tips on wholesale pricing." } },
         { id: "00000000-0000-4000-8000-0000000000f2", type: "connection_accepted", post_id: null, href: null, note: null, read_at: at, created_at: at, actor, post: null },
       ]));
     }

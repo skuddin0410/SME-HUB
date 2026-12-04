@@ -142,7 +142,7 @@ export async function PostCard({ post, viewer, startOpen }: { post: Post; viewer
         </div>
       )}
       {post.title && <h3 className="font-display text-[1.125rem] font-bold leading-snug text-zinc-900">{post.title}</h3>}
-      <PostBody text={post.body} tags={tr.on ? tr : null} />
+      <PostBody text={post.body} tags={tr.on ? tr : null} mentions={post.mentions} />
       {post.quoted && <QuoteEmbed quoted={post.quoted} />}
       {post.poll && <PollView postId={post.id} poll={post.poll} signedIn={!!viewer.userId} />}
       {post.images.length > 0 || post.video_url ? (
@@ -177,7 +177,7 @@ export async function PostCard({ post, viewer, startOpen }: { post: Post; viewer
       {own && !anon && <PostManage post={post} />}
       {canEditNow && viewer.profile && (
         <EditPostWindow
-          post={{ id: post.id, kind: post.kind, title: post.title, body: post.body, images: post.images, image_url: post.image_url, video_url: post.video_url, pdf: post.pdf }}
+          post={{ id: post.id, kind: post.kind, title: post.title, body: post.body, mentions: post.mentions, images: post.images, image_url: post.image_url, video_url: post.video_url, pdf: post.pdf }}
           me={{ full_name: viewer.profile.full_name, avatar_url: viewer.profile.avatar_url }}
           free={!viewer.isStaff && !["plus", "advisor"].includes(String((viewer.profile as { plan?: string }).plan))}
           titleRule={rules.title}
