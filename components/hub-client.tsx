@@ -883,7 +883,7 @@ function ReactionButton({
         {kind === "insight" && play?.on && <span key={`g${play.n}`} aria-hidden="true" className="react-glow pointer-events-none absolute -inset-2 rounded-full" />}
         {kind === "celebrate" && play?.on && <span key={`r${play.n}`} aria-hidden="true" className="react-ring pointer-events-none absolute -inset-1.5 rounded-full border-2 border-emerald-400" />}
         <span key={play ? `i${play.n}` : "i"} aria-hidden="true" className={cx("relative inline-flex", iconAnim)}>
-          {main ? (active ? <RxGlyph kind={kind} size={17} /> : <Ic n="thumb" s={17} />) : <RxIcon kind={kind} size={pick ? 36 : active ? 24 : 21} />}
+          {main ? (active ? <RxGlyph kind={kind} size={20} /> : <Ic n="thumb" s={20} />) : <RxIcon kind={kind} size={pick ? 36 : active ? 24 : 21} />}
         </span>
         <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 z-20">
           {particles.map((p) => (
@@ -1080,7 +1080,7 @@ export function PostActions({
         {/* LinkedIn style: React (with the total), comment, repost, quote, send; the reactions used stack on the right */}
         <ReactionPicker mine={mine} total={REACTIONS.reduce((n, r) => n + (tally[r.kind] ?? 0), 0)} onPick={(k) => react(k)} postKind={postKind} />
         {rules?.comments !== false && <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`Comments, ${commentCount}`} className="act plain">
-          <Ic n="msg" s={17} />
+          <Ic n="msg" s={20} />
           {commentCount}
         </button>}
         {rules?.share !== false && <button
@@ -1091,13 +1091,13 @@ export function PostActions({
           title={didRepost ? "Remove repost" : "Repost"}
           className="act plain"
         >
-          <Ic n="repost" s={17} />
+          <Ic n="repost" s={20} />
           {repostCount}
         </button>}
         {canQuote && rules?.share !== false && (
           <button type="button" aria-label="Quote this post" title="Quote" className="act plain"
             onClick={() => { if (needAccount()) return; window.dispatchEvent(new CustomEvent("zip:quote", { detail: postId })); }}>
-            <Ic n="quote" s={17} />
+            <Ic n="quote" s={20} />
           </button>
         )}
         {rules?.share !== false && <button
@@ -1110,18 +1110,18 @@ export function PostActions({
           }}
           className="act plain"
         >
-          <Ic n="send" s={17} />
+          <Ic n="send" s={20} />
         </button>}
+        {views > 0 && (
+          <span className="act plain pviews" title={`${views.toLocaleString("en-CA")} ${views === 1 ? "view" : "views"}`} aria-label={`${views.toLocaleString("en-CA")} ${views === 1 ? "view" : "views"}`}>
+            <Ic n="eye" s={20} />
+            {compactCount(views)}
+          </span>
+        )}
         <span className="spacer" style={{ flex: 1 }} />
         {note && (
           <span role="status" className="small" style={{ background: "var(--ink)", color: "var(--bg)", borderRadius: 999, padding: "4px 10px" }}>
             {note}
-          </span>
-        )}
-        {views > 0 && (
-          <span className="pviews" title={`${views.toLocaleString("en-CA")} views`}>
-            <Ic n="eye" s={14} />
-            {compactCount(views)} {views === 1 ? "view" : "views"}
           </span>
         )}
         {(() => {
@@ -1135,7 +1135,6 @@ export function PostActions({
               <span className="rxstack" role="img" aria-label={`Reactions: ${said}`}>
                 {used.slice(0, 3).map((r) => <RxIcon key={r.kind} kind={r.kind} size={20} />)}
               </span>
-              <span className="rxsum" aria-hidden="true">{used.slice(0, 2).map((r) => `${tally[r.kind]} ${reactionLabel(r.kind, postKind)}`).join(" · ")}</span>
             </WhoReacted>
           );
         })()}
