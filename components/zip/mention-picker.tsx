@@ -155,7 +155,7 @@ export function MentionPicker({ target, value, onChange }: { target: React.RefOb
   }, [q, pos, target, listId]);
 
   if (!q || !pos || typeof document === "undefined") return null;
-  const host = (target.current?.closest(".zip, .sa") as HTMLElement | null) ?? document.body;
+  const host = document.body;
   return createPortal(
     <div
       className={`mnpick${pos.up ? " up" : ""}`}
