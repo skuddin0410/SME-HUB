@@ -1,0 +1,34 @@
+/**
+ * Errors from the CMS's older actions (members, posts, groups, businesses…). A server action that throws has its message
+ * hidden in production, and the whole page is swapped for an error box. Instead the action sends the admin back to the
+ * page they were on with the message in `?cmserr=`, and a banner at the top of the CMS shows it.
+ */
+export const FLASH_PARAM = "cmserr";
+export const FLASH_MAX = 240;
+
+/** The page to go back to, with the message added: only the path and query of the referer, and only if it is on this host. */
+export function flashUrl(referer: string | null | undefined, host: string | null | undefined, message: string): string {
+  let path = "/cms";
+  try {
+    if (referer) {
+      const u = new URL(referer);
+      if (!host || u.host === host) path = u.pathname + u.search;
+    }
+  } catch {
+    /* no usable referer: go to the CMS home */
+  }
+  const u = new URL(path, "http://cms.local");
+  u.searchParams.set(FLASH_PARAM, message.replace(/\s+/g, " ").trim().slice(0, FLASH_MAX));
+  return u.pathname + u.search;
+}
+
+/** A database refusal, in words the team can act on. */
+export function friendlyDbError(error: { code?: string; message: string }): string {
+  if (error.code === "42501" || /row-level security|permission denied/i.test(error.message)) return "Only the Hub team can do this.";
+  if (error.code === "23503") return "This is still used elsewhere, so it can't be removed.";
+  if (error.code === "23505") return "That already exists.";
+  if (error.code === "23514") return "One of the values isn't allowed here. Check the lengths and choices.";
+  // messages written on purpose inside the database (raise exception) are safe to show
+  if (error.code === "P0001" && error.message.length <= FLASH_MAX) return error.message;
+  return "Couldn't save. Try again in a moment.";
+}

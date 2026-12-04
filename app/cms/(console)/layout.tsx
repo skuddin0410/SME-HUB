@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
@@ -27,6 +28,7 @@ import {
 import { requireCms } from "@/lib/cms";
 import { AvatarImg, SignOutButton } from "@/components/hub-client";
 import { CmsLight, CmsNav, LiveSync } from "@/components/cms/client";
+import { CmsFlash } from "@/components/cms/flash";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: { default: "CMS", template: "%s · SME Hub CMS" }, robots: { index: false, follow: false } };
@@ -136,7 +138,10 @@ export default async function CmsLayout({ children }: { children: React.ReactNod
           <LiveSync />
           <CmsLight />
         </header>
-        <main className="mx-auto flex w-full max-w-[80rem] flex-col gap-5 p-5 lg:p-8">{children}</main>
+        <main className="mx-auto flex w-full max-w-[80rem] flex-col gap-5 p-5 lg:p-8">
+          <Suspense fallback={null}><CmsFlash /></Suspense>
+          {children}
+        </main>
       </div>
     </div>
   );
