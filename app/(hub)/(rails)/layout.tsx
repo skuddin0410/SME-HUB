@@ -13,7 +13,7 @@ export default function RailsLayout({ children }: { children: React.ReactNode })
   return (
     <div className="zip">
       <div className="wrap" style={{ paddingTop: 20, paddingBottom: 40 }}>
-        <div className="cols">
+        <div className="cols feedcols">
           <RailScroll label="Your shortcuts">
             {/* Speed: the side columns load on their own, so the page (and its loading shape) never waits for them */}
             <Suspense fallback={<SkRail cards={1} />}><ZipLeftRail /></Suspense>
