@@ -5,7 +5,7 @@
 
 export type WfStatus = "draft" | "active" | "paused" | "archived";
 export type WfMode = "event" | "audience" | "schedule";
-export type WfTrigger = "" | "member_joined" | "tag_added" | "exhibitor_confirmed" | "event_registered" | "course_completed" | "reports_reached" | "attendance_confirmed";
+export type WfTrigger = "" | "member_joined" | "tag_added" | "exhibitor_confirmed" | "event_registered" | "course_completed" | "reports_reached" | "attendance_confirmed" | "level_reached";
 
 export type WfCheck = { k: "check"; test: string; title?: string; days?: number; tag?: string };
 export type WfStep =
@@ -20,18 +20,26 @@ export type WfStep =
   | { k: "group_add"; group: string }
   | { k: "badge"; from?: "course" | "fixed"; badge?: string }
   | { k: "flag_moderation"; text?: string }
-  | { k: "close_comments" };
+  | { k: "close_comments" }
+  // Member Recognition rewards (Dec 5)
+  | { k: "award_points"; points: number; reason?: string }
+  | { k: "thank_you"; text: string }
+  | { k: "event_invite"; event: string; text?: string }
+  | { k: "course_access"; course: string }
+  | { k: "discount"; discount: string };
 
 export type Audience = {
   province?: string; industry?: string; role?: string; tag?: string; inactive_days?: number; active_days?: number;
   group_id?: string; event_id?: string; course_id?: string; course?: "enrolled" | "completed" | "not_completed";
   expiring_days?: number; exhibitors_of?: string; per_company?: boolean;
+  /** Member Recognition level range (Dec 5) */
+  min_level?: number; max_level?: number;
 };
 export type Schedule = { kind?: "once" | "daily" | "weekly" | "monthly"; date?: string; time?: string; dow?: number; day?: number; tz?: string; include_processed?: boolean };
 
 export type Workflow = {
   id: string; name: string; description: string; status: WfStatus; mode: WfMode; trigger: WfTrigger;
-  trigger_cfg: { tag?: string; event_id?: string; course_id?: string; event_type?: string; threshold?: number };
+  trigger_cfg: { tag?: string; event_id?: string; course_id?: string; event_type?: string; threshold?: number; level?: string };
   audience: Audience; schedule: Schedule; next_run_at: string | null; steps: WfStep[];
   settings: { cooldown_days?: number; key_by?: string }; template_key: string | null; legacy: unknown; updated_at: string;
 };
@@ -46,6 +54,7 @@ export const TRIGGERS: [WfTrigger, string][] = [
   ["course_completed", "A learner completes a course"],
   ["attendance_confirmed", "Attendance at an event is confirmed"],
   ["reports_reached", "A post is reported by several members"],
+  ["level_reached", "A member reaches a recognition level"],
 ];
 
 export const STEP_KINDS: [WfStep["k"], string, string][] = [
@@ -62,6 +71,11 @@ export const STEP_KINDS: [WfStep["k"], string, string][] = [
   ["if", "If… otherwise…", "Two short branches (no waits inside)"],
   ["flag_moderation", "Flag for a moderator", "Tells the moderators"],
   ["close_comments", "Close replies pending review", "Reversible by a moderator"],
+  ["award_points", "Award points", "Member Recognition bonus, once per run"],
+  ["thank_you", "Send a personal thank-you", "Shows in My rewards and the bell"],
+  ["event_invite", "Invite to an exclusive event", "Shows in My rewards and the bell"],
+  ["course_access", "Give free course access", "Enrols them, once"],
+  ["discount", "Give a discount code", "From Admin → Member Recognition"],
 ];
 
 export const CHECKS: [string, string][] = [
@@ -104,6 +118,11 @@ export function stepText(s: WfStep, groups: Record<string, string> = {}): string
     case "badge": return s.from === "course" ? "give the course’s badge (once)" : `give the “${s.badge ?? ""}” badge (once)`;
     case "flag_moderation": return "flag it for a moderator";
     case "close_comments": return "close replies until a moderator reviews it";
+    case "award_points": return `award ${s.points} point${Math.abs(s.points) === 1 ? "" : "s"}${s.reason ? ` (“${s.reason}”)` : ""}`;
+    case "thank_you": return "send a personal thank-you";
+    case "event_invite": return s.event ? "invite them to an exclusive event" : "invite them to an exclusive event (event not chosen yet)";
+    case "course_access": return "give free access to a course";
+    case "discount": return `give the discount “${s.discount || "(not chosen)"}”`;
   }
 }
 
@@ -112,7 +131,7 @@ export function summary(w: Pick<Workflow, "mode" | "trigger" | "trigger_cfg" | "
   const tr = TRIGGERS.find(([k]) => k === w.trigger)?.[1]?.toLowerCase() ?? "something happens";
   const start =
     w.mode === "event"
-      ? `When ${tr}${w.trigger_cfg.tag ? ` (tag “${w.trigger_cfg.tag}”)` : ""}${w.trigger_cfg.event_id ? ` for ${names.events?.[w.trigger_cfg.event_id] ?? "the chosen event"}` : ""}${w.trigger_cfg.event_type ? ` (${w.trigger_cfg.event_type.toLowerCase()}s only)` : ""}${w.trigger_cfg.course_id ? ` for ${names.courses?.[w.trigger_cfg.course_id] ?? "the chosen course"}` : ""}${w.trigger === "reports_reached" ? ` (${w.trigger_cfg.threshold ?? 3} different members)` : ""}`
+      ? `When ${tr}${w.trigger_cfg.tag ? ` (tag “${w.trigger_cfg.tag}”)` : ""}${w.trigger_cfg.event_id ? ` for ${names.events?.[w.trigger_cfg.event_id] ?? "the chosen event"}` : ""}${w.trigger_cfg.event_type ? ` (${w.trigger_cfg.event_type.toLowerCase()}s only)` : ""}${w.trigger_cfg.course_id ? ` for ${names.courses?.[w.trigger_cfg.course_id] ?? "the chosen course"}` : ""}${w.trigger === "reports_reached" ? ` (${w.trigger_cfg.threshold ?? 3} different members)` : ""}${w.trigger === "level_reached" ? ` (level ${w.trigger_cfg.level || "any"})` : ""}`
       : w.mode === "schedule"
         ? `${schedText(w.schedule)}, for everyone in the audience${w.schedule.include_processed ? "" : " not handled before"}`
         : "When you press Run now, for everyone in the audience";
@@ -145,6 +164,8 @@ export function audText(a: Audience, names: { groups?: Record<string, string>; e
   if (a.event_id) p.push(`they registered for ${names.events?.[a.event_id] ?? "the chosen event"}`);
   if (a.course_id) p.push(`they ${a.course === "completed" ? "completed" : a.course === "not_completed" ? "are enrolled in but haven’t finished" : "are enrolled in"} ${names.courses?.[a.course_id] ?? "the chosen course"}`);
   if (a.expiring_days) p.push(`their paid membership ends within ${a.expiring_days} days`);
+  if (a.min_level) p.push(`they are at recognition level ${a.min_level} or higher`);
+  if (a.max_level) p.push(`they are at recognition level ${a.max_level} or lower`);
   if (a.per_company) p.push("one designated contact per business");
   return p.join(" and ");
 }

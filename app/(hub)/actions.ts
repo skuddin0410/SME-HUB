@@ -1,4 +1,5 @@
 "use server";
+import { withLevels } from "@/lib/recognition";
 
 import { AUTHOR_FIELDS, requireStaff, requireUser, slugify, type CommentRow, type Profile } from "@/lib/hub";
 import { REACTION_KINDS, type ReactionKind } from "@/lib/reactions";
@@ -393,7 +394,13 @@ export async function loadComments(postId: string): Promise<CommentRow[]> {
   uuid(postId);
   const supabase = await createClient();
   const { data } = await supabase.from("comments").select(COMMENT_SELECT).eq("post_id", postId).order("created_at");
-  return (data ?? []) as unknown as CommentRow[];
+  const rows = (data ?? []) as unknown as CommentRow[];
+  if (!rows.length) return rows;
+  // Member Recognition (Dec 5): author levels and comment likes; older databases simply skip them
+  const { data: likeInfo } = await supabase.rpc("comment_like_info", { p_ids: rows.map((c) => c.id) });
+  const lk = new Map(((likeInfo ?? []) as { comment_id: string; likes: number; mine: boolean }[]).map((x) => [x.comment_id, x]));
+  const withLikes = rows.map((c) => ({ ...c, likes: lk.get(c.id)?.likes ?? 0, liked: !!lk.get(c.id)?.mine }));
+  return withLevels(supabase, withLikes);
 }
 
 export async function addComment(postId: string, body: string, parentId?: string | null, human?: string, picked?: Mention[]): Promise<CommentRow | { error: string } | { held: true }> {

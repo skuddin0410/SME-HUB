@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { BTN_DANGER, BTN_OUTLINE, BTN_PRIMARY, INPUT, SELECT } from "@/components/cms/ui";
@@ -18,6 +18,8 @@ type Props = {
   courses: { id: string; title: string; badge_name: string }[];
   tags: string[];
   industries: string[];
+  /** Member Recognition (Dec 5) */
+  rec?: RecOpts;
 };
 
 const LBL = "grid gap-1 text-[0.8125rem] font-medium text-zinc-700";
@@ -39,11 +41,20 @@ function blank(k: WfStep["k"]): WfStep {
     case "badge": return { k, from: "fixed", badge: "" };
     case "flag_moderation": return { k, text: "A post has been reported by several members and needs review." };
     case "close_comments": return { k };
+    case "award_points": return { k, points: 10, reason: "" };
+    case "thank_you": return { k, text: "Hi {{first_name|there}}, thank you for helping other owners in SME Hub. " };
+    case "event_invite": return { k, event: "", text: "" };
+    case "course_access": return { k, course: "" };
+    case "discount": return { k, discount: "" };
   }
 }
 
+/** Options the Member Recognition reward steps need (events, discounts, level names). */
+export type RecOpts = { events: { id: string; title: string }[]; discounts: { key: string; label: string }[]; levels: { level: number; name: string }[] };
+const RecCtx = createContext<RecOpts>({ events: [], discounts: [], levels: [] });
+
 /** Admin → Workflows → one workflow: start, only if, then do this; a summary; test, run and history. */
-export function WorkflowEditor({ wf, groups, events, courses, tags, industries }: Props) {
+export function WorkflowEditor({ wf, groups, events, courses, tags, industries, rec = { events: [], discounts: [], levels: [] } }: Props) {
   const router = useRouter();
   const [w, setW] = useState<Workflow>(wf);
   const [dirty, setDirty] = useState(false);
@@ -82,6 +93,7 @@ export function WorkflowEditor({ wf, groups, events, courses, tags, industries }
   const text = summary(w, names);
 
   return (
+    <RecCtx.Provider value={rec}>
     <div className="flex max-w-3xl flex-col gap-4">
       {/* status bar */}
       <div className="flex flex-wrap items-center gap-2">
@@ -134,6 +146,11 @@ export function WorkflowEditor({ wf, groups, events, courses, tags, industries }
                   <select className={SELECT} value={w.trigger_cfg.course_id ?? ""} onChange={(e) => set({ trigger_cfg: { ...w.trigger_cfg, course_id: e.target.value || undefined } })}>
                     <option value="">Any course</option>{courses.map((c) => <option key={c.id} value={c.id}>{c.title}{c.badge_name ? ` (badge: ${c.badge_name})` : ""}</option>)}
                   </select></label>)}
+              {w.trigger === "level_reached" && (
+                <label className={LBL}>Level
+                  <select className={SELECT} value={w.trigger_cfg.level ?? ""} onChange={(e) => set({ trigger_cfg: { ...w.trigger_cfg, level: e.target.value || undefined } })}>
+                    <option value="">Any new level</option>{rec.levels.filter((l) => l.level > 1).map((l) => <option key={l.level} value={String(l.level)}>Level {l.level}: {l.name}</option>)}
+                  </select></label>)}
               {w.trigger === "reports_reached" && (
                 <label className={LBL}>Different members reporting it
                   <input type="number" min={2} max={50} className={INPUT} value={w.trigger_cfg.threshold ?? 3} onChange={(e) => set({ trigger_cfg: { ...w.trigger_cfg, threshold: Math.max(2, Number(e.target.value) || 3) } })} /></label>)}
@@ -176,6 +193,7 @@ export function WorkflowEditor({ wf, groups, events, courses, tags, industries }
             <label className={LBL}>Registered for<select className={SELECT} value={w.audience.event_id ?? ""} onChange={(e) => setAudience({ event_id: e.target.value || undefined })}><option value="">—</option>{events.map((e) => <option key={e.id} value={e.id}>{e.title}</option>)}</select></label>
             <label className={LBL}>Course<select className={SELECT} value={w.audience.course_id ?? ""} onChange={(e) => setAudience({ course_id: e.target.value || undefined })}><option value="">—</option>{courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select></label>
             {w.audience.course_id && <label className={LBL}>Course progress<select className={SELECT} value={w.audience.course ?? "enrolled"} onChange={(e) => setAudience({ course: e.target.value as Audience["course"] })}><option value="enrolled">Enrolled</option><option value="not_completed">Enrolled, not finished</option><option value="completed">Completed</option></select></label>}
+            {rec.levels.length > 0 && <label className={LBL}>Recognition level at least<select className={SELECT} value={w.audience.min_level ?? ""} onChange={(e) => setAudience({ min_level: Number(e.target.value) || undefined })}><option value="">Any level</option>{rec.levels.filter((l) => l.level > 1).map((l) => <option key={l.level} value={l.level}>{l.level}: {l.name}</option>)}</select></label>}
             <label className={LBL}>Paid membership ends within (days)<input type="number" min={1} className={INPUT} value={w.audience.expiring_days ?? ""} onChange={(e) => setAudience({ expiring_days: Number(e.target.value) || undefined })} /></label>
             <label className="flex items-center gap-2 self-end pb-2 text-[0.8438rem] text-zinc-700"><input type="checkbox" checked={!!w.audience.per_company} onChange={(e) => setAudience({ per_company: e.target.checked || undefined })} />One contact per business</label>
             <label className={LBL}>Not more than once every (days)<input type="number" min={1} className={INPUT} value={w.settings.cooldown_days ?? ""} onChange={(e) => set({ settings: { ...w.settings, cooldown_days: Number(e.target.value) || undefined } })} /></label>
@@ -203,6 +221,7 @@ export function WorkflowEditor({ wf, groups, events, courses, tags, industries }
       <TestPanel id={w.id} dirty={dirty} events={events} courses={courses} />
       {w.mode === "audience" && <RunNowPanel id={w.id} dirty={dirty} active={w.status === "active"} />}
     </div>
+    </RecCtx.Provider>
   );
 }
 
@@ -293,6 +312,28 @@ function StepFields({ s, put, groups, courses }: { s: WfStep; put: (s: WfStep) =
       return <input className={INPUT} value={s.text ?? ""} onChange={(e) => put({ ...s, text: e.target.value })} maxLength={200} aria-label="Note to moderators" />;
     case "close_comments":
       return <p className="text-[0.8125rem] text-zinc-600">Replies are closed until a moderator reviews the post and opens them again.</p>;
+    default:
+      return <RewardFields s={s} put={put} courses={courses} />;
+  }
+}
+
+function RewardFields({ s, put, courses }: { s: WfStep; put: (s: WfStep) => void; courses: { id: string; title: string }[] }) {
+  const rec = useContext(RecCtx);
+  switch (s.k) {
+    case "award_points":
+      return <div className="flex flex-wrap items-center gap-2 text-[0.8438rem]"><input type="number" min={-1000} max={1000} className={`${INPUT} w-24`} value={s.points} onChange={(e) => put({ ...s, points: Math.trunc(Number(e.target.value) || 0) })} aria-label="Points" />points
+        <input className={`${INPUT} min-w-[14rem] flex-1`} placeholder="Reason the member sees, e.g. Course graduate" value={s.reason ?? ""} maxLength={300} onChange={(e) => put({ ...s, reason: e.target.value })} aria-label="Reason" /></div>;
+    case "thank_you":
+      return <textarea className={`${AREA} w-full`} value={s.text} onChange={(e) => put({ ...s, text: e.target.value })} maxLength={1000} aria-label="Thank-you text" />;
+    case "event_invite":
+      return <div className="grid gap-2"><select className={SELECT} value={s.event} onChange={(e) => put({ ...s, event: e.target.value })} aria-label="Event"><option value="">Choose the event…</option>{rec.events.map((e) => <option key={e.id} value={e.id}>{e.title}</option>)}</select>
+        <textarea className={`${AREA} w-full`} placeholder="A short note with the invitation (optional)" value={s.text ?? ""} onChange={(e) => put({ ...s, text: e.target.value })} maxLength={1000} aria-label="Invitation note" /></div>;
+    case "course_access":
+      return <select className={SELECT} value={s.course} onChange={(e) => put({ ...s, course: e.target.value })} aria-label="Course"><option value="">Choose the course…</option>{courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select>;
+    case "discount":
+      return <select className={SELECT} value={s.discount} onChange={(e) => put({ ...s, discount: e.target.value })} aria-label="Discount"><option value="">{rec.discounts.length ? "Choose the discount…" : "Add discounts in Admin → Member Recognition first"}</option>{rec.discounts.map((d) => <option key={d.key} value={d.key}>{d.label}</option>)}</select>;
+    default:
+      return null;
   }
 }
 
