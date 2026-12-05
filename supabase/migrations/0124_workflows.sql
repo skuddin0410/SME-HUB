@@ -353,7 +353,7 @@ begin
   if coalesce(f->>'expiring_days', '') <> '' and not exists (
       select 1 from subscriptions s where s.user_id = p_member and s.status in ('active', 'trialing')
         and s.current_period_end between now() and now() + make_interval(days => (f->>'expiring_days')::int)) then return false; end if;
-  return true;
+  return wf_matches_more(p_member, f);
 end $$;
 
 -- the members an audience reaches (company workflows: one designated contact per business)
@@ -438,6 +438,16 @@ begin
 end $$;
 
 -- ============================================================ 6. what a step does
+-- later features add step kinds, audience filters and labels by replacing these three
+create or replace function wf_act_more(st jsonb, r wf_runs, p_dry boolean, p_key text) returns table (status text, reason text)
+language plpgsql security definer set search_path = public as $$
+begin
+  return query select 'failed', 'Unknown step “' || coalesce(st->>'k', '') || '”';
+end $$;
+create or replace function wf_matches_more(p_member uuid, f jsonb) returns boolean
+language sql stable security definer set search_path = public as $$ select true $$;
+create or replace function wf_more_kinds() returns text[] language sql immutable as $$ select '{}'::text[] $$;
+
 -- Returns status ('done' | 'skipped' | 'failed') and a reason. p_dry: describe it, change nothing.
 create or replace function wf_act(st jsonb, r wf_runs, p_dry boolean, p_key text) returns table (status text, reason text)
 language plpgsql security definer set search_path = public as $$
@@ -552,7 +562,8 @@ begin
     insert into wf_sends values (r.id, p_key);
     return query select 'done', 'Replies closed until a moderator reviews it'; return;
   end if;
-  return query select 'failed', 'Unknown step “' || coalesce(k, '') || '”';
+  -- steps added by later features (Member Recognition, AI steps) answer here
+  return query select * from wf_act_more(st, r, p_dry, p_key);
 end $$;
 
 -- ============================================================ 7. the runner
@@ -902,12 +913,12 @@ drop trigger if exists wf_event_moved on hub_events;
 create trigger wf_event_moved after update of starts_at, ends_at on hub_events for each row execute function wf_on_event_moved();
 
 -- ============================================================ 9. what staff call
-create or replace function wf_valid_steps(s jsonb) returns boolean language plpgsql immutable as $$
+create or replace function wf_valid_steps(s jsonb) returns boolean language plpgsql stable as $$
 declare x jsonb; b jsonb;
 begin
   if jsonb_typeof(s) <> 'array' then return false; end if;
   for x in select v from jsonb_array_elements(s) v loop
-    if not (x->>'k' in ('delay', 'delay_until', 'check', 'if', 'message', 'email', 'notify', 'tag_add', 'tag_remove', 'group_add', 'badge', 'flag_moderation', 'close_comments', 'ai_filter', 'ai_reply', 'ai_classify')) then return false; end if;
+    if not (x->>'k' in ('delay', 'delay_until', 'check', 'if', 'message', 'email', 'notify', 'tag_add', 'tag_remove', 'group_add', 'badge', 'flag_moderation', 'close_comments') or x->>'k' = any (wf_more_kinds())) then return false; end if;
     if x->>'k' = 'if' then
       for b in select v from jsonb_array_elements(coalesce(x->'then', '[]') || coalesce(x->'else', '[]')) v loop
         if b->>'k' in ('delay', 'delay_until', 'if') then return false; end if;   -- no waits inside a branch
@@ -1053,7 +1064,7 @@ end $$;
 -- ============================================================ 10. permissions
 revoke all on function wf_first(uuid), wf_province(uuid), wf_last_active(uuid), wf_contact(uuid, uuid), wf_biz_missing(uuid), wf_render(text, uuid, jsonb),
   wf_matches(uuid, jsonb), wf_audience_ids(jsonb, int), wf_check(jsonb, wf_runs), wf_act(jsonb, wf_runs, boolean, text), wf_log(uuid, int, text, text, text),
-  wf_until(jsonb, wf_runs), wf_advance(uuid), wf_start(workflows, uuid, text, jsonb), wf_emit(text, uuid, text, jsonb), wf_tick(int),
+  wf_until(jsonb, wf_runs), wf_advance(uuid), wf_act_more(jsonb, wf_runs, boolean, text), wf_matches_more(uuid, jsonb), wf_start(workflows, uuid, text, jsonb), wf_emit(text, uuid, text, jsonb), wf_tick(int),
   wf_on_member_joined(), wf_on_tag(), wf_exhibitor_stamp(), wf_on_exhibitor(), wf_on_rsvp(), wf_on_course_done(), wf_on_attended(), wf_on_report(), wf_on_event_moved()
   from public, anon, authenticated;
 revoke all on function wf_audience_preview(jsonb), wf_save(uuid, jsonb), wf_set_status(uuid, text), wf_duplicate(uuid), wf_run_now(uuid, boolean),
