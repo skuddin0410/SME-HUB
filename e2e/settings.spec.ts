@@ -55,14 +55,13 @@ test("hashtag settings: block a word, then unblock it", async ({ page, context, 
   await expect(page.getByRole("button", { name: "Unblock crypto" })).toHaveCount(0);
 });
 
-test("automations: use a prebuilt workflow, queue a post", async ({ page, context, baseURL }) => {
+test("automations: workflows point to Admin → Workflows, posts still queue", async ({ page, context, baseURL }) => {
   await context.addCookies([memberCookie(baseURL!, true)]);
   await page.goto("/automations", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: "Automations", level: 1 })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Welcome new members/ })).toBeVisible();
-  await page.getByRole("tab", { name: "Prebuilt workflows" }).click();
-  await page.getByRole("button", { name: "Use this workflow" }).first().click();
-  await expect(page.getByRole("tab", { name: /Workflow builder \(4\)/ })).toBeVisible();
+  await page.getByRole("tab", { name: "Workflows" }).click();
+  await expect(page.getByRole("heading", { name: "Workflows have moved" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open Workflows" })).toHaveAttribute("href", "/cms/workflows");
   await page.getByRole("tab", { name: /Scheduled posts/ }).click();
   await page.getByLabel("Post text").fill("Friday wins: share one good thing.");
   await page.getByRole("button", { name: "Schedule post" }).click();
