@@ -3,8 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Scene } from "@/components/zip/scene";
 import { Chip, Radio, Sw, WordList, useSettings } from "@/components/zip/settings-ui";
-import { Ic } from "@/components/zip/ic";
-import { AUOPT, AUTPL, FEED_FILTERS, FTYPES, GCOVERS, NETS, STTYPES, VISL, WIN, flowFromTpl, type Field, type Flow } from "@/lib/zip/settings";
+import { FEED_FILTERS, FTYPES, GCOVERS, NETS, STTYPES, VISL, WIN, type Field } from "@/lib/zip/settings";
 
 const Small = ({ children }: { children: React.ReactNode }) => <span className="small"><strong>{children}</strong></span>;
 const Note = ({ children }: { children: React.ReactNode }) => <p className="muted small">{children}</p>;
@@ -320,86 +319,26 @@ export function StoriesBody({ stats = { live: 0, pending: 0, kept: 0 } }: { stat
 }
 
 /* ---------- Automations ---------- */
-const KIND: Record<string, [string, string, string]> = { action: ["Action", "Send email, notify, etc.", "mail"], refine: ["Refine audience", "Branch on member criteria", "filter"], delay: ["Delay", "Wait before the next step", "clock"] };
-const doneFlow = (f: Flow) => f.steps.some((s) => s.t === "action") && f.steps[f.steps.length - 1]?.t === "action";
-
+// Dec 5: workflows moved to Admin → Workflows (they run there). Scheduled posts stay here.
 export function AutomationsBody({ publish }: { publish: (text: string) => Promise<{ error?: string; ok?: boolean }> }) {
-  const { v, set, edit } = useSettings();
-  const [tab, setTab] = useState("flows");
-  const [sel, setSel] = useState(0);
-  const [add, setAdd] = useState<number | null>(null);
+  const { v, edit } = useSettings();
+  const [tab, setTab] = useState("posts");
   const [qtext, setQtext] = useState(""); const [qday, setQday] = useState("Mon, Jan 18"); const [qtime, setQtime] = useState("9:00 am ET");
   const [note, setNote] = useState("");
-  const flows: Flow[] = v.flows;
   const queue: { day: string; time: string; text: string }[] = v.queue;
-  const f = flows[sel] ?? flows[0];
-  const i0 = flows[sel] ? sel : 0;
-  const tabs: [string, string][] = [["flows", `Workflow builder (${flows.length})`], ["tpl", "Prebuilt workflows"], ["posts", `Scheduled posts (${queue.length})`]];
+  const tabs: [string, string][] = [["posts", `Scheduled posts (${queue.length})`], ["flows", "Workflows"]];
   const days = ["Mon, Jan 18", "Tue, Jan 19", "Wed, Jan 20", "Thu, Jan 21", "Fri, Jan 22", "Sat, Jan 23", "Sun, Jan 24"];
   const times = ["7:30 am ET", "9:00 am ET", "12:00 pm ET", "4:00 pm ET", "7:00 pm ET"];
-  const Sel = ({ id, cur, opts, label, onChange }: { id: string; cur: string; opts: string[]; label: string; onChange: (x: string) => void }) => (
-    <><label className="sr" htmlFor={id}>{label}</label><select id={id} value={cur} onChange={(e) => onChange(e.target.value)}>{opts.map((o) => <option key={o} value={o}>{o.split("|")[0]}</option>)}</select></>
-  );
-  const Plus = ({ i }: { i: number }) => (
-    <>
-      <span className="conn" /><button type="button" className="plus" aria-label="Add a step here" aria-expanded={add === i} onClick={() => setAdd(add === i ? null : i)}>+</button>
-      {add === i && <><span className="conn" /><div className="picker">{(["action", "refine", "delay"] as const).map((k) => (
-        <button key={k} type="button" onClick={() => { edit((d) => { d.flows[i0].steps.splice(i, 0, { t: k, v: AUOPT[k][0] }); }); setAdd(null); }}>
-          <span className={`nico ${k}`}><Ic n={KIND[k][2]} s={15} /></span><span><b>{KIND[k][0]}</b><span>{KIND[k][1]}</span></span></button>))}</div></>}
-      <span className="conn" />
-    </>
-  );
   return (
     <>
-      <p className="muted small" style={{ marginBottom: 12 }}>Workflows and scheduled posts are saved here. Email sending is not connected yet, so a workflow does not send anything until it is.</p>
+      <p className="muted small" style={{ marginBottom: 12 }}>Scheduled posts are saved here. Workflows are in Admin → Workflows.</p>
       <div className="autabs" role="tablist">{tabs.map(([k, l]) => <button key={k} type="button" role="tab" className="chip" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}</div>
       {tab === "flows" && (
-        <div className="auwrap">
-          <section className="stack" style={{ gap: 10 }}>
-            {flows.map((x, i) => { const d = doneFlow(x); return (
-              <button key={i} type="button" className="flowrow" aria-pressed={i === i0} onClick={() => setSel(i)}>
-                <span className="stack grow" style={{ gap: 2 }}><strong style={{ fontSize: 13.5 }}>{x.name}</strong><span className="muted small">{x.trigger}{x.runs ? ` · ${x.runs} members so far` : ""}</span></span>
-                <span className={`pill ${!d ? "warn" : x.on ? "on" : ""}`}>{!d ? "Incomplete" : x.on ? "On" : "Off"}</span></button>); })}
-            <button type="button" className="btn sm ghost" style={{ alignSelf: "flex-start" }} onClick={() => { edit((d) => { d.flows.push({ name: "New workflow", on: false, runs: 0, trigger: AUOPT.trigger[0], aud: AUOPT.aud[6], steps: [] }); }); setSel(flows.length); }}>+ New workflow</button>
-          </section>
-          {f ? (
-            <section className="stack" style={{ gap: 12 }}>
-              <div className="row" style={{ flexWrap: "wrap" }}>
-                <h2 className="grow" style={{ font: "700 18px var(--display)" }}>{f.name}</h2>
-                <button type="button" className={`btn sm${f.on ? " ghost" : ""}`} aria-pressed={f.on} onClick={() => set(`flows.${i0}.on`, !f.on)}>{f.on ? "Turn off" : "Turn on"}</button>
-                <button type="button" className="btn sm ghost" onClick={() => { edit((d) => { d.flows.splice(i0, 1); }); setSel(0); }}>Delete</button>
-              </div>
-              <div className="field-row"><label className="sr" htmlFor="wfn">Workflow name</label><input id="wfn" className="field" value={f.name} onChange={(e) => set(`flows.${i0}.name`, e.target.value)} /></div>
-              <div className="canvas">
-                <div className="node"><span className="nico trigger"><Ic n="cal" s={17} /></span><div className="stack grow" style={{ gap: 2 }}><span className="k">Trigger</span>
-                  <Sel id="wf-trigger" cur={f.trigger} opts={AUOPT.trigger} label="Trigger" onChange={(x) => set(`flows.${i0}.trigger`, x)} />
-                  {!doneFlow(f) && <span className="pill warn" style={{ alignSelf: "flex-start", marginTop: 4 }}>Incomplete: must end with an action</span>}</div></div>
-                <span className="conn" /><span className="conn" />
-                <div className="node"><span className="nico aud"><Ic n="users" s={17} /></span><div className="stack grow" style={{ gap: 2 }}><span className="k">Audience</span>
-                  <Sel id="wf-aud" cur={f.aud} opts={AUOPT.aud} label="Audience" onChange={(x) => set(`flows.${i0}.aud`, x)} /><span className="k">{f.aud.split("|")[1]}</span></div></div>
-                <Plus i={0} />
-                {f.steps.map((s, i) => (
-                  <div key={i} style={{ display: "contents" }}>
-                    <div className={`node${s.t === "delay" ? " narrow" : ""}`}><span className={`nico ${s.t}`}><Ic n={KIND[s.t][2]} s={17} /></span><div className="stack grow" style={{ gap: 2 }}><span className="k">{KIND[s.t][0]}</span>
-                      <Sel id={`wf-s${i}`} cur={s.v} opts={AUOPT[s.t]} label={KIND[s.t][0]} onChange={(x) => set(`flows.${i0}.steps.${i}.v`, x)} /></div>
-                      <button type="button" className="xbtn" aria-label="Remove this step" onClick={() => edit((d) => { d.flows[i0].steps.splice(i, 1); })}>×</button></div>
-                    <Plus i={i + 1} />
-                  </div>))}
-                <span className="muted small">End of workflow</span>
-              </div>
-            </section>
-          ) : <section className="card"><p className="muted">No workflows yet. Start from a prebuilt one.</p></section>}
-        </div>
-      )}
-      {tab === "tpl" && (
-        <div className="tplgrid">{AUTPL.map((t, i) => { const used = flows.some((x) => x.name === t.name); return (
-          <div className="card" key={t.name}><strong style={{ font: "700 15px var(--display)" }}>{t.name}</strong><p className="muted small">{t.why}</p>
-            <div className="stack small" style={{ gap: 4 }}><span><b>When:</b> {AUOPT.trigger[t.trigger]}</span><span><b>Who:</b> {AUOPT.aud[t.aud].split("|")[0]}</span><span><b>Steps:</b> {t.steps.map(([k, j]) => AUOPT[k][j]).join(" → ")}</span></div>
-            <button type="button" className={`btn sm${used ? " ghost" : ""}`} style={{ alignSelf: "flex-start", marginTop: "auto" }} onClick={() => {
-              const at = flows.findIndex((x) => x.name === t.name);
-              if (at < 0) edit((d) => { d.flows.push(flowFromTpl(t)); });
-              setSel(at < 0 ? flows.length : at); setTab("flows");
-            }}>{used ? "Open workflow" : "Use this workflow"}</button></div>); })}</div>
+        <section className="card" style={{ maxWidth: 640 }}>
+          <h2>Workflows have moved</h2>
+          <p className="muted">Workflows now run for real, with a history of what each one did. They live in Admin → Workflows. Your saved designs from this screen were copied there as drafts.</p>
+          <Link className="btn sm" href="/cms/workflows" style={{ alignSelf: "flex-start" }}>Open Workflows</Link>
+        </section>
       )}
       {tab === "posts" && (
         <div className="auwrap" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(360px,100%),1fr))" }}>
