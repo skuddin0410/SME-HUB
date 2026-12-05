@@ -728,3 +728,10 @@ html.dark .zip .errtxt,.dark .zip .errtxt,[data-theme="dark"] .zip .errtxt{color
 .zip .rxopt:hover .rxname, .zip .rxopt:focus-within .rxname { opacity: 1; transform: translateX(-50%) scale(1); }
 @media (max-width: 520px) { .zip .rxopt { width: auto; } .zip .rxtray { gap: 3px; padding: 8px 10px; } .zip .rxname { font-size: 11px; } }
 @media (prefers-reduced-motion: reduce) { .zip .rxtray .rxpick > span:first-child, .zip .rxname { transition: none; } .zip .rxtray .rxpick:hover > span:first-child, .zip .rxtray .rxpick:focus-visible > span:first-child, .zip .rxopt:has(+ .rxopt:hover) .rxpick > span:first-child, .zip .rxopt:hover + .rxopt .rxpick > span:first-child { transform: none; } }
+
+/* Dec 5: the feed column is 642px on desktop, so a video in a post card is 600px wide (card padding 20px and a 1px border each side).
+   The side columns share what is left and never go under 220px; on narrower screens the centre column gives way first. */
+@media (min-width:1024px){
+  .zip .cols.feedcols{grid-template-columns:minmax(220px,1fr) minmax(0,642px) minmax(220px,1fr)}
+  .zip .cols.feedcols>.rail,.zip .cols.feedcols>.mid{grid-column:auto}
+}
