@@ -40,7 +40,7 @@ insert into hub_events (id, slug, title, starts_at, ends_at, exhibitor_group_id,
 -- ---------------------------------------------------------------- the team sets things up
 set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 update wf_settings set sender_id = '00000000-0000-0000-0000-00000000000b';
-select t.expect('six starter templates are there, all drafts', (select count(*) = 6 from workflows where template_key is not null and status = 'draft'));
+select t.expect('six starter templates are there, all drafts', (select count(*) = 6 from workflows where template_key in ('exhibitor_onboarding','event_countdown','member_reengagement','course_milestone','membership_renewal','moderation_followup') and status = 'draft'));
 select wf_set_status((select id from workflows where template_key = 'exhibitor_onboarding'), 'active');
 select t.expect('the exhibitor template is active', (select status = 'active' from workflows where template_key = 'exhibitor_onboarding'));
 
