@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { withLevels } from "@/lib/recognition";
 import type { Mention } from "@/lib/mentions";
 import { redirect } from "next/navigation";
 import { cache } from "react";
@@ -19,7 +20,7 @@ export type Profile = {
   created_at: string;
 };
 
-export type Author = Pick<Profile, "id" | "full_name" | "headline" | "avatar_url" | "member_type">;
+export type Author = Pick<Profile, "id" | "full_name" | "headline" | "avatar_url" | "member_type"> & { /** Member Recognition level (Dec 5) */ level?: number; levelName?: string };
 
 /** Update 42: how an anonymous question's author shows everywhere (no profile, no id). */
 export const ANON_AUTHOR: Author = { id: "", full_name: "A business owner", headline: "Asked anonymously", avatar_url: null, member_type: "owner" } as Author;
@@ -85,7 +86,7 @@ export type QuotedPost = { id: string; body: string; title: string; created_at: 
 export type PollData = { closesAt: string; options: { id: string; label: string; votes: number }[]; myVote: string | null };
 
 
-export type CommentRow = { id: string; body: string; mentions?: Mention[] | null; created_at: string; edited_at: string | null; parent_id: string | null; author: Author };
+export type CommentRow = { id: string; body: string; mentions?: Mention[] | null; created_at: string; edited_at: string | null; parent_id: string | null; author: Author; /** Dec 5: comment likes */ likes?: number; liked?: boolean };
 
 export const MEMBER_TYPES: Record<Profile["member_type"], string> = {
   owner: "Business Owner",
@@ -308,7 +309,7 @@ export async function fetchPosts(
       if (options.length >= 2) pollMap.set(p.post_id, { closesAt: p.closes_at, options, myVote: myVotes.get(p.post_id) ?? null });
     }
   }
-  return rows.map(({ pdf_path, pdf_name, pdf_size, pdf_pages, ...r }) => {
+  const out: Post[] = rows.map(({ pdf_path, pdf_name, pdf_size, pdf_pages, ...r }) => {
     const e = extras.get(r.id);
     const likes = r.reactions[0]?.count ?? 0;
     return {
@@ -331,6 +332,8 @@ export async function fetchPosts(
       repostedBy: sharedBy.get(r.id) ?? null,
     };
   });
+  // Member Recognition (Dec 5): the author's level shows beside their name
+  return withLevels(supabase, out);
 }
 
 export function timeAgo(iso: string) {

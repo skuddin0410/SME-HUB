@@ -12,7 +12,7 @@ export default async function CmsWorkflow({ params }: { params: Promise<{ id: st
   const { id } = await params;
   if (!isUuid(id)) notFound();
   const { supabase } = await requireCms();
-  const [{ data: w }, { data: groups }, { data: events }, { data: courses }, { data: tags }, { data: inds }, { data: runs }] = await Promise.all([
+  const [{ data: w }, { data: groups }, { data: events }, { data: courses }, { data: tags }, { data: inds }, { data: runs }, { data: discounts }, { data: levels }] = await Promise.all([
     supabase.from("workflows").select("*").eq("id", id).maybeSingle(),
     supabase.from("groups").select("id, name").order("name").limit(300),
     supabase.from("hub_events").select("id, title, starts_at, type").order("starts_at", { ascending: false, nullsFirst: false }).limit(200),
@@ -21,6 +21,8 @@ export default async function CmsWorkflow({ params }: { params: Promise<{ id: st
     supabase.from("companies").select("category").not("category", "eq", "").limit(3000),
     supabase.from("wf_runs").select("id, status, step_index, started_at, updated_at, wake_at, note, run_key, member:profiles!wf_runs_member_id_fkey(id, full_name), company:companies!wf_runs_company_id_fkey(id, name), event:hub_events!wf_runs_event_id_fkey(id, title), wf_step_log(id, step_index, label, status, reason, at)")
       .eq("workflow_id", id).order("started_at", { ascending: false }).limit(25),
+    supabase.from("recognition_discounts").select("key, label").eq("active", true).order("label"),
+    supabase.from("recognition_levels").select("level, name").order("level"),
   ]);
   if (!w) notFound();
   const wf = w as Workflow;
@@ -34,6 +36,7 @@ export default async function CmsWorkflow({ params }: { params: Promise<{ id: st
         courses={((courses ?? []) as { id: string; title: string; badge_name: string }[])}
         tags={[...new Set(((tags ?? []) as { tag: string }[]).map((t) => t.tag))].sort()}
         industries={[...new Set(((inds ?? []) as { category: string }[]).map((c) => c.category))].sort()}
+        rec={{ events: ((events ?? []) as { id: string; title: string }[]), discounts: ((discounts ?? []) as { key: string; label: string }[]), levels: ((levels ?? []) as { level: number; name: string }[]) }}
       />
       <section className="flex flex-col gap-3">
         <div className="flex items-center justify-between">

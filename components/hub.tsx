@@ -6,6 +6,7 @@ import { getTagRules } from "@/lib/zip/hashtags-server";
 import { AvatarImg, GroupLogo, PostActions, PostBody, PostMenu } from "@/components/hub-client";
 import { getPostRules } from "@/lib/zip/settings-load";
 import { TypeBadge } from "@/components/zip/type-badge";
+import { LevelPill } from "@/components/recognition";
 import { PollView, PostManage, QuoteButton, QuoteEmbed } from "@/components/post-extras";
 import { ConnectButton } from "@/components/network-client";
 import { ZipAv } from "@/components/zip/bits";
@@ -110,6 +111,7 @@ export async function PostCard({ post, viewer, startOpen }: { post: Post; viewer
             {post.kind in KINDS && <Link href={`/feed?kind=${post.kind}`} className={`tag ptype pt-${post.kind}`}>{KINDS[post.kind as Kind].label === "Intro" ? "Introduction" : KINDS[post.kind as Kind].label}</Link>}
             {anon && <span className="tag ccanontag"><Ic n="lock" s={11} />Anonymous</span>}
             {post.author.member_type === "advisor" && !post.business && <TypeBadge type="advisor" size="sm" />}
+            {!anon && !post.business && <LevelPill level={post.author.level} name={post.author.levelName} />}
             {post.author.member_type !== "advisor" && post.author.member_type !== "owner" && !post.business && <TierBadge type={post.author.member_type} always />}
             <Link href={`/posts/${post.id}`} className="small" style={{ color: "#71717A" }}>
               {timeAgo(post.created_at)}

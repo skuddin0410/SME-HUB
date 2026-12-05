@@ -1040,3 +1040,8 @@
 .zip .bzface .bzfme{position:absolute;right:-5px;bottom:-5px;display:flex;border-radius:999px;box-shadow:0 0 0 2px var(--surface,#fff)}
 .zip .bzface .bzfme .av.s{width:20px;height:20px;font-size:9px}
 .zip .bzby{font-weight:600;color:inherit}
+/* Member Recognition (Dec 5): level pill beside names, comment like button */
+.reclvpill{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;background:var(--surface-2,#F8F7F4);border:1px solid var(--line,#E3E1DA);font-size:11px;color:var(--muted,#4A505C);white-space:nowrap;vertical-align:middle;margin-left:4px}
+.reclvpill b{color:var(--brand-ink,#8E1717);font-weight:800}
+.clike{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.clike[aria-pressed=true]{color:var(--brand-ink,#8E1717);font-weight:600}
