@@ -1,0 +1,23 @@
+New SME Advisor application: {{member_name}}
+
+{{member_name}} APPLIED TO BE AN SME ADVISOR
+
+{{member_name}} — {{member_role}}
+
+Application: {{app_no}}
+Specialty: {{app_specialty}}
+Member email: {{member_email}}
+Reply by: {{app_review_days}} (we promised the applicant)
+
+Review the application: {{app_admin_url}}
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle team alerts. Internal only. Please don’t forward.
+Change team alerts ({{preferences_url}})  ·  Help ({{help_url}})
+
+© {{year}} CanadianSME (Cmarketing Inc.)
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
+SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.

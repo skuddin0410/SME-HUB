@@ -1,0 +1,17 @@
+A new lesson is open: {{drip_lesson}}
+
+YOUR NEXT LESSON IS READY
+{{drip_lesson}} in {{drip_course}} is open now.
+
+Open the lesson: {{drip_url}}
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle notification emails.
+Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
+
+© {{year}} CanadianSME (Cmarketing Inc.)
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
+SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.

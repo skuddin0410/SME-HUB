@@ -1,0 +1,19 @@
+{{gd_count}} new posts in {{gd_group}}
+
+THIS WEEK IN {{gd_group}}
+{{gd_count}} new posts since your last digest. Here are the most active:
+{{#each top_posts}}- {{name}}: {{text}} ({{url}})
+{{/each}}
+Open the group: {{gd_url}}
+You can get this daily, weekly or never in your email settings.
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle digest emails.
+Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
+
+© {{year}} CanadianSME (Cmarketing Inc.)
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
+SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.

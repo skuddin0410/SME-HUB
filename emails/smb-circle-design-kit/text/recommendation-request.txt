@@ -1,0 +1,20 @@
+{{asker_name}} asked you for a recommendation
+
+WOULD YOU RECOMMEND {{asker_first}}?
+
+{{asker_name}} — {{asker_role}}
+"{{ask_note}}"
+Tip: be specific. “Finished our shop fit-out in five days and stayed on budget” helps more than “great to work with”.
+
+Write a recommendation: {{write_rec_url}}
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle notification emails.
+Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
+
+© {{year}} CanadianSME (Cmarketing Inc.)
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
+SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.

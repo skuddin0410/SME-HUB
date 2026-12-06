@@ -1,0 +1,21 @@
+About your request to join {{group_name}}
+
+YOUR REQUEST WASN’T APPROVED THIS TIME
+Hi {{first_name}}, the organiser of {{group_name}} didn’t approve your request. Here’s the reason they gave:
+
+[ORGANISER’S NOTE]
+{{decline_reason}}
+There are plenty of other groups where you’d fit right in.
+
+Find another group: {{groups_url}}
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle notification emails.
+Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
+
+© {{year}} CanadianSME (Cmarketing Inc.)
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
+SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.

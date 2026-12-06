@@ -1,0 +1,23 @@
+Your post is taking off
+
+MEMBERS ARE TALKING ABOUT YOUR POST
+{{trend_title}}
+{{trend_views}} people saw it
+{{trend_reacts}} reactions
+{{trend_comments}} comments
+
+[{{trend_rank}}]
+Replying to comments in the first day keeps the conversation going and helps more people find you.
+
+Reply to comments: {{post_url}}
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle notification emails.
+Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
+
+© {{year}} CanadianSME (Cmarketing Inc.)
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
+SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.

@@ -1,0 +1,21 @@
+You’ve made {{conn_count}} connections on SMB Circle
+
+{{conn_count}} CONNECTIONS!
+
+[{{conn_count}}] Connections — You’re building a real network of Canadian owners.
+
+Make them count
+
+1. Ask for an introduction — Your connections can introduce you to people they know. (Find someone: {{meet_url}})
+2. Recommend someone you’ve worked with — They’ll often return the favour. (Write one: {{profile_url}})
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle notification emails.
+Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
+
+© {{year}} CanadianSME (Cmarketing Inc.)
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
+SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.

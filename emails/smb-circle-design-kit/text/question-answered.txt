@@ -1,0 +1,21 @@
+{{answer_name}} answered your question
+
+YOUR QUESTION HAS AN ANSWER
+Your question: {{question_title}}
+
+{{answer_name}} — {{answer_role}}
+"{{answer_text}}"
+
+Read and reply: {{answer_url}}
+Was it helpful? Mark it as the best answer so other owners find it first.
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle notification emails.
+Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
+
+© {{year}} CanadianSME (Cmarketing Inc.)
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
+SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.

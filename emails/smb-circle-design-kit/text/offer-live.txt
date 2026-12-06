@@ -1,0 +1,21 @@
+Your offer is live: {{offer_title}}
+
+YOUR OFFER IS LIVE
+
+Offer: {{offer_title}}
+Shown to: About {{offer_reach}} members
+Ends: {{offer_ends}}
+We’ll email you when members claim it. Reply quickly: the first hour matters most.
+
+View my offer: {{offer_url}}
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle notification emails.
+Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
+
+© {{year}} CanadianSME (Cmarketing Inc.)
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
+SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.

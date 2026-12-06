@@ -1,0 +1,28 @@
+Payment failed: {{member_name}}, {{fail_amount}}
+
+A RENEWAL PAYMENT WAS DECLINED
+
+{{member_name}} — {{member_role}}
+
+Plan: SMB Circle {{plan_name}}
+Amount: {{fail_amount}}
+Card: {{card}}
+Next try: {{retry_date}}
+Member email: {{member_email}}
+
+[WHAT HAPPENS NEXT]
+The member was emailed to update their card. If the next try also fails, their account moves to the Free plan and you get a “Plan changed” email.
+
+Open the member: {{member_admin_url}}
+See it in Stripe: {{stripe_url}}
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle team alerts. Internal only. Please don’t forward.
+Change team alerts ({{preferences_url}})  ·  Help ({{help_url}})
+
+© {{year}} CanadianSME (Cmarketing Inc.)
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
+SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.

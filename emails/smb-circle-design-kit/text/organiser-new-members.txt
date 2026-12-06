@@ -1,0 +1,18 @@
+{{nm_count}} new members joined {{nm_group}}
+
+{{nm_count}} NEW MEMBERS THIS WEEK
+{{nm_group}} now has {{nm_total}} members. A short welcome post helps new people start talking.
+{{#each people}}- {{name}}, {{role}} — {{why}} ({{url}})
+{{/each}}
+Write a welcome post: {{group_url}}
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle notification emails.
+Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
+
+© {{year}} CanadianSME (Cmarketing Inc.)
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
+SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.

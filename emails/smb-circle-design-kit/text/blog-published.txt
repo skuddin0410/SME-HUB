@@ -1,0 +1,18 @@
+Your blog post is live
+
+YOUR POST IS LIVE
+{{blog_title}} passed review and is now published in Member blogs.
+
+Read and share it: {{blog_url}}
+Share it on LinkedIn and tag @CanadianSME. We feature strong member posts in our newsletter.
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle notification emails.
+Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
+
+© {{year}} CanadianSME (Cmarketing Inc.)
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
+SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Confirm your email | SMB Circle</title><meta name="description" content="Enter the code we emailed you."><meta name="robots" content="noindex">
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="auth.css"></head><body><div class="pv" role="note"><b>Preview</b><span>SMB Circle sign-in pages:</span><a href="signup.html">Sign up</a><a href="verify.html" aria-current="page">Confirm email</a><a href="login.html">Log in</a><a href="forgot.html">Forgot password</a><a href="reset.html">New password</a><a href="change-password.html">Change password</a><a href="reset.html?expired=1">Expired link</a><span style="flex:1"></span><a href="../index.html" target="_parent">All emails and pages</a></div><header class="top"><a href="login.html" aria-label="SMB Circle home"><img src="logo.png" srcset="logo.png 2x, logo@3x.png 3x" alt="SMB Circle" width="131" height="32"></a><div class="r"><a href="login.html">Log in</a></div></header>
+<main><section class="card" aria-live="polite">
+<div data-state="code" class="center"><div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+<h1 id="h">Check your email</h1><p class="sub">We sent a 6-digit code to <span class="mail" id="em">alex@morganreno.ca</span>. Enter it below to confirm your email.</p>
+<form id="fm" novalidate><div class="code" role="group" aria-label="6-digit code"><input inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Digit 1"><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Digit 2"><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Digit 3"><span class="dash">–</span><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Digit 4"><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Digit 5"><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Digit 6"></div>
+<div class="er" id="c-err" style="justify-content:center;margin:-6px 0 12px"></div>
+<button class="btn p" id="go" type="submit">Confirm my email</button></form>
+<p class="hint" style="margin-top:16px">Didn’t get it? Check your spam folder, or <button type="button" class="linkbtn" id="rs">Send a new code</button></p>
+<p class="hint">Wrong address? <a href="signup.html">Change your email</a></p>
+<p class="hint" style="margin-top:10px">You can also select <b>Confirm my email</b> in the email we sent.</p></div>
+<div data-state="done" class="center hide"><div class="icon ok"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div>
+<h1>You’re in, <span id="fnm">Alex</span>!</h1><p class="sub">Your email is confirmed and your welcome email is on its way. Let’s set up your profile so the right people can find you.</p>
+<a class="btn p" href="#" id="next">Set up my profile</a>
+<p class="hint" style="margin-top:14px">It takes about 3 minutes. AI can write your introduction for you.</p></div>
+</section></main><footer class="sitefoot">© 2026 CanadianSME · <a href="https://smehub.ca/terms">Terms</a><a href="https://smehub.ca/privacy">Privacy</a><a href="https://smehub.ca/help">Help Centre</a><a href="mailto:support@smehub.ca">support@smehub.ca</a></footer><script src="auth.js"></script>
+<script>
+(function(){var H=HUB,em=H.q('email')||H.get('email');if(em)H.$('#em').textContent=em;var fn=H.get('first');if(fn)H.$('#fnm').textContent=fn;
+var ins=H.$$('.code input');ins.forEach(function(i,k){i.addEventListener('input',function(){i.value=i.value.replace(/\D/g,'');if(i.value&&ins[k+1])ins[k+1].focus();if(ins.every(function(x){return x.value;}))H.$('#go').focus();});
+ i.addEventListener('keydown',function(e){if(e.key==='Backspace'&&!i.value&&ins[k-1])ins[k-1].focus();});
+ i.addEventListener('paste',function(e){var t=(e.clipboardData||window.clipboardData).getData('text').replace(/\D/g,'').slice(0,6);if(t.length){e.preventDefault();t.split('').forEach(function(d,j){if(ins[j])ins[j].value=d;});(ins[t.length]||H.$('#go')).focus();}});});
+ins[0].focus();
+H.$('#fm').addEventListener('submit',function(e){e.preventDefault();var v=ins.map(function(x){return x.value;}).join('');
+ if(v.length<6){H.$('#c-err').textContent='Enter all 6 digits.';ins.forEach(function(x){x.setAttribute('aria-invalid',!x.value);});return;}
+ if(v==='000000'){H.$('#c-err').textContent='That code isn’t right. Check the latest email from SMB Circle, or send a new code.';return;}
+ H.$('#c-err').textContent='';var b=H.$('#go');H.busy(b,true,'Checking');setTimeout(function(){H.show('done');},700);});
+H.$('#rs').addEventListener('click',function(){H.countdown(this,30,'Send a new code');H.$('#c-err').textContent='';var n=document.createElement('div');n.className='alert s';n.setAttribute('role','status');n.innerHTML='<span>New code sent. It works for 60 minutes.</span>';var f=H.$('#fm');if(f.previousElementSibling&&f.previousElementSibling.classList.contains('alert'))f.previousElementSibling.remove();f.parentNode.insertBefore(n,f);});
+H.$('#next').addEventListener('click',function(e){e.preventDefault();alert('In the live site this opens the profile set-up with the AI profile builder.');});
+})();
+</script></body></html>

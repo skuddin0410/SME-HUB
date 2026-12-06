@@ -1,0 +1,25 @@
+Your SMB Circle sign-in code: {{signin_code}}
+
+YOUR SIGN-IN CODE
+Enter this code on SMB Circle to finish logging in from a new device.
+
+Your code: {{signin_code}}
+
+When: {{changed_at}}
+Device: {{device}}
+Location: {{location}}
+
+[NOT YOU?]
+Someone has your password. Reset it now. Never share this code with anyone. SMB Circle staff will never ask for it.
+The code expires in 10 minutes.
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle account security emails. We always send these, even if you’ve turned off other emails.
+Help ({{help_url}})
+
+© {{year}} CanadianSME (Cmarketing Inc.)
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
+SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.

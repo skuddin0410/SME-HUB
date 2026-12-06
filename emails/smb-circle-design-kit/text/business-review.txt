@@ -1,0 +1,20 @@
+{{business_name}} has a new {{review_stars}}-star review
+
+{{reviewer_name}} REVIEWED {{business_name}}
+{{review_stars}} out of 5 stars
+
+{{reviewer_name}}: {{review_text}}
+
+Reply publicly: {{reply_url}}
+A short thank-you reply shows future customers you’re listening.
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle business page emails for {{business_name}}.
+Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
+
+© {{year}} CanadianSME (Cmarketing Inc.)
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
+SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.

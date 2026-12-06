@@ -1,0 +1,21 @@
+A spot opened: {{event_name}}
+
+A SPOT JUST OPENED FOR YOU
+
+{{event_name}}
+{{event_when}}
+{{event_where}}
+
+Claim my spot: {{waitlist_claim_url}}
+This spot is held for you for {{waitlist_hours}} hours. After that, it goes to the next person on the waitlist.
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle notification emails.
+Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
+
+© {{year}} CanadianSME (Cmarketing Inc.)
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
+SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.
