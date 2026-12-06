@@ -16,11 +16,14 @@ for (const width of SCREEN_WIDTHS) {
   });
 }
 
-test("header shows Home, Network and Business Directory, and the messaging dock opens", async ({ page }) => {
+test("header shows Home, Network, Directory, Messages, Explore and Help, and the messaging dock opens", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/feed", { waitUntil: "domcontentloaded" });
   const nav = page.getByRole("navigation", { name: "Main" });
-  for (const name of ["Home", "Network", "Business Directory"]) await expect(nav.getByRole("link", { name })).toBeVisible();
+  for (const name of ["Home", "Network", "Directory"]) await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
+  await expect(nav.getByRole("link", { name: /^Messages/ })).toHaveAttribute("href", "/messages");
+  await expect(nav.getByRole("button", { name: "Explore" })).toBeVisible();
+  await expect(page.locator("header").getByRole("link", { name: "Help", exact: true })).toHaveAttribute("href", "/help");
   const dock = page.getByRole("complementary", { name: "Messaging" });
   await expect(dock).toBeVisible();
   await dock.getByRole("button", { name: /Messaging/ }).click();
