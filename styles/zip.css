@@ -251,7 +251,7 @@
 @media (max-width:620px){
   .zip .pillnav{max-width:100%;overflow-x:auto;scrollbar-width:none}
   .zip .pillnav::-webkit-scrollbar{display:none}
-  .zip .pillnav a,.zip .pillnav .pillx{padding:0 12px}
+  .zip header.top .pillnav a,.zip header.top .pillnav .pillx{padding:0 12px}
   .zip .pillnav .plab{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .zip .pillnav a[aria-current="page"] .plab{position:static;width:auto;height:auto;clip:auto}
 }
