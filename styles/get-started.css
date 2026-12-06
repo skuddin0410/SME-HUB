@@ -25,3 +25,64 @@
 .dark .zip .gslist li .muted{color:#B6C3D9}
 .dark .zip .gslist li .btn{background:#2563EB;border-color:#2563EB;color:#fff}
 .dark .zip .gs4 .gsval{background:#0B1222;border-color:#1C3058}
+
+/* 6 Dec (SK): "Your first week" redesign — welcome by kind of member, progress ring, journey line, Next up, Waiting for you */
+.zip .card.gs5{gap:16px;padding:22px;background:radial-gradient(90% 120% at 100% 0%,#D9E6FF 0%,rgba(217,230,255,0) 60%),linear-gradient(165deg,#F2F7FF 0%,#FFFFFF 75%);border-color:#CFE0FB;overflow:hidden}
+.zip .gs5top{display:flex;gap:14px;align-items:center}
+.zip .gs5 h2{font:800 21px/1.25 var(--display);color:#0F172A;letter-spacing:-.01em;margin:0}
+.zip .gs5sub{font-size:13.5px;color:#475569;margin:0}
+.zip .gs5x{align-self:flex-start}
+.zip .gsring{width:62px;height:62px;flex:none}
+.zip .gsring circle{fill:none;stroke-width:6}
+.zip .gsring .t{stroke:#D6E3F8}
+.zip .gsring .p{stroke:#1D4ED8;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .6s ease}
+.zip .gsring text{font:800 15px var(--display);fill:#0F172A}
+.zip .gs5path{list-style:none;margin:0;padding:0;display:grid;position:relative}
+.zip .gs5path::before{content:"";position:absolute;left:12%;right:12%;top:15px;height:2px;background:#D6E3F8}
+.zip .gs5path li{position:relative;display:flex;justify-content:center}
+.zip .gs5step{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 4px;border-radius:10px;text-decoration:none;color:inherit}
+.zip a.gs5step:focus-visible{outline:2px solid #1D4ED8;outline-offset:3px}
+.zip .gs5n{position:relative;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--body);background:#fff;color:#64748B;border:2px solid #D6E3F8}
+.zip .gs5t{font-size:12.5px;font-weight:600;color:#64748B;text-align:center}
+.zip a.gs5step:hover .gs5n{border-color:#1D4ED8}
+.zip .gs5path li.now .gs5n{background:#1D4ED8;border-color:#1D4ED8;color:#fff;box-shadow:0 0 0 5px #DBE8FF}
+.zip .gs5path li.now .gs5t{color:#1D4ED8}
+.zip .gs5path li.done .gs5n{background:#16A34A;border-color:#16A34A;color:#fff}
+.zip .gs5path li.done .gs5t{color:#166534}
+.zip .gs5next{display:flex;gap:14px;align-items:center;padding:18px;border-radius:16px;background:linear-gradient(135deg,#1D4ED8 0%,#2F2CF9 100%);color:#fff;box-shadow:0 12px 26px -14px rgba(29,78,216,.6)}
+.zip .gs5ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.16);flex:none}
+.zip .gs5tag{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;opacity:.85}
+.zip .gs5next strong{font:800 18px/1.25 var(--display);color:#fff}
+.zip .gs5d{font-size:13.5px;line-height:1.45;opacity:.92}
+.zip .gs5go.btn{background:#fff;border-color:#fff;color:#1D4ED8;white-space:nowrap;font-weight:700;flex:none}
+.zip .gs5go.btn:hover{background:#EAF2FF;border-color:#EAF2FF}
+.zip .gs5val{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.zip .gs5stat{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;background:#fff;border:1px solid #DCE5F3;color:#0F172A;text-decoration:none;min-width:0}
+.zip .gs5stat:hover{border-color:#1D4ED8}
+.zip .gs5stat:focus-visible{outline:2px solid #1D4ED8;outline-offset:2px}
+.zip .gs5stat strong{font-size:13px;line-height:1.25}
+.zip .gs5stat .small{color:#64748B;font-size:12px;line-height:1.3}
+.zip .gs5stat .n{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#EAF2FF;color:#1D4ED8;font:800 18px var(--display);flex:none}
+.zip .gs5stat.locked .n{background:#F1F5F9;color:#94A3B8}
+.zip .gs5av{display:flex;flex:none}
+.zip .gs5av .av.s{width:26px;height:26px;margin-left:-9px;box-shadow:0 0 0 2px #fff}
+.zip .gs5av .av.s:first-child{margin-left:0}
+@media (max-width:620px){
+  .zip .card.gs5{padding:16px;gap:14px}
+  .zip .gs5 h2{font-size:18px}
+  .zip .gsring{width:50px;height:50px}
+  .zip .gs5next{flex-wrap:wrap;padding:16px}
+  .zip .gs5go.btn{width:100%;justify-content:center}
+  .zip .gs5val{grid-template-columns:1fr}
+  .zip .gs5t{font-size:11.5px}
+}
+@media (prefers-reduced-motion:reduce){.zip .gsring .p{transition:none}}
+.dark .zip .card.gs5{background:linear-gradient(165deg,#10203F 0%,#0B1222 75%);border-color:#22407A}
+.dark .zip .gs5 h2,.dark .zip .gs5stat{color:#F1F5F9}
+.dark .zip .gsring text{fill:#F1F5F9}
+.dark .zip .gs5sub,.dark .zip .gs5t,.dark .zip .gs5stat .small{color:#B6C3D9}
+.dark .zip .gsring .t{stroke:#1C3058}
+.dark .zip .gs5path::before{background:#1C3058}
+.dark .zip .gs5n,.dark .zip .gs5stat{background:#0B1222;border-color:#1C3058}
+.dark .zip .gs5stat .n{background:#1C3058;color:#93C5FD}
+.dark .zip .gs5path li.now .gs5n{box-shadow:0 0 0 5px #1C3058}
