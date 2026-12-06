@@ -41,6 +41,6 @@ test("See more on a long post is small and in the link blue", async ({ page, con
   const st = await page.locator("#t-long button").evaluate((el) => ({ size: getComputedStyle(el).fontSize, color: getComputedStyle(el).color, weight: getComputedStyle(el).fontWeight, body: getComputedStyle(el.previousElementSibling!).fontSize }));
   expect(parseFloat(st.size)).toBe(13);
   expect(parseFloat(st.size)).toBeLessThan(parseFloat(st.body));
-  expect(st.color).toBe("rgb(37, 99, 235)"); // the design's link blue (--link, #2563EB)
+  expect(st.color).toBe("rgb(0, 104, 168)"); // the link blue (--link): SMB Circle Ocean Blue text shade #0068A8
   expect(st.weight).toBe("600");
 });

@@ -199,11 +199,10 @@ Modelled on LinkedIn's email footer, left-aligned and small:
 3. What kind of email it is, e.g. "You are receiving SMB Circle notification emails."
 4. "Unsubscribe · Help". Security, Account, Billing and Legal emails show only Help, because they must always be sent.
 5. The small SMB Circle logo.
-6. The copyright, on three lines:
+6. The copyright, on two lines:
    ```
-   © {{year}} CanadianSME (Cmarketing Inc.),
+   © {{year}} SMB Circle, a trademark of Cmarketing Inc.
    6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
-   SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.
    ```
 
 New variables used on every email: `full_name`, `headline` (optional), `why_url`, `year`.

@@ -21,7 +21,7 @@ button.spill{font:inherit;color:#A1A1AA}
 .dark .zip .spill span{color:#B4BAC7!important}
 /* links standing in for the guide's toggle buttons use aria-current instead of aria-pressed */
 .zip .chip[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:#FFFFFF;font-weight:600}
-.zip .bdcat[aria-current="true"]{border-color:var(--accent);background:#EFF6FF;color:#0079C4}.dark .zip .bdcat[aria-current="true"]{background:#172554;color:#BFDBFE}
+.zip .bdcat[aria-current="true"]{border-color:var(--accent);background:#EFF6FF;color:#0068A8}.dark .zip .bdcat[aria-current="true"]{background:#172554;color:#BFDBFE}
 .zip .vsw a{color:#52525B}.dark .zip .vsw a{color:#C9CDD6}
 .zip .vsw a[aria-current="true"]{background:var(--ink);color:var(--bg)}
 .zip .art span span{color:#6B6B73}.dark .zip .art span span{color:#A9AFBC}
@@ -613,7 +613,7 @@ html.dark .zip .errtxt,.dark .zip .errtxt,[data-theme="dark"] .zip .errtxt{color
 .zip .memenu .merole{font-size:12.5px;color:#71717A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .zip .memenu .mebtns{display:flex;gap:8px;padding:0 8px 8px}
 .zip .memenu .mebtns a{flex:1;justify-content:center;min-height:32px;padding:0 10px;border-radius:999px;font-size:13.5px;font-weight:600;border:1px solid var(--line)}
-.zip .memenu .mebtns a.meview{border-color:#0079C4;color:#0079C4}
+.zip .memenu .mebtns a.meview{border-color:#0079C4;color:#0068A8}
 .zip .memenu .mebtns a.meview:hover{background:#EFF6FF}
 .zip .memenu hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
 .zip .memenu .melab{margin:8px 12px 2px;font-size:12px;font-weight:500;color:#71717A}
@@ -633,7 +633,7 @@ html.dark .zip .errtxt,.dark .zip .errtxt,[data-theme="dark"] .zip .errtxt{color
 .zip .ttoast.fail .tti{background:#FEE2E2;color:#B91C1C}
 .zip .ttoast .ttspin{width:15px;height:15px;border-radius:999px;border:2px solid #BFDBFE;border-top-color:#0079C4;animation:ttspin .8s linear infinite}
 .zip .ttoast .ttt{flex:1;min-width:0;line-height:1.35;padding-right:6px}
-.zip .ttoast .ttl{color:#0079C4;font-weight:600;text-decoration:none;white-space:nowrap}
+.zip .ttoast .ttl{color:#0068A8;font-weight:600;text-decoration:none;white-space:nowrap}
 .zip .ttoast .ttl:hover{text-decoration:underline}
 .zip .ttoast .ttx{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:none;border:0;color:#A1A1AA;font-size:18px;line-height:1;cursor:pointer}
 .zip .ttoast .ttx:hover{background:#F4F4F5;color:#52525B}

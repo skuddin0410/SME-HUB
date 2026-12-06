@@ -661,7 +661,7 @@
 .zip .zmtz{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
 .zip .zmslots{padding:14px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:7px;background:var(--bg)}
 .zip .zmslots b{font-size:14px}.zip .zmslots small{color:var(--muted);font-size:12px}
-.zip .zmslot{height:38px;border:1px solid #BFDBFE;color:#0079C4;background:var(--surface);border-radius:4px;font:700 13.5px var(--body);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.zip .zmslot{height:38px;border:1px solid #BFDBFE;color:#0068A8;background:var(--surface);border-radius:4px;font:700 13.5px var(--body);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .zip .zmslot.on{display:grid;grid-template-columns:1fr 1fr;gap:4px;border:0;height:auto;background:none;cursor:default}
 .zip .zmslot.on span{height:38px;display:flex;align-items:center;justify-content:center;border-radius:4px;background:#6B7280;color:#fff;font-size:13px}
 .zip .zmslot.on button{height:38px;border:0;border-radius:4px;background:#B3241A;color:#fff;font:700 13px var(--body);cursor:pointer}

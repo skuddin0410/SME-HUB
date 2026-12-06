@@ -6,7 +6,7 @@
 .zip .lnav .lnlabel { margin: 6px 8px 4px; font-family: var(--body, Inter, sans-serif); font-size: 12px; font-weight: 600; line-height: 1.4; letter-spacing: 0; text-transform: none; color: #71717A; }
 .zip .lnav .mrow { padding: 8px; }
 .zip .lnav .mrow.on { background: var(--surface-2); font-weight: 600; box-shadow: inset 3px 0 0 #0079C4; }
-.zip .lnav .mrow.on svg:first-child { color: #0079C4; }
+.zip .lnav .mrow.on svg:first-child { color: #0068A8; }
 .zip .lnav .lncount { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: #C8102E; color: #fff; font: 600 11.5px/20px inherit; text-align: center; }
 .zip .lnav .lncount.muted { background: var(--surface-2); color: #52525B; }
 .dark .zip .lnav .lnlabel { color: #A1A1AA; }

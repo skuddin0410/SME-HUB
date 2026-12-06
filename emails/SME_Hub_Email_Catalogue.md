@@ -2,7 +2,7 @@
 
 6 sign-in and password pages and 97 emails (updated Nov 29, 2026). Preview: “SMB Circle emails and sign-in pages” artifact.
 
-Every email ends with the same footer, modelled on LinkedIn’s: who it was meant for, “Learn why we included this.”, what kind of email it is, Unsubscribe (where members can turn it off) and Help, the SMB Circle logo, and three lines: “© {{year}} CanadianSME (Cmarketing Inc.),” / “6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.” / “SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.”
+Every email ends with the same footer, modelled on LinkedIn’s: who it was meant for, “Learn why we included this.”, what kind of email it is, Unsubscribe (where members can turn it off) and Help, the SMB Circle logo, and two lines: “© {{year}} SMB Circle, a trademark of Cmarketing Inc.” / “6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.”
 
 ## Sign-in and password pages
 

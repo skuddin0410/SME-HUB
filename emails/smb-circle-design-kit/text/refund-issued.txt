@@ -18,7 +18,6 @@ Learn why we included this: {{why_url}}
 You are receiving SMB Circle billing emails. Keep this one for your records.
 Help ({{help_url}})
 
-© {{year}} CanadianSME (Cmarketing Inc.)
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
 
 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
-SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.

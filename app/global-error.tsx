@@ -24,7 +24,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
                 <button type="button" onClick={() => window.location.reload()} style={{ background: "#0079C4", color: "#fff", border: 0, borderRadius: 12, padding: "8px 20px", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>
                   Try again
                 </button>
-                <a href="/feed" style={{ border: "1px solid #0079C4", color: "#0079C4", borderRadius: 12, padding: "8px 20px", fontSize: 14, fontWeight: 600, textDecoration: "none" }}>
+                <a href="/feed" style={{ border: "1px solid #0079C4", color: "#0068A8", borderRadius: 12, padding: "8px 20px", fontSize: 14, fontWeight: 600, textDecoration: "none" }}>
                   Go to the feed
                 </a>
               </div>

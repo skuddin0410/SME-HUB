@@ -793,7 +793,7 @@ export function PostMenu({ postId, canDelete, canReport, canEdit = false }: { po
 // like = Helpful, love = Insightful, celebrate = Celebrate.
 // Update 65 (review item 3): business reactions, each with its name always shown in the picker
 const REACTIONS: { kind: ReactionKind; emoji: string; label: string; on: string; color: string }[] = [
-  { kind: "like", emoji: "💎", label: REACTION_LABEL.like, on: "bg-blue-50 text-blue-700 border-blue-200", color: "#0079C4" },
+  { kind: "like", emoji: "💎", label: REACTION_LABEL.like, on: "bg-blue-50 text-blue-700 border-blue-200", color: "#0068A8" },
   { kind: "insight", emoji: "💡", label: REACTION_LABEL.insight, on: "bg-amber-50 text-amber-800 border-amber-200", color: "#B45309" },
   { kind: "interested", emoji: "👀", label: REACTION_LABEL.interested, on: "bg-cyan-50 text-cyan-800 border-cyan-200", color: "#0E7490" },
   { kind: "support", emoji: "🤝", label: REACTION_LABEL.support, on: "bg-emerald-50 text-emerald-700 border-emerald-200", color: "#059669" },

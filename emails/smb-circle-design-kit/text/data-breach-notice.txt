@@ -20,7 +20,6 @@ Learn why we included this: {{why_url}}
 You are receiving this required notice from SMB Circle. It isn’t marketing, so we send it even if you’ve turned off other emails.
 Help ({{help_url}})
 
-© {{year}} CanadianSME (Cmarketing Inc.)
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
 
 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
-SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.

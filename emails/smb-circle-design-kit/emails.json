@@ -17,7 +17,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 10.2
+  "size_kb": 10.1
  },
  {
   "id": "welcome",
@@ -65,7 +65,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.1
+  "size_kb": 8.0
  },
  {
   "id": "password-reset",
@@ -88,7 +88,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 9.4
+  "size_kb": 9.3
  },
  {
   "id": "password-changed",
@@ -132,7 +132,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 9.1
+  "size_kb": 9.0
  },
  {
   "id": "email-changed",
@@ -172,7 +172,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.2
+  "size_kb": 7.1
  },
  {
   "id": "account-closed",
@@ -234,7 +234,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.6
+  "size_kb": 7.5
  },
  {
   "id": "verify-work-email",
@@ -274,7 +274,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.4
+  "size_kb": 8.3
  },
  {
   "id": "account-locked",
@@ -296,7 +296,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.7
+  "size_kb": 8.6
  },
  {
   "id": "account-deleted",
@@ -333,7 +333,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.5
+  "size_kb": 7.4
  },
  {
   "id": "password-leaked",
@@ -351,7 +351,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.1
+  "size_kb": 8.0
  },
  {
   "id": "signin-method-changed",
@@ -394,7 +394,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 9.1
+  "size_kb": 9.0
  },
  {
   "id": "support-replied",
@@ -416,7 +416,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.3
+  "size_kb": 7.2
  },
  {
   "id": "newsletter-confirmed",
@@ -456,7 +456,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.3
+  "size_kb": 7.2
  },
  {
   "id": "connection-request",
@@ -503,7 +503,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.7
+  "size_kb": 7.6
  },
  {
   "id": "new-message",
@@ -527,7 +527,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.8
+  "size_kb": 7.7
  },
  {
   "id": "intro-request",
@@ -601,7 +601,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.8
+  "size_kb": 8.7
  },
  {
   "id": "recommendation-request",
@@ -624,7 +624,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.9
+  "size_kb": 7.8
  },
  {
   "id": "post-activity",
@@ -699,7 +699,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.0
+  "size_kb": 7.9
  },
  {
   "id": "comment-reply",
@@ -721,7 +721,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.1
+  "size_kb": 8.0
  },
  {
   "id": "new-follower",
@@ -786,7 +786,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 10.0
+  "size_kb": 9.9
  },
  {
   "id": "badge-earned",
@@ -806,7 +806,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.0
+  "size_kb": 7.9
  },
  {
   "id": "connections-milestone",
@@ -850,7 +850,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 10.2
+  "size_kb": 10.1
  },
  {
   "id": "spotlight-chosen",
@@ -871,7 +871,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 10.4
+  "size_kb": 10.3
  },
  {
   "id": "question-answered",
@@ -894,7 +894,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.0
+  "size_kb": 7.9
  },
  {
   "id": "weekly-digest",
@@ -931,7 +931,7 @@
    "url",
    "why"
   ],
-  "size_kb": 13.9
+  "size_kb": 13.8
  },
  {
   "id": "people-to-meet",
@@ -958,7 +958,7 @@
    "url",
    "why"
   ],
-  "size_kb": 8.2
+  "size_kb": 8.1
  },
  {
   "id": "we-miss-you",
@@ -1066,7 +1066,7 @@
   "list_fields": [
    "photo_url"
   ],
-  "size_kb": 11.0
+  "size_kb": 10.9
  },
  {
   "id": "welcome-day3",
@@ -1085,7 +1085,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 9.4
+  "size_kb": 9.3
  },
  {
   "id": "welcome-day7",
@@ -1107,7 +1107,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 9.9
+  "size_kb": 9.8
  },
  {
   "id": "year-in-review",
@@ -1133,7 +1133,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 11.7
+  "size_kb": 11.6
  },
  {
   "id": "group-approved",
@@ -1154,7 +1154,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.8
+  "size_kb": 8.7
  },
  {
   "id": "public-group-approved",
@@ -1173,7 +1173,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.8
+  "size_kb": 8.7
  },
  {
   "id": "event-registered",
@@ -1269,7 +1269,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.6
+  "size_kb": 7.5
  },
  {
   "id": "event-changed",
@@ -1294,7 +1294,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 9.4
+  "size_kb": 9.3
  },
  {
   "id": "advisor-new-booking",
@@ -1319,7 +1319,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 10.1
+  "size_kb": 10.0
  },
  {
   "id": "group-digest",
@@ -1347,7 +1347,7 @@
    "text",
    "url"
   ],
-  "size_kb": 8.1
+  "size_kb": 8.0
  },
  {
   "id": "organiser-join-request",
@@ -1371,7 +1371,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.9
+  "size_kb": 7.8
  },
  {
   "id": "organiser-new-members",
@@ -1425,7 +1425,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.7
+  "size_kb": 8.6
  },
  {
   "id": "event-recording",
@@ -1467,7 +1467,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.9
+  "size_kb": 7.8
  },
  {
   "id": "event-waitlist-spot",
@@ -1542,7 +1542,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 9.7
+  "size_kb": 9.6
  },
  {
   "id": "advisor-call-review",
@@ -1563,7 +1563,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.9
+  "size_kb": 7.8
  },
  {
   "id": "advisor-application-received",
@@ -1602,7 +1602,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.9
+  "size_kb": 8.8
  },
  {
   "id": "advisor-application-declined",
@@ -1666,7 +1666,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 6.9
+  "size_kb": 6.8
  },
  {
   "id": "course-reminder",
@@ -1689,7 +1689,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.2
+  "size_kb": 8.1
  },
  {
   "id": "course-feedback",
@@ -1714,7 +1714,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.5
+  "size_kb": 8.4
  },
  {
   "id": "course-completed",
@@ -1818,7 +1818,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 9.0
+  "size_kb": 8.9
  },
  {
   "id": "business-changes",
@@ -1858,7 +1858,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.3
+  "size_kb": 7.2
  },
  {
   "id": "business-inquiry",
@@ -1882,7 +1882,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.8
+  "size_kb": 7.7
  },
  {
   "id": "business-review",
@@ -1978,7 +1978,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 7.5
+  "size_kb": 7.4
  },
  {
   "id": "review-reply-response",
@@ -2091,7 +2091,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 10.4
+  "size_kb": 10.3
  },
  {
   "id": "sale-enquiry-sent",
@@ -2134,7 +2134,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.1
+  "size_kb": 8.0
  },
  {
   "id": "job-post-live",
@@ -2157,7 +2157,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 9.2
+  "size_kb": 9.1
  },
  {
   "id": "job-new-applicant",
@@ -2182,7 +2182,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 9.1
+  "size_kb": 9.0
  },
  {
   "id": "job-application-sent",
@@ -2270,7 +2270,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.6
+  "size_kb": 8.5
  },
  {
   "id": "blog-published",
@@ -2351,7 +2351,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 10.2
+  "size_kb": 10.1
  },
  {
   "id": "upgrade-receipt",
@@ -2406,7 +2406,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.0
+  "size_kb": 7.9
  },
  {
   "id": "renewal-reminder",
@@ -2429,7 +2429,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.6
+  "size_kb": 8.5
  },
  {
   "id": "plan-cancelled",
@@ -2449,7 +2449,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.5
+  "size_kb": 8.4
  },
  {
   "id": "plan-downgraded",
@@ -2493,7 +2493,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.2
+  "size_kb": 8.1
  },
  {
   "id": "offer-ending",
@@ -2516,7 +2516,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 9.4
+  "size_kb": 9.3
  },
  {
   "id": "course-receipt",
@@ -2574,7 +2574,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 11.1
+  "size_kb": 11.0
  },
  {
   "id": "plan-changed-down",
@@ -2623,7 +2623,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 9.2
+  "size_kb": 9.1
  },
  {
   "id": "maple-limit-reached",
@@ -2666,7 +2666,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 8.9
+  "size_kb": 8.8
  },
  {
   "id": "deadline-reminder",
@@ -2691,7 +2691,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 9.7
+  "size_kb": 9.6
  },
  {
   "id": "grants-for-you",
@@ -2718,7 +2718,7 @@
    "name",
    "url"
   ],
-  "size_kb": 7.8
+  "size_kb": 7.7
  },
  {
   "id": "team-moderation-alert",
@@ -2763,7 +2763,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 12.5
+  "size_kb": 12.4
  },
  {
   "id": "team-course-publish",
@@ -2819,7 +2819,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 11.5
+  "size_kb": 11.4
  },
  {
   "id": "team-plan-change",
@@ -2899,7 +2899,7 @@
   ],
   "lists": [],
   "list_fields": [],
-  "size_kb": 9.2
+  "size_kb": 9.1
  },
  {
   "id": "terms-update",

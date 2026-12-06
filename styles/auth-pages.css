@@ -33,11 +33,11 @@
 /* Dec 3 (SK): the welcome's glow, greeting, blue name and pills */
 .sa .sawel{position:relative}
 .sa .sawel .whalo{position:absolute;left:50%;top:calc(min(14vh,140px) - 150px);width:560px;height:440px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(37,99,235,.10),rgba(37,99,235,0));pointer-events:none;z-index:-1}
-.sa .sawel .wname{color:#0079C4}
+.sa .sawel .wname{color:#0068A8}
 .sa .sawel .weye{margin:0 0 2px;min-height:16px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#E5322D;animation:saWRise .6s .25s both}
 .sa .sawel .wpills{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px;animation:saWRise .7s .6s both}
 .sa .sawel .wpills span{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid #E4E4E7;font-size:12.5px;font-weight:600;color:#52525B}
-.sa .sawel .wpills .go{color:#0079C4}
+.sa .sawel .wpills .go{color:#0068A8}
 .sa .sawel .wsp{width:12px;height:12px;border-radius:50%;border:2px solid #DBEAFE;border-top-color:#0079C4;animation:saWSpin .8s linear infinite}
 .sa .sawel .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @keyframes saWRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}

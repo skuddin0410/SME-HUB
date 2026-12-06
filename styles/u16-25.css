@@ -7,7 +7,7 @@
 /* ===== Start a post: soft glow so it stands out (Update 17) ===== */
 .zip .cpbar:not(:has(.cpdraft)){border:1.5px solid #93B4F5;color:#1E3A8A;background:linear-gradient(180deg,#fff,#F5F8FF);
  box-shadow:0 0 0 3px rgba(37,99,235,.10),0 0 14px rgba(37,99,235,.22);animation:cpglow 2.6s ease-in-out infinite}
-.zip .cpbar:not(:has(.cpdraft))::before{content:"✎";margin-right:8px;color:#0079C4;font-weight:700}
+.zip .cpbar:not(:has(.cpdraft))::before{content:"✎";margin-right:8px;color:#0068A8;font-weight:700}
 .zip .cpbar:hover{animation:none;box-shadow:0 0 0 4px rgba(37,99,235,.16),0 0 18px rgba(37,99,235,.30);border-color:#0079C4}
 @keyframes cpglow{0%,100%{box-shadow:0 0 0 3px rgba(37,99,235,.08),0 0 10px rgba(37,99,235,.16)}50%{box-shadow:0 0 0 4px rgba(37,99,235,.16),0 0 20px rgba(37,99,235,.32)}}
 .dark .zip .cpbar:not(:has(.cpdraft)){background:#111827;border-color:#3B5BA9;color:#DBE6FF}
