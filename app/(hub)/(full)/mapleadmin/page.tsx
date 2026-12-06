@@ -2,7 +2,7 @@ import { teamViewer, TeamWrap } from "@/components/zip/team";
 import { MapleAdmin, type MaAnswer, type MaRepeated, type MaReport } from "@/components/maple/admin";
 import { mapleEdge } from "@/lib/maple-server";
 
-export const metadata = { title: "Maple answer library | SME Hub team", robots: { index: false } };
+export const metadata = { title: "Maple answer library | SMB Circle team", robots: { index: false } };
 
 /** Update 47: the Hub team's answer library and token report, through the maple-admin Edge Function. */
 export default async function MapleAdminPage() {

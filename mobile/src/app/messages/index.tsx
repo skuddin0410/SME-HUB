@@ -72,7 +72,7 @@ export default function Messages() {
             convs && !convs.length ? <Empty text={t("msg.none")} /> : convs?.map((x, i) => (
               <View key={x.with.id} style={{ borderTopWidth: i ? StyleSheet.hairlineWidth : 0, borderTopColor: c.line, marginStart: i ? 76 : 0 }}>
                 <View style={{ marginStart: i ? -76 : 0 }}>
-                  <Row photo={x.with.avatar_url} name={x.with.full_name || "SME Hub member"} at={ago(x.last.created_at, t.lang)} count={x.last.unread || undefined}
+                  <Row photo={x.with.avatar_url} name={x.with.full_name || "SMB Circle member"} at={ago(x.last.created_at, t.lang)} count={x.last.unread || undefined}
                     line={`${x.last.sender_id === me?.id ? `${t("msg.you")}: ` : ""}${x.last.body}`} onPress={() => router.push(`/messages/${x.with.id}`)} />
                 </View>
               </View>

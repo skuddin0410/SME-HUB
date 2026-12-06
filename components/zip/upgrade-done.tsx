@@ -8,7 +8,7 @@ import { myPlanNow } from "@/app/(hub)/billing-actions";
 import { Ic } from "@/components/zip/ic";
 
 type Done = { plan: string; interval: string | null; renews: string | null };
-const NAME: Record<string, string> = { plus: "SME Hub Plus", advisor: "SME Hub Advisor" };
+const NAME: Record<string, string> = { plus: "SMB Circle Plus", advisor: "SMB Circle Advisor" };
 const WAIT_MS = 45_000;
 const GO_IN = 8;
 
@@ -92,7 +92,7 @@ export function UpgradeDone({ first, profileHref, features, initial }: { first: 
             <>
               <span className="updone-ic wait" aria-hidden="true"><Ic n="check" s={26} /></span>
               <h2 id="updone-h">Your payment went through</h2>
-              <p className="muted">Stripe is still confirming it with SME Hub. Your plan switches on within a few minutes, and we email your receipt.</p>
+              <p className="muted">Stripe is still confirming it with SMB Circle. Your plan switches on within a few minutes, and we email your receipt.</p>
               <div className="updone-acts">
                 <button type="button" className="btn" onClick={() => { setSlow(false); setRound((r) => r + 1); }}>Check again</button>
                 <button type="button" className="btn ghost" onClick={close}>Close</button>

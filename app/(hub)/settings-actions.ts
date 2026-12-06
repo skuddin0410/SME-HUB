@@ -86,7 +86,7 @@ export async function setSetting(key: SettingKey, value: boolean | string): Prom
     const admin = serviceClient();
     if (admin) {
       const { data: had } = await admin.from("newsletter_consents").select("user_id").eq("user_id", userId).maybeSingle();
-      if (!had) await admin.from("newsletter_consents").insert({ user_id: userId, wording: "SME Hub newsletter. Member stories, events and offers, about twice a month.", source: "settings" });
+      if (!had) await admin.from("newsletter_consents").insert({ user_id: userId, wording: "SMB Circle newsletter. Member stories, events and offers, about twice a month.", source: "settings" });
     }
   }
   revalidatePath("/settings");

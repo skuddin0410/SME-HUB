@@ -9,9 +9,9 @@ Businesses that reply within a day are shown as “Usually replies within a day�
 --
 This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
 Learn why we included this: {{why_url}}
-You are receiving SME Hub business page emails for {{business_name}}.
+You are receiving SMB Circle business page emails for {{business_name}}.
 Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
 
 © {{year}} CanadianSME (Cmarketing Inc.),
 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
-SME Hub and the SME Hub logo are trademarks of Cmarketing Inc.
+SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.

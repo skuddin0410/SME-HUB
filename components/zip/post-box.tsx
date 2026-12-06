@@ -196,7 +196,7 @@ export function PostBox({
     const path = sp.get("share") ?? "";
     if (!/^\/thread\/[A-Za-z0-9_-]{2,40}$/.test(path)) return;
     const title = (sp.get("title") ?? "").slice(0, 120);
-    setBody(`${title ? `${title}: ` : ""}join the discussion on SME Hub ${window.location.origin}${path}`);
+    setBody(`${title ? `${title}: ` : ""}join the discussion on SMB Circle ${window.location.origin}${path}`);
     show();
     window.history.replaceState(null, "", window.location.pathname);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -327,7 +327,7 @@ export function PostBox({
   const shortcuts: [string, string, string, () => void][] = [
     ["img", "Photo", "#378FE9", () => show(undefined, "photo")],
     ["video", "Video", "#16A34A", () => show(undefined, "video")],
-    ["help", "Question", "#1D4ED8", () => show("question")],
+    ["help", "Question", "#0079C4", () => show("question")],
     ["brief", "Hiring", "#7C3AED", () => show("hiring")],
   ];
   const keyClick = (ref: React.RefObject<HTMLInputElement | null>) => (e: React.KeyboardEvent) => {
@@ -446,7 +446,7 @@ export function PostBox({
                 <button type="button" className="ccsw" role="switch" aria-checked={anon} aria-label="Ask anonymously" onClick={() => setAnon((v) => !v)}><i /></button>
                 <span>
                   <b>Ask anonymously</b>
-                  <small>{anon ? `Shown as “A business owner in ${provinceOf(me.location)}”. Only the SME Hub team can see it’s you.` : "Good for money trouble, legal worries or anything personal."}</small>
+                  <small>{anon ? `Shown as “A business owner in ${provinceOf(me.location)}”. Only the SMB Circle team can see it’s you.` : "Good for money trouble, legal worries or anything personal."}</small>
                 </span>
                 {anon && <span className="ccav" style={{ width: 28, height: 28 }} aria-hidden="true"><Ic n="lock" s={14} /></span>}
               </div>

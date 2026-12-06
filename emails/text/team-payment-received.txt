@@ -4,7 +4,7 @@ Payment received: {{member_name}} paid {{total}} ({{pay_type}})
 
 {{member_name}} — {{member_role}}
 
-What for: SME Hub {{plan_name}} ({{plan_period}})
+What for: SMB Circle {{plan_name}} ({{plan_period}})
 Type: {{pay_type}}
 Amount: {{plan_price}} + {{tax}} {{tax_label}} = {{total}}
 Receipt number: {{invoice_no}}
@@ -19,9 +19,9 @@ The member received their own receipt by email. This month so far: {{month_reven
 --
 This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
 Learn why we included this: {{why_url}}
-You are receiving SME Hub team alerts. Internal only. Please don’t forward.
+You are receiving SMB Circle team alerts. Internal only. Please don’t forward.
 Change team alerts ({{preferences_url}})  ·  Help ({{help_url}})
 
 © {{year}} CanadianSME (Cmarketing Inc.),
 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
-SME Hub and the SME Hub logo are trademarks of Cmarketing Inc.
+SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.

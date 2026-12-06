@@ -74,5 +74,5 @@ export function landing(category: string | null, place: { city: string; province
 export function landingDescription(l: Landing, count: number) {
   const what = l.category ? `${l.category.toLowerCase()} businesses` : "small businesses";
   const where = l.city ? ` in ${l.city}, ${l.province}` : " across Canada";
-  return `${count} ${what}${where} on SME Hub, Canada's small business network. Opening hours, member reviews and a direct line to the owner.`;
+  return `${count} ${what}${where} on SMB Circle, Canada's small business network. Opening hours, member reviews and a direct line to the owner.`;
 }

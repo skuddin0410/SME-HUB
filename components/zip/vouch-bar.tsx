@@ -26,7 +26,7 @@ export function VouchBar({ recId, me, vouchers, canVouch, isSubject, pinned, aut
   const router = useRouter();
   const mine = !!me && vouchers.some((v) => v.id === me);
   const rels = [...new Set(vouchers.map((v) => relName(v.relationship)))];
-  const shareText = `${authorName} recommended me on SME Hub: “${quote.slice(0, 300)}${quote.length > 300 ? "…" : ""}”`;
+  const shareText = `${authorName} recommended me on SMB Circle: “${quote.slice(0, 300)}${quote.length > 300 ? "…" : ""}”`;
   return (
     <div className="vouch">
       {vouchers.length > 0 && (

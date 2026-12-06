@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CanadaHorizon } from "./canada-map";
 import { SelectEnhancer } from "@/components/zip/select-enhancer";
 import "@/styles/auth-pages.css";
+import "@/styles/smb-circle-auth.css";
 
 /**
  * The page around every sign-in screen (Update 1): logo, a link to the other screen, a footer.
@@ -12,9 +13,9 @@ export function AuthFrame({ right, children, map, enter }: { right?: React.React
     <div className={`sa${map ? " withmap" : ""}${enter ? " enter" : ""}`}>
       {map ? <CanadaHorizon /> : null}
       <header className="top">
-        <Link href="/auth/login" aria-label="SME Hub home">
+        <Link href="/auth/login" aria-label="SMB Circle home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/sme-hub-logo-full.png" alt="SME HUB, Canada’s Small Business Network." width={180} height={46} />
+          <img src="/brand/smb-circle-logo.png" alt="SMB Circle" width={188} height={46} />
         </Link>
         {right ? <div className="r">{right}</div> : null}
       </header>

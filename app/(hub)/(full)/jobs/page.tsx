@@ -9,7 +9,7 @@ import { MapleStrip } from "@/components/maple/dock";
 export const metadata = pageMeta({ title: "Jobs at Canadian small businesses", description: "Real jobs from Canadian small business owners you can look up. Search full-time, part-time, contract and seasonal work, or post a job.", path: "/jobs" });
 export const dynamic = "force-dynamic";
 
-/** Update 43: SME Hub Jobs. */
+/** Update 43: SMB Circle Jobs. */
 export default async function JobsPage() {
   const { supabase, userId } = await getViewer();
   const jobs = await openJobs(supabase);

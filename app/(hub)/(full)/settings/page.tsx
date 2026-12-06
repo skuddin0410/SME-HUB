@@ -5,7 +5,7 @@ import "@/styles/zip.css";
 import "@/styles/zip-extra.css";
 import "@/styles/u31-40.css";
 
-export const metadata = pageMeta({ title: "Settings and privacy", description: "Your account, privacy, notifications, business card and data on SME Hub.", path: "/settings", index: false });
+export const metadata = pageMeta({ title: "Settings and privacy", description: "Your account, privacy, notifications, business card and data on SMB Circle.", path: "/settings", index: false });
 export const dynamic = "force-dynamic";
 
 /** Update 33: Settings and privacy (replaces "Privacy and account"). */

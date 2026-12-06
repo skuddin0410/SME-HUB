@@ -32,7 +32,7 @@ export async function GET(req: Request) {
   return new Response("﻿" + lines.join("\r\n"), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="sme-hub-audit-log-${stamp}.csv"`,
+      "Content-Disposition": `attachment; filename="smb-circle-audit-log-${stamp}.csv"`,
       "Cache-Control": "no-store",
     },
   });

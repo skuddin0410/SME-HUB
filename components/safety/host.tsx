@@ -7,7 +7,7 @@ import { Ic } from "@/components/zip/ic";
 
 /**
  * Update 41, for members: the "This unlocks soon" window (a welcome-week or daily limit), the "Your welcome week"
- * window, and the "You're leaving SME Hub" screen before any link to another site.
+ * window, and the "You're leaving SMB Circle" screen before any link to another site.
  */
 
 export const WHY_EVENT = "hub:safety-why";
@@ -112,9 +112,9 @@ export function SafetyHost({ leave, member }: { leave: boolean; member: boolean 
     body = (
       <div className="sfnm" aria-busy="true">
         <span className="sfnmi"><Ic n="link" s={22} /></span>
-        <h2 id="mt">You’re leaving SME Hub</h2>
+        <h2 id="mt">You’re leaving SMB Circle</h2>
         <p className="sfmut">Checking this link…</p>
-        <div className="sfjf"><button ref={focusBtn} type="button" className="btn ghost" onClick={close}>Stay on SME Hub</button></div>
+        <div className="sfjf"><button ref={focusBtn} type="button" className="btn ghost" onClick={close}>Stay on SMB Circle</button></div>
       </div>
     );
   } else if (modal.v.blocked) {
@@ -126,7 +126,7 @@ export function SafetyHost({ leave, member }: { leave: boolean; member: boolean 
         <p><b className="sfdom">{v.domain}</b></p>
         <p>
           {v.lookalike
-            ? "This site pretends to be SME Hub. Our only website is smehub.ca, and we never ask for your password or a code in a message."
+            ? "This site pretends to be SMB Circle. Our only website is smehub.ca, and we never ask for your password or a code in a message."
             : `This site is on a list of sites known for ${/phishing/i.test(v.why) ? "phishing (stealing passwords)" : "spam or scams"}.`}
         </p>
         <p className="sfmut sm">If someone sent you this, please report the message so we can stop it reaching others.</p>
@@ -139,15 +139,15 @@ export function SafetyHost({ leave, member }: { leave: boolean; member: boolean 
     body = (
       <div className="sfnm">
         <span className="sfnmi"><Ic n="link" s={22} /></span>
-        <h2 id="mt">You’re leaving SME Hub</h2>
+        <h2 id="mt">You’re leaving SMB Circle</h2>
         <p>This link goes to:</p>
         <p className="sfdomw"><b className="sfdom">{d}</b><small>{url.length > 80 ? `${url.slice(0, 80)}…` : url}</small></p>
-        <p className="sfok"><Ic n="check" s={14} />No known problems with this site. Still, never enter your SME Hub password on another site.</p>
+        <p className="sfok"><Ic n="check" s={14} />No known problems with this site. Still, never enter your SMB Circle password on another site.</p>
         {member && (
           <label className="sfcb"><input ref={box} type="checkbox" id="sftrust" /> Don’t warn me again about {d}</label>
         )}
         <div className="sfjf">
-          <button type="button" className="btn ghost" onClick={close}>Stay on SME Hub</button>
+          <button type="button" className="btn ghost" onClick={close}>Stay on SMB Circle</button>
           <button
             ref={focusBtn}
             type="button"

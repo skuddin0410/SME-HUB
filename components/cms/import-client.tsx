@@ -67,7 +67,7 @@ export function ownerMessage(s: SignIn, draft: boolean) {
   return [
     `Hi ${first},`,
     "",
-    `The SME Hub team has added ${s.company} to SME Hub${page}.`,
+    `The SMB Circle team has added ${s.company} to SMB Circle${page}.`,
     "",
     "To finish setting up your account, open this link and choose your own password:",
     s.link ?? "",
@@ -97,7 +97,7 @@ async function downloadLinks(signIns: SignIn[]) {
   const url = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = `sme-hub-set-up-links-${new Date().toISOString().slice(0, 10)}.xlsx`;
+  a.download = `smb-circle-set-up-links-${new Date().toISOString().slice(0, 10)}.xlsx`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }

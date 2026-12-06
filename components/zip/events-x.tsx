@@ -279,7 +279,7 @@ export function EventsX({ events, mine, signedIn, canHost, initialTab, now }: { 
               <Sel label="Any type" value={f.type} opts={EV_TYPES.map((t) => [t, t])} onPick={(v) => setF({ ...f, type: v })} />
               <Sel label="Any topic" value={f.topic} opts={EV_TOPICS.map((t) => [t, t])} onPick={(v) => setF({ ...f, topic: v })} />
               <Sel label="Any province" value={f.prov} opts={Object.entries(EV_PROV)} onPick={(v) => setF({ ...f, prov: v })} />
-              <Sel label="Any host" value={f.host === "any" ? "" : f.host} opts={[["csme", "CanadianSME and SME Hub"], ["members", "Hosted by SME Advisors"]]} onPick={(v) => setF({ ...f, host: (v || "any") as Filters["host"] })} />
+              <Sel label="Any host" value={f.host === "any" ? "" : f.host} opts={[["csme", "CanadianSME and SMB Circle"], ["members", "Hosted by SME Advisors"]]} onPick={(v) => setF({ ...f, host: (v || "any") as Filters["host"] })} />
               <button type="button" className={`evchip${f.free ? " on" : ""}`} aria-pressed={f.free} onClick={() => setF({ ...f, free: !f.free })}>Free only</button>
               {active > 0 && <button type="button" className="linkbtn evclear" onClick={() => setF(NONE)}>Clear filters ({active})</button>}
             </div>

@@ -25,7 +25,7 @@ export async function replyToThread(threadId: string, body: string, parentId: st
   revalidatePath("/thread/[id]", "page");
   const d = data as { held?: boolean; blocked?: boolean } | null;
   // Update 76: stopped by the content rules (the member also sees the warning window)
-  if (d?.blocked) return { error: "safety: This wasn’t shared. It breaks SME Hub’s community rules." };
+  if (d?.blocked) return { error: "safety: This wasn’t shared. It breaks SMB Circle’s community rules." };
   // Update 83 (migration 0118): an Ask an Advisor question carries its topic, so the right Advisors hear about it
   if (!d?.held && !parentId && isTopic(topic)) {
     const { data: mine } = await v.supabase.from("thread_replies").select("id").eq("thread_id", threadId).eq("author_id", v.userId).is("parent_id", null).order("created_at", { ascending: false }).limit(1).maybeSingle();

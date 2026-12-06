@@ -24,9 +24,9 @@ export async function generateMetadata({ params }: { params: Promise<{ handle: s
   const { handle } = await params;
   const c = await getCard(handle);
   if (!c || c.paused) return { title: "Card not available", robots: { index: false, follow: false } };
-  const desc = [c.title, bizLine(c)].filter(Boolean).join(" · ") || "SME Hub member";
+  const desc = [c.title, bizLine(c)].filter(Boolean).join(" · ") || "SMB Circle member";
   // search engines only when the member turned it on (Settings and privacy, Business card)
-  return { title: `${c.name}: business card`, description: desc, robots: c.searchable ? undefined : { index: false, follow: false }, openGraph: { title: `${c.name} on SME Hub`, description: desc } };
+  return { title: `${c.name}: business card`, description: desc, robots: c.searchable ? undefined : { index: false, follow: false }, openGraph: { title: `${c.name} on SMB Circle`, description: desc } };
 }
 
 export default async function Page({ params, searchParams }: { params: Promise<{ handle: string }>; searchParams: Promise<{ s?: string }> }) {
@@ -39,7 +39,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       <div className="zip"><div className="wrap" style={{ paddingTop: 16, paddingBottom: 40 }}>
         <div className="card bcgone">
           <h1>This card is no longer available</h1>
-          <p className="muted" style={{ margin: 0 }}>The member may have switched it off. Meet other Canadian small business owners on SME Hub.</p>
+          <p className="muted" style={{ margin: 0 }}>The member may have switched it off. Meet other Canadian small business owners on SMB Circle.</p>
           {!userId && <Link className="btn dark" href="/auth/sign-up">Join free</Link>}
         </div>
       </div></div>
@@ -86,7 +86,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <h1>{c.name}</h1>
           {c.title && <p style={{ color: t.sub }}>{c.title}</p>}
           {line && <p className="bpb">{line}</p>}
-          <span className="bcmem" style={{ color: t.acc }}>SME HUB MEMBER</span>
+          <span className="bcmem" style={{ color: t.acc }}>SMB CIRCLE MEMBER</span>
         </div>
         <div className="bcpbtns">
           <a className="btn dark" href={`/c/${c.handle}/contact.vcf`} download={`${c.handle}.vcf`}><Ic n="users" s={15} />Save contact</a>
@@ -104,20 +104,20 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             <Ic n="store" s={18} />
             <span>
               <b>{c.bizName}</b>
-              <small>{c.bizReviews ? `${c.bizRating} ★ · ${c.bizReviews} review${c.bizReviews === 1 ? "" : "s"} · ` : ""}See services, hours and reviews on SME Hub</small>
+              <small>{c.bizReviews ? `${c.bizRating} ★ · ${c.bizReviews} review${c.bizReviews === 1 ? "" : "s"} · ` : ""}See services, hours and reviews on SMB Circle</small>
             </span>
           </Link>
         )}
         {!userId ? (
           <div className="card bcjoin">
-            <b>Not on SME Hub yet?</b>
+            <b>Not on SMB Circle yet?</b>
             <span className="small muted">Make your own free business card and meet other Canadian small business owners.</span>
             <Link className="btn dark sm" href={`/auth/sign-up?next=${encodeURIComponent(`/members/${c.id}`)}`}>Join free</Link>
           </div>
         ) : !own ? (
           <div className="card bcjoin">
             <b>Met {c.name.split(" ")[0]} in person?</b>
-            <span className="small muted">Connect on SME Hub to keep in touch.</span>
+            <span className="small muted">Connect on SMB Circle to keep in touch.</span>
             <Link className="btn dark sm" href={`/members/${c.id}`}><Ic n="users" s={14} />Connect</Link>
           </div>
         ) : null}

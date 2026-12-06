@@ -1,6 +1,6 @@
 import type { MapleAnswer } from "@/supabase/functions/_shared/maple-rules";
 
-/** Updates 46 to 48: Maple, SME Hub's AI assistant. What the pages and the server share. */
+/** Updates 46 to 48: Maple, SMB Circle's AI assistant. What the pages and the server share. */
 export type MapleMsg = {
   id: string;
   by: "me" | "maple";

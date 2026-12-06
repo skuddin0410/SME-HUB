@@ -2,7 +2,7 @@ import "server-only";
 import { courseMail, memberEmail, siteUrl } from "@/lib/courses-mail";
 import { serviceClient } from "@/lib/supabase/service";
 
-export const FS_REASON = "you use Businesses for sale on SME Hub";
+export const FS_REASON = "you use Businesses for sale on SMB Circle";
 
 /** Members who turned off "Businesses for sale" in Email notifications get none of these. */
 async function optedOut(id: string) {

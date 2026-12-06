@@ -5,7 +5,7 @@ import { UnstuckSettingsBody } from "@/components/unstuck/team-settings";
 import { slotLabel } from "@/lib/unstuck";
 import { ago, fetchQuestions } from "@/lib/unstuck-server";
 
-export const metadata = { title: "Get unstuck | SME Hub team", robots: { index: false } };
+export const metadata = { title: "Get unstuck | SMB Circle team", robots: { index: false } };
 
 type Stats = { questions7: number; waiting: number; answered30: number; owners: number; booked30: number; cancelled30: number };
 type Call = { id: string; starts_at: string; status: string; topic: string; peer: { full_name: string | null } | null; member: { full_name: string | null } | null };

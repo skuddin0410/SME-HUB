@@ -4,7 +4,7 @@ import { listSessions } from "@/app/auth/actions";
 import { gateReady } from "@/lib/auth/device-gate";
 import { SecurityPanel } from "@/components/sa/security-panel";
 
-export const metadata = pageMeta({ title: "Security and sign-in", description: "Change your password, see where you are logged in, and manage how you log in to SME Hub.", path: "/settings/security", index: false });
+export const metadata = pageMeta({ title: "Security and sign-in", description: "Change your password, see where you are logged in, and manage how you log in to SMB Circle.", path: "/settings/security", index: false });
 
 export default async function Page() {
   const { supabase, userId } = await requireUser();

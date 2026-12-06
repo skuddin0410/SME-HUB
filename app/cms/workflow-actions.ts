@@ -95,7 +95,7 @@ export async function wfSaveSettings(form: { senderEmail: string; email_on: bool
   if (form.senderEmail.trim()) {
     const people = await wfFindMembers(form.senderEmail);
     const hit = people.find((p) => p.email.toLowerCase() === form.senderEmail.trim().toLowerCase());
-    if (!hit) return { ok: false, error: "No SME Hub account uses that email." };
+    if (!hit) return { ok: false, error: "No SMB Circle account uses that email." };
     sender = hit.id;
   }
   const { error } = await supabase.from("wf_settings").update({ sender_id: sender, email_on: form.email_on, push_on: form.push_on, updated_by: userId, updated_at: new Date().toISOString() }).eq("id", 1).select("id").single();
@@ -113,7 +113,7 @@ export async function wfConfirmExhibitor(eventId: string, companyId: string, con
   if (contactEmail.trim()) {
     const people = await wfFindMembers(contactEmail);
     const hit = people.find((p) => p.email.toLowerCase() === contactEmail.trim().toLowerCase());
-    if (!hit) return { ok: false, error: "No SME Hub account uses that contact email." };
+    if (!hit) return { ok: false, error: "No SMB Circle account uses that contact email." };
     contact = hit.id;
   }
   const { error } = await supabase.rpc("wf_confirm_exhibitor", { p_event: eventId, p_company: companyId, p_contact: contact });

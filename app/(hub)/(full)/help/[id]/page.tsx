@@ -15,9 +15,9 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const kb = await loadHelp();
   const a = kb.articles.find((x) => x.id === id);
   const c = kb.topics.find((x) => x.id === id);
-  if (a) return { title: { absolute: `${a.title} | SME Hub Help` }, description: a.summary, alternates: { canonical: `/help/${a.id}` }, openGraph: { title: a.title, description: a.summary, url: `/help/${a.id}`, type: "article" } };
-  if (c) return { title: { absolute: `${c.title} | SME Hub Help` }, description: c.description, alternates: { canonical: `/help/${c.id}` } };
-  return { title: { absolute: "Help Centre | SME Hub" } };
+  if (a) return { title: { absolute: `${a.title} | SMB Circle Help` }, description: a.summary, alternates: { canonical: `/help/${a.id}` }, openGraph: { title: a.title, description: a.summary, url: `/help/${a.id}`, type: "article" } };
+  if (c) return { title: { absolute: `${c.title} | SMB Circle Help` }, description: c.description, alternates: { canonical: `/help/${c.id}` } };
+  return { title: { absolute: "Help Centre | SMB Circle" } };
 }
 
 function Crumb({ c, a }: { c: { id: string; title: string }; a?: { title: string } }) {

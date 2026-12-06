@@ -12,7 +12,7 @@
   position: absolute;
   inset: 0 0 auto 0;
   height: 4px;
-  background: linear-gradient(90deg, #C8102E 0%, #E11D2E 50%, #C8102E 100%);
+  background: linear-gradient(90deg, #0A1A33 0%, #04316D 55%, #0079C4 100%);
 }
 .zip footer.big.sitefooter .fgrid {
   display: grid !important;

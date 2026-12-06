@@ -9,7 +9,7 @@ import { ClockIcon, Err, PasswordField, Spin } from "./fields";
 
 type Errs = { password?: string; confirm?: string; terms?: string; province?: string; form?: string };
 
-/** The one-time set-up form for an owner the SME Hub team added: their password, the Terms, and the optional newsletter. */
+/** The one-time set-up form for an owner the SMB Circle team added: their password, the Terms, and the optional newsletter. */
 export function SetupForm({ token, first, email, needsProvince = false }: { token: string; first: string; email: string; needsProvince?: boolean }) {
   const router = useRouter();
   const [pw, setPw] = useState("");
@@ -42,8 +42,8 @@ export function SetupForm({ token, first, email, needsProvince = false }: { toke
   return (
     <section className="card">
       <div>
-        <h1 id="h">{first ? `Welcome, ${first}` : "Welcome to SME Hub"}</h1>
-        <p className="sub">The SME Hub team added your business. Choose a password for <span className="mail">{email}</span> to finish setting up your account.</p>
+        <h1 id="h">{first ? `Welcome, ${first}` : "Welcome to SMB Circle"}</h1>
+        <p className="sub">The SMB Circle team added your business. Choose a password for <span className="mail">{email}</span> to finish setting up your account.</p>
         <form onSubmit={submit} noValidate>
           {errs.form && <div className="alert e" role="alert"><span>{errs.form}</span></div>}
           <input type="email" autoComplete="username" value={email} readOnly hidden />
@@ -70,7 +70,7 @@ export function SetupForm({ token, first, email, needsProvince = false }: { toke
           <div className="er" id="tm-err" style={{ margin: "-8px 0 12px" }}>{errs.terms}</div>
           <label className="cb">
             <input type="checkbox" id="nl" checked={news} onChange={(e) => setNews(e.target.checked)} />
-            <span>Email me the SME Hub newsletter. <em style={{ fontStyle: "normal", color: "var(--muted)" }}>Optional.</em> Unsubscribe any time.</span>
+            <span>Email me the SMB Circle newsletter. <em style={{ fontStyle: "normal", color: "var(--muted)" }}>Optional.</em> Unsubscribe any time.</span>
           </label>
           <button className="btn p" type="submit" id="go" disabled={busy}>
             {busy ? (<><Spin />Saving</>) : "Set my password"}
@@ -87,7 +87,7 @@ export function SetupExpired() {
       <div className="center">
         <div className="icon w"><ClockIcon /></div>
         <h1>This link can’t be used</h1>
-        <p className="sub">This link has expired or was already used. Ask the SME Hub team for a new one.</p>
+        <p className="sub">This link has expired or was already used. Ask the SMB Circle team for a new one.</p>
         <Link className="btn p" href="/auth/login">Log in</Link>
         <p className="foot">Already set your password? <Link href="/auth/forgot-password">Reset it</Link> if you’ve forgotten it.</p>
       </div>

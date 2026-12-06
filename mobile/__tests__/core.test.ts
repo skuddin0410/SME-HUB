@@ -162,7 +162,7 @@ describe("a new post (the website's rules)", () => {
 
 import { cardUrl, checkCardPatch, handleFromScan, qrModules } from "../src/lib/card";
 describe("business card", () => {
-  it("opens only SME Hub card links from a scan", () => {
+  it("opens only SMB Circle card links from a scan", () => {
     expect(handleFromScan("https://smehub.ca/c/priya-raman?s=qr", "https://smehub.ca")).toBe("priya-raman");
     expect(handleFromScan("https://www.smehub.ca/c/Alex-Morgan", "https://smehub.ca")).toBe("alex-morgan");
     expect(handleFromScan("https://test.smehub.ca/c/sara-h/", "https://test.smehub.ca")).toBe("sara-h");

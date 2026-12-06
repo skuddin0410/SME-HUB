@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
  * Open tabs move to a new build on their own, without a hard refresh and without losing anything typed.
  * - Coming back to the tab after a new build: it reloads, unless something is being typed.
  * - Clicking a link after a new build: that page opens with a full load (so it's the new version).
- * - Typing when a new build is out: a small "SME Hub was updated" bar, to refresh when ready.
+ * - Typing when a new build is out: a small "SMB Circle was updated" bar, to refresh when ready.
  */
 const MINE = process.env.NEXT_PUBLIC_BUILD_ID ?? "";
 const CHECK_EVERY = 5 * 60_000;
@@ -102,7 +102,7 @@ export function VersionWatch() {
 
     // An open tab from before a deploy calls a server action the new version doesn't have: the server answers
     // 404 "Server action not found." Whichever button made the call, move to the new version (or, while the
-    // member is typing, show the "SME Hub was updated" bar) instead of the click silently doing nothing.
+    // member is typing, show the "SMB Circle was updated" bar) instead of the click silently doing nothing.
     const realFetch = window.fetch;
     const watched: typeof window.fetch = async (input, init) => {
       const res = await realFetch(input, init);
@@ -149,7 +149,7 @@ export function VersionWatch() {
   if (!stale || !bar) return null;
   return (
     <div role="status" aria-live="polite" className="fixed bottom-5 left-1/2 z-[60] flex -translate-x-1/2 items-center gap-3 rounded-full bg-[#111827] py-2 pl-4 pr-2 text-sm text-white shadow-lg">
-      <span>SME Hub was updated</span>
+      <span>SMB Circle was updated</span>
       <button type="button" className="rounded-full bg-white px-3 py-1 text-sm font-semibold text-[#111827] hover:bg-gray-100" onClick={() => window.location.reload()}>
         Refresh
       </button>

@@ -138,7 +138,7 @@ export async function afterEventCancelled(eventId: string) {
   const { data: regs } = await db.from("event_rsvps").select("user_id").eq("event_id", eventId).limit(2000);
   const ids = ((regs ?? []) as { user_id: string }[]).map((r) => r.user_id);
   const ps = await people([...ids, ...(e.host_id ? [e.host_id] : [])]);
-  const host = e.host_id ? ps.get(e.host_id)?.name ?? "The host" : "SME Hub";
+  const host = e.host_id ? ps.get(e.host_id)?.name ?? "The host" : "SMB Circle";
   const b = evDateBlock(e);
   for (const id of ids) {
     await mail("event-cancelled", ps.get(id), {

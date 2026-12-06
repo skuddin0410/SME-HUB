@@ -182,7 +182,7 @@ export async function screenLinks(text: string) {
   await Promise.all(ds.map((d) => checkSite(d).catch(() => null)));
 }
 
-/** The protected name ("SME Hub", "Support"…) a name uses, or null. */
+/** The protected name ("SMB Circle", "Support"…) a name uses, or null. */
 export async function protectedName(name: string): Promise<string | null> {
   const db = serviceClient();
   if (!db || !name.trim()) return null;

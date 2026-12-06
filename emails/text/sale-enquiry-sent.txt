@@ -5,7 +5,7 @@ About {{buy_title}}, asking {{buy_price}}.
 The seller will reply in your Hub messages. If they’re a confidential seller, they’ll share their name and documents once they’re ready.
 
 [BUYING SAFELY]
-Ask an accountant to check the financial statements, use a lawyer for the purchase agreement, and never send money to hold a business. SME Hub never asks for payment.
+Ask an accountant to check the financial statements, use a lawyer for the purchase agreement, and never send money to hold a business. SMB Circle never asks for payment.
 
 See the listing: {{buy_url}}
 Browse more businesses: {{for_sale_url}}
@@ -13,9 +13,9 @@ Browse more businesses: {{for_sale_url}}
 --
 This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
 Learn why we included this: {{why_url}}
-You are receiving SME Hub notification emails.
+You are receiving SMB Circle notification emails.
 Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
 
 © {{year}} CanadianSME (Cmarketing Inc.),
 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
-SME Hub and the SME Hub logo are trademarks of Cmarketing Inc.
+SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.

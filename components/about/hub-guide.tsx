@@ -4,7 +4,7 @@ import { Ic } from "@/components/zip/ic";
 // [address, label, description, icon].
 type F = [string, string, string, string];
 const GROUPS: [string, string, string, F[]][] = [
-  ["Meet and talk to owners", "users", "#2563EB", [
+  ["Meet and talk to owners", "users", "#0079C4", [
     ["/feed", "Home feed", "Questions, wins, hiring posts and introductions from owners across Canada.", "home"],
     ["/network", "Members", "Find owners by industry, city or what they can help with, and connect.", "users"],
     ["/groups", "Groups", "Smaller rooms for one topic: funding, retail, importing, AI and more.", "msg"],
@@ -32,23 +32,23 @@ const GROUPS: [string, string, string, F[]][] = [
 ];
 const STEPS = [["Join free", "Sign up in a minute. No card needed."], ["Set up your profile", "Add your business, your city and what you can help with."], ["Connect", "Start with 3 owners you already know, then meet new ones."], ["Post and list", "Ask a question, share a win and add your business to the directory."]];
 const FAQS = [
-  ["Is SME Hub really free?", "Yes. Every owner gets a full free membership with no time limit. Paid plans only add extra reach."],
+  ["Is SMB Circle really free?", "Yes. Every owner gets a full free membership with no time limit. Paid plans only add extra reach."],
   ["Who can join?", "Small business owners, founders and self-employed people in Canada, plus the advisors and suppliers who serve them."],
-  ["Who runs SME Hub?", "Cmarketing Inc., the company behind CanadianSME Small Business Magazine, the Small Business Show, the Small Business Summit and the Small Business Awards."],
+  ["Who runs SMB Circle?", "Cmarketing Inc., the company behind CanadianSME Small Business Magazine, the Small Business Show, the Small Business Summit and the Small Business Awards."],
   ["Will you sell my data or spam me?", "No. You choose who sees your details, and you control which emails you get."],
   ["How do I get help?", "See Help for quick answers, or email support@smehub.ca. The team replies within one business day."],
 ];
 
-/** Update 23: How SME Hub works (replaces the CanadianSME Magazine page). */
+/** Update 23: How SMB Circle works (replaces the CanadianSME Magazine page). */
 export function HubGuide({ member }: { member: boolean }) {
   return (
     <div className="zip"><div className="wrap" style={{ paddingTop: 16, paddingBottom: 40 }}>
       <div className="xhg">
-        <nav className="crumbs small" aria-label="Breadcrumb"><Link href="/feed">Home</Link> / How SME Hub works</nav>
+        <nav className="crumbs small" aria-label="Breadcrumb"><Link href="/feed">Home</Link> / How SMB Circle works</nav>
         <section className="xhghero">
-          <p className="pgkick2">About SME Hub</p>
-          <h1>How SME Hub works</h1>
-          <p>SME Hub is Canada’s free small business network. One place to meet other owners, get your business found, find funding and deadlines, and learn from people who have been where you are.</p>
+          <p className="pgkick2">About SMB Circle</p>
+          <h1>How SMB Circle works</h1>
+          <p>SMB Circle is Canada’s free small business network. One place to meet other owners, get your business found, find funding and deadlines, and learn from people who have been where you are.</p>
           <div className="xhgcta">{member ? <Link className="btn" href="/feed">Go to your feed</Link> : <Link className="btn" href="/auth/sign-up">Join free</Link>}<Link className="btn ghost" href="/membership-plans">See membership plans</Link></div>
         </section>
         <div className="xhgnums"><div><b>Free</b><span>for every owner, no time limit</span></div><div><b>32</b><span>industries, 335 specialities</span></div><div><b>13</b><span>province and territory guides</span></div><div><b>5</b><span>community resource centres</span></div></div>
@@ -57,7 +57,7 @@ export function HubGuide({ member }: { member: boolean }) {
           <ol className="xhgsteps">{STEPS.map((s, n) => <li key={s[0]}><span className="xhgn">{n + 1}</span><b>{s[0]}</b><span>{s[1]}</span></li>)}</ol>
         </section>
         <section className="xhgsec">
-          <div className="xhghead"><p className="pgkick2">What you can do</p><h2>Everything on SME Hub</h2></div>
+          <div className="xhghead"><p className="pgkick2">What you can do</p><h2>Everything on SMB Circle</h2></div>
           <div className="xhggroups">
             {GROUPS.map((g) => (
               <div key={g[0]} className="xhggrp" style={{ "--hg": g[2] } as React.CSSProperties}>

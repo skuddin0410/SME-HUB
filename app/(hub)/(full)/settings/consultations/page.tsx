@@ -25,7 +25,7 @@ export default async function ConsultationsPage() {
   ]);
   const handle = (me.data as { handle?: string } | null)?.handle;
   const upcoming = ((up.data ?? []) as unknown as { id: string; member_id: string; starts_at: string; topic: string; member: { full_name: string | null; avatar_url: string | null } | null }[])
-    .map((b) => ({ id: b.id, memberId: b.member_id, name: b.member?.full_name || "SME Hub member", avatar: b.member?.avatar_url ?? null, when: callWhen(b.starts_at), topic: b.topic }));
+    .map((b) => ({ id: b.id, memberId: b.member_id, name: b.member?.full_name || "SMB Circle member", avatar: b.member?.avatar_url ?? null, when: callWhen(b.starts_at), topic: b.topic }));
   const s = apps.settings;
   return (
     <div className="zip">

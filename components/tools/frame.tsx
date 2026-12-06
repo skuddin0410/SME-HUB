@@ -26,7 +26,7 @@ export function ToolsIndex() {
       <section className="tlhero"><p className="pgkick2">Free tools</p><h1>Calculators built for Canadian rules</h1><p>Every calculator uses current federal and provincial rates, not a generic template with a Canadian flag on it. Nothing you type is stored. Results are examples for reference only.</p></section>
       <div className="tlgrid">
         {TOOLS.map(([id, n, ic, d]) => <Link key={id} className="tlcard" href={`/tools/${id}`}><span className="tlico"><Ic n={ic} s={20} /></span><h2>{n}</h2><p>{d}</p><span className="tlopen">Open calculator →</span></Link>)}
-        <div className="tlcard tldl"><span className="tlico"><Ic n="cal2" s={20} /></span><h2>Never miss a tax deadline</h2><p>Add your GST/HST, payroll and income tax dates to SME Hub and get reminders by email and in the bell.</p><Link className="tlopen" href="/deadlines">Set up my deadlines →</Link></div>
+        <div className="tlcard tldl"><span className="tlico"><Ic n="cal2" s={20} /></span><h2>Never miss a tax deadline</h2><p>Add your GST/HST, payroll and income tax dates to SMB Circle and get reminders by email and in the bell.</p><Link className="tlopen" href="/deadlines">Set up my deadlines →</Link></div>
       </div>
       {TLNOTE}
     </div></div></div>

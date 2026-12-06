@@ -1,7 +1,7 @@
-Your SME Hub data is ready to download
+Your SMB Circle data is ready to download
 
 YOUR DOWNLOAD IS READY
-You asked for a copy of your SME Hub information. It includes your profile, posts, comments, connections, messages, recommendations and business pages.
+You asked for a copy of your SMB Circle information. It includes your profile, posts, comments, connections, messages, recommendations and business pages.
 
 Download my data: {{export_url}}
 For your security, the link works until {{export_expires}} and only after you sign in. If you didn’t ask for this, contact support@smehub.ca.
@@ -9,9 +9,9 @@ For your security, the link works until {{export_expires}} and only after you si
 --
 This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
 Learn why we included this: {{why_url}}
-You are receiving SME Hub account emails.
+You are receiving SMB Circle account emails.
 Help ({{help_url}})
 
 © {{year}} CanadianSME (Cmarketing Inc.),
 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
-SME Hub and the SME Hub logo are trademarks of Cmarketing Inc.
+SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.

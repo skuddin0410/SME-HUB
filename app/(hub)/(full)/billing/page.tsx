@@ -10,7 +10,7 @@ import "@/styles/zip.css";
 import "@/styles/zip-extra.css";
 import "@/styles/u31-40.css";
 
-export const metadata = { ...pageMeta({ title: "Plan and billing", description: "Your SME Hub plan, receipts, card and billing details.", path: "/billing", index: false }) };
+export const metadata = { ...pageMeta({ title: "Plan and billing", description: "Your SMB Circle plan, receipts, card and billing details.", path: "/billing", index: false }) };
 export const dynamic = "force-dynamic";
 
 const NOTE: Record<string, string> = {

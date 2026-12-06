@@ -7,7 +7,7 @@ import { onOnline } from "@/lib/presence-client";
 /**
  * "Your network, live" (option C): a small white chip with a transmission tower and "Live"; blue and red circular
  * signals ripple out from the tower tip across the header. The line under the label is the real number of the member's
- * connections who have SME Hub open now. With nobody online it says so and the signals slow down.
+ * connections who have SMB Circle open now. With nobody online it says so and the signals slow down.
  * Decorative motion stops with reduced motion (CSS), and pauses while the tab is hidden.
  */
 export function LiveTowerButton({ network }: { network: string[] }) {

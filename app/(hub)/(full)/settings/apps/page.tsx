@@ -8,7 +8,7 @@ import "@/styles/zip.css";
 import "@/styles/zip-extra.css";
 import "@/styles/u31-40.css";
 
-export const metadata = pageMeta({ title: "Connected apps", description: "Link Zoom and Google Calendar to SME Hub.", path: "/settings/apps", index: false });
+export const metadata = pageMeta({ title: "Connected apps", description: "Link Zoom and Google Calendar to SMB Circle.", path: "/settings/apps", index: false });
 export const dynamic = "force-dynamic";
 
 /** Update 36: Settings and privacy → Connected apps (Zoom, Google Calendar busy times). */

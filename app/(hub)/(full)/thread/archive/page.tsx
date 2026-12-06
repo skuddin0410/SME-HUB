@@ -29,7 +29,7 @@ export default async function ThreadArchive({ searchParams }: { searchParams: Pr
         <div className="ccpage">
           <Link className="ccback" href="/feed">← Back to feed</Link>
           <article className="cchead">
-            <p className="cceye"><Ic n="clock" s={13} />This week on SME Hub · archive</p>
+            <p className="cceye"><Ic n="clock" s={13} />This week on SMB Circle · archive</p>
             <h1>Earlier weekly threads</h1>
             <p>Search past Monday, Ask an Advisor and Friday threads before you post. Useful answers stay here.</p>
             <form className="ccsearch" action="/thread/archive" role="search">

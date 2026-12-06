@@ -100,7 +100,7 @@ export function CoursePage({ c, all, mates, mateCount, paid }: { c: Course | nul
             ) : c.access === "paid" ? (
               <div className="crpx"><b>CAD ${c.price}</b><span className="small muted">One-time price. Lifetime access.</span></div>
             ) : (
-              <div className="crpx"><b>Free</b><span className="small muted">Free for SME Hub members.</span></div>
+              <div className="crpx"><b>Free</b><span className="small muted">Free for SMB Circle members.</span></div>
             )}
             <div className="row" style={{ flexWrap: "wrap" }}>
               <CrMain c={c} />

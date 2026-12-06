@@ -101,7 +101,7 @@ export function ProvincePage({ p, counts }: { p: Prov; counts: [number, number, 
                 </div>
               ))}
               <h3>Discover {p.n}’s business community</h3>
-              <p>CanadianSME shares the stories, insights and experiences of {p.n}’s entrepreneurs and business leaders, and on SME Hub you can meet them directly.</p>
+              <p>CanadianSME shares the stories, insights and experiences of {p.n}’s entrepreneurs and business leaders, and on SMB Circle you can meet them directly.</p>
               <section className="pgsteps" id="pgstart" aria-labelledby="pgs">
                 <p className="pgkick3">Step-by-step guide</p>
                 <h2 id="pgs">How to start a business in {p.n}</h2>
@@ -129,7 +129,7 @@ export function ProvincePage({ p, counts }: { p: Prov; counts: [number, number, 
             </article>
             <aside className="pgaside">
               <div className="pgcard pghub">
-                <p className="pgkick3">SME Hub in {p.n}</p>
+                <p className="pgkick3">SMB Circle in {p.n}</p>
                 <div className="pghubn"><div><b>{counts[0]}</b><span>members</span></div><div><b>{counts[1]}</b><span>businesses</span></div>{!PAUSED.forSale && <div><b>{counts[2]}</b><span>for sale</span></div>}</div>
                 <Link className="btn sm" href="/members">Meet owners here</Link>
                 <Link className="btn sm ghost" href={`/businesses?prov=${c}`}>Find local businesses</Link>
@@ -141,7 +141,7 @@ export function ProvincePage({ p, counts }: { p: Prov; counts: [number, number, 
                 <Link className="btn dark sm" href={`/grants?prov=${c}`}>See programmes →</Link>
               </div>
               <div className="pgcard pgdl">
-                <h3>{p.n} deadlines on SME Hub</h3>
+                <h3>{p.n} deadlines on SMB Circle</h3>
                 <p>Add your GST/HST, payroll and tax dates to your account. We’ll remind you by email and in the bell before each one.</p>
                 <Link className="btn sm white" href={`/deadlines?prov=${c}`}>Set up my deadlines</Link>
               </div>

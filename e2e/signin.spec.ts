@@ -20,7 +20,7 @@ test("log in checks the form before asking the server", async ({ page }) => {
 
 test("sign up lists what is missing, and the password meter follows the rules", async ({ page }) => {
   await page.goto("/auth/sign-up");
-  await expect(page.getByRole("heading", { name: "Join SME Hub free", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Join SMB Circle free", level: 1 })).toBeVisible();
   await expect(page.getByLabel(/Send me the free weekly CanadianSME newsletter/)).not.toBeChecked();
   await page.getByRole("button", { name: "Create my free account" }).click();
   for (const t of ["Enter your first name.", "Enter your last name.", "Enter your business name.", "Enter your email address.", "Create a password.", "Choose your province or territory.", "Please agree to the terms to continue."]) {

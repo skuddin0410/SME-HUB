@@ -20,7 +20,7 @@ import { ROLES, ROLE_CAN, STATUS_LABEL, money } from "@/lib/business";
 import { getBusinessSettings } from "@/lib/business-server";
 
 /**
- * The business page editor: one editor for the owner (/businesses/mine/<slug>) and for the SME Hub team in the CMS
+ * The business page editor: one editor for the owner (/businesses/mine/<slug>) and for the SMB Circle team in the CMS
  * (/cms/businesses/<id>), so everything an owner can change the team can change too, and a field added for owners
  * appears in the CMS by itself. In the CMS the tabs and saves stay in the CMS, the team's controls (status, owner,
  * delete) take the place of "Publish and share", and the business's private inbox is left out.
@@ -94,7 +94,7 @@ export async function BusinessManager({ by, tab: rawTab, cms = false }: { by: { 
     <div className="zip">
       <div className="wrap" style={{ paddingTop: 20, paddingBottom: 40 }}>
         <div className="card bzmhead" style={{ marginBottom: 16 }}>
-          <p className="eyebrow">{cms ? "Editing as the SME Hub team" : "You are acting for"}</p>
+          <p className="eyebrow">{cms ? "Editing as the SMB Circle team" : "You are acting for"}</p>
           <div className="row" style={{ flexWrap: "wrap" }}>
             <span className="av l bzav" aria-hidden="true" style={{ borderRadius: 14 }}>
               {c.logo_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={c.logo_url} alt="" /> : String(c.name).charAt(0).toUpperCase()}
@@ -206,7 +206,7 @@ export async function BusinessManager({ by, tab: rawTab, cms = false }: { by: { 
 <>
       <div className="card">
         <h2>Status</h2>
-        <p className="muted small">Now: <strong>{STATUS_LABEL[c.status] ?? c.status}</strong>. Published pages show in the business directory; drafts and pages waiting for approval are only seen by their team and the SME Hub team.</p>
+        <p className="muted small">Now: <strong>{STATUS_LABEL[c.status] ?? c.status}</strong>. Published pages show in the business directory; drafts and pages waiting for approval are only seen by their team and the SMB Circle team.</p>
         <form action={cmsSetCompanyStatus.bind(null, c.id)} className="row" style={{ flexWrap: "wrap", gap: 8 }}>
           <select name="status" defaultValue={c.status} className="field" style={{ maxWidth: 260 }} aria-label="Status">
             <option value="draft">Draft</option>
@@ -227,7 +227,7 @@ export async function BusinessManager({ by, tab: rawTab, cms = false }: { by: { 
       </div>
       <div className="card">
         <h2>Delete this page</h2>
-        <p className="muted small">The page, its updates and its inquiries are removed from SME Hub. This can&apos;t be undone.</p>
+        <p className="muted small">The page, its updates and its inquiries are removed from SMB Circle. This can&apos;t be undone.</p>
         <form action={cmsDeleteCompanyAndLeave.bind(null, c.id)}>
           <ConfirmSubmit className={BTN_DANGER} confirm={`Delete ${c.name}? This can't be undone.`}>Delete this page</ConfirmSubmit>
         </form>
@@ -263,7 +263,7 @@ export async function BusinessManager({ by, tab: rawTab, cms = false }: { by: { 
       {isOwner && c.owner_id === userId && (
         <div className="card">
           <h2>Delete this page</h2>
-          <p className="muted small">The page, its updates and its inquiries are removed from SME Hub. This can’t be undone.</p>
+          <p className="muted small">The page, its updates and its inquiries are removed from SMB Circle. This can’t be undone.</p>
           <form action={deleteBusiness.bind(null, c.id)}><ZipSubmit className="btn ghost sm">Delete this page</ZipSubmit></form>
         </div>
       )}

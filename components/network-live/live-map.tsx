@@ -12,7 +12,7 @@ type Geo = { W: number; H: number; dots: number[]; cities: Record<string, [numbe
 type Me = { id: string; name: string; avatar: string | null; location: string };
 type Pin = LivePerson & { x: number; y: number; dx: number; dy: number; sx: number; sy: number; k: number; col: string; ini: string; pop: number; img?: HTMLImageElement };
 
-const COLORS = ["#2563EB", "#7C3AED", "#DB2777", "#059669", "#D97706", "#0891B2", "#DC2626", "#4F46E5", "#0D9488", "#9333EA", "#EA580C", "#16A34A"];
+const COLORS = ["#0079C4", "#7C3AED", "#DB2777", "#059669", "#D97706", "#0891B2", "#DC2626", "#4F46E5", "#0D9488", "#9333EA", "#EA580C", "#16A34A"];
 const PROV: Record<string, string> = { ontario: "ON", quebec: "QC", québec: "QC", "british columbia": "BC", alberta: "AB", saskatchewan: "SK", manitoba: "MB", "nova scotia": "NS", "new brunswick": "NB", "prince edward island": "PE", pei: "PE", "newfoundland and labrador": "NL", newfoundland: "NL", yukon: "YT", "northwest territories": "NT", nunavut: "NU" };
 const KIND_LABEL: Record<string, string> = { all: "All", react: "Reactions", comment: "Comments", message: "Messages", view: "Profile views", post: "Posts" };
 const GO: Record<LiveKind, string> = { react: "View", comment: "Reply", message: "Open", view: "Say hi", post: "Read", connect: "Say hi", booking: "View", enquiry: "Reply" };
@@ -50,7 +50,7 @@ function Face({ src, name }: { src: string | null; name: string }) {
 function EvIcon({ kind }: { kind: LiveKind }) {
   if (kind === "react") return <RxIcon kind="like" size={18} ring={false} />;
   const m: Record<string, [string, string]> = { comment: ["msg", "#0284C7"], message: ["mail", "#4F46E5"], view: ["eye", "#475569"], post: ["edit", "#EA580C"], connect: ["users", "#059669"], booking: ["cal2", "#7C3AED"], enquiry: ["building", "#B45309"] };
-  const [n, c] = m[kind] ?? ["spark", "#2563EB"];
+  const [n, c] = m[kind] ?? ["spark", "#0079C4"];
   return <span className="nlic" style={{ background: c }}><Ic n={n} s={11} /></span>;
 }
 
@@ -149,8 +149,8 @@ export function LiveMap({ me, people, events: first }: { me: Me; people: LivePer
       // you
       const m = st.me!;
       const [mX, mY, mk] = T(m.x, m.y), pulse = reduced ? 0 : (t % 2) / 2;
-      ctx.beginPath(); ctx.arc(mX, mY, 16 + pulse * 34, 0, 7); ctx.strokeStyle = `rgba(212,42,42,${0.6 * (1 - pulse)})`; ctx.lineWidth = 2; ctx.stroke();
-      const g = ctx.createRadialGradient(mX, mY, 0, mX, mY, 48); g.addColorStop(0, "rgba(212,42,42,.45)"); g.addColorStop(1, "rgba(212,42,42,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(mX, mY, 48, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(mX, mY, 16 + pulse * 34, 0, 7); ctx.strokeStyle = `rgba(4,49,109,${0.6 * (1 - pulse)})`; ctx.lineWidth = 2; ctx.stroke();
+      const g = ctx.createRadialGradient(mX, mY, 0, mX, mY, 48); g.addColorStop(0, "rgba(4,49,109,.45)"); g.addColorStop(1, "rgba(4,49,109,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(mX, mY, 48, 0, 7); ctx.fill();
       // beams of light from a connection to you
       for (let i = st.beams.length - 1; i >= 0; i--) {
         const b = st.beams[i]; b.t += reduced ? 1 : 0.012;
@@ -182,8 +182,8 @@ export function LiveMap({ me, people, events: first }: { me: Me; people: LivePer
         if (p.id === st.sel) { ctx.beginPath(); ctx.arc(p.sx, p.sy, r + 7, 0, 7); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke(); }
         ctx.globalAlpha = 1;
       }
-      ctx.beginPath(); ctx.arc(mX, mY, 18 * mk, 0, 7); ctx.fillStyle = "#D42A2A"; ctx.fill();
-      avatar(mX, mY, 15 * mk, st.meImg, "#D42A2A", "You");
+      ctx.beginPath(); ctx.arc(mX, mY, 18 * mk, 0, 7); ctx.fillStyle = "#04316D"; ctx.fill();
+      avatar(mX, mY, 15 * mk, st.meImg, "#04316D", "You");
       // keep the bubbles over their pins
       st.bubbleAt.forEach((who, id) => {
         const el = document.getElementById(`nlb-${id}`), p = st.pins.find((x) => x.id === who);

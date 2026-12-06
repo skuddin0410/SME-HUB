@@ -80,7 +80,7 @@ export function MapleBubble({ x, compact }: { x: MapleMsg; compact: boolean }) {
       {!compact && <MapleLeaf size={30} mood={A.match ? "matching" : A.people?.length ? "searching" : "idle"} />}
       <div className="mlb">
         <span className="mlwho">Maple <MapleTag /></span>
-        {A.lib && <span className="mllib"><Ic n="check" s={12} />Approved by the SME Hub team{typeof A.lib === "string" ? ` · checked ${fmtDate(A.lib)}` : ""}</span>}
+        {A.lib && <span className="mllib"><Ic n="check" s={12} />Approved by the SMB Circle team{typeof A.lib === "string" ? ` · checked ${fmtDate(A.lib)}` : ""}</span>}
         {A.t.map((p, i) => <p key={i}><Md s={p} /></p>)}
         {A.limit && <Link className="btn sm" href="/membership-plans">See plans</Link>}
         {!!A.posts?.length && (
@@ -115,7 +115,7 @@ export function MapleBubble({ x, compact }: { x: MapleMsg; compact: boolean }) {
         )}
         {x.q && (
           <div className="mlfoot">
-            <span>{A.lib ? "Answer approved by the SME Hub team. Check important details." : "AI answer. Check important details."}</span>
+            <span>{A.lib ? "Answer approved by the SMB Circle team. Check important details." : "AI answer. Check important details."}</span>
             <span className="mlfb">
               <button type="button" className={`mlic${fb === "up" ? " on" : ""}`} aria-pressed={fb === "up"} aria-label="Helpful" onClick={() => m?.rate(x.id, "up")}><Ic n="mlup" s={14} /></button>
               <button type="button" className={`mlic${fb === "dn" ? " on" : ""}`} aria-pressed={fb === "dn"} aria-label="Not helpful" onClick={() => m?.rate(x.id, "dn")}><Ic n="mldn" s={14} /></button>
@@ -131,7 +131,7 @@ export function MapleBubble({ x, compact }: { x: MapleMsg; compact: boolean }) {
 
 /** Maple's hello at the top of every chat (not saved). */
 function greeting(first: string, isNew: boolean): MapleMsg {
-  const t = [`Hi ${first || "there"}, I’m Maple, SME Hub’s AI assistant. I can answer business questions, find people who can help, and point you to grants, deadlines, events and jobs.`, "What are you working on?"];
+  const t = [`Hi ${first || "there"}, I’m Maple, SMB Circle’s AI assistant. I can answer business questions, find people who can help, and point you to grants, deadlines, events and jobs.`, "What are you working on?"];
   if (isNew) t.splice(1, 0, "You’re in your first week. Want help finishing your profile so the right people find you?");
   return { id: "hello", by: "maple", t: t[0], a: { t, chips: MAPLE_SUGGEST, acts: isNew ? [["Help me with my profile", "profile", ""]] : [] } };
 }

@@ -102,7 +102,7 @@ export default function Notifications() {
               )}
               <View style={{ flex: 1, gap: 4 }}>
                 <Text maxFontSizeMultiplier={2} style={{ fontFamily: FONT.body, fontSize: 15, color: c.ink, lineHeight: 21 }}>
-                  <Text style={{ fontFamily: FONT.semi }}>{n.actor?.full_name ?? "SME Hub"}</Text> {what}
+                  <Text style={{ fontFamily: FONT.semi }}>{n.actor?.full_name ?? "SMB Circle"}</Text> {what}
                 </Text>
                 {n.post?.body ? <T v="small" lines={2} style={{ fontSize: 13 }}>“{n.post.body}”</T> : null}
                 <T v="small" style={{ fontSize: 12 }}>{ago(n.created_at, t.lang)}</T>

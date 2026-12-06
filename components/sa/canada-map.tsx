@@ -149,7 +149,7 @@ export function CanadaHorizon() {
           const mx = (x1 + x2) / 2;
           const my = Math.min(y1, y2) - Math.hypot(x2 - x1, y2 - y1) * 0.35;
           const at = (u: number) => [(1 - u) * (1 - u) * x1 + 2 * (1 - u) * u * mx + u * u * x2, (1 - u) * (1 - u) * y1 + 2 * (1 - u) * u * my + u * u * y2];
-          ctx.strokeStyle = "rgba(212,42,42,.45)";
+          ctx.strokeStyle = "rgba(4,49,109,.45)";
           ctx.globalAlpha = fade * (welcome ? Math.max(0, 1 - (now - welcome.at) / 400) : 1);
           ctx.lineWidth = 1.4;
           ctx.beginPath();
@@ -161,7 +161,7 @@ export function CanadaHorizon() {
           ctx.stroke();
           if (prog < 1) {
             const [X, Y] = at(prog);
-            ctx.fillStyle = "#D42A2A";
+            ctx.fillStyle = "#04316D";
             ctx.beginPath();
             ctx.arc(X, Y, 2.4, 0, 6.283);
             ctx.fill();
@@ -177,11 +177,11 @@ export function CanadaHorizon() {
         const z = Math.max(0.6, s * 1.3);
         const big = BIG.has(k);
         const beat = still ? 0 : 0.25 * Math.sin(t * 1.6 + i);
-        ctx.fillStyle = "rgba(212,42,42,.14)";
+        ctx.fillStyle = "rgba(4,49,109,.14)";
         ctx.beginPath();
         ctx.arc(x, y, (big ? 7 : 5) * q * z * (1 + beat), 0, 6.283);
         ctx.fill();
-        ctx.fillStyle = big ? "#D42A2A" : "#8E8C86";
+        ctx.fillStyle = big ? "#04316D" : "#8E8C86";
         ctx.beginPath();
         ctx.arc(x, y, (big ? 3.2 : 2.4) * q * z, 0, 6.283);
         ctx.fill();
@@ -194,7 +194,7 @@ export function CanadaHorizon() {
           const [x, y] = P(k);
           for (let r = 0; r < 3; r++) {
             const ph = (lt * 0.8 + r / 3 + j * 0.13) % 1;
-            ctx.strokeStyle = "#D42A2A";
+            ctx.strokeStyle = "#04316D";
             ctx.lineWidth = welcome!.city ? 2 : 1.4;
             ctx.globalAlpha = Math.max(0, (welcome!.city ? 0.7 : 0.45) - ph * 0.7) * Math.min(1, lt * 3);
             ctx.beginPath();

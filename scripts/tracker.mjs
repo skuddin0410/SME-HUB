@@ -1,4 +1,4 @@
-// Auto-checked progress tracker: SME Hub against the LinkedIn feature set.
+// Auto-checked progress tracker: SMB Circle against the LinkedIn feature set.
 // Run: npm run tracker   -> prints a summary, writes docs/tracker.csv and docs/tracker.json
 // Every feature lists checks (a file exists, or a pattern appears in the code or migrations).
 // All checks pass = Built. Some = Partial. None = Not started. Nothing is ticked by hand.
@@ -100,7 +100,7 @@ const rows = F.map(([area, feature, linkedin, when, checks]) => {
 
 const count = (s) => rows.filter((r) => r.status === s).length;
 const stamp = new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC";
-console.log(`SME Hub vs LinkedIn  |  ${stamp}\nBuilt ${count("Built")}  Partial ${count("Partial")}  Not started ${count("Not started")}  of ${rows.length}  (${Math.round((count("Built") / rows.length) * 100)}% built)\n`);
+console.log(`SMB Circle vs LinkedIn  |  ${stamp}\nBuilt ${count("Built")}  Partial ${count("Partial")}  Not started ${count("Not started")}  of ${rows.length}  (${Math.round((count("Built") / rows.length) * 100)}% built)\n`);
 for (const a of [...new Set(rows.map((r) => r.area))]) {
   const r = rows.filter((x) => x.area === a);
   console.log(`${a.padEnd(14)} ${r.filter((x) => x.status === "Built").length}/${r.length}`);

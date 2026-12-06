@@ -1,5 +1,5 @@
 /* Updates 16 to 25 (24 Nov 2026), copied from the zip preview as they are: new logo sizes, Start a post glow,
-   directory category pills, square category buttons, dark header logo, How SME Hub works, Contact us, member map. */
+   directory category pills, square category buttons, dark header logo, How SMB Circle works, Contact us, member map. */
 .logo img{height:42px;width:auto}
 footer.big img.lgfull{height:60px;width:auto;display:block;margin-bottom:12px}
 
@@ -68,7 +68,7 @@ footer.big img.lgfull{height:60px;width:auto;display:block;margin-bottom:12px}
 
 /* Update 20: white-text logo in the header in dark mode */
 :root.dark .logo img{content:url(/brand/sme-hub-logo-header-dark.png)}
-/* ===== How SME Hub works page (Update 23) ===== */
+/* ===== How SMB Circle works page (Update 23) ===== */
 .xhg{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:0}
 .xhg .crumbs{margin-bottom:14px}
 .xhghero{padding:44px 44px 40px;border-radius:14px;background:linear-gradient(135deg,#0F172A 0%,#1E293B 100%);color:#fff}

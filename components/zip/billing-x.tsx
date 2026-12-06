@@ -264,7 +264,7 @@ export function BillingX({ d }: { d: BlData }) {
               ) : (
                 <p className="small muted">{paid ? "We couldn’t load your card just now." : "No card on file. You only add one if you upgrade."}</p>
               )}
-              <p className="blsecure"><Ic n="lock" s={12} />Cards are handled by our payment provider, Stripe. SME Hub never sees or stores your full card number.</p>
+              <p className="blsecure"><Ic n="lock" s={12} />Cards are handled by our payment provider, Stripe. SMB Circle never sees or stores your full card number.</p>
             </section>
 
             <section className="blcard" aria-labelledby="blh-det">

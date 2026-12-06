@@ -2,7 +2,7 @@ import "server-only";
 import { getViewer } from "@/lib/hub";
 import { type Job, type JobBiz, type JobType } from "@/lib/jobs-shared";
 
-/** Update 43: SME Hub Jobs from the database (open jobs of published business pages, plus business-page jobs). */
+/** Update 43: SMB Circle Jobs from the database (open jobs of published business pages, plus business-page jobs). */
 
 type DB = Awaited<ReturnType<typeof getViewer>>["supabase"];
 const SELECT = "id, title, job_type, work_where, team_big, pay_from, pay_to, pay_per, description, apply_how, apply_email, apply_url, existing_vacancy, ai_used, featured_until, status, closes_at, created_at, views, posted_by, company:companies!jobs_company_id_fkey(id, slug, name, logo_url, city, province, category, about, description, status)";

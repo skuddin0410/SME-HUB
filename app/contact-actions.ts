@@ -37,7 +37,7 @@ export async function sendContact(input: ContactInput): Promise<{ ok?: boolean; 
   const label = topicLabel(topic);
   const key = `contact-${email}-${Date.now()}`;
   await Promise.all([
-    courseMail("contact-inbox", { email: topicInbox(topic), name: "SME Hub" }, {
+    courseMail("contact-inbox", { email: topicInbox(topic), name: "SMB Circle" }, {
       ct_topic: label, ct_name: name, ct_email: email, ct_business: business ? `, ${business}` : "", ct_message: message, admin_url: `${siteUrl()}/cms`,
     }, `${key}-in`, email),
     courseMail("contact-copy", { email, name }, { ct_topic: label.toLowerCase(), ct_message: message }, `${key}-copy`),

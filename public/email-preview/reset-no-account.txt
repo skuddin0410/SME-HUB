@@ -1,19 +1,19 @@
-SME Hub password reset request
+SMB Circle password reset request
 
 WE COULDN’T FIND YOUR ACCOUNT
-Someone asked to reset the SME Hub password for alex@morganreno.ca, but there’s no account with this email address.
+Someone asked to reset the SMB Circle password for alex@morganreno.ca, but there’s no account with this email address.
 Maybe you signed up with a different email, or with Google or LinkedIn.
 
-Join SME Hub free: https://smehub.ca
+Join SMB Circle free: https://smehub.ca
 Try another email: https://smehub.ca/forgot
 Didn’t ask for this? You can ignore this email. Nothing has changed.
 
 --
 This email was intended for jordan@example.ca.
 Learn why we included this: https://smehub.ca/help/why-emails
-You are receiving SME Hub account security emails. We always send these, even if you’ve turned off other emails.
+You are receiving SMB Circle account security emails. We always send these, even if you’ve turned off other emails.
 Help (https://smehub.ca/help)
 
 © 2026 CanadianSME (Cmarketing Inc.),
 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
-SME Hub and the SME Hub logo are trademarks of Cmarketing Inc.
+SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.

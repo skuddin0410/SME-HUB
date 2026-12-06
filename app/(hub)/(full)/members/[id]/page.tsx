@@ -80,7 +80,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const name = member.full_name || "Member";
   return pageMeta({
     title: member.headline ? `${name} - ${member.headline}` : name,
-    description: member.bio || [member.headline, member.location, `${name} is on SME Hub, Canada's small business network.`].filter(Boolean).join(". "),
+    description: member.bio || [member.headline, member.location, `${name} is on SMB Circle, Canada's small business network.`].filter(Boolean).join(". "),
     path: `/members/${id}`,
     image: photo(member),
     type: "profile",
@@ -440,7 +440,7 @@ export default async function MemberPage({
                       <>
                         {logo ? <img src={logo} alt="" className="runlogo" /> : <span className="runlogo" style={{ background: ventureColour(v.name) }} aria-hidden="true">{ventureInitials(v.name)}</span>}
                         <span className="runtxt">
-                          <span className="runname">{v.name}{v.slug && <span className="runpill">On SME Hub</span>}</span>
+                          <span className="runname">{v.name}{v.slug && <span className="runpill">On SMB Circle</span>}</span>
                           <span className="runrole">{v.role}</span>
                           <span className="runmeta">{[ventureYears(v), v.city].filter(Boolean).join(" · ")}</span>
                           {v.blurb && <span className="runblurb">{v.blurb}</span>}

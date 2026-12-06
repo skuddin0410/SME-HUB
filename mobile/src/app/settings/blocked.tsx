@@ -30,7 +30,7 @@ export default function Blocked() {
           {list.map((b) => (
             <View key={b.blocked_id} style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56 }}>
               <Avatar uri={b.who?.avatar_url} name={b.who?.full_name} size={40} />
-              <View style={{ flex: 1 }}><T v="label">{b.who?.full_name ?? "SME Hub member"}</T>{b.who?.headline ? <T v="small" lines={1}>{b.who.headline}</T> : null}</View>
+              <View style={{ flex: 1 }}><T v="label">{b.who?.full_name ?? "SMB Circle member"}</T>{b.who?.headline ? <T v="small" lines={1}>{b.who.headline}</T> : null}</View>
               <Pressable onPress={() => unblock(b.blocked_id, b.who?.full_name ?? "")} accessibilityRole="button" accessibilityLabel={`${t("safe.unblock")} ${b.who?.full_name ?? ""}`}
                 style={{ minHeight: 34, paddingHorizontal: 14, borderRadius: 17, borderWidth: 1.2, borderColor: c.muted, justifyContent: "center" }}>
                 <Text style={{ fontFamily: FONT.semi, fontSize: 13, color: c.muted }}>{t("safe.unblock")}</Text>

@@ -123,7 +123,7 @@ export function HelpHome({ popular, topics, chips, q0, hits0 }: { popular: PopIt
     <>
       <section className="axhero">
         <div className="axin">
-          <p className="axeye">SME Hub Help Centre</p>
+          <p className="axeye">SMB Circle Help Centre</p>
           <h1>Hi, how can we help you today?</h1>
           <HcSearchBox big value={q} onChange={change} />
           {chips.length > 0 && (

@@ -45,7 +45,7 @@ const BOTD_PICKS = [];
 const MOTD_PICKS = [];
 const port = Number(process.env.MOCK_SUPABASE_PORT || 54398);
 
-const MODSET = { types: { post: { on: true, auto: true, hide: 3 }, comment: { on: true, auto: true, hide: 3 }, photo: { on: true, auto: true, hide: 2 }, group: { on: true, auto: false, hide: 5 }, blog: { on: true, auto: true, hide: 3 }, blogc: { on: true, auto: true, hide: 3 } }, member_report: true, blocking: true, sus_blocks: { on: true, n: 5 }, sus_reports: { on: true, n: 10 }, email_on: true, email_subject: "[SME Hub] {{user.name}} was suspended", email_body: "Review in Moderation." };
+const MODSET = { types: { post: { on: true, auto: true, hide: 3 }, comment: { on: true, auto: true, hide: 3 }, photo: { on: true, auto: true, hide: 2 }, group: { on: true, auto: false, hide: 5 }, blog: { on: true, auto: true, hide: 3 }, blogc: { on: true, auto: true, hide: 3 } }, member_report: true, blocking: true, sus_blocks: { on: true, n: 5 }, sus_reports: { on: true, n: 10 }, email_on: true, email_subject: "[SMB Circle] {{user.name}} was suspended", email_body: "Review in Moderation." };
 // MOCK_DELAY_MS: pretend each database call takes this long (to measure how a page waits on the database)
 let DELAY = Number(process.env.MOCK_DELAY_MS || 0);
 let DELAY_PATH = "";
@@ -159,7 +159,7 @@ http
     {
       const wantsObject = String(req.headers.accept).includes("vnd.pgrst.object");
       const TH = (kind, id, title, sub) => ({ id, kind, group_id: null, title, sub, rules: ["Be kind and specific"], host_id: null, advisors: kind === "wed" ? ["00000000-0000-4000-8000-000000000012"] : [], opens_at: new Date(Date.now() - 3600_000).toISOString(), closes_at: new Date(Date.now() + 5 * 86400_000).toISOString() });
-      const THREADS = [TH("mon", "00000000-0000-4000-8000-000000000a71", "What are you working on this week?", "Share one thing you want to get done this week."), TH("wed", "00000000-0000-4000-8000-000000000a72", "Ask an Advisor", "SME Advisors answer here every Wednesday from 12 to 2."), TH("fri", "00000000-0000-4000-8000-000000000a73", "Wins and promote your business", "The one place on SME Hub to promote your business.")];
+      const THREADS = [TH("mon", "00000000-0000-4000-8000-000000000a71", "What are you working on this week?", "Share one thing you want to get done this week."), TH("wed", "00000000-0000-4000-8000-000000000a72", "Ask an Advisor", "SME Advisors answer here every Wednesday from 12 to 2."), TH("fri", "00000000-0000-4000-8000-000000000a73", "Wins and promote your business", "The one place on SMB Circle to promote your business.")];
       const LUC = { id: "00000000-0000-4000-8000-000000000012", full_name: "Luc Bouchard", headline: "CPA, Bouchard Advisory", avatar_url: null, member_type: "advisor" };
       const PR = { id: "00000000-0000-4000-8000-000000000011", full_name: "Priya Raman", headline: "Founder, Maple Bakery", avatar_url: null, member_type: "owner" };
       const ago = (h) => new Date(Date.now() - h * 3600_000).toISOString();

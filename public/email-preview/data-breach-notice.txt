@@ -1,14 +1,14 @@
-Important: a security incident involving your SME Hub information
+Important: a security incident involving your SMB Circle information
 
 WE WANT YOU TO KNOW ABOUT A SECURITY INCIDENT
-Hi Alex, on November 19, 2026 we found that an unauthorized person accessed some SME Hub information on November 18, 2026. We’re telling you because your information was involved.
+Hi Alex, on November 19, 2026 we found that an unauthorized person accessed some SMB Circle information on November 18, 2026. We’re telling you because your information was involved.
 
 What happened: Unauthorized access on November 18, 2026, found on November 19, 2026
 Information involved: Names, email addresses and business names of some members. No passwords, payment cards or messages were involved.
 What we did: We closed the gap the same day, reset access keys and hired an outside security firm to check our systems.
 
 [WHAT YOU CAN DO]
-Be careful with emails that ask you to sign in or pay. SME Hub will never ask for your password or card number by email. Turn on email codes for new devices in Security and sign-in.
+Be careful with emails that ask you to sign in or pay. SMB Circle will never ask for your password or card number by email. Turn on email codes for new devices in Security and sign-in.
 
 Read the full notice: https://smehub.ca/security-notice
 Security settings: https://smehub.ca/account/security
@@ -17,9 +17,9 @@ We’ve reported this to the Office of the Privacy Commissioner of Canada. You c
 --
 This email was intended for Alex Morgan (Owner, Morgan Home Renovations).
 Learn why we included this: https://smehub.ca/help/why-emails
-You are receiving this required notice from SME Hub. It isn’t marketing, so we send it even if you’ve turned off other emails.
+You are receiving this required notice from SMB Circle. It isn’t marketing, so we send it even if you’ve turned off other emails.
 Help (https://smehub.ca/help)
 
 © 2026 CanadianSME (Cmarketing Inc.),
 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
-SME Hub and the SME Hub logo are trademarks of Cmarketing Inc.
+SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.

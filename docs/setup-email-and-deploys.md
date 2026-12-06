@@ -10,12 +10,12 @@ All 87 emails come from the catalogue in `emails/` (the CMS shows them under **E
 | Email | Sent from | Trigger |
 | --- | --- | --- |
 | Confirm your email (link and 6-digit code) | `hello@smehub.ca` | Sign up (Supabase calls our `/api/auth/send-email` hook) |
-| Reset your SME Hub password | `security@smehub.ca` | Forgot password |
+| Reset your SMB Circle password | `security@smehub.ca` | Forgot password |
 | Confirm / approve a new email address | `security@smehub.ca` | Changing email (two emails with secure change on) |
 | Your password was changed | `security@smehub.ca` | After a new password is saved |
 | Too many sign-in attempts | `security@smehub.ca` | 5 wrong passwords in a row: logging in is paused 15 minutes |
 | Your sign-in code | `security@smehub.ca` | Logging in from a new device (see step 4) |
-| Welcome to SME Hub | `hello@smehub.ca` | First confirmation, exactly once (database-enforced) |
+| Welcome to SMB Circle | `hello@smehub.ca` | First confirmation, exactly once (database-enforced) |
 
 Replies go to `support@smehub.ca`. Where a security email shows a device, it is read from the browser; the place is shown as "Not available" because we do not look up locations.
 
@@ -85,7 +85,7 @@ Amplify also runs the unit tests itself before building, in case someone starts 
 
 ## 6. Check it end to end
 
-1. Join with a fresh address. The confirmation arrives from `SME Hub <hello@smehub.ca>`.
+1. Join with a fresh address. The confirmation arrives from `SMB Circle <hello@smehub.ca>`.
 2. Click it: you land on the feed, signed in. The welcome email arrives from `hello@smehub.ca`.
 3. Click the confirmation link again: "This link has expired or was already used". No second welcome.
 4. Sign out, Forgot password, open the link, set a new password: you land on the feed,

@@ -23,7 +23,7 @@ describe("category and city pages", () => {
     expect(l.title).toBe("Food & Drink businesses in Toronto, ON");
     expect(l.path).toBe("/businesses/category/food-and-drink/toronto-on");
     expect(l.crumbs.map((c) => c[0])).toEqual(["Business Directory", "Food & Drink", "Toronto"]);
-    expect(landingDescription(l, 12)).toMatch(/^12 food & drink businesses in Toronto, ON on SME Hub/);
+    expect(landingDescription(l, 12)).toMatch(/^12 food & drink businesses in Toronto, ON on SMB Circle/);
     expect(landing(null, { city: "Calgary", province: "AB" }).title).toBe("Small businesses in Calgary, AB");
     expect(landing("Legal", null).title).toBe("Legal businesses in Canada");
   });

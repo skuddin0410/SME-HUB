@@ -1,7 +1,7 @@
-Welcome to SME Hub, {{first_name}}
+Welcome to SMB Circle, {{first_name}}
 
 YOU’RE IN, {{first_name}}. LET’S GET YOU KNOWN.
-SME Hub is where Canadian small-business owners find customers, partners and answers through people they trust. Here’s how to get the most out of your first week.
+SMB Circle is where Canadian small-business owners find customers, partners and answers through people they trust. Here’s how to get the most out of your first week.
 
 {{member_count}} owners from Victoria to St. John’s are already here, including bakers, builders, accountants and software founders.
 
@@ -19,9 +19,9 @@ You’re one of our first 500 members, so your profile carries a permanent Found
 --
 This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
 Learn why we included this: {{why_url}}
-You are receiving SME Hub account emails.
+You are receiving SMB Circle account emails.
 Help ({{help_url}})
 
 © {{year}} CanadianSME (Cmarketing Inc.),
 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
-SME Hub and the SME Hub logo are trademarks of Cmarketing Inc.
+SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.

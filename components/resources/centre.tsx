@@ -69,7 +69,7 @@ export function CentrePage({ p }: { p: Centre }) {
               <p className="pgrev">{CMREV}. Sources: {p.src.join("; ")}. Programs and amounts change: confirm with the official source before you apply. CanadianSME is not affiliated with these organizations.</p>
             </article>
             <aside className="pgaside">
-              <div className="pgcard pghub"><p className="pgkick3">On SME Hub</p><h3>Meet {low}</h3><p>Connect with owners, mentors and buyers who understand your path.</p><Link className="btn sm" href="/groups">Find a group</Link><Link className="btn sm ghost" href="/members">Meet owners</Link><Link className="btn sm ghost" href="/smb-advisor">Talk to an advisor</Link></div>
+              <div className="pgcard pghub"><p className="pgkick3">On SMB Circle</p><h3>Meet {low}</h3><p>Connect with owners, mentors and buyers who understand your path.</p><Link className="btn sm" href="/groups">Find a group</Link><Link className="btn sm ghost" href="/members">Meet owners</Link><Link className="btn sm ghost" href="/smb-advisor">Talk to an advisor</Link></div>
               <div className="pgcard pgfundc"><p className="pgkick3">Funding finder</p><h3>Grants and loans for {low}</h3><Link className="btn dark sm" href="/grants">Open the Grant Finder →</Link></div>
               <div className="pgcard pgdl"><h3>Never miss a deadline</h3><p>Add your GST/HST, payroll and tax dates and we’ll remind you before each one.</p><Link className="btn sm white" href="/deadlines">Set up my deadlines</Link></div>
               {p.mag && <div className="pgcard"><p className="pgkick3">From CanadianSME</p><h3>{p.mag}</h3><p>Stories and advice from owners like you.</p></div>}

@@ -89,7 +89,7 @@ export function buildInsights(f: MgrFacts, c: ManagerCfg): Insight[] {
       kind: "deadline", key: `deadline:${f.deadline.title}`, rank: d <= 3 ? 95 : 80,
       title: d === 0 ? `${f.deadline.title} is due today` : `${f.deadline.title} is due in ${plural(d, "day", "days")}`,
       text: "Open My deadlines to see what’s needed, and tick it off when it’s done.",
-      why: "From the deadlines you set up on SME Hub.",
+      why: "From the deadlines you set up on SMB Circle.",
       act: ["Open My deadlines", "/deadlines"],
       gain: "No late-filing penalties or last-minute rush.",
     });
@@ -147,7 +147,7 @@ export function buildInsights(f: MgrFacts, c: ManagerCfg): Insight[] {
       out.push({
         kind: "role", key: `role:${f.role}:${text.length}`, rank: isMeetLink(href) && f.ageDays < 30 ? 65 : 30,
         title: f.role === "advisor" ? "A tip for advisors" : f.role === "owner" ? "A tip for owners" : "A tip for you", text: personal,
-        why: `Tips are matched to how you use SME Hub (${ROLE_LABEL[f.role].toLowerCase()})${isMeetLink(href) ? " and you haven’t said who you want to meet yet" : ""}.`,
+        why: `Tips are matched to how you use SMB Circle (${ROLE_LABEL[f.role].toLowerCase()})${isMeetLink(href) ? " and you haven’t said who you want to meet yet" : ""}.`,
         act: [label, href],
         gain: isMeetLink(href) ? "Better-fit matches, referrals and introductions to the people you name." : undefined,
       });

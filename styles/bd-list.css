@@ -27,7 +27,7 @@
 .zip .bfxtoggle { display: none !important; }
 .zip .bfxhd { display: flex; align-items: center; justify-content: space-between; padding: 18px 18px 14px; }
 .zip .bfxhd h2 { margin: 0; font: 700 20px var(--display); }
-.zip .bfxclr { color: var(--link, #1D4ED8); font-size: 15px; text-decoration: none; }
+.zip .bfxclr { color: var(--link, #0079C4); font-size: 15px; text-decoration: none; }
 .zip .bfxclr:hover { text-decoration: underline; }
 .zip .bfxsec { border-top: 1px solid var(--line); padding: 16px 18px; }
 .zip .bfxsec[open] > .bfxh { margin-bottom: 10px; }
@@ -45,10 +45,10 @@
 .zip .bfxl { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .zip .bfxn { flex: none; font-size: 15px; color: var(--ink); }
 .zip .bfxmore { margin-top: 10px; }
-.zip .bfxmore > summary { list-style: none; cursor: pointer; color: var(--link, #1D4ED8); font-weight: 600; font-size: 14px; }
+.zip .bfxmore > summary { list-style: none; cursor: pointer; color: var(--link, #0079C4); font-weight: 600; font-size: 14px; }
 .zip .bfxmore > summary::-webkit-details-marker { display: none; }
 .zip .bfxmore[open] > summary { margin-bottom: 10px; }
-.zip .bfxall { display: inline-block; margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--link, #1D4ED8); text-decoration: none; }
+.zip .bfxall { display: inline-block; margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--link, #0079C4); text-decoration: none; }
 .zip .bfxin { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--muted); margin: 0; }
 .zip .bfxin input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 14.5px; color: var(--ink); }
 .zip .bfxin:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, .15); }

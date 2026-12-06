@@ -52,11 +52,11 @@ export function ForgotForm({ human = false }: { human?: boolean }) {
           <div className="icon"><MailIcon /></div>
           <h1 tabIndex={-1}>Check your email</h1>
           <p className="sub">
-            If there’s an SME Hub account for <span className="mail">{sent}</span>, we’ve sent a link to reset your password. It works for 60 minutes.
+            If there’s an SMB Circle account for <span className="mail">{sent}</span>, we’ve sent a link to reset your password. It works for 60 minutes.
           </p>
           <div className="alert i" style={{ textAlign: "left" }}>
             <span>
-              <b>Don’t see it?</b>Check spam and promotions. The email comes from support@smehub.ca with the subject “Reset your SME Hub password”.
+              <b>Don’t see it?</b>Check spam and promotions. The email comes from support@smehub.ca with the subject “Reset your SMB Circle password”.
             </span>
           </div>
           {note && <div className="alert w" role="status" style={{ textAlign: "left" }}><span>{note}</span></div>}
@@ -87,7 +87,7 @@ export function ForgotForm({ human = false }: { human?: boolean }) {
       <div>
         <div className="icon r"><LockIcon /></div>
         <h1 id="h">Forgot your password?</h1>
-        <p className="sub">Enter the email you use for SME Hub and we’ll send you a link to choose a new password.</p>
+        <p className="sub">Enter the email you use for SMB Circle and we’ll send you a link to choose a new password.</p>
         <form onSubmit={submit} noValidate>
           <div className="f">
             <label className="l" htmlFor="em">Email</label>

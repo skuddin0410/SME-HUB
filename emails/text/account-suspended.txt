@@ -1,7 +1,7 @@
-Your SME Hub account is suspended
+Your SMB Circle account is suspended
 
 YOUR ACCOUNT IS SUSPENDED
-Hi {{first_name}}, we’ve suspended your SME Hub account until {{suspend_until}}.
+Hi {{first_name}}, we’ve suspended your SMB Circle account until {{suspend_until}}.
 
 [WHY]
 {{suspend_reason}}
@@ -17,9 +17,9 @@ If you think we got this wrong, ask for a review. A person on our team will look
 --
 This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
 Learn why we included this: {{why_url}}
-You are receiving SME Hub account emails.
+You are receiving SMB Circle account emails.
 Help ({{help_url}})
 
 © {{year}} CanadianSME (Cmarketing Inc.),
 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
-SME Hub and the SME Hub logo are trademarks of Cmarketing Inc.
+SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.

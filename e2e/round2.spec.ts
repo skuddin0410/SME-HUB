@@ -65,7 +65,7 @@ test.describe("weekly threads", () => {
 
   test("Share to feed opens the post window with the thread's link", async ({ page }) => {
     await page.goto("/feed?share=%2Fthread%2Fmon&title=What%20are%20you%20working%20on%3F", { waitUntil: "networkidle" });
-    await expect(page.getByRole("dialog").locator("textarea").first()).toHaveValue(/What are you working on\?: join the discussion on SME Hub http.*\/thread\/mon/);
+    await expect(page.getByRole("dialog").locator("textarea").first()).toHaveValue(/What are you working on\?: join the discussion on SMB Circle http.*\/thread\/mon/);
   });
 });
 

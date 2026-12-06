@@ -4,7 +4,7 @@
 .zip .card.motd{padding:0;gap:0;overflow:hidden;border:1px solid #CFE0FB;box-shadow:0 6px 18px rgba(30,64,175,.08)}
 .zip .motd-cov{position:relative;height:96px;background:#E2E8F0}
 .zip .motd-cov img{width:100%;height:100%;object-fit:cover;display:block}
-.zip .motd-badge{position:absolute;left:10px;top:10px;display:inline-flex;gap:5px;align-items:center;background:#C8102E;color:#fff;font:700 11.5px var(--body);letter-spacing:.04em;text-transform:uppercase;padding:5px 9px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.zip .motd-badge{position:absolute;left:10px;top:10px;display:inline-flex;gap:5px;align-items:center;background:#04316D;color:#fff;font:700 11.5px var(--body);letter-spacing:.04em;text-transform:uppercase;padding:5px 9px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .zip .motd-b{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;padding:0 16px 14px}
 .zip .motd-av{position:relative;z-index:1;margin-top:-30px;border:3px solid var(--surface);border-radius:50%;line-height:0}
 .zip .motd-n{font:800 17px var(--display);margin:6px 0 0}.zip .motd-n .namebtn{font:inherit}

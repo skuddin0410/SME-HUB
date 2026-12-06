@@ -210,7 +210,7 @@ function AddForm({ categories, specialities, read, onAnother }: { categories: st
         <div className="grid gap-4 sm:grid-cols-2">
           {field("ownerFirst", "First name", { required: true, max: 60 })}
           {field("ownerLast", "Last name", { required: true, max: 60 })}
-          {field("ownerEmail", "Email", { required: true, type: "email", max: 120, hint: "They sign in with this. It must be new to SME Hub." })}
+          {field("ownerEmail", "Email", { required: true, type: "email", max: 120, hint: "They sign in with this. It must be new to SMB Circle." })}
           {field("ownerTitle", "Job title", { max: 80, placeholder: "Founder" })}
         </div>
       </Card>

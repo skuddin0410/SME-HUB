@@ -5,7 +5,7 @@ import "@/styles/province.css";
 import "@/styles/tools.css";
 import "@/styles/about.css";
 
-export const metadata = pageMeta({ title: "About SME Hub", description: "SME Hub is Canada’s small business network, built by CanadianSME Small Business Magazine: customers, suppliers, funding and deadline help in one free place.", path: "/about" });
+export const metadata = pageMeta({ title: "About SMB Circle", description: "SMB Circle is Canada’s small business network, built by CanadianSME Small Business Magazine: customers, suppliers, funding and deadline help in one free place.", path: "/about" });
 
 /** Update 15: the new About page. */
 export default async function Page() {

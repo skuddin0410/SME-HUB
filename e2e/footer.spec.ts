@@ -9,8 +9,8 @@ test("the footer is dark navy, keeps every link, and visitors get Join free", as
   await expect(f).toBeVisible();
   // a dark background (the gradient's first colour is deep navy)
   expect(await f.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain("rgb(13, 31, 63)");
-  for (const h of ["SME Hub", "Help and policies", "CanadianSME Events", "Contact"]) await expect(f.getByRole("heading", { name: h })).toBeVisible();
-  for (const [name, href] of [["Home", "/feed"], ["About us", "/about"], ["How SME Hub works", "/how-sme-hub-works"], ["Members", "/members"], ["Groups", "/groups"], ["Membership plans", "/membership-plans"], ["Help", "/help"], ["Contact us", "/contact"], ["All policies", "/policies"], ["Community guidelines", "/policies/community-guidelines"], ["Terms and conditions", "/policies/terms"], ["Privacy policy", "/policies/privacy-policy"], ["Accessibility", "/policies/accessibility"]]) {
+  for (const h of ["SMB Circle", "Help and policies", "CanadianSME Events", "Contact"]) await expect(f.getByRole("heading", { name: h })).toBeVisible();
+  for (const [name, href] of [["Home", "/feed"], ["About us", "/about"], ["How SMB Circle works", "/how-sme-hub-works"], ["Members", "/members"], ["Groups", "/groups"], ["Membership plans", "/membership-plans"], ["Help", "/help"], ["Contact us", "/contact"], ["All policies", "/policies"], ["Community guidelines", "/policies/community-guidelines"], ["Terms and conditions", "/policies/terms"], ["Privacy policy", "/policies/privacy-policy"], ["Accessibility", "/policies/accessibility"]]) {
     await expect(f.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
   }
   await expect(f.getByRole("button", { name: "Cookie settings" })).toBeVisible();

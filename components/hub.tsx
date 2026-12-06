@@ -44,7 +44,7 @@ export function PersonLine({ person, extra, size = 44, degree }: { person: Autho
           {degree && <span className="text-xs text-muted-foreground">· {DEGREE_LABEL[degree]}</span>}
           <TierBadge type={person.member_type} />
         </div>
-        <p className="truncate text-xs text-muted-foreground">{extra ?? (person.headline || "SME Hub member")}</p>
+        <p className="truncate text-xs text-muted-foreground">{extra ?? (person.headline || "SMB Circle member")}</p>
       </div>
     </div>
   );
@@ -103,7 +103,7 @@ export async function PostCard({ post, viewer, startOpen }: { post: Post; viewer
                 Posted by <Link href={`/members/${post.author.id}`} className="bzby">{post.author.full_name || "a team member"}</Link> · Business page
               </>
             ) : (
-              post.author.headline || "SME Hub member"
+              post.author.headline || "SMB Circle member"
             )}
           </span>
           {/* badges first, then when it was posted (and where). Update 64 (review item 16): the post type is shown too */}
@@ -153,7 +153,7 @@ export async function PostCard({ post, viewer, startOpen }: { post: Post; viewer
         </div>
       )}
       {post.pdf && <PdfViewer pdf={post.pdf} sharedBy={post.business ? post.business.name : post.author.full_name || "a member"} />}
-      {anon?.mine && <p className="ccyou"><Ic n="lock" s={12} />You asked this anonymously. Only you and the SME Hub team can see it’s you.</p>}
+      {anon?.mine && <p className="ccyou"><Ic n="lock" s={12} />You asked this anonymously. Only you and the SMB Circle team can see it’s you.</p>}
       {post.kind === "question" && post.comments === 0 && (
         <p className="small" style={{ fontWeight: 600, color: "var(--brand-ink)" }}>No answers yet. Can you help?</p>
       )}

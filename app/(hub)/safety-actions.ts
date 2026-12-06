@@ -40,7 +40,7 @@ async function team() {
 }
 
 const GUIDELINE: Record<string, string> = {
-  "Link to a look-alike site": "No phishing: links that pretend to be SME Hub or CanadianSME",
+  "Link to a look-alike site": "No phishing: links that pretend to be SMB Circle or CanadianSME",
   "Link to a blocked site": "No links to sites known for phishing, spam or scams",
   "Asks for a code": "Never ask members for passwords or sign-in codes",
 };
@@ -49,7 +49,7 @@ function brokenRule(reasons: string[]) {
     if (GUIDELINE[r]) return GUIDELINE[r];
     if (r.startsWith("Same text")) return "No spam: the same text posted or sent again and again";
     if (r.startsWith("Scam words")) return "No scams: requests for money, gift cards, crypto, codes or passwords";
-    if (r.startsWith("Look-alike name")) return "Be honest about who you are: don’t pretend to be the SME Hub team";
+    if (r.startsWith("Look-alike name")) return "Be honest about who you are: don’t pretend to be the SMB Circle team";
   }
   return "Community guidelines";
 }
@@ -154,7 +154,7 @@ export async function saveSafetyList(key: "words" | "names", list: string[]): Pr
   return { ok: true };
 }
 
-// ---------------------------------------------------------------- "You're leaving SME Hub"
+// ---------------------------------------------------------------- "You're leaving SMB Circle"
 
 export type LinkVerdict = { domain: string; blocked: boolean; why: string; lookalike: boolean; trusted: boolean };
 

@@ -140,5 +140,5 @@ export function requestTitle(q: string): string {
 /** A first private message the member checks before sending. */
 export function draftMessage(first: string, q: string, why: string): string {
   const ask = String(q ?? "").replace(/\s+/g, " ").trim();
-  return `Hi ${first || "there"}, I found you through Maple on SME Hub${why ? ` (${why.split(" · ")[0].replace(/^Lists /, "you list ").replace(/ under Can help with$/, "")})` : ""}. ${ask ? `I’m looking for help with this: ${ask.endsWith("?") || ask.endsWith(".") ? ask : `${ask}.`}` : "I’d value your advice on my business."} Would you be open to a quick chat?`;
+  return `Hi ${first || "there"}, I found you through Maple on SMB Circle${why ? ` (${why.split(" · ")[0].replace(/^Lists /, "you list ").replace(/ under Can help with$/, "")})` : ""}. ${ask ? `I’m looking for help with this: ${ask.endsWith("?") || ask.endsWith(".") ? ask : `${ask}.`}` : "I’d value your advice on my business."} Would you be open to a quick chat?`;
 }

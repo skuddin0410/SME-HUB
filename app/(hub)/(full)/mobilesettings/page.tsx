@@ -3,7 +3,7 @@ import { MobileSettingsBody } from "@/components/zip/mobile-settings";
 
 export const metadata = { title: "Mobile app settings", robots: { index: false } };
 
-/** Update 49: what the SME Hub app shows. Saved in hub_settings ('mobile'); the app reads it on every launch. */
+/** Update 49: what the SMB Circle app shows. Saved in hub_settings ('mobile'); the app reads it on every launch. */
 export default async function Page() {
   const { supabase, gate } = await teamViewer("Mobile app settings");
   if (gate) return gate;

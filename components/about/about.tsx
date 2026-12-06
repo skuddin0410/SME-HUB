@@ -27,9 +27,9 @@ export function AboutPage({ member }: { member: boolean }) {
       <nav className="crumbs small" aria-label="Breadcrumb"><Link href="/feed">Home</Link> / About</nav>
       <section className="xabhero">
         <div>
-          <p className="pgkick2">About SME Hub</p>
+          <p className="pgkick2">About SMB Circle</p>
           <h1>Where <em>Canada’s</em> small business owners meet, learn and grow</h1>
-          <p>SME Hub is Canada’s small business network, built by CanadianSME Small Business Magazine. One free place to find customers and suppliers, get funding and deadline help, and talk to owners who have been where you are.</p>
+          <p>SMB Circle is Canada’s small business network, built by CanadianSME Small Business Magazine. One free place to find customers and suppliers, get funding and deadline help, and talk to owners who have been where you are.</p>
           <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>{member ? <Link className="btn" href="/feed">Go to the feed →</Link> : <Link className="btn" href="/auth/sign-up">Join free →</Link>}</div>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -78,7 +78,7 @@ export function AboutPage({ member }: { member: boolean }) {
         <div>
           <p className="pgkick2">Why we exist</p>
           <h2>Small business support you can trust</h2>
-          <p>CanadianSME started in 2018 out of a simple belief: owners do better when they are not alone. The magazine, podcast, events and awards gave owners a voice. SME Hub gives them each other.</p>
+          <p>CanadianSME started in 2018 out of a simple belief: owners do better when they are not alone. The magazine, podcast, events and awards gave owners a voice. SMB Circle gives them each other.</p>
           <p>Small and medium-sized businesses make up more than 97% of businesses in Canada. Our goal is to bring one million of them onto one network, so every owner can find a customer, a supplier, an answer or a friend in minutes.</p>
         </div>
         <div className="xabquote"><b>97%+</b><p>of businesses in Canada are small and medium-sized. They deserve a network built for them.</p></div>

@@ -8,7 +8,7 @@ import { legacyAnswer, mapleEdge, mapleEnrich, mapleHistory, mapleLeft, mapleMis
 import type { MapleLeft, MapleMsg, MapleSettings } from "@/lib/maple";
 import { mapleHubAnswer, mapleLimit, mapleUnknown, type MapleAnswer, type MapleCtx } from "@/supabase/functions/_shared/maple-rules";
 
-/** Updates 46 to 48: Maple, SME Hub's AI assistant. Everything a member does with Maple goes through here. */
+/** Updates 46 to 48: Maple, SMB Circle's AI assistant. Everything a member does with Maple goes through here. */
 
 const NOT_READY = "Maple is almost ready. Please try again later.";
 const FAIL = "Maple couldn’t answer just now. Please try again in a moment.";

@@ -12,10 +12,10 @@ grant usage on schema t to anon, authenticated;
 -- fast-forward a run as if its wait were over
 create function t.wake() returns void language sql as $$ update wf_runs set wake_at = now() - interval '1 second' where status = 'waiting'; select wf_tick(); $$;
 
--- people: Sam (team), the SME Hub Team sender, Ella and Finn (exhibitor contacts), Gus (Ella's teammate), Lou (learner), Ina (inactive)
+-- people: Sam (team), the SMB Circle Team sender, Ella and Finn (exhibitor contacts), Gus (Ella's teammate), Lou (learner), Ina (inactive)
 insert into auth.users (id, email, raw_user_meta_data, last_sign_in_at) values
   ('00000000-0000-0000-0000-00000000000a','sam@canadiansme.ca', '{"full_name":"Sam Staff"}', now()),
-  ('00000000-0000-0000-0000-00000000000b','team@canadiansme.ca','{"full_name":"SME Hub Team"}', now()),
+  ('00000000-0000-0000-0000-00000000000b','team@canadiansme.ca','{"full_name":"SMB Circle Team"}', now()),
   ('00000000-0000-0000-0000-0000000000e1','ella@x.ca',  '{"full_name":"Ella Evans"}', now()),
   ('00000000-0000-0000-0000-0000000000f1','finn@x.ca',  '{"full_name":"Finn Fox"}', now()),
   ('00000000-0000-0000-0000-0000000000a5','gus@x.ca',   '{"full_name":"Gus Green"}', now()),

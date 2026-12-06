@@ -62,7 +62,7 @@ export function SignUpForm({ proof, human = false }: { proof: Proof; human?: boo
     if (first) return void form.current?.querySelector<HTMLElement>(`#${first}`)?.focus();
 
     setBusy(true);
-    // Update 78: if SME Hub was updated while the page was open (or the connection dropped), the button used to spin
+    // Update 78: if SMB Circle was updated while the page was open (or the connection dropped), the button used to spin
     // for ever. Now it stops, says what happened and keeps everything typed.
     let res: Awaited<ReturnType<typeof signUp>>;
     try {
@@ -75,7 +75,7 @@ export function SignUpForm({ proof, human = false }: { proof: Proof; human?: boo
       setRound((r) => r + 1);
       setNote(isStaleAction(e)
         ? `${STALE_TEXT} Your details are still here. Refresh the page, then select Create my free account again.`
-        : "We couldn’t reach SME Hub. Check your connection and select Create my free account again. Your details are still here.");
+        : "We couldn’t reach SMB Circle. Check your connection and select Create my free account again. Your details are still here.");
       return;
     }
     if (res.ok) {
@@ -97,7 +97,7 @@ export function SignUpForm({ proof, human = false }: { proof: Proof; human?: boo
 
   return (
     <div className="split">
-      <section className="brandp" aria-label="Why join SME Hub">
+      <section className="brandp" aria-label="Why join SMB Circle">
         <p className="eb">Free for Canadian small businesses</p>
         <h2>
           Get known by owners who can <span>send you work</span>.
@@ -123,7 +123,7 @@ export function SignUpForm({ proof, human = false }: { proof: Proof; human?: boo
           </li>
         </ul>
         <p className="quote">
-          “Two of my biggest clients this year came from introductions on SME Hub.”<small>Sara Haddad, Clearwater Bookkeeping, Ottawa</small>
+          “Two of my biggest clients this year came from introductions on SMB Circle.”<small>Sara Haddad, Clearwater Bookkeeping, Ottawa</small>
         </p>
         <div className="faces">
           {proof.faces.length > 0 && (
@@ -173,7 +173,7 @@ export function SignUpForm({ proof, human = false }: { proof: Proof; human?: boo
       ) : (
       <section className="card" aria-labelledby="h">
         <div>
-          <h1 id="h">Join SME Hub free</h1>
+          <h1 id="h">Join SMB Circle free</h1>
           <p className="sub">It takes about two minutes. No credit card.</p>
           <Sso onNote={setNote} />
           <p className="hint" style={{ margin: "10px 0 0" }}>
@@ -243,7 +243,7 @@ export function SignUpForm({ proof, human = false }: { proof: Proof; human?: boo
             <div className="er" id="tm-err" style={{ margin: "-8px 0 12px" }}>{errs.tm}</div>
             <label className="cb">
               <input type="checkbox" id="nl" checked={v.nl} onChange={(e) => set("nl", e.target.checked)} />
-              <span>Email me the SME Hub newsletter. <em style={{ fontStyle: "normal", color: "var(--muted)" }}>Optional.</em> Unsubscribe any time.</span>
+              <span>Email me the SMB Circle newsletter. <em style={{ fontStyle: "normal", color: "var(--muted)" }}>Optional.</em> Unsubscribe any time.</span>
             </label>
             <div className="sfhp" aria-hidden="true">
               <label>

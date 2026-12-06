@@ -7,7 +7,7 @@ import "@/styles/zip-extra.css";
 
 export const metadata = pageMeta({
   title: "Made in Canada Pavilion",
-  description: "Canadian manufacturers, owner-run services and AI tools built in Canada, all run by SME Hub members. Find one, then ask for an introduction.",
+  description: "Canadian manufacturers, owner-run services and AI tools built in Canada, all run by SMB Circle members. Find one, then ask for an introduction.",
   path: "/pavilion",
 });
 

@@ -125,7 +125,7 @@ export default function Member() {
     try { await api.followMember(me.id, p.id, next); } catch { setFollowing(!next); }
   };
   const more = () => showMenu([
-    { label: t("pr.share"), onPress: () => { Share.share({ url, message: `${p.full_name} on SME Hub: ${url}` }).catch(() => {}); } },
+    { label: t("pr.share"), onPress: () => { Share.share({ url, message: `${p.full_name} on SMB Circle: ${url}` }).catch(() => {}); } },
     ...(self ? [{ label: t("pr.editShort"), onPress: () => router.push("/profile/edit") }, { label: t("bc.title"), onPress: () => router.push("/card") }] : []),
     { label: t("common.openWeb"), onPress: () => { WebBrowser.openBrowserAsync(url); } },
     ...(!self && me ? [

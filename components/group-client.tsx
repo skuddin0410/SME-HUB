@@ -10,10 +10,10 @@ const label = "grid gap-1.5 text-sm font-semibold";
 const check = "flex items-center gap-2 text-sm";
 
 const ART: Record<string, { icon: typeof Network; from: string; to: string; name: string }> = {
-  nodes: { icon: Network, from: "#2563eb", to: "#7c3aed", name: "Network" },
-  bars: { icon: BarChart3, from: "#0891b2", to: "#2563eb", name: "Growth" },
+  nodes: { icon: Network, from: "#0079C4", to: "#7c3aed", name: "Network" },
+  bars: { icon: BarChart3, from: "#0891b2", to: "#0079C4", name: "Growth" },
   awning: { icon: Store, from: "#e11d48", to: "#f59e0b", name: "Storefront" },
-  laptop: { icon: Laptop, from: "#475569", to: "#2563eb", name: "Online" },
+  laptop: { icon: Laptop, from: "#475569", to: "#0079C4", name: "Online" },
   ship: { icon: Ship, from: "#0369a1", to: "#14b8a6", name: "Trade" },
   solar: { icon: Sun, from: "#f59e0b", to: "#16a34a", name: "Energy" },
   truck: { icon: Truck, from: "#b45309", to: "#78716c", name: "Logistics" },

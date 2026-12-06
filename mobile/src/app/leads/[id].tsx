@@ -68,7 +68,7 @@ export default function LeadDetail() {
         <Pressable onPress={() => l.contact && router.push(`/members/${l.contact.id}`)} accessibilityRole="link" style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
           <Avatar uri={l.contact?.avatar_url} name={l.contact?.full_name ?? ""} size={56} />
           <View style={{ flex: 1 }}>
-            <T v="h2" style={{ fontSize: 18 }}>{l.contact?.full_name ?? "SME Hub member"}</T>
+            <T v="h2" style={{ fontSize: 18 }}>{l.contact?.full_name ?? "SMB Circle member"}</T>
             <T v="small">{[t(`ld.s.${l.source}` as const), l.contact?.location].filter(Boolean).join(" · ")}</T>
             {l.company ? <T v="small">{t("ld.for", { name: l.company.name })}</T> : null}
           </View>

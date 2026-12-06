@@ -151,7 +151,7 @@ export async function LinksPanel({ supabase }: { supabase: DB }) {
   const B = (b ?? []) as { domain: string; why: string; seen: number; created_at: string; adder: { full_name: string } | null }[];
   return (
     <div className="sfpanel">
-      <p className="sfmut">Every link in posts, comments, messages and business pages is checked against Google Web Risk and the list below. Members see a warning before they leave SME Hub.</p>
+      <p className="sfmut">Every link in posts, comments, messages and business pages is checked against Google Web Risk and the list below. Members see a warning before they leave SMB Circle.</p>
       <h3 className="sfh3">Blocked sites</h3>
       <div className="sftable" role="table" aria-label="Blocked sites">
         <div className="sftr sfth sf5" role="row"><span role="columnheader">Site</span><span role="columnheader">Why</span><span role="columnheader">Added by</span><span role="columnheader">Times seen</span><span role="columnheader"><span className="sr">Actions</span></span></div>

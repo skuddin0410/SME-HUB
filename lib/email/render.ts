@@ -39,7 +39,7 @@ export function commonVars(siteUrl: string, firstName?: string | null, who: { fu
 export const RECIPIENT = "__RECIPIENT__";
 
 /**
- * A picture address an email can show: email apps open it from outside SME Hub, so a site path such as
+ * A picture address an email can show: email apps open it from outside SMB Circle, so a site path such as
  * /sample/p-priya.jpg needs the full https address. Anything that isn't https is dropped.
  */
 export function emailImage(siteUrl: string, url: string | null | undefined): string | null {

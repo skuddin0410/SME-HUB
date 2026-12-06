@@ -61,19 +61,19 @@ end $$;
 select t.as_member(:'SCRIPT'); set role authenticated;
 select t.expect('before setup: a direct post is not refused', t.err(:'POST') = 'ok');
 reset role; select t.as_inside();
-select t.expect('the team sets the server key (its SHA-256 only)', hub_set_server_key(encode(sha256(convert_to('k-test-1', 'UTF8')), 'hex')) = 'SME Hub server key set');
+select t.expect('the team sets the server key (its SHA-256 only)', hub_set_server_key(encode(sha256(convert_to('k-test-1', 'UTF8')), 'hex')) = 'SMB Circle server key set');
 delete from hub_direct_writes;
 
--- 1. mode 'app' (the default): the website server and the SME Hub app may post; a script may not
+-- 1. mode 'app' (the default): the website server and the SMB Circle app may post; a script may not
 select t.as_member(:'SERVER'); set role authenticated;
-select t.expect('the SME Hub website server can post', t.err(:'POST') = 'ok');
-select t.expect('the SME Hub website server can edit a post', t.err($$update posts set body = 'Edited on the site' where id = '00000000-0000-0000-0000-0000000000f1'$$) = 'ok');
+select t.expect('the SMB Circle website server can post', t.err(:'POST') = 'ok');
+select t.expect('the SMB Circle website server can edit a post', t.err($$update posts set body = 'Edited on the site' where id = '00000000-0000-0000-0000-0000000000f1'$$) = 'ok');
 reset role; select t.as_member(:'APP'); set role authenticated;
-select t.expect('the SME Hub app can still post (until it posts through the server)', t.err(:'POST') = 'ok');
+select t.expect('the SMB Circle app can still post (until it posts through the server)', t.err(:'POST') = 'ok');
 select t.as_member(:'OLDAPP'); set role authenticated;
 select t.expect('an app build with the older Supabase library can post too', t.err(:'POST') = 'ok');
 reset role; select t.as_member(:'SCRIPT'); set role authenticated;
-select t.expect('a script (n8n, curl, an AI agent) cannot post', t.err(:'POST') like 'safety: Please post on smehub.ca or in the SME Hub app%');
+select t.expect('a script (n8n, curl, an AI agent) cannot post', t.err(:'POST') like 'safety: Please post on the SMB Circle website or app%');
 select t.expect('a script cannot comment', t.err($$insert into comments (post_id, author_id, body) values ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-0000000000a1', 'bot comment')$$) like 'safety:%');
 select t.expect('a script cannot react', t.err($$insert into reactions (post_id, user_id, kind) values ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-0000000000a1', 'like')$$) like 'safety:%');
 select t.expect('a script cannot rewrite an old post', t.err($$update posts set body = 'Now spam' where id = '00000000-0000-0000-0000-0000000000f1'$$) like 'safety:%');

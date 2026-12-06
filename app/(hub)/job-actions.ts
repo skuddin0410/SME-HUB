@@ -9,7 +9,7 @@ import { payText, whereText } from "@/lib/jobs-shared";
 import { checkSite, domainOf } from "@/lib/safety/server";
 import { safetyPlain } from "@/lib/safety/client";
 
-/** Update 43: SME Hub Jobs. The database checks every rule (who can post, plan limits, Ontario rules, scams) again. */
+/** Update 43: SMB Circle Jobs. The database checks every rule (who can post, plan limits, Ontario rules, scams) again. */
 
 type Done = { ok?: boolean; error?: string; id?: string; held?: boolean; safety?: string };
 const isId = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
@@ -105,7 +105,7 @@ async function managers(jobPostedBy: string) {
   return (await people([jobPostedBy])).get(jobPostedBy) ?? null;
 }
 
-/** Apply on SME Hub. The CV is already in the member's own folder of the private job-cvs bucket. */
+/** Apply on SMB Circle. The CV is already in the member's own folder of the private job-cvs bucket. */
 export async function applyJob(input: { job: string; note: string; cvPath: string | null; cvName: string | null; share: boolean }): Promise<Done> {
   const v = await getViewer();
   if (!v.userId) return { error: "Sign in to apply." };

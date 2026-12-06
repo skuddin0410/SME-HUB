@@ -13,7 +13,7 @@ import { cityFor } from "./canada-map";
  */
 export function WelcomeCard({ who, joined }: { who: Who | null; joined?: boolean }) {
   const initial = (who?.first || "").slice(0, 1).toUpperCase();
-  const hello = joined ? "Welcome to SME Hub" : "Welcome back";
+  const hello = joined ? "Welcome to SMB Circle" : "Welcome back";
   const [when, setWhen] = useState<{ greet: string; date: string } | null>(null);
   useEffect(() => {
     const now = new Date();

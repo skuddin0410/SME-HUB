@@ -1,5 +1,5 @@
 /**
- * The app's building blocks, in the SME Hub style: white cards on cream, thin borders, 16 px card corners,
+ * The app's building blocks, in the SMB Circle style: white cards on cream, thin borders, 16 px card corners,
  * 12 px button corners, one blue main button. Text scales with the phone's text size; every control is labelled
  * for screen readers; spacing uses start/end so right-to-left languages lay out correctly.
  */

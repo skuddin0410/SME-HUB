@@ -241,7 +241,7 @@ export function VisitorPost({ p }: { p: Post }) {
           {p.poll.options.map((o) => (
             <Join key={o.id} className="vpollopt" label={`Join to vote: ${o.label}`}>{o.label}</Join>
           ))}
-          <span className="small muted">{p.poll.options.reduce((n, o) => n + o.votes, 0)} votes · Join SME Hub to vote</span>
+          <span className="small muted">{p.poll.options.reduce((n, o) => n + o.votes, 0)} votes · Join SMB Circle to vote</span>
         </div>
       )}
       {p.kind === "question" && p.comments === 0 && (

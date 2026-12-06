@@ -1,7 +1,7 @@
 Confirm your new email address
 
 CONFIRM YOUR NEW EMAIL ADDRESS
-You asked to change your SME Hub email to alex@morganreno.ca. Confirm it to finish the change.
+You asked to change your SMB Circle email to alex@morganreno.ca. Confirm it to finish the change.
 
 Confirm new email: https://smehub.ca/verify-email/2Hd8
 Until you confirm, you’ll keep signing in with your old address. This link expires in 60 minutes. Didn’t ask for this? Ignore this email.
@@ -9,9 +9,9 @@ Until you confirm, you’ll keep signing in with your old address. This link exp
 --
 This email was intended for Alex Morgan (Owner, Morgan Home Renovations).
 Learn why we included this: https://smehub.ca/help/why-emails
-You are receiving SME Hub account security emails. We always send these, even if you’ve turned off other emails.
+You are receiving SMB Circle account security emails. We always send these, even if you’ve turned off other emails.
 Help (https://smehub.ca/help)
 
 © 2026 CanadianSME (Cmarketing Inc.),
 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
-SME Hub and the SME Hub logo are trademarks of Cmarketing Inc.
+SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.

@@ -1,14 +1,14 @@
-Important: a security incident involving your SME Hub information
+Important: a security incident involving your SMB Circle information
 
 WE WANT YOU TO KNOW ABOUT A SECURITY INCIDENT
-Hi {{first_name}}, on {{breach_found}} we found that an unauthorized person accessed some SME Hub information on {{breach_date}}. We’re telling you because your information was involved.
+Hi {{first_name}}, on {{breach_found}} we found that an unauthorized person accessed some SMB Circle information on {{breach_date}}. We’re telling you because your information was involved.
 
 What happened: Unauthorized access on {{breach_date}}, found on {{breach_found}}
 Information involved: {{breach_what}}
 What we did: {{breach_did}}
 
 [WHAT YOU CAN DO]
-Be careful with emails that ask you to sign in or pay. SME Hub will never ask for your password or card number by email. Turn on email codes for new devices in Security and sign-in.
+Be careful with emails that ask you to sign in or pay. SMB Circle will never ask for your password or card number by email. Turn on email codes for new devices in Security and sign-in.
 
 Read the full notice: {{breach_url}}
 Security settings: {{secure_url}}
@@ -17,9 +17,9 @@ We’ve reported this to the Office of the Privacy Commissioner of Canada. You c
 --
 This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
 Learn why we included this: {{why_url}}
-You are receiving this required notice from SME Hub. It isn’t marketing, so we send it even if you’ve turned off other emails.
+You are receiving this required notice from SMB Circle. It isn’t marketing, so we send it even if you’ve turned off other emails.
 Help ({{help_url}})
 
 © {{year}} CanadianSME (Cmarketing Inc.),
 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
-SME Hub and the SME Hub logo are trademarks of Cmarketing Inc.
+SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.

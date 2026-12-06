@@ -1,4 +1,4 @@
-# SME Hub mobile app (iPhone and Android)
+# SMB Circle mobile app (iPhone and Android)
 
 Expo (React Native, TypeScript) app for the CanadianSME Small Business Hub. Expo SDK 58, Expo Router, Supabase.
 
@@ -64,7 +64,7 @@ Nothing is submitted to the stores without SK's approval.
 4. **Test builds:** `npx eas-cli@latest build --profile preview --platform all`. This gives an Android APK to install and an iPhone build for registered test devices. For TestFlight, use `--profile production` then `eas submit --platform ios`.
 5. **Store listings** (only after SK approves): screenshots, privacy answers (the app collects name, email, photos and messages, all linked to the account; no tracking), and the support URL `https://smehub.ca/help`. Then `npx eas-cli@latest submit --profile production`.
 
-Before the store versions: the app icon here is upscaled from the website's 243 px mark. Supply a 1024×1024 master of the SME Hub mark.
+Before the store versions: the app icon here is upscaled from the website's 243 px mark. Supply a 1024×1024 master of the SMB Circle mark.
 
 ## Google, LinkedIn and Apple sign-in
 

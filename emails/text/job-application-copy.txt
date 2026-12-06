@@ -12,9 +12,9 @@ Never pay to apply or share banking details before you’re hired.
 --
 This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
 Learn why we included this: {{why_url}}
-You are receiving SME Hub account emails.
+You are receiving SMB Circle account emails.
 Unsubscribe ({{#if unsubscribe_url}}{{unsubscribe_url}}{{else}}{{preferences_url}}{{/if}})  ·  Help ({{help_url}})
 
 © {{year}} CanadianSME (Cmarketing Inc.),
 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
-SME Hub and the SME Hub logo are trademarks of Cmarketing Inc.
+SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.

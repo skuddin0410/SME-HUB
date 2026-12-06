@@ -147,15 +147,15 @@ export function dxHow(o: DlItem, s: DlSetup | null): string[] {
 
 const icsEsc = (t: string) => String(t || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
 /** A calendar file: each date an all-day event, with an alarm for each reminder the member chose (14, 7 or 1 day). */
-export function deadlinesIcs(list: DlItem[], rem: DlRem, site = "https://smehub.ca", name = "My deadlines (SME Hub)") {
+export function deadlinesIcs(list: DlItem[], rem: DlRem, site = "https://smehub.ca", name = "My deadlines (SMB Circle)") {
   const host = site.replace(/^https?:\/\//, "");
-  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SME Hub//My deadlines//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", `X-WR-CALNAME:${icsEsc(name)}`, "REFRESH-INTERVAL;VALUE=DURATION:PT12H"];
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SMB Circle//My deadlines//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", `X-WR-CALNAME:${icsEsc(name)}`, "REFRESH-INTERVAL;VALUE=DURATION:PT12H"];
   const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
   for (const o of list) {
     const d = o.iso.replace(/-/g, "");
     const e = new Date(`${o.iso}T00:00:00Z`); e.setUTCDate(e.getUTCDate() + 1);
     L.push("BEGIN:VEVENT", `UID:${o.key.replace(/[^A-Za-z0-9|.-]/g, "")}@${host}`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${dIso(e).replace(/-/g, "")}`,
-      `SUMMARY:${icsEsc(o.t)}`, `DESCRIPTION:${icsEsc(`${o.dt || ""}\n\nFrom My deadlines on SME Hub: ${site}/deadlines`)}`, "TRANSP:TRANSPARENT");
+      `SUMMARY:${icsEsc(o.t)}`, `DESCRIPTION:${icsEsc(`${o.dt || ""}\n\nFrom My deadlines on SMB Circle: ${site}/deadlines`)}`, "TRANSP:TRANSPARENT");
     for (const [k, t] of [["d14", "-P14D"], ["d7", "-P7D"], ["d1", "-P1D"]] as const) if (rem[k]) L.push("BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(o.t)}`, `TRIGGER:${t}`, "END:VALARM");
     L.push("END:VEVENT");
   }

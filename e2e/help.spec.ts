@@ -21,7 +21,7 @@ test("Help home is the support desk: banner, popular searches, 15 topics, most a
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await clickTo(page, page.getByRole("link", { name: "Help", exact: true }).first(), /\/help$/);
   await expect(page.getByRole("heading", { name: "Hi, how can we help you today?", level: 1 })).toBeVisible();
-  await expect(page.locator(".axeye")).toHaveText("SME Hub Help Centre");
+  await expect(page.locator(".axeye")).toHaveText("SMB Circle Help Centre");
   await expect(page.locator(".axchip")).toHaveText(["reset password", "add my business", "sell my business", "connect", "upgrade", "report"]);
   // Topics: all 15, each with its count, linking to the topic page
   await expect(page.locator(".axtopics li")).toHaveCount(15);
@@ -47,7 +47,7 @@ test("Help home is the support desk: banner, popular searches, 15 topics, most a
   await expect(page.getByRole("link", { name: "Go to safety" })).toHaveAttribute("href", "/help/safety");
   await expect(page.locator("header .tbtn", { hasText: "Help" })).toBeVisible(); // the site's own header
   await expect(page.locator("footer").getByRole("link", { name: "Help" })).toHaveAttribute("href", "/help");
-  await expect(page).toHaveTitle("Help Centre | SME Hub");
+  await expect(page).toHaveTitle("Help Centre | SMB Circle");
   expect(await page.locator("video, .vbox, .hcvids").count()).toBe(0);
 });
 
@@ -73,14 +73,14 @@ test("Help home shows the team's popular searches and most asked questions", asy
   await context.addCookies([memberCookie(baseURL!, false, { help: { chips: ["invoices", "  "], popular: ["sell-your-business", "nope", "what-is-smb-hub"] } })]);
   await page.goto("/help", { waitUntil: "domcontentloaded" });
   await expect(page.locator(".axchip")).toHaveText(["invoices"]);
-  await expect(page.locator(".axpop summary")).toHaveText(["Sell your business on SME Hub", "What is SME Hub?"]);
+  await expect(page.locator(".axpop summary")).toHaveText(["Sell your business on SMB Circle", "What is SMB Circle?"]);
   await expect(page.locator(".axpop details").first()).toHaveAttribute("open", "");
 });
 
 test("search updates as you type and finds the checklist's questions", async ({ page }) => {
   await page.goto("/help", { waitUntil: "networkidle" });
   const box = page.getByLabel("Search help articles");
-  for (const [q, title] of [["reset password", "Forgot your password? Reset it"], ["add my business", "Add your business"], ["sell my business", "Sell your business on SME Hub"]]) {
+  for (const [q, title] of [["reset password", "Forgot your password? Reset it"], ["add my business", "Add your business"], ["sell my business", "Sell your business on SMB Circle"]]) {
     await box.fill(q);
     await expect(page.getByRole("heading", { name: new RegExp(`results? for “${q}”`) })).toBeVisible();
     await expect(page.locator(".hcitem").first()).toContainText(title);
@@ -88,7 +88,7 @@ test("search updates as you type and finds the checklist's questions", async ({ 
   await box.fill("reset password");
   await expect(page.locator(".hcitem").first()).toContainText("Forgot your password? Reset it");
   await box.fill("sell my business");
-  await expect(page.locator(".hcitem").first()).toContainText("Sell your business on SME Hub");
+  await expect(page.locator(".hcitem").first()).toContainText("Sell your business on SMB Circle");
   await clickTo(page, page.locator(".hcitem").first(), /\/help\/sell-your-business$/);
   await expect(page.locator(".hcside").getByLabel("Search help articles")).toHaveValue("sell my business");
   await page.goto("/help/account");
@@ -115,7 +115,7 @@ test("a topic page lists its articles; an article has the topic menu, steps, fee
   await expect(page.getByRole("heading", { name: "Get featured: the Member Spotlight", level: 1 })).toBeVisible();
   await expect(page.locator(".hcsub a[aria-current=page]")).toHaveText("Get featured: the Member Spotlight");
   await expect(page.getByRole("link", { name: /Previous/ })).toBeVisible();
-  await expect(page).toHaveTitle("Get featured: the Member Spotlight | SME Hub Help");
+  await expect(page).toHaveTitle("Get featured: the Member Spotlight | SMB Circle Help");
   await page.getByRole("button", { name: "No" }).click();
   await expect(page.getByText("Thanks. We’ll use this to improve the article.")).toBeVisible();
   await expect.poll(async () => (await (await request.get("http://127.0.0.1:54398/__help_votes")).json()).some((v: { p_article: string; p_helpful: boolean }) => v.p_article === "member-spotlight" && v.p_helpful === false)).toBe(true);

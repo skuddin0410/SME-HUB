@@ -164,7 +164,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
     const week = viewer.profile && !notReady ? await firstWeekSteps(viewer) : null;
     return { notReady, miss, week };
   });
-  // Speed card (2 Dec): the Stories row and "This week on SME Hub" used to arrive after the feed was on screen and push
+  // Speed card (2 Dec): the Stories row and "This week on SMB Circle" used to arrive after the feed was on screen and push
   // everything below them down (layout shift 0.18). They now load at the same time as the posts and appear with them.
   // If either can't load, the feed still shows without it.
   const showStories = !saved && !kind && page === 1 && !before;

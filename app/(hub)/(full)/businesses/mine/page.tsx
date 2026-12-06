@@ -28,7 +28,7 @@ export default async function MyBusinessesPage() {
       <div className="zip"><div className="wrap" style={{ paddingTop: 20, paddingBottom: 40 }}>
         <div className="mxpage"><div className="mxjoin">
           <p className="mxeye"><Ic n="store" s={13} /> My businesses</p>
-          <h1>Put your business on SME Hub</h1>
+          <h1>Put your business on SMB Circle</h1>
           <p>A free page in the Business Directory, with inquiries, reviews and updates to your followers.</p>
           <Link className="btn dark" href="/auth/sign-up?next=/businesses/mine">Join free</Link>
         </div></div>

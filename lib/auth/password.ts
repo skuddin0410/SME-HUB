@@ -1,5 +1,5 @@
 /**
- * Password rules from the SME Hub sign-in pages (Update 1). The page shows them as the member types;
+ * Password rules from the SMB Circle sign-in pages (Update 1). The page shows them as the member types;
  * the server checks the same rules again, because the page checks are only a help.
  */
 export const MIN_PASSWORD = 8;

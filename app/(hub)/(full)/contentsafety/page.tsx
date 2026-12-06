@@ -1,7 +1,7 @@
 import { TeamHead, TeamWrap, teamViewer } from "@/components/zip/team";
 import { ContentSafetyAdmin, type CsMember, type CsRow } from "@/components/safety/content-safety-admin";
 
-export const metadata = { title: "Content safety | SME Hub team", robots: { index: false } };
+export const metadata = { title: "Content safety | SMB Circle team", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";

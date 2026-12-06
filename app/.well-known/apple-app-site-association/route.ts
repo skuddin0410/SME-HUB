@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-/** Update 49: lets smehub.ca links open in the SME Hub iPhone app. Set APPLE_TEAM_ID in AWS Amplify. */
+/** Update 49: lets smehub.ca links open in the SMB Circle iPhone app. Set APPLE_TEAM_ID in AWS Amplify. */
 export function GET() {
   const team = process.env.APPLE_TEAM_ID ?? "";
   if (!team) return new NextResponse("Not configured", { status: 404 });

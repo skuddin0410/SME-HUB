@@ -1,9 +1,9 @@
-Welcome to SME Hub {{plan_name}}: your receipt
+Welcome to SMB Circle {{plan_name}}: your receipt
 
 WELCOME TO {{plan_name}}, {{first_name}}
 Thank you. Your upgrade is active now. Here’s your receipt.
 
-SME Hub {{plan_name}} ({{plan_period}} · renews {{renew_date}}): {{plan_price}}
+SMB Circle {{plan_name}} ({{plan_period}} · renews {{renew_date}}): {{plan_price}}
 Subtotal: {{plan_price}}
 {{tax_label}}: {{tax}}
 Total paid: {{total}}
@@ -24,9 +24,9 @@ Manage billing: {{billing_url}}
 --
 This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
 Learn why we included this: {{why_url}}
-You are receiving SME Hub billing emails. Keep this one for your records.
+You are receiving SMB Circle billing emails. Keep this one for your records.
 Help ({{help_url}})
 
 © {{year}} CanadianSME (Cmarketing Inc.),
 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
-SME Hub and the SME Hub logo are trademarks of Cmarketing Inc.
+SMB Circle and the SMB Circle logo are trademarks of Cmarketing Inc.

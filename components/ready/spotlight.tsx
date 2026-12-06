@@ -7,7 +7,7 @@ import { uploadImage } from "@/lib/upload";
 import { useReady } from "./provider";
 
 const ANGLES = ["Founder story", "Business win", "Innovation", "Community impact", "New launch"];
-const CTAS = ["Visit website", "Book a consultation", "Connect on SME Hub"];
+const CTAS = ["Visit website", "Book a consultation", "Connect on SMB Circle"];
 const SUPPORT = ["Customers", "Suppliers", "Funding", "Partnerships", "Employees", "Referrals", "Media exposure"];
 
 /**

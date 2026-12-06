@@ -39,13 +39,13 @@ export async function POST(req: Request) {
   }
   if (!st || st.productId !== body.productId) return json({ error: "The store did not confirm this purchase" }, 402);
   // the account the purchase was made for (set by the app at checkout) must be this member
-  if (st.accountToken && st.accountToken !== who.user.id) return json({ error: "This purchase belongs to another SME Hub account" }, 409);
+  if (st.accountToken && st.accountToken !== who.user.id) return json({ error: "This purchase belongs to another SMB Circle account" }, 409);
 
   const { data: result, error } = await admin.rpc("apply_store_purchase", {
     p_member: who.user.id, p_store: body.store, p_product: prod.id, p_tx: st.transactionId, p_original: st.originalId,
     p_env: st.environment, p_status: st.status, p_purchased: st.purchasedAt, p_expires: st.expiresAt, p_price_cents: st.priceCents,
   });
   if (error) return json({ error: "Could not apply the purchase" }, 500);
-  if (result === "belongs to another account") return json({ error: "This purchase belongs to another SME Hub account" }, 409);
+  if (result === "belongs to another account") return json({ error: "This purchase belongs to another SMB Circle account" }, 409);
   return json({ ok: true, status: st.status, expiresAt: st.expiresAt });
 }

@@ -17,7 +17,7 @@ function Logo({ v, size = 40 }: { v: Pick<Venture, "name" | "logo_url" | "compan
 
 /**
  * Update 56: "Businesses I run" on Edit profile. Members list every business they founded or run, with their role and
- * years, even without an SME Hub business page. "Fill from my website" reads the business's own site for the name,
+ * years, even without an SMB Circle business page. "Fill from my website" reads the business's own site for the name,
  * one line about it and the city. Up and down arrows set the order; the main business also shows beside the name.
  */
 export function VenturesEditor({ initial, pages, city }: { initial: Venture[]; pages: OwnPage[]; city: string }) {
@@ -57,7 +57,7 @@ export function VenturesEditor({ initial, pages, city }: { initial: Venture[]; p
             <li key={v.id} className="vrow">
               <Logo v={v} />
               <span className="vtxt">
-                <span className="vname">{v.name}{v.is_main && <span className="vpill main">Main</span>}{v.company_id && <span className="vpill hub">On SME Hub</span>}</span>
+                <span className="vname">{v.name}{v.is_main && <span className="vpill main">Main</span>}{v.company_id && <span className="vpill hub">On SMB Circle</span>}</span>
                 <span className="vsub">{[v.role, ventureYears(v), v.city].filter(Boolean).join(" · ")}</span>
               </span>
               <span className="vact">
@@ -96,7 +96,7 @@ function VentureForm({ v, pages, city, first, onCancel, onSaved }: { v: Venture 
   const [saving, startSave] = useTransition();
   const set = (k: keyof typeof f, val: string | boolean) => setF((x) => ({ ...x, [k]: val }));
 
-  // typing a name that matches one of your own SME Hub business pages links it
+  // typing a name that matches one of your own SMB Circle business pages links it
   const match = !f.company_id && f.name.trim().length >= 3 ? pages.find((p) => p.name.toLowerCase().includes(f.name.trim().toLowerCase())) : undefined;
   const linked = pages.find((p) => p.id === f.company_id);
 
@@ -138,10 +138,10 @@ function VentureForm({ v, pages, city, first, onCancel, onSaved }: { v: Venture 
       </label>
       {match && (
         <button type="button" className="vfull vsug" onClick={() => setF((x) => ({ ...x, company_id: match.id, name: match.name }))}>
-          Link to your SME Hub page: <b>{match.name}</b>
+          Link to your SMB Circle page: <b>{match.name}</b>
         </button>
       )}
-      {linked && <p className="vfull vok">Linked to your SME Hub page <b>{linked.name}</b>. <button type="button" className="vlink" onClick={() => set("company_id", "")}>Unlink</button></p>}
+      {linked && <p className="vfull vok">Linked to your SMB Circle page <b>{linked.name}</b>. <button type="button" className="vlink" onClick={() => set("company_id", "")}>Unlink</button></p>}
       <input type="hidden" name="company_id" value={f.company_id} />
 
       <label>Your role
@@ -160,7 +160,7 @@ function VentureForm({ v, pages, city, first, onCancel, onSaved }: { v: Venture 
       <label className="vfull">One line about it <span className="vhint">optional, up to 120 characters</span>
         <input name="blurb" value={f.blurb} onChange={(e) => set("blurb", e.target.value)} maxLength={120} placeholder="Canada's magazine for small business owners" />
       </label>
-      <label className="vfull">Logo <span className="vhint">optional. A linked SME Hub page uses its own logo</span>
+      <label className="vfull">Logo <span className="vhint">optional. A linked SMB Circle page uses its own logo</span>
         <span className="vline">
           {logo.preview && <img src={logo.preview} alt="" className="vlogo" style={{ width: 40, height: 40 }} />}
           <input type="file" accept="image/*" onChange={(e) => logo.pick(e.target.files?.[0])} />

@@ -6,8 +6,8 @@ import { remindLeadTomorrow, saveLeadContact, saveLeadNote, setLeadStatus } from
 import type { Lead, LeadStatus } from "@/lib/leads";
 
 /**
- * Update 30: My leads. Only people who contacted the member through SME Hub appear. Nothing is sent in the
- * member's name: the Hub suggests a message, and the member sends it from SME Hub, their email or their phone.
+ * Update 30: My leads. Only people who contacted the member through SMB Circle appear. Nothing is sent in the
+ * member's name: the Hub suggests a message, and the member sends it from SMB Circle, their email or their phone.
  */
 const SRC: Record<Lead["source"], [string, string]> = {
   message: ["Message", "msg"],
@@ -20,7 +20,7 @@ const SRC: Record<Lead["source"], [string, string]> = {
 const ST: Record<LeadStatus, [string, string]> = { new: ["New", "due"], quoted: ["Quoted", "q"], won: ["Won", "paid"], lost: ["Lost", "lost"] };
 const FILTERS = ["all", "new", "quoted", "won", "lost"] as const;
 type Filter = (typeof FILTERS)[number];
-const COLS = ["#2563EB", "#DB2777", "#0891B2", "#7C3AED", "#16A34A", "#EA580C", "#0F766E", "#B45309"];
+const COLS = ["#0079C4", "#DB2777", "#0891B2", "#7C3AED", "#16A34A", "#EA580C", "#0F766E", "#B45309"];
 const TZ = "America/Toronto";
 
 const ymd = (t: number | string) => new Date(t).toLocaleDateString("en-CA", { timeZone: TZ });
@@ -64,7 +64,7 @@ function draft(l: Lead, me: { first: string; business: string }) {
     case "lost":
       return `${hi}thanks for considering us. If anything changes, we’d be happy to help in the future.${end}`;
     default:
-      return `${hi}thanks for reaching out on SME Hub. I’d be happy to help. When’s a good time for a quick call?${end}`;
+      return `${hi}thanks for reaching out on SMB Circle. I’d be happy to help. When’s a good time for a quick call?${end}`;
   }
 }
 function csv(leads: Lead[], now: number) {
@@ -177,20 +177,20 @@ export function LeadsView({ initial, me, now }: { initial: Lead[]; me: { first: 
       <header className="smhero">
         <div>
           <p className="tdkick">My leads</p>
-          <h1>Every enquiry from SME Hub, in one place</h1>
+          <h1>Every enquiry from SMB Circle, in one place</h1>
           <p>People who message you or contact you from your business page appear here automatically. Nothing to upload, and nothing is sent in your name.</p>
         </div>
         <div className="lsafe">
           <Ic n="shield" s={18} />
-          <span><b>Only SME Hub enquiries</b><small>Your own customer list stays with you</small></span>
+          <span><b>Only SMB Circle enquiries</b><small>Your own customer list stays with you</small></span>
         </div>
       </header>
 
       <div className="tdstats">
-        <div className="tdst"><span className="tdsi p"><Ic n="users" s={18} /></span><b>{thisMonth}</b><span>leads from SME Hub this month</span></div>
+        <div className="tdst"><span className="tdsi p"><Ic n="users" s={18} /></span><b>{thisMonth}</b><span>leads from SMB Circle this month</span></div>
         <button type="button" className={`tdst${waiting ? " hot" : ""}`} onClick={() => pickFilter("new")}><span className="tdsi"><Ic n="msg" s={18} /></span><b>{waiting}</b><span>waiting for your reply</span></button>
         <button type="button" className="tdst" onClick={() => pickFilter("quoted")}><span className="tdsi a"><Ic n="doc" s={18} /></span><b>{counts.quoted}</b><span>quoted, waiting to hear back</span></button>
-        <button type="button" className="tdst" onClick={() => pickFilter("won")}><span className="tdsi g"><Ic n="trophy" s={18} /></span><b>{counts.won} won</b><span>jobs you won from SME Hub leads</span></button>
+        <button type="button" className="tdst" onClick={() => pickFilter("won")}><span className="tdsi g"><Ic n="trophy" s={18} /></span><b>{counts.won} won</b><span>jobs you won from SMB Circle leads</span></button>
       </div>
 
       <div className="cucols">
@@ -236,7 +236,7 @@ export function LeadsView({ initial, me, now }: { initial: Lead[]; me: { first: 
               <div>
                 <h2>{name(sel)}</h2>
                 <small>
-                  {[sel.contact?.location, `${SRC[sel.source][0]} on SME Hub`].filter(Boolean).join(" · ")}
+                  {[sel.contact?.location, `${SRC[sel.source][0]} on SMB Circle`].filter(Boolean).join(" · ")}
                   {sel.company ? ` · ${sel.company.name}` : ""}
                 </small>
               </div>
@@ -280,10 +280,10 @@ export function LeadsView({ initial, me, now }: { initial: Lead[]; me: { first: 
                       if (sel.inquiry_id && sel.company) navigator.clipboard?.writeText(message).then(() => say("Message copied. Paste it into the reply.")).catch(() => {});
                     }}
                   >
-                    <Ic n="msg" s={14} />Reply on SME Hub
+                    <Ic n="msg" s={14} />Reply on SMB Circle
                   </a>
                   {sel.contact_email ? (
-                    <a className="btn sm ghost" href={`mailto:${sel.contact_email}?subject=${encodeURIComponent("Your enquiry on SME Hub")}&body=${encodeURIComponent(message)}`}>Open in my email</a>
+                    <a className="btn sm ghost" href={`mailto:${sel.contact_email}?subject=${encodeURIComponent("Your enquiry on SMB Circle")}&body=${encodeURIComponent(message)}`}>Open in my email</a>
                   ) : null}
                   {sel.contact_phone ? (
                     <a className="btn sm ghost" href={`sms:${sel.contact_phone.replace(/[^\d+]/g, "")}?&body=${encodeURIComponent(message)}`}>Open in my texts</a>
@@ -372,9 +372,9 @@ export function LeadsView({ initial, me, now }: { initial: Lead[]; me: { first: 
         <section className="tdcard">
           <div className="tdch"><h2>How it works</h2></div>
           <ol className="lhow">
-            <li><Ic n="home" s={16} /><span><b>Leads come in from SME Hub</b><small>Messages and your business page. You never upload contacts.</small></span></li>
+            <li><Ic n="home" s={16} /><span><b>Leads come in from SMB Circle</b><small>Messages and your business page. You never upload contacts.</small></span></li>
             <li><Ic n="clock" s={16} /><span><b>We remind you when to follow up</b><small>After 1 day with no reply, and 3 and 7 days after a quote.</small></span></li>
-            <li><Ic n="send" s={16} /><span><b>You send the message yourself</b><small>From SME Hub, your own email or your phone. Nothing goes out in your name without you.</small></span></li>
+            <li><Ic n="send" s={16} /><span><b>You send the message yourself</b><small>From SMB Circle, your own email or your phone. Nothing goes out in your name without you.</small></span></li>
             <li><Ic n="dl" s={16} /><span><b>Download anytime</b><small>Your leads are yours. Export them as a spreadsheet whenever you like.</small></span></li>
           </ol>
           <button type="button" className="btn sm ghost" onClick={exportCsv} style={{ marginTop: 12 }} disabled={!leads.length}>

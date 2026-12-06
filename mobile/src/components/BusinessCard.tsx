@@ -22,7 +22,7 @@ const logoLight = require("../../assets/bc-logo.png");
 const logoDark = require("../../assets/bc-logo-dark.png");
 
 /**
- * The business card, the same layout as the website's card (Update 31) and its download: the SME Hub logo and
+ * The business card, the same layout as the website's card (Update 31) and its download: the SMB Circle logo and
  * MEMBER, photo, name, title, business and city, the details the member switched on, then the QR code and link.
  * `scale` 1 is the website's 300 x 420; the "Show to scan" screen draws it bigger.
  */

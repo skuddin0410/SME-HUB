@@ -104,7 +104,7 @@ export function PostJobForm({ businesses, paid, featuredLeft }: { businesses: Jo
         <label className="jxl" htmlFor="jxf-desc">About the job</label>
         <textarea id="jxf-desc" className="jxin" rows={5} maxLength={5000} placeholder="What they’ll do, the hours, and what you offer" value={f.desc} onChange={(e) => set("desc", e.target.value)} />
         <span className="jxl">How people apply</span>
-        {seg("how", [["hub", "On SME Hub"], ["email", "By email"], ["url", "On my website"]], "How people apply")}
+        {seg("how", [["hub", "On SMB Circle"], ["email", "By email"], ["url", "On my website"]], "How people apply")}
         {f.how === "email" ? (
           <><label className="sr" htmlFor="jxf-email">Email for applications</label><input id="jxf-email" className="jxin" type="email" placeholder="jobs@yourbusiness.ca" value={f.email} onChange={(e) => set("email", e.target.value)} /></>
         ) : f.how === "url" ? (

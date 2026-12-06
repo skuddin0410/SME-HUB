@@ -42,7 +42,7 @@ function blank(k: WfStep["k"]): WfStep {
     case "flag_moderation": return { k, text: "A post has been reported by several members and needs review." };
     case "close_comments": return { k };
     case "award_points": return { k, points: 10, reason: "" };
-    case "thank_you": return { k, text: "Hi {{first_name|there}}, thank you for helping other owners in SME Hub. " };
+    case "thank_you": return { k, text: "Hi {{first_name|there}}, thank you for helping other owners in SMB Circle. " };
     case "event_invite": return { k, event: "", text: "" };
     case "course_access": return { k, course: "" };
     case "discount": return { k, discount: "" };
