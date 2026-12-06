@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AdvisorSlider } from "@/components/advisors/slider";
 import { AnimatedList } from "@/components/zip/animated-list";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -14,7 +15,6 @@ import { PostBox } from "@/components/zip/post-box";
 import { WeeklyStrip } from "@/components/threads/weekly-strip";
 import { FeedTools } from "@/components/zip/feed-tools";
 import { canStartPost, getComposerRules, getHubSettings } from "@/lib/zip/settings-load";
-import { AdvisorSlider } from "@/components/advisors/slider";
 import { FirstWeek, type WeekStep } from "@/components/first-week";
 import { getPostingBusinesses } from "@/lib/business-server";
 import { getMyTags, aliasesOf, getTagIndex, getTagRules } from "@/lib/zip/hashtags-server";
