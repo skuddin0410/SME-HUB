@@ -239,6 +239,22 @@
 .zip .pillnav a{height:32px;padding:0 14px;border-radius:9999px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px;color:var(--ink);text-decoration:none;white-space:nowrap}
 .zip .pillnav a:hover{background:var(--surface)}
 .zip .pillnav a[aria-current="page"]{background:var(--ink);color:var(--bg)}
+/* 6 Dec (SK): top menu like the example — Explore sits inside the main bar, Help on its own before the bell */
+.zip .pillnav .pillx{appearance:none;border:0;background:none;cursor:pointer;height:32px;padding:0 14px;border-radius:9999px;font:inherit;font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px;color:var(--ink);white-space:nowrap;position:relative;z-index:1}
+.zip .pillnav .pillx:hover,.zip .pillnav .pillx[aria-expanded=true]{background:var(--surface)}
+.zip .pillnav .pillx:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.zip header.top .hright .helpbtn{font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.zip header.top .hright .helpbtn>svg:first-child{display:inline-block}
+.zip .mega.mega4{left:auto;right:32px;display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:28px;max-width:min(980px,calc(100vw - 32px))}
+@media (max-width:1050px){.zip .mega.mega4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.zip .mega.mega4{grid-template-columns:1fr}}
+@media (max-width:620px){
+  .zip .pillnav{max-width:100%;overflow-x:auto;scrollbar-width:none}
+  .zip .pillnav::-webkit-scrollbar{display:none}
+  .zip header.top .pillnav a,.zip header.top .pillnav .pillx{padding:0 12px}
+  .zip .pillnav .plab{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .zip .pillnav a[aria-current="page"] .plab{position:static;width:auto;height:auto;clip:auto}
+}
 .zip .hright{display:flex;align-items:center;gap:4px;flex:0 0 auto}
 .zip .tbtn{height:32px;padding:0 10px;border-radius:9999px;border:0;background:transparent;font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px;color:var(--ink);cursor:pointer;text-decoration:none;white-space:nowrap;position:relative}
 .zip .tbtn:hover{background:var(--surface-2)}

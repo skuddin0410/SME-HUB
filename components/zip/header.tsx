@@ -9,7 +9,7 @@ import { CommandPalette, PALETTE_EVENT, type NavNote } from "@/components/site-n
 import { ZipAv } from "@/components/zip/bits";
 import { SignOutButton } from "@/components/hub-client";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { PROVINCE_MENU, RESOURCES_MENU, type NavItem } from "@/lib/site";
+import { RESOURCES_MENU, type NavItem } from "@/lib/site";
 
 type Me = { id: string; full_name: string; avatar_url: string | null; headline?: string | null; plan?: string | null } | null;
 
@@ -88,12 +88,16 @@ function Col({ title, items }: { title: string; items: NavItem[] }) {
   );
 }
 
-/** The header from the design guide: logo, search pill, nav pills, About / Explore / Help, then notifications, Me and Upgrade. */
+/**
+ * The header: logo, search pill, then one bar with Home · Network · Directory · Messages · Explore (6 Dec, SK),
+ * then Help, notifications, Me and Upgrade. About and Resources now live inside Explore.
+ */
 export function ZipHeader({
   me,
   isStaff,
   requests,
   unread,
+  messages = 0,
 }: {
   me: Me;
   isStaff: boolean;
@@ -106,7 +110,7 @@ export function ZipHeader({
   const pending = usePendingPath();
   const current = usePathname();
   const pathname = pending ?? current;
-  const [open, setOpen] = useState<null | "about" | "explore" | "resources" | "team" | "notes" | "me">(null);
+  const [open, setOpen] = useState<null | "explore" | "team" | "notes" | "me">(null);
   const [palette, setPalette] = useState(false);
   const [unreadNow, setUnreadNow] = useState(unread);
   const bar = useRef<HTMLDivElement>(null);
@@ -142,12 +146,13 @@ export function ZipHeader({
     ? [
         { href: "/feed", label: "Home", icon: "home", on: pathname === "/feed" },
         { href: "/network", label: "Network", icon: "users", on: pathname.startsWith("/network") || pathname.startsWith("/members") },
-        { href: "/businesses", label: "Business Directory", icon: "building", on: pathname.startsWith("/businesses") },
+        { href: "/businesses", label: "Directory", icon: "building", on: pathname.startsWith("/businesses") },
+        { href: "/messages", label: "Messages", icon: "msg", on: pathname.startsWith("/messages") },
       ]
     : [
         { href: "/", label: "Home", icon: "home", on: pathname === "/" || pathname === "/feed" },
         { href: "/members", label: "People", icon: "users", on: pathname.startsWith("/members") },
-        { href: "/businesses", label: "Business Directory", icon: "building", on: pathname.startsWith("/businesses") },
+        { href: "/businesses", label: "Directory", icon: "building", on: pathname.startsWith("/businesses") },
       ];
   // Motion plan, phase 3: the dark highlight slides to the chosen main tab (no slide on the first paint)
   const pills = useRef<HTMLElement>(null);
@@ -190,30 +195,21 @@ export function ZipHeader({
         <nav className="pillnav" aria-label="Main" ref={pills}>
           <i className="pillind" aria-hidden="true" />
           {links.map((l) => (
-            <Link key={l.href} href={l.href} aria-current={l.on ? "page" : undefined}>
+            <Link key={l.href} href={l.href} aria-current={l.on ? "page" : undefined} aria-label={l.href === "/messages" && messages > 0 ? `${l.label}, ${messages} unread` : l.href === "/network" && requests > 0 ? `${l.label}, ${requests} invitations` : l.label} title={l.label}>
               <Ic n={l.icon} />
-              {l.label}
+              <span className="plab">{l.label}</span>
               {l.href === "/network" && requests > 0 && <span className="dot" style={{ position: "static", marginLeft: 2 }}>{requests > 99 ? "99+" : requests}</span>}
+              {l.href === "/messages" && messages > 0 && <span className="dot" aria-hidden="true" style={{ position: "static", marginLeft: 2 }}>{messages > 99 ? "99+" : messages}</span>}
             </Link>
           ))}
+          <button type="button" className="pillx" aria-label="Explore" aria-expanded={open === "explore"} onClick={() => toggle("explore")}>
+            <Ic n="grid" />
+            <span className="plab">Explore</span>
+            <Chev />
+          </button>
         </nav>
 
         <div className="hright">
-          <button type="button" className="tbtn" aria-expanded={open === "about"} onClick={() => toggle("about")}>
-            <Ic n="info" />
-            About
-            <Chev />
-          </button>
-          <button type="button" className="tbtn" aria-expanded={open === "explore"} onClick={() => toggle("explore")}>
-            <Ic n="grid" />
-            Explore
-            <Chev />
-          </button>
-          <button type="button" className="tbtn" aria-expanded={open === "resources"} onClick={() => toggle("resources")}>
-            <Ic n="book" />
-            Resources
-            <Chev />
-          </button>
           {me && isStaff && (
             <button type="button" className="tbtn teambtn" aria-label="Team menu" aria-expanded={open === "team"} onClick={() => toggle("team")}>
               <Ic n="lock" />
@@ -221,11 +217,11 @@ export function ZipHeader({
               <Chev />
             </button>
           )}
-          <Link className="tbtn" href="/help">
-            <Ic n="help" />
+          {/* 6 Dec (SK): Help is important, so it stays on its own, just before the bell */}
+          <Link className="tbtn helpbtn" href="/help" aria-current={pathname.startsWith("/help") ? "page" : undefined}>
+            <Ic n="help" s={16} />
             Help
           </Link>
-          <span className="vdiv" aria-hidden="true" />
           {me ? (
             <>
               {/* Update 57 (SK): the bell opens the full Notifications page, like LinkedIn, instead of a small drop-down */}
@@ -302,33 +298,26 @@ export function ZipHeader({
           )}
         </div>
 
-        {open === "about" && (
-          <div className="mega mega2">
-            <Col title="About SMB Circle" items={ABOUT_LINKS} />
+        {open === "explore" && (
+          // 6 Dec (SK): one Explore menu holds what used to be About, Explore and Resources
+          <div className="mega mega4">
+            <Col title="Discover" items={DISCOVER_MENU} />
+            <Col title="What’s on" items={HAPPENING_MENU} />
             <div className="col">
+              <h3>Tools and resources</h3>
+              {[...TOOLS_MENU.filter((l) => l.href !== "/resources"), ...RESOURCES_MENU].map((l) => (
+                <Link key={l.href} href={l.href} className="mlink">{l.label}</Link>
+              ))}
+              <Link href="/resources" className="mlink" style={{ fontWeight: 700 }}>Province guides and all resources →</Link>
+            </div>
+            <div className="col">
+              <h3>About SMB Circle</h3>
+              {ABOUT_LINKS.filter((l) => l.href !== "/membership-plans").map((l) => (
+                <Link key={l.href} href={l.href} className="mlink">{l.label}</Link>
+              ))}
               <Link href="/membership-plans" className="promo">
                 <b>Membership plans</b>More connections, company pages and featured offers.
               </Link>
-              <Link href="/help" className="mlink">FAQs and support</Link>
-            </div>
-          </div>
-        )}
-        {open === "explore" && (
-          <div className="mega mega2">
-            <Col title="Discover" items={DISCOVER_MENU} />
-            <Col title="What’s on" items={HAPPENING_MENU} />
-          </div>
-        )}
-        {open === "resources" && (
-          <div className="mega">
-            <Col title="Tools and funding" items={TOOLS_MENU} />
-            <Col title="Resources for" items={RESOURCES_MENU} />
-            <div className="col">
-              <h3>Province and territory guides</h3>
-              <div className="mcols">
-                {PROVINCE_MENU.map((l) => <Link key={l.href} href={l.href} className="mlink">{l.label}</Link>)}
-              </div>
-              <Link href="/resources" className="mlink" style={{ fontWeight: 700 }}>View all resources →</Link>
             </div>
           </div>
         )}

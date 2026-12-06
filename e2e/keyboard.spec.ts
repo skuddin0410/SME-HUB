@@ -10,11 +10,11 @@ test("skip link is first, and Escape closes a header menu", async ({ page, conte
   const skip = page.getByRole("link", { name: "Skip to content" });
   await expect(skip).toBeFocused();
   await expect(skip).toBeVisible();
-  await page.getByRole("button", { name: "About" }).focus();
+  await page.getByRole("button", { name: "Explore" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByText("About SMB Circle").first()).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("button", { name: "About" })).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByRole("button", { name: "Explore" })).toHaveAttribute("aria-expanded", "false");
 });
 
 test("focused controls show an outline", async ({ page }) => {

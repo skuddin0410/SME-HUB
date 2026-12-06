@@ -10,8 +10,8 @@ test("clicking a tab lights it up and shows the next page's loading shape before
   await request.get(`${MOCK}/__delay?ms=1500&path=directory_facets`);
   try {
     const t0 = Date.now();
-    await page.locator("header").getByRole("link", { name: "Business Directory", exact: true }).first().click();
-    await expect(page.locator("header").getByRole("link", { name: "Business Directory", exact: true }).first()).toHaveAttribute("aria-current", "page", { timeout: 1000 });
+    await page.locator("header").getByRole("link", { name: "Directory", exact: true }).first().click();
+    await expect(page.locator("header").getByRole("link", { name: "Directory", exact: true }).first()).toHaveAttribute("aria-current", "page", { timeout: 1000 });
     await expect(page.locator("[aria-busy=true]").first()).toBeVisible({ timeout: 1000 });
     expect(Date.now() - t0).toBeLessThan(1400);
   } finally {
