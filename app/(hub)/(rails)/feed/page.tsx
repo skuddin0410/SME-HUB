@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { AdvisorSlider } from "@/components/advisors/slider";
 import { AnimatedList } from "@/components/zip/animated-list";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -169,6 +171,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   // If either can't load, the feed still shows without it.
   const showStories = !saved && !kind && page === 1 && !before;
   const showWeekly = !saved && !kind && !scope && page === 1 && !before;
+  const showAdvisors = !saved && !kind && !scope && page === 1 && !before && !params.tag;
   const [mayPost, followed, fetchedAll, { notReady, miss, week }, groups, businesses, rules, tagIndex, storiesRow, weeklyStrip] = await Promise.all([
     canStartPost(viewer.supabase, viewer.userId),
     followedP,
@@ -259,9 +262,11 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
         </Empty>
       )}
       <AnimatedList className="flex flex-col gap-4">
-        {posts.map((post) => (
-          <PostCard key={post.id} post={post} viewer={viewer} />
-        ))}
+        {posts.flatMap((post, i) => {
+          const card = <PostCard key={post.id} post={post} viewer={viewer} />;
+          // 6 Dec: "Talk to an SME Advisor" after the second post on the first page of Everything
+          return i === 1 && showAdvisors ? [card, <Suspense key="advisors" fallback={null}><AdvisorSlider /></Suspense>] : [card];
+        })}
       </AnimatedList>
       {grow && <FeedMore next={grow} />}
       {older && (
