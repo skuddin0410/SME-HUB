@@ -48,6 +48,8 @@ export async function ZipLeftRail() {
     ] },
     { label: "Community", rows: [
       { href: "/groups", ic: "users", label: "Groups" },
+      { href: "/rewards", ic: "crown", label: "My rewards" },
+      { href: "/leaderboard", ic: "trophy", label: "Top Contributors" },
       { href: "/write", ic: "edit", label: "Write a blog post" },
     ] },
     { label: "Business growth", rows: [

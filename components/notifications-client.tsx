@@ -12,7 +12,7 @@ import { ConnectButton } from "@/components/network-client";
 
 export type Note = {
   id: string;
-  type: "like" | "comment" | "repost" | "connection_request" | "connection_accepted" | "course_feedback" | "course_submission" | "sale_enquiry" | "deadline" | "match_booked" | "advisor_booking" | "advisor_cancel" | "lead" | "event" | "consult" | "group_question" | "post_type" | "thread" | "mention";
+  type: "like" | "comment" | "repost" | "connection_request" | "connection_accepted" | "course_feedback" | "course_submission" | "sale_enquiry" | "deadline" | "match_booked" | "advisor_booking" | "advisor_cancel" | "lead" | "event" | "consult" | "group_question" | "post_type" | "thread" | "mention" | "workflow" | "recognition";
   note?: string | null;
   href?: string | null;
   post_id: string | null;
@@ -33,6 +33,8 @@ const TEXT: Record<Note["type"], string> = {
   course_submission: "submitted an assignment for you to grade",
   sale_enquiry: "contacted you about your business for sale",
   deadline: "",
+  workflow: "",
+  recognition: "",
   match_booked: "booked a 20-minute introduction with you through AI matchmaking",
   advisor_booking: "booked a free intro call with you",
   advisor_cancel: "cancelled your intro call",
@@ -131,7 +133,7 @@ export function NotificationsList({ initial }: { initial: Note[] }) {
             )}
             <div className="grow stack" style={{ gap: 2 }}>
               <p>
-                {n.type === "deadline" ? <><strong>Reminder:</strong> {n.note || "a deadline is coming up"}.</> : n.type === "event" ? <><strong>Event:</strong> {n.note || "an event you saved"}</> : n.type === "lead" ? <><strong>My leads:</strong> {n.note || "a new lead"}</> : n.type === "consult" ? <><strong>{n.actor.full_name || "A member"}</strong>: {n.note || "free consultation"}</> : n.type === "group_question" ? <><strong>Your group:</strong> {n.note || "a question is waiting for an answer"}</> : n.type === "post_type" ? <><strong>{n.note || "New post"}</strong> from {n.actor.full_name || "a member"}</> : n.type === "thread" ? <>{n.note || "New replies in a weekly thread"}</> : <><strong>{n.actor.full_name || "A member"}</strong> {n.type === "repost" && n.note === "quote" ? "reposted your post with their thoughts" : n.type === "mention" && n.note === "comment" ? "mentioned you in a comment" : TEXT[n.type]}{(n.type === "match_booked" || n.type === "advisor_booking" || n.type === "advisor_cancel") && n.note ? ` for ${n.note}` : ""}.</>}
+                {n.type === "deadline" ? <><strong>Reminder:</strong> {n.note || "a deadline is coming up"}.</> : n.type === "event" ? <><strong>Event:</strong> {n.note || "an event you saved"}</> : n.type === "lead" ? <><strong>My leads:</strong> {n.note || "a new lead"}</> : n.type === "consult" ? <><strong>{n.actor.full_name || "A member"}</strong>: {n.note || "free consultation"}</> : n.type === "group_question" ? <><strong>Your group:</strong> {n.note || "a question is waiting for an answer"}</> : n.type === "post_type" ? <><strong>{n.note || "New post"}</strong> from {n.actor.full_name || "a member"}</> : n.type === "thread" ? <>{n.note || "New replies in a weekly thread"}</> : n.type === "workflow" ? <>{n.note || "An update from the SME Hub team"}</> : n.type === "recognition" ? <><strong>Recognition:</strong> {n.note || "you reached a new level"}</> : <><strong>{n.actor.full_name || "A member"}</strong> {n.type === "repost" && n.note === "quote" ? "reposted your post with their thoughts" : n.type === "mention" && n.note === "comment" ? "mentioned you in a comment" : TEXT[n.type]}{(n.type === "match_booked" || n.type === "advisor_booking" || n.type === "advisor_cancel") && n.note ? ` for ${n.note}` : ""}.</>}
                 {!n.read_at && <span className="sr"> Unread</span>}
               </p>
               {n.excerpt && <p className="muted small" style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{n.excerpt}</p>}

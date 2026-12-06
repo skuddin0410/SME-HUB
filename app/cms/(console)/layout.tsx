@@ -24,6 +24,10 @@ import {
   Star,
   Users,
   UsersRound,
+  Workflow,
+  CalendarCheck,
+  Store,
+  Trophy,
 } from "lucide-react";
 import { requireCms } from "@/lib/cms";
 import { AvatarImg, SignOutButton } from "@/components/hub-client";
@@ -77,6 +81,15 @@ export default async function CmsLayout({ children }: { children: React.ReactNod
       items: [
         { href: "/cms/reports", label: "Reports", icon: <Flag className={ic} />, badge: openReports ?? 0 },
         { href: "/cms/blocks", label: "Blocks", icon: <Ban className={ic} /> },
+      ],
+    },
+    {
+      title: "Automation",
+      items: [
+        { href: "/cms/workflows", label: "Workflows", icon: <Workflow className={ic} /> },
+        { href: "/cms/exhibitors", label: "Exhibitors", icon: <Store className={ic} /> },
+        { href: "/cms/attendance", label: "Attendance", icon: <CalendarCheck className={ic} /> },
+        { href: "/cms/recognition", label: "Member Recognition", icon: <Trophy className={ic} /> },
       ],
     },
     {
