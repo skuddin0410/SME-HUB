@@ -15,7 +15,8 @@ import { PostBox } from "@/components/zip/post-box";
 import { WeeklyStrip } from "@/components/threads/weekly-strip";
 import { FeedTools } from "@/components/zip/feed-tools";
 import { canStartPost, getComposerRules, getHubSettings } from "@/lib/zip/settings-load";
-import { FirstWeek, type WeekStep } from "@/components/first-week";
+import { FirstWeek, type WeekPick, type WeekStep } from "@/components/first-week";
+import { weekRole, type WeekRole } from "@/lib/first-week";
 import { getPostingBusinesses } from "@/lib/business-server";
 import { getMyTags, aliasesOf, getTagIndex, getTagRules } from "@/lib/zip/hashtags-server";
 import { extractTags } from "@/lib/zip/hashtags";
@@ -82,16 +83,32 @@ async function myGroups(viewer: Awaited<ReturnType<typeof getViewer>>): Promise<
 }
 
 /** The checklist is for new members only, and each step ticks itself from what the member has done. */
-async function firstWeekSteps(viewer: Awaited<ReturnType<typeof getViewer>>): Promise<{ steps: WeekStep[]; count: number } | null> {
+type Week = { steps: WeekStep[]; count: number; name: string; role: WeekRole; matches: number | null; picks: WeekPick[] };
+async function firstWeekSteps(viewer: Awaited<ReturnType<typeof getViewer>>): Promise<Week | null> {
   const { supabase, userId, profile } = viewer;
   if (!userId || !profile) return null;
   const age = Date.now() - new Date(profile.created_at).getTime();
   if (age > NEW_MEMBER_DAYS * 86_400_000) return null;
-  const [{ data: connections }, mm] = await Promise.all([
+  // 6 Dec: who the member is (owner, working professional, advisor) and their first matches, for the welcome
+  const [{ data: connections }, mm, kind, owns, prefs] = await Promise.all([
     supabase.rpc("connection_count", { member: userId }),
     // "Who you want to meet" lives in Edit profile (Update 65). If migration 0094 isn't applied yet, the step stays hidden.
     supabase.from("member_matching").select("want_to_meet").eq("member_id", userId).maybeSingle(),
+    supabase.from("profiles").select("profile_type").eq("id", userId).maybeSingle(),
+    supabase.from("business_team").select("company_id", { count: "exact", head: true }).eq("user_id", userId).eq("role", "owner"),
+    supabase.from("match_prefs").select("user_id").eq("user_id", userId).maybeSingle(),
   ]);
+  const role = weekRole((kind.data as { profile_type?: string } | null)?.profile_type, (owns.count ?? 0) > 0, profile.headline);
+  let matches: number | null = null;
+  let picks: WeekPick[] = [];
+  if (prefs.data && !prefs.error) {
+    const { data: cands, error } = await supabase.rpc("match_candidates").order("score", { ascending: false }).limit(50);
+    if (!error) {
+      const list = (cands ?? []) as { member_id: string; full_name: string; avatar_url: string | null }[];
+      matches = list.length;
+      picks = list.slice(0, 3).map((m) => ({ id: m.member_id, name: m.full_name, avatar: m.avatar_url }));
+    }
+  }
   const count = (connections as number | null) ?? 0;
   const meetReady = !mm.error;
   const meetDone = !!(mm.data as { want_to_meet?: string } | null)?.want_to_meet?.trim();
@@ -123,7 +140,7 @@ async function firstWeekSteps(viewer: Awaited<ReturnType<typeof getViewer>>): Pr
     },
     { key: "referrals", title: "See your first referral opportunities", text: "Three people worth meeting, picked for you today.", cta: "See them", href: "/feed", done: false, soon: true },
   ];
-  return { steps, count };
+  return { steps, count, name: profile.full_name ?? "", role, matches, picks };
 }
 
 export default async function FeedPage({ searchParams }: { searchParams: Promise<Params> }) {
@@ -198,7 +215,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
       {/* the handoff's order: stories, then the getting-started card, then the post box */}
       {storiesRow}
       {notReady && miss && !saved && !kind && page === 1 && <ReadyCard where="home" miss={miss} />}
-      {week && !saved && !kind && page === 1 && <FirstWeek steps={week.steps} connections={week.count} />}
+      {week && !saved && !kind && page === 1 && <FirstWeek steps={week.steps} connections={week.count} name={week.name} role={week.role} matches={week.matches} picks={week.picks} />}
       {mayPost && viewer.profile && (
         <PostBox
           me={viewer.profile}

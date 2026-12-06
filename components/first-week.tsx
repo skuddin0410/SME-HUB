@@ -2,16 +2,36 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Ic } from "@/components/zip/ic";
+import { ZipAv } from "@/components/zip/bits";
+import { STEP_META, WEEK_COPY, type WeekRole } from "@/lib/first-week";
 
 export type WeekStep = { key: string; title: string; text: string; cta: string; href: string; done: boolean; soon?: boolean };
+export type WeekPick = { id: string; name: string; avatar: string | null };
 
 const KEY = "smbhub.firstweek.hidden";
 
-/** "Your first week": a short checklist for new members. Steps tick themselves from real activity. */
-export function FirstWeek({ steps: all, connections = 0 }: { steps: WeekStep[]; connections?: number }) {
+function Ring({ done, total }: { done: number; total: number }) {
+  const r = 26, c = 2 * Math.PI * r, off = c * (1 - done / total);
+  return (
+    <svg className="gsring" viewBox="0 0 64 64" role="img" aria-label={`${done} of ${total} steps done`}>
+      <circle cx="32" cy="32" r={r} className="t" />
+      <circle cx="32" cy="32" r={r} className="p" strokeDasharray={c.toFixed(1)} strokeDashoffset={off.toFixed(1)} />
+      <text x="32" y="37" textAnchor="middle">{done}/{total}</text>
+    </svg>
+  );
+}
+
+/**
+ * "Your first week" (redesign, 6 Dec): a welcome by name and by kind of member, a progress ring, a journey line,
+ * one "Next up" step and what is waiting for them. Steps tick themselves from real activity.
+ */
+export function FirstWeek({ steps: all, connections = 0, name = "", role = "owner", matches = null, picks = [] }: {
+  steps: WeekStep[]; connections?: number; name?: string; role?: WeekRole; matches?: number | null; picks?: WeekPick[];
+}) {
   // Update 64 (review item 12): steps that aren't ready yet are hidden from new members instead of "Coming soon"
   const steps = all.filter((s) => !s.soon);
-  const meetLive = steps.some((s) => s.key === "meet");
+  const copy = WEEK_COPY[role] ?? WEEK_COPY.owner;
   const [hidden, setHidden] = useState(true);
   useEffect(() => {
     try {
@@ -27,43 +47,68 @@ export function FirstWeek({ steps: all, connections = 0 }: { steps: WeekStep[]; 
       localStorage.setItem(KEY, "1");
     } catch {}
   };
-  if (hidden || done === steps.length) return null;
+  if (hidden || !steps.length || done === steps.length) return null;
+
+  const next = steps.find((s) => !s.done)!;
+  const nextAt = steps.indexOf(next) + 1;
+  const meta = STEP_META[next.key];
+  const mins = steps.filter((s) => !s.done).reduce((t, s) => t + (STEP_META[s.key]?.mins ?? 1), 0);
+  const first = name.trim().split(/\s+/)[0];
+  const meet = steps.find((s) => s.key === "meet");
+  const meetOpen = !meet || meet.done;
+  const title = (s: WeekStep) => (s.key === "profile" ? copy.profileTitle : s.title);
+  const text = (s: WeekStep) => (s.key === "profile" ? copy.profileText : s.key === "meet" ? copy.meetText : s.key === "connect" ? copy.connectText : s.text);
 
   return (
-    <section className="card gs4" aria-labelledby="first-week-title">
-      <div className="row" style={{ flexWrap: "wrap" }}>
-        <div className="stack grow" style={{ gap: 2, flexBasis: 240 }}>
+    <section className="card gs5" aria-labelledby="first-week-title">
+      <div className="gs5top">
+        <div className="stack grow" style={{ gap: 4, minWidth: 0 }}>
           <p className="eyebrow">Your first week</p>
-          <h2 id="first-week-title" style={{ font: "800 19px var(--display)" }}>Get started on SMB Circle</h2>
+          <h2 id="first-week-title">{done ? "Nice work" : "Welcome"}{first ? `, ${first}` : ""}. {copy.hi}</h2>
+          <p className="gs5sub">{done ? `${steps.length - done} step${steps.length - done === 1 ? "" : "s"} left · about ${mins} minute${mins === 1 ? "" : "s"}` : copy.sub.replace("about 6 minutes", `about ${mins} minutes`)}</p>
         </div>
-        <span className="muted small">{done} of {steps.length} done</span>
-        <button type="button" className="linkbtn muted small" onClick={hide} aria-label="Hide this checklist">✕</button>
+        <Ring done={done} total={steps.length} />
+        <button type="button" className="linkbtn muted small gs5x" onClick={hide} aria-label="Hide this checklist">✕</button>
       </div>
-      <div className="bar" role="img" aria-label={`${done} of ${steps.length} steps done`}><i style={{ width: `${(done / steps.length) * 100}%` }} /></div>
-      <div className="gsgrid">
-        <ol className="gslist">
-          {steps.map((s) => (
-            <li key={s.key} className={s.done ? "done" : ""}>
-              <span className="gsck" aria-hidden="true">{s.done ? "✓" : ""}</span>
-              <span className="stack grow" style={{ gap: 1, minWidth: 0 }}>
-                <strong>{s.title}</strong>
-                <span className="muted small">{s.text}</span>
-              </span>
+
+      <ol className="gs5path" style={{ gridTemplateColumns: `repeat(${steps.length},1fr)` }}>
+        {steps.map((s, i) => {
+          const now = s === next;
+          const label = STEP_META[s.key]?.label ?? s.title;
+          return (
+            <li key={s.key} className={s.done ? "done" : now ? "now" : ""}>
               {s.done ? (
-                <span className="sr">Done</span>
-              ) : s.soon ? (
-                <span className="btn sm ghost" aria-disabled="true" style={{ opacity: 0.6, cursor: "default" }}>Coming soon</span>
+                <span className="gs5step" aria-label={`Step ${i + 1}: ${title(s)}, done`}><span className="gs5n" aria-hidden="true"><Ic n="check" s={14} /></span><span className="gs5t">{label}</span></span>
               ) : (
-                <Link href={s.href} className="btn sm ghost">{s.cta}</Link>
+                <Link className="gs5step" href={s.href} aria-label={`Step ${i + 1}: ${title(s)}${now ? ", next" : ""}`} aria-current={now ? "step" : undefined}><span className="gs5n" aria-hidden="true">{i + 1}</span><span className="gs5t">{label}</span></Link>
               )}
             </li>
-          ))}
-        </ol>
-        <div className="gsval">
-          <span className="eyebrow">Value, not vanity</span>
-          <Link className="gsnum" href="/network/connections"><span className="n">{connections}</span><span className="small">Connections</span></Link>
-          <span className="muted small">{meetLive && !steps.find((s) => s.key === "meet")?.done ? "Say who you want to meet, so we can suggest the right introductions." : "Owners who connect in their first week get more introductions."}</span>
+          );
+        })}
+      </ol>
+
+      <div className="gs5next">
+        <span className="gs5ic"><Ic n={meta?.icon ?? "spark"} s={22} /></span>
+        <div className="stack grow" style={{ gap: 3, minWidth: 0 }}>
+          <span className="gs5tag">Next up · step {nextAt} of {steps.length}{meta ? ` · ${meta.mins} min` : ""}</span>
+          <strong>{title(next)}</strong>
+          <span className="gs5d">{text(next)}{meta ? ` ${meta.why}` : ""}</span>
         </div>
+        <Link href={next.href} className="btn gs5go">{next.cta} →</Link>
+      </div>
+
+      <div className="gs5val" aria-label="Waiting for you">
+        {meetOpen && matches !== null ? (
+          <Link className="gs5stat" href="/matches"><span className="n">{matches}</span><span className="stack" style={{ gap: 0, minWidth: 0 }}><strong>{copy.matchLabel}</strong><span className="small">{copy.matchHint}</span></span></Link>
+        ) : (
+          <Link className="gs5stat locked" href={meet?.href ?? "/profile/edit#looking"}><span className="n"><Ic n="lock" s={18} /></span><span className="stack" style={{ gap: 0, minWidth: 0 }}><strong>{copy.matchLabel}</strong><span className="small">Unlocks when you say who you want to meet</span></span></Link>
+        )}
+        <Link className="gs5stat" href="/network/connections"><span className="n">{connections}</span><span className="stack" style={{ gap: 0, minWidth: 0 }}><strong>Connections</strong><span className="small">{connections >= 3 ? `More ${copy.unlocks} are open to you` : `${3 - connections} more opens up ${copy.unlocks}`}</span></span></Link>
+        {picks.length > 0 ? (
+          <Link className="gs5stat" href="/matches"><span className="gs5av">{picks.map((p) => <ZipAv key={p.id} name={p.name} src={p.avatar} size="s" />)}</span><span className="stack" style={{ gap: 0, minWidth: 0 }}><strong>{picks.length} {copy.picksLabel}</strong><span className="small">Picked for you today</span></span></Link>
+        ) : (
+          <Link className="gs5stat" href="/members"><span className="n"><Ic n="users" s={18} /></span><span className="stack" style={{ gap: 0, minWidth: 0 }}><strong>Browse members</strong><span className="small">Owners and teams across Canada</span></span></Link>
+        )}
       </div>
     </section>
   );
