@@ -10,6 +10,7 @@ import { addComment, deleteComment, editComment, reportComment } from "@/app/(hu
 import { ZipAv } from "@/components/zip/bits";
 import { toast } from "@/components/toast";
 import type { CommentRow, Profile } from "@/lib/hub";
+import { CommentLike, LevelPill } from "@/components/recognition";
 import { canEdit } from "@/lib/feed-rules";
 import { LinkedText } from "@/components/zip/short-link";
 import { humanToken } from "@/components/safety/human-token";
@@ -196,6 +197,7 @@ export function CommentThread({
               <Link href={`/members/${c.author.id}`} className="cmname text-xs font-bold text-zinc-900 hover:underline" aria-label={c.author.headline ? `${c.author.full_name || "Member"}, ${c.author.headline}` : undefined}>
                 {c.author.full_name || "Member"}
               </Link>
+              <LevelPill level={c.author.level} name={c.author.levelName} />
               {c.edited_at && <span className="text-[0.6562rem] text-zinc-400">(edited)</span>}
             </span>
             {c.author.headline && <span className="cmhl text-[0.6562rem] text-zinc-500">{c.author.headline}</span>}
@@ -225,6 +227,7 @@ export function CommentThread({
       </div>
         {me && !sending && (
           <div className="cmacts">
+            {c.author.id !== me.id ? <CommentLike id={c.id} likes={c.likes ?? 0} liked={!!c.liked} /> : (c.likes ?? 0) > 0 ? <span>{c.likes} like{c.likes === 1 ? "" : "s"}</span> : null}
             {!flat && !isReply && !closed && (
               <button type="button" onClick={() => { setReplyTo(replyTo === c.id ? null : c.id); setDraft(""); }}>
                 <Reply className="h-3 w-3" /> Reply

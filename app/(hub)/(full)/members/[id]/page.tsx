@@ -29,6 +29,8 @@ import { AiProfileButton } from "@/components/ready/ai-button";
 import { Suspense } from "react";
 import { ProfileStoriesSection } from "@/components/stories/sections";
 import { AdvisorSections } from "@/components/advisors/sections";
+import { RecognitionSection } from "@/components/recognition-section";
+import "@/styles/recognition.css";
 import { TierAvatar, TypeBadge } from "@/components/zip/type-badge";
 import { PhotoZoom } from "@/components/zip/photo-zoom";
 import { ProfileIntro } from "@/components/zip/profile-intro";
@@ -496,6 +498,7 @@ export default async function MemberPage({
               </>
             )}
 
+            {tab === "about" && <Suspense fallback={null}><RecognitionSection memberId={id} isMe={isMe} /></Suspense>}
             {tab === "about" && (
               <>
                 {/* Update 53: the About text moved into the header; this card keeps what they help with, look for and when they are free */}

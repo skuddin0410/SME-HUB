@@ -1,0 +1,26 @@
+/* Member Recognition (Dec 5): My rewards, Top Contributors, profile section, level pills, comment likes */
+.zip .recsum{display:flex;flex-direction:column;gap:12px}
+.zip .reclv{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand-ink);font:800 20px var(--display);flex:none}
+.zip .recbar{height:8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.zip .recbar i{display:block;height:100%;background:var(--brand);border-radius:999px}
+.zip .rechide{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;font-size:13.5px;cursor:pointer;margin-top:4px}
+.zip .rechide input{margin-top:3px}
+.zip .recbadge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);font-size:12.5px;font-weight:600}
+.zip .reclist{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column}
+.zip .reclist li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.zip .reclist li:first-child{border-top:0}
+.zip .recpts{font:800 15px var(--display);min-width:38px;text-align:right;color:var(--ink)}
+.zip .recpts.neg{color:var(--muted)}
+.zip .reccode{font:600 13px ui-monospace,monospace;background:var(--surface-2);border:1px dashed var(--line);padding:1px 6px;border-radius:6px}
+.zip .recboard ol{list-style:none;margin:0;padding:0}
+.zip .recboard li{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+.zip .recboard li:first-child{border-top:0}
+.zip .recboard li.me{background:var(--surface-2)}
+.zip .recrank{width:24px;text-align:center;font:800 15px var(--display);color:var(--muted)}
+.zip .recname{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);min-width:0}
+.zip .recname span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zip .reclvpill{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);font-size:11.5px;color:var(--muted);white-space:nowrap;vertical-align:middle}
+.zip .reclvpill b{color:var(--brand-ink);font-weight:800}
+.zip .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.zip .clike{background:none;border:0;padding:0 4px;font:600 12.5px var(--body);color:var(--muted);cursor:pointer}
+.zip .clike[aria-pressed=true]{color:var(--brand-ink)}
