@@ -1,4 +1,4 @@
-:root{--bg:#F4F6F9;--surface:#fff;--s2:#F4F6F9;--ink:#04316D;--body:#1D1F26;--muted:#5B6170;--line:#DCE3EC;--acc:#0079C4;--acc-d:#04316D;--brand:#0079C4;--ok:#15803D;--err:#B91C1C;--display:'Red Hat Display',Inter,Arial,sans-serif;--font:Inter,Arial,system-ui,sans-serif}
+:root{--bg:#F4F6F9;--surface:#fff;--s2:#F4F6F9;--ink:#04316D;--body:#1D1F26;--muted:#5B6170;--line:#DCE3EC;--acc:#0079C4;--acc-d:#04316D;--brand:#0079C4;--ok:#15803D;--err:#B91C1C;--display:'Plus Jakarta Sans',Inter,Arial,sans-serif;--font:Inter,Arial,system-ui,sans-serif}
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--font);-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
 a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
