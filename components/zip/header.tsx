@@ -35,8 +35,8 @@ const HAPPENING_MENU: NavItem[] = [
   { label: "Ask Maple (AI)", href: "/ask" },
 ];
 const ABOUT_LINKS: NavItem[] = [
-  { label: "About SME Hub", href: "/about" },
-  { label: "How SME Hub works", href: "/how-sme-hub-works" },
+  { label: "About SMB Circle", href: "/about" },
+  { label: "How SMB Circle works", href: "/how-sme-hub-works" },
   { label: "The CanadianSME family", href: "/about#family" },
   { label: "The Foundation", href: "/about#foundation" },
   { label: "Membership plans", href: "/membership-plans" },
@@ -179,13 +179,13 @@ export function ZipHeader({
     <header className="top">
       <div ref={bar} className="wrap hd">
         <div className="lgroup">
-          <Link className="logo" href={me ? "/feed" : "/"} aria-label="SME Hub home">
+          <Link className="logo" href={me ? "/feed" : "/"} aria-label="SMB Circle home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="on-light" src="/brand/sme-hub-logo-no-tagline.png" alt="SME Hub" width={164} height={42} />
+            <img className="on-light" src="/brand/smb-circle-logo.png" alt="SMB Circle" width={172} height={42} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="on-dark" src="/brand/sme-hub-logo-header-dark.png" alt="SME Hub" width={164} height={42} />
+            <img className="on-dark" src="/brand/smb-circle-logo-on-dark.png" alt="SMB Circle" width={172} height={42} />
           </Link>
-          <button type="button" className="spill" onClick={() => setPalette(true)} aria-label="Search SME Hub">
+          <button type="button" className="spill" onClick={() => setPalette(true)} aria-label="Search SMB Circle">
             <Ic n="search" />
             <span style={{ flex: "1 1 auto", textAlign: "left", fontSize: 13 }}>Search</span>
             <kbd aria-hidden="true">⌘K</kbd>
@@ -311,7 +311,7 @@ export function ZipHeader({
               <Link href="/resources" className="mlink" style={{ fontWeight: 700 }}>Province guides and all resources →</Link>
             </div>
             <div className="col">
-              <h3>About SME Hub</h3>
+              <h3>About SMB Circle</h3>
               {ABOUT_LINKS.filter((l) => l.href !== "/membership-plans").map((l) => (
                 <Link key={l.href} href={l.href} className="mlink">{l.label}</Link>
               ))}

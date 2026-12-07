@@ -44,7 +44,7 @@ the original). Scheduled posts stay on the Automations screen.
 ## Setup still needed
 
 1. **Sender account**: in `/cms/workflows/settings`, enter the email of the team account messages come from (for
-   example the SME Hub Team account). Until then, message steps fail with that reason and can be retried.
+   example the SMB Circle Team account). Until then, message steps fail with that reason and can be retried.
 2. **Email**: email steps are queued in `wf_outbox` and sent by `/api/cron/workflows` through Resend. Switch on
    "Send email steps" once `RESEND_API_KEY` is set. Until then they are skipped and logged.
 3. **Cron backup**: add the route to `cron_targets`, like the other scheduled jobs:

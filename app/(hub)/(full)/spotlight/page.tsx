@@ -19,7 +19,7 @@ export default async function SpotlightPage() {
     <div className="pagehead">
       <Crumbs items={[["Member Spotlight"]]} />
       <h1>Get featured in CanadianSME</h1>
-      <p className="muted" style={{ fontSize: 15, maxWidth: 720 }}>Every month, CanadianSME Small Business Magazine and its newsletter feature SME Hub members and their businesses. Apply once. The editorial team picks members each month.</p>
+      <p className="muted" style={{ fontSize: 15, maxWidth: 720 }}>Every month, CanadianSME Small Business Magazine and its newsletter feature SMB Circle members and their businesses. Apply once. The editorial team picks members each month.</p>
     </div>
   );
   const wrap = (body: React.ReactNode) => (
@@ -28,7 +28,7 @@ export default async function SpotlightPage() {
   if (!userId) {
     return wrap(
       <div className="card pcspot">
-        <p>Join SME Hub free to apply.</p>
+        <p>Join SMB Circle free to apply.</p>
         <Link className="btn" href="/auth/sign-up" style={{ alignSelf: "flex-start" }}>Join free</Link>
       </div>,
     );
@@ -60,7 +60,7 @@ export default async function SpotlightPage() {
         <SpotlightStatus status={app.status} />
         <p className="muted">{chosen ? "The CanadianSME editorial team chose you. We messaged you the next steps." : "The CanadianSME editorial team picks members each month. We’ll message you if you’re chosen. Keep your profile up to date in the meantime."}</p>
         <Link className="btn ghost" href={`/members/${userId}`} style={{ alignSelf: "flex-start" }}>View my profile</Link>
-        {app.status === "published" && <Link className="btn" href={`/feed?compose=win&text=${encodeURIComponent("I was featured in the CanadianSME Member Spotlight! Thank you to the SME Hub community.")}`} style={{ alignSelf: "flex-start" }}>Share it as a post</Link>}
+        {app.status === "published" && <Link className="btn" href={`/feed?compose=win&text=${encodeURIComponent("I was featured in the CanadianSME Member Spotlight! Thank you to the SMB Circle community.")}`} style={{ alignSelf: "flex-start" }}>Share it as a post</Link>}
       </div>,
     );
   }

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "SME Hub",
+    "name": "SMB Circle",
     "slug": "sme-hub",
     "scheme": "smehub",
     "version": "1.0.0",
@@ -23,9 +23,9 @@
           "en",
           "fr"
         ],
-        "NSCameraUsageDescription": "SME Hub uses the camera to scan members’ business cards and when you take a photo or video for a post or Community Story.",
-        "NSMicrophoneUsageDescription": "SME Hub records sound with a video you take for a Community Story.",
-        "NSPhotoLibraryUsageDescription": "SME Hub opens your photos when you choose one for a post or a Community Story.",
+        "NSCameraUsageDescription": "SMB Circle uses the camera to scan members’ business cards and when you take a photo or video for a post or Community Story.",
+        "NSMicrophoneUsageDescription": "SMB Circle records sound with a video you take for a Community Story.",
+        "NSPhotoLibraryUsageDescription": "SMB Circle opens your photos when you choose one for a post or a Community Story.",
         "ITSAppUsesNonExemptEncryption": false
       },
       "privacyManifests": {
@@ -308,9 +308,9 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "SME Hub opens your photos when you choose one for a post or a Community Story.",
-          "cameraPermission": "SME Hub uses the camera to scan members’ business cards and when you take a photo or video for a post or Community Story.",
-          "microphonePermission": "SME Hub records sound with a video you take for a Community Story."
+          "photosPermission": "SMB Circle opens your photos when you choose one for a post or a Community Story.",
+          "cameraPermission": "SMB Circle uses the camera to scan members’ business cards and when you take a photo or video for a post or Community Story.",
+          "microphonePermission": "SMB Circle records sound with a video you take for a Community Story."
         }
       ],
       [
@@ -324,15 +324,15 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "SME Hub uses the camera to scan members’ business cards and when you take a photo or video for a post or Community Story.",
-          "microphonePermission": "SME Hub records sound with a video you take for a Community Story.",
+          "cameraPermission": "SMB Circle uses the camera to scan members’ business cards and when you take a photo or video for a post or Community Story.",
+          "microphonePermission": "SMB Circle records sound with a video you take for a Community Story.",
           "recordAudioAndroid": false
         }
       ],
       [
         "expo-contacts",
         {
-          "contactsPermission": "SME Hub opens a New contact form when you save a member's business card. It never reads your contacts."
+          "contactsPermission": "SMB Circle opens a New contact form when you save a member's business card. It never reads your contacts."
         }
       ],
       "expo-apple-authentication"

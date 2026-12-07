@@ -156,7 +156,7 @@ export async function stayMonthly(): Promise<Done> {
   }
 }
 
-/** Update card: Stripe's own secure card form. SME Hub never sees the full card number. */
+/** Update card: Stripe's own secure card form. SMB Circle never sees the full card number. */
 export async function updateCard() {
   const stripe = getStripe();
   const { customer } = await mySub();

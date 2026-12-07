@@ -3,7 +3,7 @@ import { SettingsForm } from "@/components/zip/settings-ui";
 import { ManagerBody, type NudgeStat } from "@/components/maple/manager-settings";
 import { managerCfg } from "@/lib/maple-manager-server";
 
-export const metadata = { title: "Maple hub manager | SME Hub team", robots: { index: false } };
+export const metadata = { title: "Maple hub manager | SMB Circle team", robots: { index: false } };
 
 /** Update 75: how Maple, the hub manager, behaves, and whether its suggestions help (last 30 days). */
 export default async function MapleManagerPage() {

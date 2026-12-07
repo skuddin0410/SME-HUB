@@ -11,7 +11,7 @@ import { isTeamEmail } from "@/lib/auth/team-domains";
  * email and password, asked once. Shared by the website form (app/auth/actions.ts) and the mobile app
  * (app/api/mobile/auth/finish), so both check and save exactly the same way.
  */
-export const NEWSLETTER_WORDING = "Email me the SME Hub newsletter. Optional. Unsubscribe any time.";
+export const NEWSLETTER_WORDING = "Email me the SMB Circle newsletter. Optional. Unsubscribe any time.";
 // Update 45: the agreement is kept with its date and the version of the Terms
 export const TERMS_WORDING = "I agree to the Terms and Community guidelines, and I’ve reached the age of majority where I live.";
 
@@ -43,12 +43,12 @@ export async function finishFor(
   if (website && !/^(https?:\/\/)?[^\s/$.?#][^\s]*\.[^\s]{2,}$/i.test(website)) fields.ws = "Check the website address. It should look like yourbusiness.ca.";
   if (Object.keys(fields).length) return { ok: false, fields };
   if (website && !/^https?:\/\//i.test(website)) website = `https://${website}`;
-  // Update 41: nobody can pretend to be the SME Hub team (Google, LinkedIn and Apple sign-ups too)
+  // Update 41: nobody can pretend to be the SMB Circle team (Google, LinkedIn and Apple sign-ups too)
   const [nameTaken, bizTaken] = await Promise.all([protectedName(`${first} ${last}`), protectedName(business)]);
-  if (nameTaken) return { ok: false, fields: { fn: `Names can’t include “${nameTaken}”, so nobody can pretend to be the SME Hub team.` } };
+  if (nameTaken) return { ok: false, fields: { fn: `Names can’t include “${nameTaken}”, so nobody can pretend to be the SMB Circle team.` } };
   // Update 78: the team's own (verified) email addresses may use the protected names in a business name
   const teamOk = bizTaken ? await serviceClient()?.auth.admin.getUserById(userId).then((r) => !!r.data.user?.email_confirmed_at && isTeamEmail(r.data.user?.email)).catch(() => false) : false;
-  if (bizTaken && !teamOk) return { ok: false, fields: { bn: `Business names can’t include “${bizTaken}”, so nobody can pretend to be the SME Hub team. Part of the team? Join with your @canadiansme.ca email.` } };
+  if (bizTaken && !teamOk) return { ok: false, fields: { bn: `Business names can’t include “${bizTaken}”, so nobody can pretend to be the SMB Circle team. Part of the team? Join with your @canadiansme.ca email.` } };
 
   const saved = await saveMeta({
     first_name: first,

@@ -292,10 +292,10 @@ function Welcome({ brief, onClose, onAsk }: { brief: Briefing; onClose: (how: "o
           <MapleLeaf size={44} big />
           <div className="stack" style={{ gap: 4 }}>
             <h2 id="mgrwt">{brief.facts.first ? `Welcome, ${brief.facts.first}. I’m Maple.` : "Welcome. I’m Maple."}</h2>
-            <p className="muted">I’m SME Hub’s AI hub manager. I’ll point out what will help you most here, and tell you why. You decide: I never post, message or change anything for you.</p>
+            <p className="muted">I’m SMB Circle’s AI hub manager. I’ll point out what will help you most here, and tell you why. You decide: I never post, message or change anything for you.</p>
           </div>
         </div>
-        <div className="mgrroles" role="radiogroup" aria-label="How will you use SME Hub?">
+        <div className="mgrroles" role="radiogroup" aria-label="How will you use SMB Circle?">
           {(Object.keys(ROLE_LABEL) as MgrRole[]).map((k) => (
             <button key={k} type="button" className="chip" role="radio" aria-checked={role === k} onClick={() => setRole(k)}>{ROLE_LABEL[k]}</button>
           ))}

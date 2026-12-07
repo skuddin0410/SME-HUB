@@ -18,9 +18,8 @@ The Hub team checks every new listing within 2 working days. Once it’s checked
 --
 This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
 Learn why we included this: {{why_url}}
-You are receiving SME Hub notification emails.
+You are receiving SMB Circle notification emails.
 Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
 
-© {{year}} CanadianSME (Cmarketing Inc.),
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
-SME Hub and the SME Hub logo are trademarks of Cmarketing Inc.

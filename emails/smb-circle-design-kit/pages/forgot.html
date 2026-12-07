@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reset your password | SMB Circle</title><meta name="description" content="Get a link to reset your SMB Circle password."><meta name="robots" content="noindex">
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="auth.css"></head><body><div class="pv" role="note"><b>Preview</b><span>SMB Circle sign-in pages:</span><a href="signup.html">Sign up</a><a href="verify.html">Confirm email</a><a href="login.html">Log in</a><a href="forgot.html" aria-current="page">Forgot password</a><a href="reset.html">New password</a><a href="change-password.html">Change password</a><a href="reset.html?expired=1">Expired link</a><span style="flex:1"></span><a href="../index.html" target="_parent">All emails and pages</a></div><header class="top"><a href="login.html" aria-label="SMB Circle home"><img src="logo.png" srcset="logo.png 2x, logo@3x.png 3x" alt="SMB Circle" width="131" height="32"></a><div class="r"><a href="login.html">Back to log in</a></div></header>
+<main><section class="card">
+<div data-state="form"><div class="icon r"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+<h1 id="h">Forgot your password?</h1><p class="sub">Enter the email you use for SMB Circle and we’ll send you a link to choose a new password.</p>
+<form id="fm" novalidate><div class="f"><label class="l" for="em">Email</label><input class="t" id="em" type="email" autocomplete="email" placeholder="you@yourbusiness.ca" value="" aria-describedby="em-err"><div class="er" id="em-err" aria-live="polite"></div></div>
+<button class="btn p" type="submit" id="go">Send reset link</button></form>
+<p class="foot"><a href="login.html">Back to log in</a></p></div>
+<div data-state="sent" class="center hide"><div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+<h1>Check your email</h1><p class="sub">If there’s an SMB Circle account for <span class="mail" id="em2"></span>, we’ve sent a link to reset your password. It works for 60 minutes.</p>
+<div class="alert i" style="text-align:left"><span><b>Don’t see it?</b>Check spam and promotions. The email comes from security@smehub.ca with the subject “Reset your SMB Circle password”.</span></div>
+<button type="button" class="btn g" style="width:100%" id="rs">Send the link again</button>
+<p class="foot"><a href="login.html">Back to log in</a> · <a href="forgot.html">Use a different email</a></p>
+<p class="legal">Preview: <a href="reset.html" id="open">open the link from the email</a> or <a href="../index.html#password-reset" target="_parent">see the email</a>.</p></div>
+</section></main><footer class="sitefoot">© 2026 CanadianSME · <a href="https://smehub.ca/terms">Terms</a><a href="https://smehub.ca/privacy">Privacy</a><a href="https://smehub.ca/help">Help Centre</a><a href="mailto:support@smehub.ca">support@smehub.ca</a></footer><script src="auth.js"></script>
+<script>
+(function(){var H=HUB;var g=H.get('email');if(g)H.$('#em').value=g;
+H.$('#fm').addEventListener('submit',function(e){e.preventDefault();var em=H.$('#em').value.trim();
+ if(!H.email(em)){H.err('em',em?'Check your email address.':'Enter your email address.');H.$('#em').focus();return;}H.err('em');
+ var b=H.$('#go');H.busy(b,true,'Sending');H.set('email',em);setTimeout(function(){H.$('#em2').textContent=em;H.show('sent');H.countdown(H.$('#rs'),30,'Send the link again');},800);});
+H.$('#rs').addEventListener('click',function(){H.countdown(this,30,'Send the link again');});
+})();
+</script></body></html>

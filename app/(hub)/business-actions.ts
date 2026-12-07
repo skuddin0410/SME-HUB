@@ -384,7 +384,7 @@ export async function setTeamProfile(companyId: string, userId: string, title: s
   return { ok: true };
 }
 
-/** Update 79: find any SME Hub member by name to add to the team (not only connections). Owners only. */
+/** Update 79: find any SMB Circle member by name to add to the team (not only connections). Owners only. */
 export async function findTeamCandidates(companyId: string, q: string): Promise<{ id: string; full_name: string; headline: string | null; avatar_url: string | null }[]> {
   uuid(companyId);
   const { supabase, userId } = await requireUser();

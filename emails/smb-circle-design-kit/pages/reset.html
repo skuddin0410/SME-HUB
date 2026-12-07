@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Choose a new password | SMB Circle</title><meta name="description" content="Choose a new password for SMB Circle."><meta name="robots" content="noindex">
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="auth.css"></head><body><div class="pv" role="note"><b>Preview</b><span>SMB Circle sign-in pages:</span><a href="signup.html">Sign up</a><a href="verify.html">Confirm email</a><a href="login.html">Log in</a><a href="forgot.html">Forgot password</a><a href="reset.html" aria-current="page">New password</a><a href="change-password.html">Change password</a><a href="reset.html?expired=1">Expired link</a><span style="flex:1"></span><a href="../index.html" target="_parent">All emails and pages</a></div><header class="top"><a href="login.html" aria-label="SMB Circle home"><img src="logo.png" srcset="logo.png 2x, logo@3x.png 3x" alt="SMB Circle" width="131" height="32"></a><div class="r"><a href="login.html">Back to log in</a></div></header>
+<main><section class="card">
+<div data-state="form"><h1 id="h">Choose a new password</h1><p class="sub">For <span class="mail" id="em">alex@morganreno.ca</span>. Use a password you don’t use anywhere else.</p>
+<form id="fm" novalidate><div class="f"><label class="l" for="pw">New password</label><div class="in"><input class="t" id="pw" type="password" autocomplete="new-password" aria-describedby="pw-err" data-pw="pw-m" data-email="alex@morganreno.ca"><button type="button" class="eye" aria-label="Show password" aria-pressed="false">Show</button></div><div class="er" id="pw-err" aria-live="polite"></div><div id="pw-m"><div class="meter" data-s="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="mtx" aria-live="polite">Use 8 or more characters.</div><ul class="rules"><li data-r="len">8 or more characters</li><li data-r="num">At least one number</li><li data-r="mix">Upper and lower case, or a symbol</li><li data-r="common">Not a common password</li></ul></div></div>
+<div class="f"><label class="l" for="pw2">Type it again</label><div class="in"><input class="t" id="pw2" type="password" autocomplete="new-password" aria-describedby="pw2-err"><button type="button" class="eye" aria-label="Show password" aria-pressed="false">Show</button></div><div class="er" id="pw2-err" aria-live="polite"></div></div>
+<label class="cb"><input type="checkbox" id="so" checked><span>Log me out on all other devices. Recommended if you think someone else knows your password.</span></label>
+<button class="btn p" type="submit" id="go">Save new password</button></form>
+<p class="foot"><a href="login.html">Back to log in</a></p></div>
+<div data-state="done" class="center hide"><div class="icon ok"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div><h1>Password changed</h1>
+<p class="sub">Your new password is saved<span id="sot"> and you’ve been logged out everywhere else</span>. We’ve sent a confirmation to your email.</p>
+<a class="btn p" href="login.html">Log in</a>
+<p class="legal">Preview: <a href="../index.html#password-changed" target="_parent">see the confirmation email</a></p></div>
+<div data-state="expired" class="center hide"><div class="icon w"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h1>This link has expired</h1>
+<p class="sub">Password reset links work for 60 minutes and only once. Request a new link and use it straight away.</p>
+<a class="btn p" href="forgot.html">Send me a new link</a><p class="foot"><a href="login.html">Back to log in</a></p></div>
+</section></main><footer class="sitefoot">© 2026 CanadianSME · <a href="https://smehub.ca/terms">Terms</a><a href="https://smehub.ca/privacy">Privacy</a><a href="https://smehub.ca/help">Help Centre</a><a href="mailto:support@smehub.ca">support@smehub.ca</a></footer><script src="auth.js"></script>
+<script>
+(function(){var H=HUB;var g=H.get('email');if(g){H.$('#em').textContent=g;H.$('#pw').setAttribute('data-email',g);}
+if(H.q('expired'))H.show('expired');
+H.$('#fm').addEventListener('submit',function(e){e.preventDefault();var a=H.$('#pw').value,b2=H.$('#pw2').value;H.err('pw');H.err('pw2');
+ if(!H.okPw(a,H.$('#em').textContent)){H.err('pw',a?'Choose a stronger password. Follow the tips below.':'Enter a new password.');H.$('#pw').focus();return;}
+ if(a!==b2){H.err('pw2',b2?'The passwords don’t match.':'Type your new password again.');H.$('#pw2').focus();return;}
+ if(!H.$('#so').checked)H.$('#sot').textContent='';
+ var b=H.$('#go');H.busy(b,true,'Saving');setTimeout(function(){H.show('done');},800);});
+})();
+</script></body></html>

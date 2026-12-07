@@ -1,0 +1,24 @@
+A sign-in setting on your account changed
+
+YOUR SIGN-IN SETTINGS CHANGED
+Hi {{first_name}}, we’re letting you know about a change to how you log in to SMB Circle.
+
+What changed: {{method_change}}
+When: {{changed_at}}
+Device: {{device}}
+Location: {{location}}
+
+[WASN’T YOU?]
+Change your password right away and log out of all other devices. Then reply to this email so we can help.
+
+Review my sign-in settings: {{method_list_url}}
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle account security emails. We always send these, even if you’ve turned off other emails.
+Help ({{help_url}})
+
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.

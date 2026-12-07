@@ -1,0 +1,17 @@
+Your SMB Circle data has been deleted
+
+YOUR DATA HAS BEEN DELETED
+As requested, we’ve permanently deleted the SMB Circle account for {{account_email}} and the information linked to it.
+We keep billing records for 6 years, as Canadian tax rules require. You’re always welcome back.
+
+Join again: {{hub_url}}
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle account emails.
+Help ({{help_url}})
+
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-/** Update 49: lets smehub.ca links open in the SME Hub Android app. Set ANDROID_CERT_SHA256 in AWS Amplify
+/** Update 49: lets smehub.ca links open in the SMB Circle Android app. Set ANDROID_CERT_SHA256 in AWS Amplify
  *  (Google Play Console > App integrity > App signing key certificate, SHA-256). */
 export function GET() {
   const sha = (process.env.ANDROID_CERT_SHA256 ?? "").split(",").map((s) => s.trim()).filter(Boolean);

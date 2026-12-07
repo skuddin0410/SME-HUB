@@ -47,7 +47,7 @@ export type MapleCtx = { first: string; city: string; industry: string; ontario:
 /** What the Hub's search found for the question (counts only). */
 export type MapleFound = { posts: number; members: number };
 
-/** Dec 3 (SK): SME Hub Jobs is paused for now (keep in step with PAUSED.jobs in lib/paused.ts). */
+/** Dec 3 (SK): SMB Circle Jobs is paused for now (keep in step with PAUSED.jobs in lib/paused.ts). */
 export const JOBS_PAUSED = true;
 
 export const MAPLE_SUGGEST = ["Are there grants for my business?", "When is my next GST/HST payment due?", "Find a bookkeeper who can help me", "How should I price a new service?"];
@@ -104,9 +104,9 @@ export function mapleHubAnswer(q: string, ctx: MapleCtx, found: MapleFound): Map
   }
   if (/scam|phish|fraud|fake (invoice|email|account)|suspicious/.test(t)) {
     return {
-      t: ["If something looks off, don’t click links or send money. SME Hub staff will never ask for your password, a sign-in code or your card number.", "Use **Report** on the message or post, or block the person. Then tell the Canadian Anti-Fraud Centre if you lost money or shared details."],
+      t: ["If something looks off, don’t click links or send money. SMB Circle staff will never ask for your password, a sign-in code or your card number.", "Use **Report** on the message or post, or block the person. Then tell the Canadian Anti-Fraud Centre if you lost money or shared details."],
       src: [MAPLE_SRC.scam],
-      acts: [["How we keep SME Hub safe", "nav", MAPLE_HREF.helpSafe], ["Report a problem", "nav", MAPLE_HREF.contact]],
+      acts: [["How we keep SMB Circle safe", "nav", MAPLE_HREF.helpSafe], ["Report a problem", "nav", MAPLE_HREF.contact]],
     };
   }
   if (/grant|fund|funding|loan|financ|subsid|bdc|tax credit|money for/.test(t)) {
@@ -160,23 +160,23 @@ export function mapleHubAnswer(q: string, ctx: MapleCtx, found: MapleFound): Map
     };
   }
   if (/\bjob|hire|hiring|staff|employee|candidate|resume|work for/.test(t)) {
-    // Dec 3 (SK): SME Hub Jobs is paused for a few months (lib/paused.ts in the app); point to a Hiring post instead
+    // Dec 3 (SK): SMB Circle Jobs is paused for a few months (lib/paused.ts in the app); point to a Hiring post instead
     if (JOBS_PAUSED) {
       return {
-        t: ["SME Hub Jobs is coming back soon. For now, share a **Hiring** post in the feed: say what the job is, where it is and the pay range, and members can message you."],
+        t: ["SMB Circle Jobs is coming back soon. For now, share a **Hiring** post in the feed: say what the job is, where it is and the pay range, and members can message you."],
         acts: [["Write a hiring post", "nav", "/feed?compose=hiring"]],
       };
     }
     if (/post|hire|hiring|staff|employee|candidate/.test(t)) {
       return {
         t: [
-          "You can post a job on **SME Hub Jobs**. Free members can have 1 job open at a time; Plus members can post as many as they like, plus 1 featured job a month.",
+          "You can post a job on **SMB Circle Jobs**. Free members can have 1 job open at a time; Plus members can post as many as they like, plus 1 featured job a month.",
           `Show the pay range, say what the job is in plain words, and answer applicants quickly. Good candidates go first.${ctx.ontario ? " In Ontario, employers with 25 or more people must show a pay range and say if they use AI in hiring. The form checks this for you." : ""}`,
         ],
         acts: [["Post a job", "nav", MAPLE_HREF.postjob], ["My job posts", "nav", MAPLE_HREF.myjobs]],
       };
     }
-    return { t: ["**SME Hub Jobs** lists jobs at Canadian small businesses, with the pay on every job. You can filter by city, type of work and remote or on-site."], acts: [["See jobs", "nav", MAPLE_HREF.jobs]] };
+    return { t: ["**SMB Circle Jobs** lists jobs at Canadian small businesses, with the pay on every job. You can filter by city, type of work and remote or on-site."], acts: [["See jobs", "nav", MAPLE_HREF.jobs]] };
   }
   if (/event|webinar|workshop|meetup|summit|conference|show\b/.test(t)) {
     return {

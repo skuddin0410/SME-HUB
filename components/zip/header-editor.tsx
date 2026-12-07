@@ -195,7 +195,7 @@ export function HeaderEditor({ me, current, onClose }: { me: Me; current: Member
         <div className="hdtop">
           <div>
             <h2 id="hdt">Edit your header</h2>
-            <p>The wide image at the top of your profile. Everyone on SME Hub can see it.</p>
+            <p>The wide image at the top of your profile. Everyone on SMB Circle can see it.</p>
           </div>
           <button type="button" className="iconbtn" onClick={onClose} aria-label="Close" disabled={busy}><Ic n="x" s={18} /></button>
         </div>

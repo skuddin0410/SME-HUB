@@ -1,7 +1,7 @@
 import { useColorScheme } from "react-native";
 import { useAppPrefs } from "./prefs";
 
-/** SME Hub brand colours (Brand guidelines, section 4). Dark mode values match the website's dark mode. */
+/** SMB Circle brand colours (Brand guidelines, section 4). Dark mode values match the website's dark mode. */
 export const LIGHT = {
   bg: "#F4F2EE", card: "#FFFFFF", ink: "#18181B", text: "#3F3F46", muted: "#52525B", line: "#E5E5E8",
   red: "#D42A2A", redInk: "#8E1717", blush: "#FBE3E3", blue: "#2563EB", onBlue: "#FFFFFF", field: "#FFFFFF",

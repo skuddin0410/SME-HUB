@@ -12,7 +12,7 @@ import { FONT, useColors } from "@/lib/theme";
 type F = "all" | api.LeadStatus;
 
 /**
- * My leads (the website's My leads): everyone who contacted your business through SME Hub, newest first, with who is
+ * My leads (the website's My leads): everyone who contacted your business through SMB Circle, newest first, with who is
  * still waiting for your reply. Filter by status; tap one to reply, update it, add a note or set a reminder.
  */
 export default function Leads() {
@@ -60,7 +60,7 @@ export default function Leads() {
               <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
                 <Avatar uri={l.contact?.avatar_url} name={l.contact?.full_name ?? ""} size={46} />
                 <View style={{ flex: 1 }}>
-                  <T v="label" style={{ fontSize: 15 }} lines={1}>{l.contact?.full_name ?? "SME Hub member"}</T>
+                  <T v="label" style={{ fontSize: 15 }} lines={1}>{l.contact?.full_name ?? "SMB Circle member"}</T>
                   <T v="small" lines={1}>{[t(`ld.s.${l.source}` as const), l.contact?.location, ago(l.last_contact_at, t.lang)].filter(Boolean).join(" · ")}</T>
                 </View>
                 <View style={{ backgroundColor: bg, borderRadius: 10, paddingHorizontal: 9, paddingVertical: 3 }}><Text style={{ fontFamily: FONT.semi, fontSize: 12, color: fg }}>{t(`ld.${l.status}` as const)}</Text></View>

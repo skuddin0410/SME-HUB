@@ -26,7 +26,7 @@ export default async function CmsEmails({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageHeader title="Emails" description={`All ${CATALOGUE.length} SME Hub emails: when each is sent, from which address, and how it looks.`} />
+      <PageHeader title="Emails" description={`All ${CATALOGUE.length} SMB Circle emails: when each is sent, from which address, and how it looks.`} />
       <form className="flex flex-wrap items-center gap-2" role="search">
         <input name="q" defaultValue={sp.q ?? ""} placeholder="Search emails" aria-label="Search emails" className={`${INPUT} w-64`} />
         <select name="category" defaultValue={category} aria-label="Category" className={SELECT}>

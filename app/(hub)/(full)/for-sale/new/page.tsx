@@ -10,7 +10,7 @@ export const metadata = { title: "Sell your business", robots: { index: false, f
 
 export default async function NewListing() {
   const [ctx, tabs] = await Promise.all([loadFsCtx(), fsTabs()]);
-  if (!ctx.member) return <FsFrame><FsGate t="Sell your business on SME Hub" x="Join free, then upgrade to Plus to list your business for sale." /></FsFrame>;
+  if (!ctx.member) return <FsFrame><FsGate t="Sell your business on SMB Circle" x="Join free, then upgrade to Plus to list your business for sale." /></FsFrame>;
   if (!ctx.paid)
     return (
       <FsFrame>

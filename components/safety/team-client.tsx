@@ -65,7 +65,7 @@ export function BlockSiteForm() {
   const [dom, setDom] = useState("");
   const [why, setWhy] = useState("Phishing or look-alike");
   return (
-    <form className="sfadd" onSubmit={(e) => { e.preventDefault(); run(async () => { const r = await blockSite(dom, why); if (r.ok) setDom(""); return r; }, `${dom.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0]} is blocked everywhere on SME Hub`); }}>
+    <form className="sfadd" onSubmit={(e) => { e.preventDefault(); run(async () => { const r = await blockSite(dom, why); if (r.ok) setDom(""); return r; }, `${dom.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0]} is blocked everywhere on SMB Circle`); }}>
       <label className="sr" htmlFor="sf-dom">Site to block</label>
       <input className="field" id="sf-dom" placeholder="example.com" value={dom} onChange={(e) => setDom(e.target.value)} />
       <label className="sr" htmlFor="sf-why">Why</label>
@@ -164,7 +164,7 @@ export function SafetyRules({ cfg: start, words: w0, names: n0 }: { cfg: Cfg; wo
       <section>
         <h3 className="sfh3">Links and messages</h3>
         {sw("webrisk", "Check links with Google Web Risk", "Blocks known phishing and malware sites")}
-        {sw("leave", "Warn before leaving SME Hub", "Shows the real address before members go to another site")}
+        {sw("leave", "Warn before leaving SMB Circle", "Shows the real address before members go to another site")}
         {list("words", "Scam words", "Messages with these get a warning, and new members’ posts with them are held.")}
         {list("names", "Protected names", "Members can’t use these in their name, so nobody can pretend to be the Hub team.")}
       </section>

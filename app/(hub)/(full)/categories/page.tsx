@@ -8,7 +8,7 @@ import "@/styles/grants.css";
 import "@/styles/categories.css";
 
 export const dynamic = "force-dynamic";
-export const metadata = pageMeta({ title: "All business categories", description: "32 industries and 335 specialities: browse every kind of Canadian small business in the SME Hub directory.", path: "/categories" });
+export const metadata = pageMeta({ title: "All business categories", description: "32 industries and 335 specialities: browse every kind of Canadian small business in the SMB Circle directory.", path: "/categories" });
 
 export default async function Page() {
   const { supabase } = await getViewer();

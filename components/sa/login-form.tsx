@@ -213,7 +213,7 @@ export function LoginForm({ next, notice, email: initialEmail = "", human = fals
             ) : busy ? (<><Spin />Logging in</>) : "Log in"}
           </button>
         </form>
-        <p className="foot">New to SME Hub? <Link href="/auth/sign-up">Join free</Link></p>
+        <p className="foot">New to SMB Circle? <Link href="/auth/sign-up">Join free</Link></p>
       </div>
     </section>
   );

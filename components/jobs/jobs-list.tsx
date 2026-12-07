@@ -79,7 +79,7 @@ export function JobsList({ jobs, saved: saved0, applied, signedIn, mineOpen }: {
     <div className="jxpage">
       <div className="jxhead">
         <div>
-          <p className="jxeye"><Ic n="brief" s={13} /> SME Hub Jobs</p>
+          <p className="jxeye"><Ic n="brief" s={13} /> SMB Circle Jobs</p>
           <h1>Jobs at Canadian small businesses</h1>
           <p className="jxsub">Real jobs from owners you can look up. Every job links to the business page and its reviews.</p>
         </div>
@@ -139,7 +139,7 @@ export function JobsList({ jobs, saved: saved0, applied, signedIn, mineOpen }: {
           </div>
           <div className="jxbox jxsafe">
             <Ic n="lock" s={16} />
-            <div><b>Stay safe</b><span>Jobs on SME Hub never ask you to pay to apply, buy a starter kit or share banking details before you’re hired. If one does, report it.</span></div>
+            <div><b>Stay safe</b><span>Jobs on SMB Circle never ask you to pay to apply, buy a starter kit or share banking details before you’re hired. If one does, report it.</span></div>
           </div>
           <div className="jxbox">
             <h2>Know someone?</h2>

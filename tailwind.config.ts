@@ -27,8 +27,8 @@ export default {
       // sign-in and join screens (design: docs/design/auth.html)
       fontFamily: {
         inter: ["Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
-        jakarta: ["\"Plus Jakarta Sans\"", "Inter", "sans-serif"],
-        display: ["\"Plus Jakarta Sans\"", "Inter", "sans-serif"],
+        jakarta: ["\"Red Hat Display\"", "Inter", "sans-serif"],
+        display: ["\"Red Hat Display\"", "Inter", "sans-serif"],
       },
       boxShadow: {
         subtle: "0 1px 2px 0 rgba(15, 23, 42, 0.04)",
@@ -41,6 +41,8 @@ export default {
         popover: "0 16px 40px -8px rgba(24, 24, 27, 0.14), 0 2px 6px rgba(24, 24, 27, 0.06)",
       },
       colors: {
+        // SMB Circle (brand guidelines v4): Tailwind's blue follows Ocean Blue #0079C4 and Deep Navy #04316D
+        blue: { 50: "#F0F7FC", 100: "#E6F2FA", 200: "#BFDDF0", 300: "#8CC3E6", 400: "#4DA2D8", 500: "#1A8BD0", 600: "#0079C4", 700: "#005F9E", 800: "#04316D", 900: "#0A1A33", 950: "#061127" },
         stonebg: "#F5F5F6",
         hairline: "#E5E5E8",
         background: "hsl(var(--background))",

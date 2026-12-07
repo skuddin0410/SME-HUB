@@ -26,7 +26,7 @@ export default async function PostJobPage() {
   const head = (
     <>
       <Link className="jxback" href="/jobs">← All jobs</Link>
-      <div className="jxhead"><div><p className="jxeye"><Ic n="brief" s={13} /> SME Hub Jobs</p><h1>Post a job</h1><p className="jxsub">It goes live straight away on Jobs, your business page and the Hiring & People group.</p></div></div>
+      <div className="jxhead"><div><p className="jxeye"><Ic n="brief" s={13} /> SMB Circle Jobs</p><h1>Post a job</h1><p className="jxsub">It goes live straight away on Jobs, your business page and the Hiring & People group.</p></div></div>
     </>
   );
   let body: React.ReactNode;

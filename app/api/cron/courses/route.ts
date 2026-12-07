@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const DAY = 864e5;
-const REASON = "you take or teach a course on SME Hub";
+const REASON = "you take or teach a course on SMB Circle";
 type Lesson = { id: string; course_id: string; title: string; drip_days: number; position: number; section: { position: number } | null };
 
 /**

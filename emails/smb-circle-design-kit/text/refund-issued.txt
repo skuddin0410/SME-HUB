@@ -1,0 +1,23 @@
+Your refund of {{refund_amount}} is on its way
+
+WE’VE REFUNDED {{refund_amount}}
+Hi {{first_name}}, your refund is on its way to your {{card}}.
+
+Amount: {{refund_amount}} (including tax)
+Reason: {{refund_reason}}
+Refund number: {{refund_no}}
+Original receipt: {{invoice_no}}
+Arrives in: {{refund_days}}
+
+See billing history: {{billing_url}}
+Banks can take up to {{refund_days}} to show refunds. If it hasn’t arrived after that, reply to this email with the refund number.
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle billing emails. Keep this one for your records.
+Help ({{help_url}})
+
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.

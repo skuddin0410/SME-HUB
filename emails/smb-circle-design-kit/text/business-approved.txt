@@ -1,0 +1,20 @@
+{{business_name}} is live on SMB Circle
+
+{{business_name}} IS LIVE
+Your page is now in the SMB Circle Business Directory, where members across Canada can find, follow and message you.
+
+1. Share your page — Post the link on LinkedIn and in your email signature. (Copy my link: {{business_url}})
+2. Ask 3 customers for a review — Reviews make you show up higher in the directory.
+3. Post your first update — Updates from your business show in your followers’ feeds.
+
+View my page: {{business_url}}
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle business page emails for {{business_name}}.
+Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
+
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.

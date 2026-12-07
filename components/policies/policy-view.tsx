@@ -121,8 +121,8 @@ export function PolicyIndex() {
     <Shell current="/policies">
       <div className="card doc pol">
         <p className="eyebrow">Policies and help</p>
-        <h1>SME Hub policies</h1>
-        <p className="lead">The rules that keep SME Hub fair, safe and honest. Written to be read. Updated {POL_UPDATED}.</p>
+        <h1>SMB Circle policies</h1>
+        <p className="lead">The rules that keep SMB Circle fair, safe and honest. Written to be read. Updated {POL_UPDATED}.</p>
         {POL_GROUPS.map(([g, label]) => {
           const L = POLICIES_V2.filter((p) => p.grp === g).sort((a, b) => (a.id === "guidelines" ? 0 : a.n) - (b.id === "guidelines" ? 0 : b.n));
           return (

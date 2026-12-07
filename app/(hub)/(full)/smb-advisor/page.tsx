@@ -10,7 +10,7 @@ import "@/styles/zip-extra.css";
 
 export const metadata = pageMeta({
   title: "SME Advisors",
-  description: "Experienced advisors who serve Canadian small businesses: accountants, lawyers, consultants and coaches on SME Hub.",
+  description: "Experienced advisors who serve Canadian small businesses: accountants, lawyers, consultants and coaches on SMB Circle.",
   path: "/smb-advisor",
 });
 

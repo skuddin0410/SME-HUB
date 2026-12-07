@@ -89,10 +89,10 @@ export function zonedToUtc(date: string, time: string, tz: string): Date {
 }
 
 export function evHostOf(e: Pick<Ev, "host_kind" | "host_id">, m?: { full_name?: string | null; avatar_url?: string | null; headline?: string | null; location?: string | null; plan?: string | null; profile_type?: string | null } | null): EvHost {
-  if (e.host_kind === "hub") return { name: "SME Hub team", sub: "SME Hub", id: null, avatar: null };
+  if (e.host_kind === "hub") return { name: "SMB Circle team", sub: "SMB Circle", id: null, avatar: null };
   if (e.host_kind === "csme") return { name: "CanadianSME", sub: "Organizer", id: null, avatar: null };
   const advisor = m?.plan === "advisor" || m?.profile_type === "advisor";
-  return { name: m?.full_name || "SME Hub member", sub: advisor ? "SME Advisor" : m?.headline ?? "", id: e.host_id, avatar: m?.avatar_url ?? null, role: m?.headline ?? "", city: m?.location ?? "" };
+  return { name: m?.full_name || "SMB Circle member", sub: advisor ? "SME Advisor" : m?.headline ?? "", id: e.host_id, avatar: m?.avatar_url ?? null, role: m?.headline ?? "", city: m?.location ?? "" };
 }
 
 // ---------- calendars ----------
@@ -100,7 +100,7 @@ export const icsZ = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\
 const z = icsZ;
 export const icsText = (t: string) => String(t).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 export function evLocation(e: Ev) {
-  return e.fmt === "online" ? "Online (link on SME Hub)" : `${e.venue ? `${e.venue}, ` : ""}${evWhere(e)}`;
+  return e.fmt === "online" ? "Online (link on SMB Circle)" : `${e.venue ? `${e.venue}, ` : ""}${evWhere(e)}`;
 }
 export function evCalLinks(e: Ev, site: string) {
   if (!e.starts_at) return null;
@@ -119,7 +119,7 @@ export function evIcs(e: Ev, site: string, rem: { week: boolean; day: boolean; h
   const en = e.ends_at ? new Date(e.ends_at) : new Date(s.getTime() + 3600_000);
   const host = site.replace(/^https?:\/\//, "");
   const L = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SME Hub//Events//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT",
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SMB Circle//Events//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT",
     `UID:${e.id}@${host}`, `DTSTAMP:${z(new Date())}`, `DTSTART:${z(s)}`, `DTEND:${z(en)}`, `SUMMARY:${icsText(e.title)}`,
     `DESCRIPTION:${icsText(`${e.description}${link ? `\n\nJoin: ${link}` : ""}\n\nEvent page: ${site}/events/${e.slug}`)}`,
     `LOCATION:${icsText(link && e.fmt === "online" ? link : evLocation(e))}`, `URL:${site}/events/${e.slug}`,

@@ -51,7 +51,7 @@ export function MapleProfile({ left, history, setup }: { left: MapleLeft | null;
             <div className="stack grow" style={{ gap: 4, minWidth: 0 }}>
               <h1>Maple <MapleTag lg /></h1>
               <p className="mlhl">{MAPLE_TAGLINE}</p>
-              <p className="small muted">SME Hub’s AI assistant · Built by CanadianSME</p>
+              <p className="small muted">SMB Circle’s AI assistant · Built by CanadianSME</p>
               <p className="small muted">Plain-language answers · Any time of day · Points you to real people</p>
             </div>
           </div>
@@ -76,7 +76,7 @@ export function MapleProfile({ left, history, setup }: { left: MapleLeft | null;
         {m.member && setup && setup.length > 0 && <MapleSetup steps={setup} />}
         <div className="card">
           <h2>About</h2>
-          <p>Hi, I’m Maple. I help SME Hub members find answers, people and tools without hunting through menus. Ask me something the way you’d ask a friend who runs a business. I’ll give you a straight answer, show where it came from, and point you to members or SME Advisors when a person is the better help.</p>
+          <p>Hi, I’m Maple. I help SMB Circle members find answers, people and tools without hunting through menus. Ask me something the way you’d ask a friend who runs a business. I’ll give you a straight answer, show where it came from, and point you to members or SME Advisors when a person is the better help.</p>
         </div>
         <div className="card">
           <h2>What I can help with</h2>
@@ -144,7 +144,7 @@ export function MapleProfile({ left, history, setup }: { left: MapleLeft | null;
         <div className="card">
           <h2>Learn more</h2>
           <Link className="small" href="/help/meet-maple">Meet Maple (Help Centre)</Link>
-          <Link className="small" href="/help/ai-limits">How AI on SME Hub uses your information</Link>
+          <Link className="small" href="/help/ai-limits">How AI on SMB Circle uses your information</Link>
           <Link className="small" href="/policies/privacy-policy">Privacy policy</Link>
         </div>
       </aside>
@@ -194,7 +194,7 @@ export function MapleChatPage() {
       <div className="cols"><section className="mid"><div className="card mlguest">
         <MapleLeaf size={72} />
         <h1>Ask Maple <MapleTag lg /></h1>
-        <p className="muted">Maple is SME Hub’s AI assistant. Ask about taxes, grants, pricing or hiring, and get a plain answer with sources, plus members who can help.</p>
+        <p className="muted">Maple is SMB Circle’s AI assistant. Ask about taxes, grants, pricing or hiring, and get a plain answer with sources, plus members who can help.</p>
         <Link className="btn" href="/auth/sign-up?next=/ask">Join free to ask Maple</Link>
         <p className="small muted">Free members get 10 questions a month.</p>
       </div></section></div>
@@ -216,7 +216,7 @@ export function MapleChatPage() {
       <div className="card mlchat">
         <header className="mlph">
           <MapleLeaf size={40} />
-          <span className="stack grow" style={{ gap: 1 }}><b>Maple <MapleTag /></b><small>SME Hub’s AI assistant</small></span>
+          <span className="stack grow" style={{ gap: 1 }}><b>Maple <MapleTag /></b><small>SMB Circle’s AI assistant</small></span>
           <Link className="btn sm ghost" href="/maple">Profile</Link>
           {shown && <button type="button" className="btn sm ghost" onClick={() => m.newChat()}>New chat</button>}
         </header>

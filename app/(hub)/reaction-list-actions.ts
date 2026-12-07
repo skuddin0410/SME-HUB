@@ -43,7 +43,7 @@ export async function whoReacted(postId: string, limit = 200): Promise<{ ok: tru
   for (const b of (biz.data ?? []) as { owner_id: string; name: string }[]) if (!bizOf.has(b.owner_id)) bizOf.set(b.owner_id, b.name);
   const person = (r: Omit<Row, "kind">): Reposter => ({
     id: r.user_id,
-    name: r.who!.full_name || "SME Hub member",
+    name: r.who!.full_name || "SMB Circle member",
     avatar: r.who!.avatar_url,
     headline: r.who!.headline,
     business: bizOf.get(r.user_id) ?? null,
@@ -55,7 +55,7 @@ export async function whoReacted(postId: string, limit = 200): Promise<{ ok: tru
     reposts: reps.map(person),
     list: rows.map((r) => ({
       id: r.user_id,
-      name: r.who!.full_name || "SME Hub member",
+      name: r.who!.full_name || "SMB Circle member",
       avatar: r.who!.avatar_url,
       headline: r.who!.headline,
       business: bizOf.get(r.user_id) ?? null,

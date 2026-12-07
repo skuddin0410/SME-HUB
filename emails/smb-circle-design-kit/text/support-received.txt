@@ -1,0 +1,21 @@
+We got your message [{{ticket_no}}]
+
+THANKS, WE GOT YOUR MESSAGE
+Hi {{first_name}}, your request is with our support team in Mississauga. We usually reply within {{reply_hours}}.
+
+Reference: {{ticket_no}}
+Subject: {{ticket_subject}}
+
+See my request: {{ticket_url}}
+Browse the Help Centre: {{help_url}}
+To add details or a screenshot, just reply to this email. Keep the reference number in the subject line.
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle account emails.
+Help ({{help_url}})
+
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.

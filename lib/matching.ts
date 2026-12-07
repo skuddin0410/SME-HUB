@@ -15,7 +15,7 @@ export const STAGES = [
   ["established", "Established"],
 ] as const;
 export const CONNECT_BY = [
-  ["message", "SME Hub message"],
+  ["message", "SMB Circle message"],
   ["call", "Video call"],
   ["email", "Email"],
 ] as const;

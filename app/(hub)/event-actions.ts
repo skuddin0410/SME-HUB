@@ -74,7 +74,7 @@ export async function registerEvent(id: string): Promise<Result> {
         mode: "payment",
         currency: "cad",
         line_items: [
-          { quantity: 1, price_data: { currency: "cad", unit_amount: t.cents, product_data: { name: e.title as string, description: "SME Hub event ticket" } } },
+          { quantity: 1, price_data: { currency: "cad", unit_amount: t.cents, product_data: { name: e.title as string, description: "SMB Circle event ticket" } } },
           { quantity: 1, price_data: { currency: "cad", unit_amount: t.tax, product_data: { name: t.label } } },
         ],
         client_reference_id: userId,

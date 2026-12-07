@@ -5,7 +5,7 @@ import { Browse } from "@/components/forsale/browse";
 
 export const metadata = pageMeta({
   title: "Businesses for sale in Canada",
-  description: "Buy a Canadian small business that’s already running. Every listing comes from a paid SME Hub member, and buyers contact sellers directly, with no broker in the middle.",
+  description: "Buy a Canadian small business that’s already running. Every listing comes from a paid SMB Circle member, and buyers contact sellers directly, with no broker in the middle.",
   path: "/for-sale",
   image: "/zip/img/bizcover-maple.jpg",
 });

@@ -41,7 +41,7 @@ function ShowToScan({ d, onClose }: { d: CardData; onClose: () => void }) {
   );
 }
 
-/** The camera, reading QR codes. Only SME Hub card links open; anything else gets a short message. */
+/** The camera, reading QR codes. Only SMB Circle card links open; anything else gets a short message. */
 function Scanner() {
   const t = useT();
   const c = useColors();
@@ -148,7 +148,7 @@ export default function Card() {
               <Pressable onPress={() => setBig(true)} accessibilityRole="button" style={({ pressed }) => ({ flex: 1, minHeight: 46, borderRadius: 23, backgroundColor: c.blue, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", opacity: pressed ? 0.85 : 1 })}>
                 <Icon name="qr-code" size={18} color="#FFFFFF" /><Text style={{ fontFamily: FONT.semi, fontSize: 15, color: "#FFFFFF" }}>{t("bc.show")}</Text>
               </Pressable>
-              <Pressable onPress={() => Share.share({ url: cardUrl(data.handle, SITE_URL, "link"), message: `${data.name} · SME Hub: ${cardUrl(data.handle, SITE_URL, "link")}` }).catch(() => {})} accessibilityRole="button"
+              <Pressable onPress={() => Share.share({ url: cardUrl(data.handle, SITE_URL, "link"), message: `${data.name} · SMB Circle: ${cardUrl(data.handle, SITE_URL, "link")}` }).catch(() => {})} accessibilityRole="button"
                 style={({ pressed }) => ({ flex: 1, minHeight: 46, borderRadius: 23, borderWidth: 1.2, borderColor: c.blue, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", opacity: pressed ? 0.7 : 1 })}>
                 <Icon name="share-outline" size={18} color={c.blue} /><Text style={{ fontFamily: FONT.semi, fontSize: 15, color: c.blue }}>{t("bc.share")}</Text>
               </Pressable>

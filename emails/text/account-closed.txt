@@ -1,7 +1,7 @@
-Your SME Hub account has been closed
+Your SMB Circle account has been closed
 
 YOUR ACCOUNT HAS BEEN CLOSED
-Hi {{first_name}}, your SME Hub account was closed on {{close_date}}. Your profile and posts are no longer visible to members.
+Hi {{first_name}}, your SMB Circle account was closed on {{close_date}}. Your profile and posts are no longer visible to members.
 
 [CHANGED YOUR MIND?]
 You can restore your account until {{restore_until}}. After that, your information is permanently deleted.
@@ -12,9 +12,8 @@ Thanks for being part of the community. If something didn’t work for you, we�
 --
 This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
 Learn why we included this: {{why_url}}
-You are receiving SME Hub account emails.
+You are receiving SMB Circle account emails.
 Help ({{help_url}})
 
-© {{year}} CanadianSME (Cmarketing Inc.),
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
-SME Hub and the SME Hub logo are trademarks of Cmarketing Inc.

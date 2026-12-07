@@ -6,7 +6,7 @@ export const CMREV = "Reviewed November 2026";
 /** "What to watch" items every centre shares. */
 export const CMW: string[] = [
  "BDC and EDC may merge. The federal government has announced it intends to merge the two. BDC says nothing changes for clients today, but watch for new names and programs.",
- "Use the free Government of Canada Business Benefits Finder and the SME Hub Grant Finder together: one covers government programs, the other adds what our team has checked."
+ "Use the free Government of Canada Business Benefits Finder and the SMB Circle Grant Finder together: one covers government programs, the other adds what our team has checked."
 ];
 export const CMD: Centre[] = [
  {
@@ -86,9 +86,9 @@ export const CMD: Centre[] = [
     "https://bdc.ca/en/bdc-capital/venture-capital/funds/thrive-platform"
    ],
    [
-    "Join women owners on SME Hub",
+    "Join women owners on SMB Circle",
     "Ask questions, find a mentor and share wins in the women entrepreneurs group.",
-    "Groups on SME Hub",
+    "Groups on SMB Circle",
     "#groups"
    ]
   ],
@@ -222,9 +222,9 @@ export const CMD: Centre[] = [
     "https://bdc.ca/en/i-am/woman-entrepreneur/partners"
    ],
    [
-    "Join Black owners on SME Hub",
+    "Join Black owners on SMB Circle",
     "Meet other owners, find customers and ask for introductions.",
-    "Groups on SME Hub",
+    "Groups on SMB Circle",
     "#groups"
    ]
   ],
@@ -353,9 +353,9 @@ export const CMD: Centre[] = [
     "https://bdc.ca/en/indigenous-entrepreneur"
    ],
    [
-    "Join Indigenous owners on SME Hub",
+    "Join Indigenous owners on SMB Circle",
     "Meet other owners, buyers and partners across the country.",
-    "Groups on SME Hub",
+    "Groups on SMB Circle",
     "#groups"
    ]
   ],
@@ -485,8 +485,8 @@ export const CMD: Centre[] = [
    ],
    [
     "Meet owners who have done it",
-    "Ask the SME Hub community about banks, landlords, suppliers and permits in your city.",
-    "Network on SME Hub",
+    "Ask the SMB Circle community about banks, landlords, suppliers and permits in your city.",
+    "Network on SMB Circle",
     "#people"
    ]
   ],
@@ -615,9 +615,9 @@ export const CMD: Centre[] = [
     "https://ised-isde.canada.ca/site/canada-small-business-financing-program/en"
    ],
    [
-    "Join the community on SME Hub",
+    "Join the community on SMB Circle",
     "Meet owners and allies, and find inclusive suppliers and customers.",
-    "Groups on SME Hub",
+    "Groups on SMB Circle",
     "#groups"
    ]
   ],

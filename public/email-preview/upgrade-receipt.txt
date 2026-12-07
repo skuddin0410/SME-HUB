@@ -1,9 +1,9 @@
-Welcome to SME Hub Plus: your receipt
+Welcome to SMB Circle Plus: your receipt
 
 WELCOME TO Plus, Alex
 Thank you. Your upgrade is active now. Here’s your receipt.
 
-SME Hub Plus (Yearly · renews November 21, 2027): $190.00
+SMB Circle Plus (Yearly · renews November 21, 2027): $190.00
 Subtotal: $190.00
 HST (Ontario, 13%): $24.70
 Total paid: $214.70
@@ -24,9 +24,8 @@ Manage billing: https://smehub.ca/account/billing
 --
 This email was intended for Alex Morgan (Owner, Morgan Home Renovations).
 Learn why we included this: https://smehub.ca/help/why-emails
-You are receiving SME Hub billing emails. Keep this one for your records.
+You are receiving SMB Circle billing emails. Keep this one for your records.
 Help (https://smehub.ca/help)
 
-© 2026 CanadianSME (Cmarketing Inc.),
+© 2026 SMB Circle, a trademark of Cmarketing Inc.
 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
-SME Hub and the SME Hub logo are trademarks of Cmarketing Inc.

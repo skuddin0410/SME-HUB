@@ -7,7 +7,7 @@ import { Crumbs } from "@/components/zip/crumbs";
 
 export const metadata = {
   title: "Get unstuck",
-  description: "Stuck on something in your business? Ask the SME Hub forum, talk to an owner who has been there, or book an SME Advisor.",
+  description: "Stuck on something in your business? Ask the SMB Circle forum, talk to an owner who has been there, or book an SME Advisor.",
 };
 
 /** Update 77: one front door for help. Ask the forum, talk to an owner like you, or book an expert. */

@@ -14,7 +14,7 @@ import { cancelConsult, disconnectGcal, disconnectZoom, saveConsultSettings, typ
 /** Update 36: Zoom for SME Advisors. Connected apps, Free consultations, and the "Link your Zoom" moment. */
 export const ZoomMark = ({ s = 18 }: { s?: number }) => <img className="zmi" src="/img/zoom.svg" alt="" width={s} height={s} />;
 
-/** "Link your Zoom to SME Hub": what SME Hub will and won't do, then Zoom's own sign-in. */
+/** "Link your Zoom to SMB Circle": what SMB Circle will and won't do, then Zoom's own sign-in. */
 export function ZoomConnect({ next, onClose }: { next: string; onClose: () => void }) {
   const [root, setRoot] = useState<HTMLElement | null>(null);
   const go = useRef<HTMLAnchorElement>(null);
@@ -27,7 +27,7 @@ export function ZoomConnect({ next, onClose }: { next: string; onClose: () => vo
   useEffect(() => { go.current?.focus(); }, [root]);
   if (!root) return null;
   const perms: [boolean, string, string][] = [
-    [true, "Create a meeting when you publish an event or someone books a free call", "Only for things you set up on SME Hub"],
+    [true, "Create a meeting when you publish an event or someone books a free call", "Only for things you set up on SMB Circle"],
     [true, "Give each person their own join link", "Links can’t be forwarded to strangers"],
     [true, "Move or cancel the meeting when you change your plans", "Everyone involved is told by email"],
     [false, "Never see your other meetings", "Or your recordings and contacts"],
@@ -43,12 +43,12 @@ export function ZoomConnect({ next, onClose }: { next: string; onClose: () => vo
             <span className="zmtile"><img src="/img/zoom.svg" alt="" /></span>
           </div>
           <div>
-            <h2 id="zmct">Link your Zoom to SME Hub</h2>
+            <h2 id="zmct">Link your Zoom to SMB Circle</h2>
             <p>Step 2 of 3. Zoom’s own sign-in opens next, and you come straight back here.</p>
           </div>
         </div>
         <div className="zmcr">
-          <h3>What SME Hub will do in your Zoom</h3>
+          <h3>What SMB Circle will do in your Zoom</h3>
           {perms.map(([ok, b, s]) => (
             <div key={b} className="zmperm">
               <span className={`zmic ${ok ? "ok" : "no"}`} aria-hidden="true">{ok ? "✓" : "✕"}</span>
@@ -96,7 +96,7 @@ export function AppsSection({ d }: { d: AppsData }) {
   const [busy, start] = useTransition();
   const [gcalOn, setGcalOn] = useState(d.gcalOn && !!d.gcal);
   useReturnFlags(d.zoom?.email ?? null);
-  const intro = "Link the apps you use with SME Hub.";
+  const intro = "Link the apps you use with SMB Circle.";
   if (!d.advisor) {
     return (
       <SxSec id="apps" title="Connected apps" intro={intro}>

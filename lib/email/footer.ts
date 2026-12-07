@@ -26,6 +26,6 @@ export function finishFooter(html: string, text: string, f: FooterInput): { html
     .replace(/__RECIPIENT__/g, to ?? "you")
     .replace(/%%YEAR%%/g, year)
     .replace(/%%TO_TEXT%%/g, to ? `This email was sent to ${to}.\n` : "")
-    .replace(/%%APPS_TEXT%%/g, apps ? `Get the SME Hub app: App Store ${app} · Google Play ${play}\n` : "");
+    .replace(/%%APPS_TEXT%%/g, apps ? `Get the SMB Circle app: App Store ${app} · Google Play ${play}\n` : "");
   return { html: h, text: t };
 }

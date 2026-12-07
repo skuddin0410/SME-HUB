@@ -96,10 +96,10 @@ export async function signUp(input: SignUpInput): Promise<SignUpResult> {
   if (website && !/^(https?:\/\/)?[^\s/$.?#][^\s]*\.[^\s]{2,}$/i.test(website)) fields.ws = "Check the website address. It should look like yourbusiness.ca.";
   if (Object.keys(fields).length) return { ok: false, fields };
   if (await isBreached(password)) return { ok: false, fields: { pw: BREACHED } };
-  // Update 41: nobody can pretend to be the SME Hub team
+  // Update 41: nobody can pretend to be the SMB Circle team
   const [nameTaken, bizTaken] = await Promise.all([protectedName(`${first} ${last}`), protectedName(business)]);
-  if (nameTaken) return { ok: false, fields: { fn: `Names can’t include “${nameTaken}”, so nobody can pretend to be the SME Hub team.` } };
-  if (bizTaken && !isTeamEmail(email)) return { ok: false, fields: { bn: `Business names can’t include “${bizTaken}”, so nobody can pretend to be the SME Hub team. Part of the team? Join with your @canadiansme.ca email.` } };
+  if (nameTaken) return { ok: false, fields: { fn: `Names can’t include “${nameTaken}”, so nobody can pretend to be the SMB Circle team.` } };
+  if (bizTaken && !isTeamEmail(email)) return { ok: false, fields: { bn: `Business names can’t include “${bizTaken}”, so nobody can pretend to be the SMB Circle team. Part of the team? Join with your @canadiansme.ca email.` } };
 
   const { h, site, ip } = await context();
   const country = countryOf(h);
@@ -169,7 +169,7 @@ export async function verifyCode(emailIn: string, codeIn: string): Promise<CodeR
   let res = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
   if (res.error) res = await supabase.auth.verifyOtp({ email, token: code, type: "signup" });
   if (res.error || !res.data.user) {
-    return { ok: false, error: "That code isn’t right. Check the latest email from SME Hub, or send a new code." };
+    return { ok: false, error: "That code isn’t right. Check the latest email from SMB Circle, or send a new code." };
   }
   const { site } = await context();
   await sendWelcomeOnce(supabase, res.data.user, site);
@@ -293,7 +293,7 @@ export async function confirmDevice(input: { email: string; password: string; co
     await supabase.auth.signOut({ scope: "local" });
     return {
       ok: false,
-      error: result === "wrong" ? "That code isn’t right. Check the latest email from SME Hub." : "That code has expired. Go back and log in again to get a new one.",
+      error: result === "wrong" ? "That code isn’t right. Check the latest email from SMB Circle." : "That code has expired. Go back and log in again to get a new one.",
     };
   }
   if (input.trust) {

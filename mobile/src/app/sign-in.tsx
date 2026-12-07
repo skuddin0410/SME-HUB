@@ -60,7 +60,7 @@ export default function SignIn() {
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
       <Screen edges={["top", "bottom"]} style={{ paddingTop: 48, gap: 18 }}>
         <Image source={dark ? require("../../assets/splash-logo-dark.png") : require("../../assets/splash-logo.png")}
-          style={{ width: 220, height: 56 }} contentFit="contain" accessibilityLabel="SME Hub" />
+          style={{ width: 220, height: 56 }} contentFit="contain" accessibilityLabel="SMB Circle" />
         <View style={{ gap: 6 }}>
           <T v="title">{t("signin.title")}</T>
           <T v="small">{t(anySocial ? "signin.leadSocial" : "signin.lead")}</T>

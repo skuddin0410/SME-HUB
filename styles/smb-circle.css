@@ -1,0 +1,45 @@
+/* SMB Circle brand (brand guidelines v4, December 2026). Loaded after the other styles so it wins.
+   Colours: Ocean Blue #0079C4 (buttons, links, the figure), Deep Navy #04316D (hover, strong sections),
+   Charcoal #1D1F26 (text), Midnight #0A1A33 (dark), Sky #E6F2FA, Cloud #F4F6F9, Spark Amber #F5A524 (max 5%, never text on white).
+   Small text links use #0068A8, a deeper Ocean Blue: plain #0079C4 is only 4.3:1 on Cloud and Sky, under the 4.5:1 accessibility minimum.
+   Buttons, the figure and large shapes keep exact Ocean Blue #0079C4. Type: Red Hat Display for headings, names and buttons; Inter for everything else. Buttons are square. */
+@font-face{font-family:"Red Hat Display";font-style:normal;font-weight:300 900;font-display:swap;src:url(/fonts/red-hat-display.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Red Hat Display";font-style:normal;font-weight:300 900;font-display:swap;src:url(/fonts/red-hat-display-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/hub-inter.woff2) format("woff2")}
+
+html .zip{
+  --bg:#F4F6F9; --surface:#FFFFFF; --surface-2:#F4F6F9; --ink:#1D1F26; --muted:#4F5563; --line:#DCE3EC;
+  --accent:#0068A8; --accent-ink:#FFFFFF; --link:#0068A8; --ocean:#0079C4;
+  --brand:#04316D; --brand-soft:#E6F2FA; --brand-ink:#04316D;
+  --invert-bg:#0A1A33; --invert-ink:#FFFFFF; --invert-muted:#C9D6E8;
+  --navy:#04316D; --midnight:#0A1A33; --sky:#E6F2FA; --amber:#F5A524;
+  --gradient-signature:linear-gradient(135deg,#0A1A33 0%,#04316D 55%,#0079C4 100%);
+  --gradient-daylight:linear-gradient(135deg,#FFFFFF 0%,#E6F2FA 55%,#BFDDF0 100%);
+  --display:"Red Hat Display", Inter, Arial, sans-serif; --body:Inter, Arial, system-ui, sans-serif;
+}
+html.dark .zip,html .dark .zip,html .zip.dark{
+  --bg:#0A1A33; --surface:#10223F; --surface-2:#152A4B; --ink:#F1F5FA; --muted:#AFC0D6; --line:#22385C;
+  --accent:#0079C4; --accent-ink:#FFFFFF; --link:#6FBDEB;
+  --brand:#6FBDEB; --brand-soft:#132C50; --brand-ink:#9BD0F2;
+  --invert-bg:#152A4B; --invert-ink:#FFFFFF; --invert-muted:#C9D6E8;
+}
+
+/* headings, names and big numbers in Red Hat Display */
+html .zip h1,html .zip h2,html .zip h3,html .zip .namebtn,html .zip .pname{font-family:var(--display)}
+
+/* buttons: square Ocean Blue rectangles; hover Deep Navy; secondary has a 2px Ocean Blue border */
+html .zip .btn{border-radius:0!important;background:#0079C4;border:2px solid #0079C4;color:#fff;font-family:var(--display);font-weight:600;box-shadow:none}
+html .zip .btn:hover{background:#04316D;border-color:#04316D;color:#fff}
+html .zip .btn.ghost,html .zip .btn.light,html .zip .btn.white{background:var(--surface);border-color:var(--accent);color:var(--accent)}
+html .zip .btn.ghost:hover,html .zip .btn.light:hover,html .zip .btn.white:hover{background:var(--sky,#E6F2FA);border-color:#04316D;color:#04316D}
+html.dark .zip .btn.ghost,html.dark .zip .btn.light,html.dark .zip .btn.white{background:transparent;border-color:#FFFFFF;color:#FFFFFF}
+html.dark .zip .btn.ghost:hover,html.dark .zip .btn.white:hover{background:rgba(255,255,255,.08)}
+html .zip .btn:disabled,html .zip .btn[aria-disabled=true]{background:#D8E1EC;border-color:#D8E1EC;color:#5B6170;cursor:not-allowed}
+html .zip .btn:focus-visible,html .zip a:focus-visible,html .zip button:focus-visible{outline:3px solid #F5A524;outline-offset:3px}
+/* Upgrade keeps its own look, in brand colours (amber stays a small accent with Charcoal text) */
+html .zip header.top .tbtn.up{background:#FFF6E5;border-color:#F5A524;color:#1D1F26;border-radius:0}
+
+html .zip header.top .hbtn{border-radius:0}
+
+/* links inside sentences are underlined, so they stand out from the text around them without relying on colour */
+html .zip .polbar span>a,html .zip .poldlg p a,html .polbar span>a{text-decoration:underline;text-underline-offset:2px}

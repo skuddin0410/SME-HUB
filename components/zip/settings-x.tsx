@@ -254,7 +254,7 @@ export function SettingsX({ data, initial, extra }: { data: SxData; initial: str
         }}
       />
       <Row title="Language" sub="Menus, emails and the Help Centre">
-        <Seg opts={[["en", "English"], ["fr", "Français"]]} cur={s.language} label="Language" onPick={(v) => put("language", v, { language: v }, v === "fr" ? "Saved. SME Hub in French is coming soon." : "Saved")} />
+        <Seg opts={[["en", "English"], ["fr", "Français"]]} cur={s.language} label="Language" onPick={(v) => put("language", v, { language: v }, v === "fr" ? "Saved. SMB Circle in French is coming soon." : "Saved")} />
       </Row>
       <div className="sxsub">
         <h3>Display</h3>
@@ -339,7 +339,7 @@ export function SettingsX({ data, initial, extra }: { data: SxData; initial: str
           ))}
         </div>
       ))}
-      <p className="small muted sxnote">Public means anyone on the internet. Members means signed-in SME Hub members. Connections means people you have accepted.</p>
+      <p className="small muted sxnote">Public means anyone on the internet. Members means signed-in SMB Circle members. Connections means people you have accepted.</p>
       <div className="sxsub">
         <h3>Activity</h3>
         <Sw on={s.show_online} title="Show when I am online" sub="A green dot on your photo while you are on the Hub." onClick={() => put("show_online", !s.show_online, { show_online: !s.show_online })} />
@@ -427,7 +427,7 @@ export function SettingsX({ data, initial, extra }: { data: SxData; initial: str
       </div>
       <div className="sxsub">
         <h3>Marketing email <span className="polopt">Optional</span></h3>
-        {alert("alert_news", "SME Hub newsletter", "Member stories, events and offers, about twice a month")}
+        {alert("alert_news", "SMB Circle newsletter", "Member stories, events and offers, about twice a month")}
         {alert("alert_mag", "CanadianSME Small Business Magazine", "Each list is separate. Joining one doesn’t sign you up for the others.")}
         {alert("alert_partner", "Offers from partners", "We never share your details with a partner unless you say yes to that partner by name.")}
         <p className="small muted sxnote">Unsubscribe requests are free and done within 10 business days. <Link href="/policies/email-preferences">Email and marketing preferences</Link></p>
@@ -555,7 +555,7 @@ export function SettingsX({ data, initial, extra }: { data: SxData; initial: str
         <Link className="btn sm ghost" href="/policies/privacy-policy"><Ic n="lock" s={14} />How to ask</Link>
       </Row>
       <div className="sxsub">
-        <h3>What SME Hub never does</h3>
+        <h3>What SMB Circle never does</h3>
         <ul className="sxlist">
           <li><Ic n="check" s={14} />Sell your details or your contact list</li>
           <li><Ic n="check" s={14} />Send messages in your name</li>
@@ -689,8 +689,8 @@ function MapleSec({ history }: { history: number }) {
   if (!m) return null;
   const S = m.settings;
   return (
-    <Sec id="maple" title="Maple (AI assistant)" intro="How SME Hub’s AI assistant works for you.">
-      <Sw on={S.on} title="Use Maple" sub="Turn off to hide Maple everywhere on SME Hub, including Messaging." onClick={() => void m.setSetting("on", !S.on)} />
+    <Sec id="maple" title="Maple (AI assistant)" intro="How SMB Circle’s AI assistant works for you.">
+      <Sw on={S.on} title="Use Maple" sub="Turn off to hide Maple everywhere on SMB Circle, including Messaging." onClick={() => void m.setSetting("on", !S.on)} />
       <Sw on={S.personal} title="Use my profile to tailor answers" sub="Maple uses your city, industry and what you offer. Never your private messages." onClick={() => void m.setSetting("personal", !S.personal)} />
       <Sw on={S.tips} title="Show “Ask Maple” on tool pages" sub="Short prompts on Grant Finder, My deadlines, Business tools, Jobs and Events." onClick={() => void m.setSetting("tips", !S.tips)} />
       <Row title="Your Maple history" sub={`${count} message${count === 1 ? "" : "s"}. Only you can see it.`}>

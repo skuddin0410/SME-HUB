@@ -1,9 +1,9 @@
-Your SME Hub receipt: {{plan_name}}, {{month_paid}}
+Your SMB Circle receipt: {{plan_name}}, {{month_paid}}
 
 THANKS, {{first_name}}. YOUR PLAN HAS RENEWED
-Your SME Hub {{plan_name}} plan renewed today. Here’s your receipt.
+Your SMB Circle {{plan_name}} plan renewed today. Here’s your receipt.
 
-SME Hub {{plan_name}} ({{month_period}} · next charge {{next_charge}}): {{month_price}}
+SMB Circle {{plan_name}} ({{month_period}} · next charge {{next_charge}}): {{month_price}}
 Subtotal: {{month_price}}
 {{tax_label}}: {{month_tax}}
 Total paid: {{month_total}}
@@ -19,9 +19,8 @@ To change or cancel your plan, go to Billing at any time before {{next_charge}}.
 --
 This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
 Learn why we included this: {{why_url}}
-You are receiving SME Hub billing emails. Keep this one for your records.
+You are receiving SMB Circle billing emails. Keep this one for your records.
 Help ({{help_url}})
 
-© {{year}} CanadianSME (Cmarketing Inc.),
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
-SME Hub and the SME Hub logo are trademarks of Cmarketing Inc.

@@ -1,0 +1,19 @@
+You completed {{course_title}}
+
+WELL DONE, {{first_name}}!
+
+[✓] {{course_title}} — Completed on {{certificate_date}}
+Your reviews help other owners pick the right course, and help {{course_instructor}} improve it.
+
+Leave a review: {{review_url}}
+Browse more courses: {{hub_url}}
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle notification emails.
+Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
+
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.

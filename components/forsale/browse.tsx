@@ -59,7 +59,7 @@ export function Browse({ all, tabs }: { all: SaleCard[]; tabs: { mine: number; u
         <div className="bdh-in">
           <Crumbs items={[["Businesses for sale"]]} />
           <h1>Buy a Canadian small business <span className="hl">that’s already running</span></h1>
-          <p className="lead">Every listing comes from a paid SME Hub member. Members see the numbers and contact sellers directly, with no broker in the middle.</p>
+          <p className="lead">Every listing comes from a paid SMB Circle member. Members see the numbers and contact sellers directly, with no broker in the middle.</p>
           <div className="bdsearch" role="search">
             <span className="bdsf"><Ic n="search" s={18} /><label className="sr" htmlFor="fsq">Search businesses for sale</label>
               <input id="fsq" type="search" placeholder="Type of business, keyword or city" value={f.q} onChange={(e) => set("q", e.target.value)} />
@@ -140,7 +140,7 @@ export function Browse({ all, tabs }: { all: SaleCard[]; tabs: { mine: number; u
             <div className="card fsjoin">
               <div className="stack grow" style={{ gap: 4 }}>
                 <strong>See the full numbers on every listing</strong>
-                <span className="small">Join SME Hub free to see sales, owner earnings and full details, and to contact sellers.</span>
+                <span className="small">Join SMB Circle free to see sales, owner earnings and full details, and to contact sellers.</span>
               </div>
               <Link className="btn" href="/auth/sign-up">Join free</Link>
             </div>

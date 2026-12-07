@@ -137,7 +137,7 @@ export type SpotlightInput = {
   business?: string; angle?: string; whyNow?: string; cta?: string; support?: string[]; media?: string[]; more?: boolean;
 };
 const ANGLES = ["Founder story", "Business win", "Innovation", "Community impact", "New launch"];
-const CTAS = ["Visit website", "Book a consultation", "Connect on SME Hub"];
+const CTAS = ["Visit website", "Book a consultation", "Connect on SMB Circle"];
 const SUPPORT = ["Customers", "Suppliers", "Funding", "Partnerships", "Employees", "Referrals", "Media exposure"];
 export async function applySpotlight(a: SpotlightInput): Promise<ReadyResult> {
   const { supabase, userId } = await requireUser();
@@ -174,7 +174,7 @@ export async function setFollowup(member: string, status: string): Promise<Ready
   return { ok: true };
 }
 
-const SETUP_MESSAGE = "Hi, this is the SME Hub team. I can set up your profile for you in 5 minutes. Reply here and we will do it together.";
+const SETUP_MESSAGE = "Hi, this is the SMB Circle team. I can set up your profile for you in 5 minutes. Reply here and we will do it together.";
 
 export async function messageMember(member: string): Promise<ReadyResult> {
   const { supabase, isStaff } = await requireUser();

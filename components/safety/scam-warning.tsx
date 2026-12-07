@@ -63,8 +63,8 @@ export function ScamWarning({ body, words, from }: { body: string; words: string
     <div className="sfwarn" role="note">
       <strong className="sfwt"><Ic n="alert" s={15} />Be careful with this message</strong>
       <span>
-        {bad ? <>It links to <b>{bad.d}</b>, {bad.look ? "a site pretending to be SME Hub" : "a site known for scams"}. </> : null}
-        {why(hits)}SME Hub staff will never ask for your password or a code in a message.
+        {bad ? <>It links to <b>{bad.d}</b>, {bad.look ? "a site pretending to be SMB Circle" : "a site known for scams"}. </> : null}
+        {why(hits)}SMB Circle staff will never ask for your password or a code in a message.
       </span>
       <span className="sfwb">
         <button type="button" className="btn sm ghost" disabled={!!done} onClick={async () => {

@@ -6,7 +6,7 @@ import { SignUpForm } from "@/components/sa/signup-form";
 import { loadProof } from "@/lib/auth/proof";
 import { getViewer } from "@/lib/hub";
 
-export const metadata = { title: "Join SME Hub free", description: "Join SME Hub, the community for Canadian small-business owners.", robots: { index: false, follow: false } };
+export const metadata = { title: "Join SMB Circle free", description: "Join SMB Circle, the community for Canadian small-business owners.", robots: { index: false, follow: false } };
 
 export default async function Page() {
   // already signed in: nothing to do here

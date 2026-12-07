@@ -1,0 +1,27 @@
+SME Hub is now SMB Circle
+
+SME HUB IS BECOMING SMB CIRCLE
+Hi {{first_name}}, on {{rebrand_date}} SME Hub becomes SMB Circle. Same people, same groups, same account. Just a new name and look.
+
+What this means for you
+Your account: Nothing changes. Log in the same way
+Your profile and connections: All kept, exactly as they are
+Our web address: {{new_domain}} (old links keep working)
+Our emails: Come from {{new_sender}}
+
+[ONE SMALL THING]
+Add {{new_sender}} to your contacts so our emails keep reaching your inbox, not your spam folder.
+Why the change? Members told us “SME” isn’t a word most owners use. “SMB Circle” says what we are: a circle of small-business owners who help each other.
+
+Go to SMB Circle: {{hub_url}}
+Questions? Just reply to this email. A real person on the CanadianSME team reads every reply.
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle account emails.
+Help ({{help_url}})
+
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.

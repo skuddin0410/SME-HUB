@@ -6,6 +6,7 @@ import { changePassword, endOtherSessions, endSession, setEmailCode, type Fields
 import { createClient } from "@/lib/supabase/client";
 import { GoogleIcon, LinkedInIcon, LockIcon, PasswordField, Spin } from "./fields";
 import "@/styles/auth-pages.css";
+import "@/styles/smb-circle-auth.css";
 
 type Identity = { provider: string; email: string };
 

@@ -16,7 +16,7 @@ export default async function Page() {
       <div className="zip"><div className="wrap" style={{ paddingTop: 16, paddingBottom: 40 }}>
         <div className="card" style={{ maxWidth: 560, margin: "40px auto", textAlign: "center", alignItems: "center" }}>
           <h1 style={{ font: "800 20px var(--display)", margin: 0 }}>Make your free business card</h1>
-          <p className="muted">Join SME Hub to make a card people can scan to save your contact.</p>
+          <p className="muted">Join SMB Circle to make a card people can scan to save your contact.</p>
           <Link className="btn dark" href="/auth/sign-up?next=/mycard">Join free</Link>
         </div>
       </div></div>
@@ -52,7 +52,7 @@ export default async function Page() {
   const [t0, ...rest] = headline.split(", ");
   const init: StudioInit = {
     handle,
-    name: profile?.full_name || "SME Hub member",
+    name: profile?.full_name || "SMB Circle member",
     avatar: profile?.avatar_url ?? null,
     style: (c.style as CardStyle) ?? "classic",
     show: { title: !!c.show_title, business: !!c.show_business, city: !!c.show_city, phone: !!c.show_phone, email: !!c.show_email, website: !!c.show_website },

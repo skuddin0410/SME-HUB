@@ -94,7 +94,7 @@ export function vcard(d: CardData): string {
     v.push(`ADR;TYPE=WORK:;;;${esc(c ?? "")};${esc(p ?? "")};;Canada`);
   }
   if (d.avatar) v.push(`PHOTO;VALUE=URI:${d.avatar}`);
-  v.push(`NOTE:Saved from SME Hub · https://${cardLink(d.handle)}`, "END:VCARD");
+  v.push(`NOTE:Saved from SMB Circle · https://${cardLink(d.handle)}`, "END:VCARD");
   return v.join("\r\n") + "\r\n";
 }
 
@@ -104,7 +104,7 @@ export function fromPublic(j: Record<string, unknown>): CardData & { id: string;
   return {
     id: String(j.id),
     handle: String(j.handle),
-    name: String(j.name ?? "SME Hub member"),
+    name: String(j.name ?? "SMB Circle member"),
     avatar: s("avatar") ?? null,
     style: (s("style") as CardStyle) in CARD_STYLES ? (s("style") as CardStyle) : "classic",
     searchable: j.searchable === true,

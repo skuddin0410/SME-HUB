@@ -1,4 +1,4 @@
-# SME Hub emails and sign-in pages
+# SMB Circle emails and sign-in pages
 
 - 86 ready-to-send HTML emails, with plain-text versions and a catalogue.
 - 6 sign-in and password pages: sign up, confirm email, log in, forgot password, choose a new password, change password (logged in). They also include an expired-link state.
@@ -9,12 +9,12 @@
 | Path | What it is |
 |---|---|
 | `index.html` | Preview gallery. Open it to see every page and email on desktop, phone and in plain text (emails only), with subject, preview text, sender and variables. Buttons in the reset, verify and security emails open the matching page, so you can click through the whole password flow |
-| `pages/` | The sign-in and password pages (`signup`, `verify`, `login`, `forgot`, `reset`, `change-password`), with `auth.css`, `auth.js`, `fonts.css`, `logo.png` and `logo@3x.png` (the SME Hub logo). The dark “Preview” bar at the top of each page is for the preview only. Remove it |
+| `pages/` | The sign-in and password pages (`signup`, `verify`, `login`, `forgot`, `reset`, `change-password`), with `auth.css`, `auth.js`, `fonts.css`, `logo.png` and `logo@3x.png` (the SMB Circle logo). The dark “Preview” bar at the top of each page is for the preview only. Remove it |
 | `templates/<id>.html` | **Production HTML** with Handlebars variables, for example `{{first_name}}` |
 | `text/<id>.txt` | Plain-text version of each email. Send it as the `text/plain` part of a multipart email |
 | `p/<id>.html`, `t/<id>.txt` | The same emails filled in with sample data (used by the gallery) |
 | `emails.json` | Catalogue: id, category, name, **when to send**, sender, subject, preview text, type, variables, lists and list fields |
-| `assets/` | `logo.png` (the SME Hub logo, 444 × 116, shown at 222 × 58 and 176 × 46 on phones), `logo@3x.png`, `sme-hub-logo-original.png` (the full-size logo as supplied) and the sample member photos used in previews |
+| `assets/` | `logo.png` (the SMB Circle logo, 444 × 116, shown at 222 × 58 and 176 × 46 on phones), `logo@3x.png`, `sme-hub-logo-original.png` (the full-size logo as supplied) and the sample member photos used in previews |
 | `build.py`, `lib.py`, `templates.py` | Source. Edit wording in `templates.py`, then run `python3 build.py` to rebuild everything |
 
 ## Sign-in and password pages: rules to keep
@@ -70,11 +70,11 @@ Use these addresses. Set up SPF, DKIM and DMARC for smehub.ca first.
 
 | Sender | Used for |
 |---|---|
-| `SME Hub <hello@smehub.ca>` | Welcome, community, network, digests, events. Reply-to: support@smehub.ca |
-| `SME Hub Security <security@smehub.ca>` | Password reset, password changed, new sign-in, email changed |
-| `SME Hub Billing <billing@smehub.ca>` | Receipts, failed payments, renewals, cancellations |
-| `SME Hub Business <business@smehub.ca>` | Business page reviews, approvals, quote requests, reviews |
-| `SME Hub Community Team <community@smehub.ca>` | Group approvals, blog approvals, report outcomes, content removal, internal Hub team alerts |
+| `SMB Circle <hello@smehub.ca>` | Welcome, community, network, digests, events. Reply-to: support@smehub.ca |
+| `SMB Circle Security <security@smehub.ca>` | Password reset, password changed, new sign-in, email changed |
+| `SMB Circle Billing <billing@smehub.ca>` | Receipts, failed payments, renewals, cancellations |
+| `SMB Circle Business <business@smehub.ca>` | Business page reviews, approvals, quote requests, reviews |
+| `SMB Circle Community Team <community@smehub.ca>` | Group approvals, blog approvals, report outcomes, content removal, internal Hub team alerts |
 
 ## Rules
 

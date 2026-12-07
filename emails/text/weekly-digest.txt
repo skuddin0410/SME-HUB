@@ -1,7 +1,7 @@
 Your week: {{views}} profile views and 3 people worth meeting
 
 GOOD MORNING, {{first_name}}
-Here’s what happened around you on SME Hub this week.
+Here’s what happened around you on SMB Circle this week.
 {{views}} profile views
 {{new_connections}} new connections
 {{post_reach}} people saw your posts
@@ -22,14 +22,13 @@ Who viewed your profile
 Popular in your groups
 {{#each top_posts}}- {{name}}: {{text}} ({{url}})
 {{/each}}
-Open SME Hub: {{digest_url}}
+Open SMB Circle: {{digest_url}}
 
 --
 This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
 Learn why we included this: {{why_url}}
-You are receiving SME Hub digest emails.
+You are receiving SMB Circle digest emails.
 Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
 
-© {{year}} CanadianSME (Cmarketing Inc.),
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
-SME Hub and the SME Hub logo are trademarks of Cmarketing Inc.

@@ -1,0 +1,20 @@
+You’re in: {{group_name}}
+
+WELCOME TO {{group_name}}
+Your request was approved. You’re now one of {{group_members}} members. Hosted by {{group_host}}.
+
+1. Read the pinned post — Every group has a few house rules and a welcome thread.
+2. Introduce yourself — Who you are, what you do and what you’re looking for.
+3. Ask your first question — Members answer fastest when you include your city and industry.
+
+Open the group: {{group_url}}
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle notification emails.
+Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
+
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.

@@ -1,6 +1,6 @@
-Happy SME Hub anniversary, {{first_name}}!
+Happy SMB Circle anniversary, {{first_name}}!
 
-ONE YEAR ON SME HUB
+ONE YEAR ON SMB CIRCLE
 
 [1 yr] Thank you for being here — You joined on {{anniv_date}}.
 {{#if founding_member}}As one of our first 500 members, you’ll always have the Founding Member badge.
@@ -14,9 +14,8 @@ Share my year: {{profile_url}}
 --
 This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
 Learn why we included this: {{why_url}}
-You are receiving SME Hub notification emails.
+You are receiving SMB Circle notification emails.
 Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
 
-© {{year}} CanadianSME (Cmarketing Inc.),
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
-SME Hub and the SME Hub logo are trademarks of Cmarketing Inc.

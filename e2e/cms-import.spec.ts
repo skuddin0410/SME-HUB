@@ -124,7 +124,7 @@ test("an imported owner opens their link, must tick the Terms, sets a password, 
   expect(s.owner_setup_links[0].used_at).not.toBeNull();
 
   await owner.goto(path, { waitUntil: "domcontentloaded" });
-  await expect(owner.getByText("This link has expired or was already used. Ask the SME Hub team for a new one.")).toBeVisible();
+  await expect(owner.getByText("This link has expired or was already used. Ask the SMB Circle team for a new one.")).toBeVisible();
   await expect(owner.getByRole("button", { name: "Set my password" })).toHaveCount(0);
   await owner.context().close();
 });

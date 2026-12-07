@@ -136,7 +136,7 @@ export function Pavilion({ listings, member, staff, meBiz }: { listings: PavList
       )}
       <div className="card" style={{ marginTop: 16 }}>
         <h2>What the labels mean</h2>
-        <p className="muted small">Each business chooses its own label and confirms it is accurate. SME Hub does not certify these claims. The first three follow Competition Bureau guidance for products.</p>
+        <p className="muted small">Each business chooses its own label and confirms it is accurate. SMB Circle does not certify these claims. The first three follow Competition Bureau guidance for products.</p>
         <div className="claimtable">{Object.keys(CLAIMS).map((c) => <div key={c}><Claim c={c} /><span>{CLAIMS[c][1]}</span></div>)}</div>
         <button type="button" className="linkbtn" style={{ alignSelf: "flex-start", color: "var(--link)" }} onClick={() => (member ? setModal({ type: "report", l: null }) : router.push("/auth/sign-up"))}>Report a label that looks wrong</button>
       </div>
@@ -197,7 +197,7 @@ function ExhibitForm({ biz, onClose, onDone }: { biz: string; onClose: () => voi
       <label htmlFor="pfw">What you make or do, in one sentence<input className="field" id="pfw" name="what" maxLength={200} placeholder="e.g. Kitchen and bathroom renovations across Peel Region" /></label>
       <label htmlFor="pfs">Section<select className="field" id="pfs" name="sec" defaultValue="serv">{PSEC.slice(1).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
       <label htmlFor="pfc">Your Canadian claim<select className="field" id="pfc" name="claim" defaultValue="own">{Object.keys(CLAIMS).map((c) => <option key={c} value={c}>{CLAIMS[c][0]}: {CLAIMS[c][1].split(".")[0]}</option>)}</select></label>
-      <label className="check" htmlFor="pfk"><input type="checkbox" id="pfk" name="ok" style={{ marginTop: 3 }} /><span>I confirm this claim is true for my product and I can show proof if asked. I understand SME Hub may remove listings with inaccurate claims.</span></label>
+      <label className="check" htmlFor="pfk"><input type="checkbox" id="pfk" name="ok" style={{ marginTop: 3 }} /><span>I confirm this claim is true for my product and I can show proof if asked. I understand SMB Circle may remove listings with inaccurate claims.</span></label>
       <div className="row"><button type="submit" className="btn" disabled={busy}>Send for review</button><button type="button" className="btn ghost" onClick={onClose}>Cancel</button></div>
     </form>
   );

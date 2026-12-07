@@ -1,0 +1,18 @@
+{{commenter_name}} commented on your post
+
+{{commenter_name}} AND {{others_count}} OTHERS REPLIED
+Your post: {{post_title}}
+
+{{commenter_name}}: {{comment_text}}
+
+See the conversation: {{post_url}}
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle notification emails.
+Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
+
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.

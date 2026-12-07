@@ -253,7 +253,7 @@ function Emails({ d, b, onClose }: { d: ConsultBookData; b: BookedView; onClose:
         <p className="small muted">Sent the moment you booked. Each has the Zoom link and a calendar invite.</p>
         <div className="zmmgrid">
           <div className="zmmail">
-            <div className="zmmh">From <b>SME Hub</b> · To <b>{me}</b><br />Subject: <b>Booked: free call with {d.name}, {when}</b></div>
+            <div className="zmmh">From <b>SMB Circle</b> · To <b>{me}</b><br />Subject: <b>Booked: free call with {d.name}, {when}</b></div>
             <div className="zmmb">
               <img className="zmmlogo" src="/img/bc-logo.png" alt="" />
               <h3>Your free consultation is booked</h3>
@@ -265,7 +265,7 @@ function Emails({ d, b, onClose }: { d: ConsultBookData; b: BookedView; onClose:
             </div>
           </div>
           <div className="zmmail">
-            <div className="zmmh">From <b>SME Hub</b> · To <b>{d.name}</b><br />Subject: <b>New booking: {me}, {when}</b></div>
+            <div className="zmmh">From <b>SMB Circle</b> · To <b>{d.name}</b><br />Subject: <b>New booking: {me}, {when}</b></div>
             <div className="zmmb">
               <img className="zmmlogo" src="/img/bc-logo.png" alt="" />
               <h3>{me} booked a free call</h3>

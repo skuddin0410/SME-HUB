@@ -28,8 +28,8 @@ async function notify(db: SupabaseClient, strikes: number, job: Job): Promise<st
   const links = { guidelines_url: `${site}/policies/community-guidelines`, appeal_url: "mailto:support@smehub.ca?subject=Please%20review%20my%20warning" };
   const why = whyText(v.source, v.hit);
   const sent = v.outcome === "suspended"
-    ? await mail("account-suspended", p, { ...links, suspend_until: "our team reviews your account", suspend_reason: `Your ${what} ${quote} broke SME Hub’s community rules: ${why}. You had already been warned.` }, { once: `cs-${v.id}` })
-    : await mail("content-removed", p, { ...links, removed_item: `your ${what}: ${quote}`, removed_reason: `It broke SME Hub’s community rules: ${why}. ${warningLine(v.outcome, v.strike_no, strikes)}` }, { once: `cs-${v.id}` });
+    ? await mail("account-suspended", p, { ...links, suspend_until: "our team reviews your account", suspend_reason: `Your ${what} ${quote} broke SMB Circle’s community rules: ${why}. You had already been warned.` }, { once: `cs-${v.id}` })
+    : await mail("content-removed", p, { ...links, removed_item: `your ${what}: ${quote}`, removed_reason: `It broke SMB Circle’s community rules: ${why}. ${warningLine(v.outcome, v.strike_no, strikes)}` }, { once: `cs-${v.id}` });
   if (sent) await db.from("cs_violations").update({ emailed_at: new Date().toISOString() }).eq("id", v.id);
   return sent ? "emailed" : "email not sent";
 }

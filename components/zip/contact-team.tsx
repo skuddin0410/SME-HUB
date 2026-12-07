@@ -14,7 +14,7 @@ export function ContactRow({ m }: { m: CMsg }) {
   const router = useRouter();
   const [note, setNote] = useState(m.team_note);
   const [done, setDone] = useState(!!m.handled_at);
-  const reply = `mailto:${m.email}?subject=${encodeURIComponent(`Re: your message to SME Hub (${m.topicLabel})`)}&body=${encodeURIComponent(`Hi ${m.name.split(" ")[0]},\n\n\n\n---\nYou wrote:\n${m.message}`)}`;
+  const reply = `mailto:${m.email}?subject=${encodeURIComponent(`Re: your message to SMB Circle (${m.topicLabel})`)}&body=${encodeURIComponent(`Hi ${m.name.split(" ")[0]},\n\n\n\n---\nYou wrote:\n${m.message}`)}`;
   return (
     <div className="card" style={{ gap: 10 }}>
       <div className="row" style={{ flexWrap: "wrap", alignItems: "flex-start" }}>

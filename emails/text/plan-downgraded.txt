@@ -1,7 +1,7 @@
 Your account is now on the Free plan
 
 YOU’RE NOW ON THE FREE PLAN
-Hi {{first_name}}, your SME Hub {{plan_name}} plan ended on {{downgrade_date}}, so your account moved to the Free plan.
+Hi {{first_name}}, your SMB Circle {{plan_name}} plan ended on {{downgrade_date}}, so your account moved to the Free plan.
 
 You kept: Your profile, connections, messages, posts and business page
 Paused: Offers, private groups you host, the full profile-viewer list and extra AI questions
@@ -12,9 +12,8 @@ Private groups you host are kept for 90 days. Upgrade within that time to bring 
 --
 This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
 Learn why we included this: {{why_url}}
-You are receiving SME Hub billing emails. Keep this one for your records.
+You are receiving SMB Circle billing emails. Keep this one for your records.
 Help ({{help_url}})
 
-© {{year}} CanadianSME (Cmarketing Inc.),
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
-SME Hub and the SME Hub logo are trademarks of Cmarketing Inc.

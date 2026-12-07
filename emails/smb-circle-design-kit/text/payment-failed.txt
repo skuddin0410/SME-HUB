@@ -1,0 +1,20 @@
+Your payment didn’t go through
+
+WE COULDN’T PROCESS YOUR PAYMENT
+Hi {{first_name}}, we tried to charge {{fail_amount}} to your {{card}} for SMB Circle {{plan_name}}, but it was declined.
+
+[WHAT HAPPENS NEXT]
+We’ll try again on {{retry_date}}. If it fails again, your account moves to the Free plan. You keep your profile, connections and posts.
+
+Update my card: {{update_card_url}}
+Common reasons: an expired card, a new card number, or your bank blocking an online payment. Questions? billing@smehub.ca
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle billing emails. Keep this one for your records.
+Help ({{help_url}})
+
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.

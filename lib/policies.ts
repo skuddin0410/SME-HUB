@@ -1,5 +1,5 @@
 /**
- * Update 45: the 10 SME Hub policies, word for word as SK supplied them (only the "…continued" page-break lines removed).
+ * Update 45: the 10 SMB Circle policies, word for word as SK supplied them (only the "…continued" page-break lines removed).
  * Blocks: ["h", heading], ["p", text], ["pl", label, text], ["tbc", note]. Text in [ ] (20+ characters) is a detail still to fill in.
  * Generated from the design's pol.js; edit the wording here.
  */
@@ -19,7 +19,7 @@ export const POLICIES_V2: Policy[] = [
   "id": "terms",
   "n": 1,
   "title": "Terms and conditions",
-  "short": "The rules for using SME Hub: your account, your content, purchases and how disputes are handled.",
+  "short": "The rules for using SMB Circle: your account, your content, purchases and how disputes are handled.",
   "grp": "everyone",
   "b": [
    [
@@ -216,7 +216,7 @@ export const POLICIES_V2: Policy[] = [
   "id": "cookies",
   "n": 3,
   "title": "Cookies and tracking notice",
-  "short": "The cookies and similar tools on SME Hub, and how to change your choices.",
+  "short": "The cookies and similar tools on SMB Circle, and how to change your choices.",
   "grp": "everyone",
   "b": [
    [
@@ -518,7 +518,7 @@ export const POLICIES_V2: Policy[] = [
   "id": "guidelines",
   "n": 10,
   "title": "Community guidelines",
-  "short": "How we treat each other on SME Hub, and how reports and appeals work.",
+  "short": "How we treat each other on SMB Circle, and how reports and appeals work.",
   "grp": "everyone",
   "b": [
    [

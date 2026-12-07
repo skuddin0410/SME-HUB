@@ -1,0 +1,21 @@
+You applied: {{job_title}} at {{employer_name}}
+
+YOUR APPLICATION IS IN
+
+Job: {{job_title}}
+Employer: {{employer_name}}
+Where: {{job_where}}
+The employer can now see your application and your SMB Circle profile. If they reply, it will show in your messages.
+
+See my applications: {{application_url}}
+Tip: a complete profile with a photo gets far more replies.
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle notification emails.
+Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
+
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.

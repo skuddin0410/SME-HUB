@@ -1,0 +1,17 @@
+Your SMB Circle data is ready to download
+
+YOUR DOWNLOAD IS READY
+You asked for a copy of your SMB Circle information. It includes your profile, posts, comments, connections, messages, recommendations and business pages.
+
+Download my data: {{export_url}}
+For your security, the link works until {{export_expires}} and only after you sign in. If you didn’t ask for this, contact support@smehub.ca.
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle account emails.
+Help ({{help_url}})
+
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.

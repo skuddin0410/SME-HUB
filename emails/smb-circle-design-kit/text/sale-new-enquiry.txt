@@ -1,0 +1,22 @@
+{{buyer_name}} is interested in your business
+
+A BUYER CONTACTED YOU ABOUT YOUR BUSINESS
+About {{sale_title}}.
+
+{{buyer_name}} — {{buyer_role}}
+"{{buyer_msg}}"
+
+How they’ll pay: {{buyer_fund}}
+When: {{buyer_when}}
+Privacy: Agreed to keep your details private
+Your name stays hidden until you choose to share documents with this buyer. Never accept a deposit through SMB Circle.
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle notification emails.
+Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
+
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.

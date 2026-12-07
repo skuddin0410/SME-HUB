@@ -10,7 +10,7 @@
     --card-foreground: 240 5.9% 10%;
     --popover: 0 0% 100%;
     --popover-foreground: 240 5.9% 10%;
-    --primary: 221.2 83.2% 53.3%; /* blue-600 #2563EB */
+    --primary: 221.2 83.2% 53.3%; /* blue-600 #0079C4 */
     --primary-foreground: 0 0% 100%;
     --secondary: 0 0% 92.2%;
     --secondary-foreground: 0 0% 9.8%;
@@ -33,7 +33,7 @@
     --tint: 207.3 44% 95.1%; /* #edf3f8 search fields, selected rows */
     --card-edge: 240 5.9% 90.6%; /* hairline #E5E5E8 around cards */
   }
-  /* dark theme: the handoff tokens (docs: SME Hub design guide, section 4) */
+  /* dark theme: the handoff tokens (docs: SMB Circle design guide, section 4) */
   .dark {
     color-scheme: dark;
     --background: 220 22% 8%; /* #101319 */
@@ -42,7 +42,7 @@
     --card-foreground: 225 17% 95%;
     --popover: 221 21% 12%;
     --popover-foreground: 225 17% 95%;
-    --primary: 225 72% 56%; /* #3D66E0 */
+    --primary: 225 72% 56%; /* #0079C4 */
     --primary-foreground: 0 0% 100%;
     --secondary: 222 21% 16%;
     --secondary-foreground: 225 17% 95%;
@@ -294,7 +294,7 @@
 .pgcrumbs li { display: inline-flex; align-items: center; gap: 6px; color: var(--soft, #52525B); }
 .pgcrumbs li + li::before { content: "\203A"; color: var(--soft, #52525B); }
 .pgcrumbs a { color: var(--soft, #52525B); text-decoration: none; }
-.pgcrumbs a:hover { color: var(--link, #2563EB); text-decoration: underline; }
+.pgcrumbs a:hover { color: var(--link, #0079C4); text-decoration: underline; }
 .pgcrumbs [aria-current="page"] { color: var(--ink, #18181B); font-weight: 600; }
 .pgcrumbs .crnote { display: inline-flex; align-items: center; gap: 5px; color: var(--soft, #52525B); }
 .pgcrumbs .crnote::before { content: ""; width: 3px; height: 3px; border-radius: 50%; background: currentColor; margin-right: 6px; }

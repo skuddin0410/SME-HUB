@@ -1,7 +1,7 @@
 Your payment didn’t go through
 
 WE COULDN’T PROCESS YOUR PAYMENT
-Hi Alex, we tried to charge $21.47 to your Visa ending 4417 for SME Hub Plus, but it was declined.
+Hi Alex, we tried to charge $21.47 to your Visa ending 4417 for SMB Circle Plus, but it was declined.
 
 [WHAT HAPPENS NEXT]
 We’ll try again on November 24, 2026. If it fails again, your account moves to the Free plan. You keep your profile, connections and posts.
@@ -12,9 +12,8 @@ Common reasons: an expired card, a new card number, or your bank blocking an onl
 --
 This email was intended for Alex Morgan (Owner, Morgan Home Renovations).
 Learn why we included this: https://smehub.ca/help/why-emails
-You are receiving SME Hub billing emails. Keep this one for your records.
+You are receiving SMB Circle billing emails. Keep this one for your records.
 Help (https://smehub.ca/help)
 
-© 2026 CanadianSME (Cmarketing Inc.),
+© 2026 SMB Circle, a trademark of Cmarketing Inc.
 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
-SME Hub and the SME Hub logo are trademarks of Cmarketing Inc.

@@ -1,0 +1,17 @@
+{{sender_name}} wants to connect with you
+
+{{sender_name}} WANTS TO CONNECT
+
+{{sender_name}} — {{sender_role}}
+"{{sender_note}}"
+You have {{mutual_count}} connections in common. Not interested? You can ignore the request. {{sender_first}} won’t be told.
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle notification emails.
+Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
+
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.

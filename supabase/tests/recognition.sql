@@ -18,7 +18,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000a','sam@canadiansme.ca','{"full_name":"Sam Staff"}'),
   ('00000000-0000-0000-0000-0000000000d1','bot@x.ca',  '{"full_name":"Import Bot"}'),
   ('00000000-0000-0000-0000-0000000000e1','hide@x.ca', '{"full_name":"Hana Hide"}'),
-  ('00000000-0000-0000-0000-00000000000b','team@canadiansme.ca','{"full_name":"SME Hub Team"}');
+  ('00000000-0000-0000-0000-00000000000b','team@canadiansme.ca','{"full_name":"SMB Circle Team"}');
 insert into team_roles (user_id, role) values ('00000000-0000-0000-0000-00000000000a', 'admin');
 update profiles set is_automated = true where id = '00000000-0000-0000-0000-0000000000d1';
 update wf_settings set sender_id = '00000000-0000-0000-0000-00000000000b';

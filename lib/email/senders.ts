@@ -1,5 +1,5 @@
 /**
- * The addresses SME Hub sends from (Update 1). Each has its own job, so a burst of notifications
+ * The addresses SMB Circle sends from (Update 1). Each has its own job, so a burst of notifications
  * can never hurt delivery of sign-in and password emails. Set up SPF, DKIM and DMARC for the domain first.
  *
  * - hello: welcome, community, network, digests, events
@@ -10,14 +10,14 @@
  */
 export type Sender = "hello" | "security" | "billing" | "business" | "community";
 
-export const BRAND = "SME Hub";
+export const BRAND = "SMB Circle";
 
 const DISPLAY: Record<Sender, string> = {
-  hello: "SME Hub",
-  security: "SME Hub Security",
-  billing: "SME Hub Billing",
-  business: "SME Hub Business",
-  community: "SME Hub Community Team",
+  hello: "SMB Circle",
+  security: "SMB Circle Security",
+  billing: "SMB Circle Billing",
+  business: "SMB Circle Business",
+  community: "SMB Circle Community Team",
 };
 
 export const SENDERS = Object.keys(DISPLAY) as Sender[];
@@ -33,7 +33,7 @@ export function senderAddress(_sender: Sender) {
   return `support@${emailDomain()}`;
 }
 
-/** "SME Hub Security <support@smehub.ca>" */
+/** "SMB Circle Security <support@smehub.ca>" */
 export function fromHeader(sender: Sender) {
   return `${DISPLAY[sender]} <${senderAddress(sender)}>`;
 }
@@ -43,7 +43,7 @@ export function replyTo() {
   return `support@${emailDomain()}`;
 }
 
-/** The sender key for a catalogue line such as "SME Hub Security <security@smehub.ca>". */
+/** The sender key for a catalogue line such as "SMB Circle Security <security@smehub.ca>". */
 export function senderFromCatalogue(line: string): Sender {
   const local = /<([a-z]+)@/.exec(line)?.[1] as Sender | undefined;
   if (!local || !(local in DISPLAY)) throw new Error(`Unknown sender in catalogue: ${line}`);

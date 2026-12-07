@@ -31,27 +31,27 @@ import { ThemeToggle } from "@/components/theme-toggle";
 
 
 /**
- * The SME Hub logo from smehub.ca: the red maple roundel and the SME HUB wordmark
+ * The SMB Circle logo from smehub.ca: the red maple roundel and the SMB CIRCLE wordmark
  * (public/brand, transparent PNGs at twice the size they are shown, so they stay sharp on retina screens).
  * On small phones only the roundel shows; onDark swaps in the white-lettered version.
  */
 export function Logo({ href = "/feed", onDark = false }: { onDark?: boolean; href?: string; large?: boolean }) {
   return (
-    <Link href={href} aria-label="SME Hub home" className="flex items-center shrink-0 group">
+    <Link href={href} aria-label="SMB Circle home" className="flex items-center shrink-0 group">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={onDark ? "/brand/sme-hub-logo-header-dark.png" : "/brand/sme-hub-logo-no-tagline.png"}
-        alt="SME Hub"
+        src={onDark ? "/brand/smb-circle-logo-on-dark.png" : "/brand/smb-circle-logo.png"}
+        alt="SMB Circle"
         width={874}
         height={224}
         className={`hidden sm:block h-8 w-auto group-hover:opacity-90 transition-opacity no-dim ${onDark ? "" : "dark:!hidden"}`}
       />
       {!onDark && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src="/brand/sme-hub-logo-header-dark.png" alt="SME Hub" width={941} height={241} className="hidden dark:sm:block h-8 w-auto no-dim" />
+        <img src="/brand/smb-circle-logo-on-dark.png" alt="SMB Circle" width={1200} height={294} className="hidden dark:sm:block h-8 w-auto no-dim" />
       )}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/sme-hub-icon.png" alt="SME Hub" width={243} height={241} className="sm:hidden h-8 w-8" />
+      <img src="/brand/smb-circle-figure.png" alt="SMB Circle" width={512} height={512} className="sm:hidden h-8 w-8" />
     </Link>
   );
 }
@@ -163,7 +163,7 @@ export function SiteNav({
           <button
             type="button"
             onClick={() => setPalette(true)}
-            aria-label="Search SME Hub"
+            aria-label="Search SMB Circle"
             className="hidden sm:flex lg:hidden w-8 h-8 rounded-full bg-[#F7F7F8] border border-[#E5E5E8] items-center justify-center text-zinc-800 shrink-0"
           >
             <Search className="w-3.5 h-3.5" />
@@ -206,7 +206,7 @@ export function SiteNav({
             </button>
             {open === "about" && (
               <div className={`${POPOVER} w-[min(42.5rem,calc(100vw-2rem))] p-4 grid grid-cols-[1fr_1fr_1.35fr] gap-4`}>
-                <MegaColumn title="About SME Hub" items={ABOUT_MENU} />
+                <MegaColumn title="About SMB Circle" items={ABOUT_MENU} />
                 <MegaColumn title="SMB resources" items={RESOURCES_MENU} />
                 <MegaColumn title="Province-wide resources" items={PROVINCE_MENU} dense />
               </div>
@@ -410,7 +410,7 @@ export function SiteNav({
             className="flex w-full items-center gap-2 h-9 px-3.5 rounded-full bg-[#F7F7F8] border border-[#E5E5E8] text-[0.875rem] text-zinc-500"
           >
             <Search className="w-3.5 h-3.5 text-zinc-400" />
-            Search SME Hub...
+            Search SMB Circle...
           </button>
           {me && (
             <div className="grid grid-cols-2 gap-2">
@@ -530,7 +530,7 @@ export function CommandPalette({ onClose, signedIn }: { onClose: () => void; sig
       onClick={(e) => e.target === e.currentTarget && onClose()}
       role="dialog"
       aria-modal="true"
-      aria-label="Search SME Hub"
+      aria-label="Search SMB Circle"
     >
       <div className="w-full max-w-lg bg-white rounded-2xl border border-[#E5E5E8] shadow-popover overflow-hidden fade-in">
         <form

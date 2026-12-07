@@ -1,0 +1,24 @@
+We got your SME Advisor application
+
+THANKS FOR APPLYING, {{first_name}}
+We review every SME Advisor application by hand to keep the quality high for members. You’ll hear from us within {{app_review_days}}.
+
+Application: {{app_no}}
+Specialty: {{app_specialty}}
+
+1. We check your credentials — Licence, designation or professional membership.
+2. We look at your profile — A clear photo, headline and what you help with.
+3. You hear from us — Approved, or what to add before we can approve.
+
+See my application: {{app_url}}
+No payment is taken until you’re approved.
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle account emails.
+Help ({{help_url}})
+
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.

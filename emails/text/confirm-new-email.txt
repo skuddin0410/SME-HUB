@@ -1,7 +1,7 @@
 Confirm your new email address
 
 CONFIRM YOUR NEW EMAIL ADDRESS
-You asked to change your SME Hub email to {{new_email}}. Confirm it to finish the change.
+You asked to change your SMB Circle email to {{new_email}}. Confirm it to finish the change.
 
 Confirm new email: {{confirm_new_url}}
 Until you confirm, you’ll keep signing in with your old address. This link expires in {{expires_minutes}} minutes. Didn’t ask for this? Ignore this email.
@@ -9,9 +9,8 @@ Until you confirm, you’ll keep signing in with your old address. This link exp
 --
 This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
 Learn why we included this: {{why_url}}
-You are receiving SME Hub account security emails. We always send these, even if you’ve turned off other emails.
+You are receiving SMB Circle account security emails. We always send these, even if you’ve turned off other emails.
 Help ({{help_url}})
 
-© {{year}} CanadianSME (Cmarketing Inc.),
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
-SME Hub and the SME Hub logo are trademarks of Cmarketing Inc.

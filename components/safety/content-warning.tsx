@@ -77,7 +77,7 @@ export function ContentWarningHost({ me }: { me: string | null }) {
               {suspended ? "Your account is suspended" : w.outcome === "final" ? "Final warning" : w.outcome === "blocked" ? `Your ${what} wasn’t shared` : `Warning ${w.strike_no} of ${lim}`}
             </h2>
             <p id="cswd">
-              {removed ? `Your ${what} was removed` : `Your ${what} wasn’t shared`} because it breaks SME Hub’s community rules: {whyText(w.source, w.hit)}.
+              {removed ? `Your ${what} was removed` : `Your ${what} wasn’t shared`} because it breaks SMB Circle’s community rules: {whyText(w.source, w.hit)}.
             </p>
             {w.excerpt && <p className="sfmut sm" style={{ fontStyle: "italic" }}>“{w.excerpt}{w.excerpt.length >= 160 ? "…" : ""}”</p>}
             {w.outcome !== "blocked" && (

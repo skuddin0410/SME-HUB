@@ -1,0 +1,17 @@
+Finish setting up your SMB Circle account
+
+ONE STEP LEFT, {{first_name}}
+You started joining SMB Circle {{signup_started}}, but your email isn’t confirmed yet. Confirm it and you’ll go straight to your profile set-up.
+
+Confirm my email: {{finish_url}}
+Didn’t sign up? Ignore this email and the account will be removed after 7 days. We won’t send you another reminder.
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle account emails.
+Help ({{help_url}})
+
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.

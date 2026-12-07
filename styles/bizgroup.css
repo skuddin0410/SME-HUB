@@ -12,7 +12,7 @@
 .dark .zip .bzglogo { background: #27272A; }
 .zip .bzgname { font: 800 26px/1.2 var(--display); margin: 0; overflow-wrap: anywhere; }
 .zip .bzgabout { margin: 0; color: #3F3F46; font-size: 14.5px; line-height: 1.55; max-width: 62ch; }
-.zip .bzgmore { color: var(--link, #1D4ED8); font-weight: 600; white-space: nowrap; text-decoration: underline; text-underline-offset: 2px; }
+.zip .bzgmore { color: var(--link, #0079C4); font-weight: 600; white-space: nowrap; text-decoration: underline; text-underline-offset: 2px; }
 .zip .bzgrate { display: inline-flex; align-items: center; gap: 4px; color: inherit; text-decoration: none; }
 .zip .live.closed { background: #DC2626; }
 .zip .bzgopen { color: #15803D; font-weight: 600; }

@@ -35,7 +35,7 @@ export async function WelcomeWeekCard() {
         <div><b>Welcome week · day {Math.min(w.day, target)} of {target}</b><small>{when}</small></div>
       </div>
       <span className="sfwbar"><i style={{ width: `${Math.min(100, Math.round((w.day / target) * 100))}%` }} /></span>
-      <p>To keep SME Hub free of spam, these are limited in your first week:</p>
+      <p>To keep SMB Circle free of spam, these are limited in your first week:</p>
       <ul className="sflim">
         {LIMITS.map(([what, why]) => <li key={what}><b>{what}</b><small>{why}</small></li>)}
       </ul>

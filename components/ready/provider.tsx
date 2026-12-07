@@ -434,7 +434,7 @@ function EditBody({ me, k, onClose, onSave }: { me: ReadyMe; k: "headline" | "ci
       <h2 id="mt" style={{ fontSize: 20 }}>{heading}</h2>
       {k === "headline" && (
         <>
-          <p className="muted">Shown under your name everywhere on SME Hub.</p>
+          <p className="muted">Shown under your name everywhere on SMB Circle.</p>
           <div className="row2">
             <label htmlFor="pce-title">Role<input className="field" id="pce-title" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus /></label>
             <label htmlFor="pce-biz">Business name<input className="field" id="pce-biz" value={biz} onChange={(e) => setBiz(e.target.value)} placeholder="Morgan Home Renovations" /></label>

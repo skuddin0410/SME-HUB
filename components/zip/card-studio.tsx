@@ -103,7 +103,7 @@ export function CardStudio({ init, qr, qrBig }: { init: StudioInit; qr: string; 
       <div className="bchead">
         <div>
           <h1>My business card</h1>
-          <p className="muted">One card for SME Hub on the web and in the app. People scan the code to see your card and save your contact.</p>
+          <p className="muted">One card for SMB Circle on the web and in the app. People scan the code to see your card and save your contact.</p>
         </div>
         <Link className="btn ghost sm" href={`/c/${init.handle}`}><Ic n="eye" s={14} />See what people see</Link>
       </div>
@@ -246,7 +246,7 @@ function QrModal({ name, handle, qr, onClose }: { name: string; handle: string; 
   );
 }
 
-/** Update 62 (review item 10): "Upload my existing card", front and back, kept with the member's SME Hub card. */
+/** Update 62 (review item 10): "Upload my existing card", front and back, kept with the member's SMB Circle card. */
 function Scans({ init }: { init: { front: string | null; back: string | null } }) {
   const [v, setV] = useState(init);
   const [busy, setBusy] = useState<"" | "front" | "back">("");

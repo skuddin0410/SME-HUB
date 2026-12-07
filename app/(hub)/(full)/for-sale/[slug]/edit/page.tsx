@@ -11,7 +11,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export default async function EditListing({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const [ctx, tabs] = await Promise.all([loadFsCtx(), fsTabs()]);
-  if (!ctx.member) return <FsFrame><FsGate t="Sell your business on SME Hub" x="Join free, then upgrade to Plus to list your business for sale." /></FsFrame>;
+  if (!ctx.member) return <FsFrame><FsGate t="Sell your business on SMB Circle" x="Join free, then upgrade to Plus to list your business for sale." /></FsFrame>;
   // sellers and the team can read the row; anyone else gets nothing back
   const row = UUID.test(slug) ? await loadListingRow(slug) : null;
   if (!row)

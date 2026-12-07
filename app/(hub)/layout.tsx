@@ -35,6 +35,7 @@ import "@/styles/u77.css";
 import "@/styles/u78-motion.css";
 import "@/styles/u83.css";
 import "@/styles/u84.css";
+import "@/styles/smb-circle.css"; // SMB Circle brand: keep last so it wins
 import { HideOn } from "@/components/hide-on";
 import { Ic } from "@/components/zip/ic";
 import { StayWarm } from "@/components/stay-warm";
@@ -59,7 +60,7 @@ export const dynamic = "force-dynamic";
 const FOOTER_HUB = [
   ["Home", "/feed"],
   ["About us", "/about"],
-  ["How SME Hub works", "/how-sme-hub-works"],
+  ["How SMB Circle works", "/how-sme-hub-works"],
   ["Members", "/members"],
   ["Groups", "/groups"],
   ["Membership plans", "/membership-plans"],
@@ -200,12 +201,12 @@ export default async function HubShell({ children }: { children: React.ReactNode
           <div className="wrap fgrid">
             <div className="fbrand">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="lgfull" src="/brand/sme-hub-logo-full-on-dark.png" alt="SME HUB, Canada’s Small Business Network." width={234} height={60} />
+              <img className="lgfull" src="/brand/smb-circle-logo-on-dark.png" alt="SMB Circle" width={234} height={60} />
               <p>A place for small business owners and entrepreneurs to connect and trade experience, tools and advice, from financing to expansion.</p>
               {!userId && <Link className="fjoin" href="/auth/sign-up">Join free</Link>}
             </div>
-            <nav aria-label="SME Hub">
-              <h3>SME Hub</h3>
+            <nav aria-label="SMB Circle">
+              <h3>SMB Circle</h3>
               {FOOTER_HUB.map(([label, href]) => (
                 <Link key={href} href={href}>{label}</Link>
               ))}
@@ -237,7 +238,7 @@ export default async function HubShell({ children }: { children: React.ReactNode
             </div>
           </div>
           <div className="wrap"><div className="fbar">
-            <span>© {new Date().getFullYear()} Cmarketing Inc. All rights reserved. SME Hub is part of CanadianSME.</span>
+            <span>© {new Date().getFullYear()} Cmarketing Inc. All rights reserved. SMB Circle is part of CanadianSME.</span>
             <span className="fca">
               <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="#E11D2E" d="M12 1.5l1.7 3.6 2-1-.7 4.3 2.8-2.4.7 1.8 3-.6-1.1 3.2 1.7 1-4.6 3.8.5 1.6-4.6-.6.1 4.4h-1.6l.1-4.4-4.6.6.5-1.6L3 12.4l1.7-1-1.1-3.2 3 .6.7-1.8 2.8 2.4-.7-4.3 2 1z" /></svg>
               Made in Canada for Canadian small businesses

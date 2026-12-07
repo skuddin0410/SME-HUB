@@ -110,7 +110,7 @@ function ApplyModal({ job, me, onClose, onDone }: { job: { id: string; title: st
       <textarea id="jxa-note" className="jxin" rows={4} maxLength={3000} placeholder="A few lines about your experience and when you can start" value={note} onChange={(e) => setNote(e.target.value)} />
       <label className="jxl" htmlFor="jxa-cv">Your CV (optional)</label>
       <input id="jxa-cv" type="file" accept=".pdf,.doc,.docx" className="jxfile" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-      <label className="jxcb"><input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} /> Share my SME Hub profile too</label>
+      <label className="jxcb"><input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} /> Share my SMB Circle profile too</label>
       {err && <p className="jxerr" role="alert">{err}</p>}
       <p className="jxsafe2"><Ic n="lock" s={13} />Never share banking details or pay anything to apply.</p>
       <div className="jxfoot"><button type="button" className="btn ghost" onClick={onClose}>Cancel</button><button type="button" className="btn dark" disabled={busy} onClick={send}>Send application</button></div>
@@ -145,7 +145,7 @@ function ReferModal({ job, connections, onClose }: { job: { id: string; title: s
             <option value="">Choose a connection</option>
             {connections.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
-          <p className="jxor"><span>or someone not on SME Hub</span></p>
+          <p className="jxor"><span>or someone not on SMB Circle</span></p>
         </>
       )}
       <div className="jx2">

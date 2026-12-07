@@ -37,7 +37,7 @@ export default function DeleteAccount() {
     showNotice(t("del.done"));
     router.replace("/sign-in");
   };
-  const ask = () => Linking.openURL(`mailto:${SUPPORT}?subject=${encodeURIComponent("Please close my SME Hub account")}&body=${encodeURIComponent(`Please delete my SME Hub account.\n\nName: ${me?.full_name ?? ""}\nMember ID: ${me?.id ?? ""}`)}`);
+  const ask = () => Linking.openURL(`mailto:${SUPPORT}?subject=${encodeURIComponent("Please close my SMB Circle account")}&body=${encodeURIComponent(`Please delete my SMB Circle account.\n\nName: ${me?.full_name ?? ""}\nMember ID: ${me?.id ?? ""}`)}`);
   const pill = (label: string, onPress: () => void, solid = false) => (
     <Pressable onPress={onPress} accessibilityRole="button" style={{ minHeight: 46, borderRadius: 23, borderWidth: 1.2, borderColor: solid ? c.red : c.blue, backgroundColor: solid ? c.red : c.card, alignItems: "center", justifyContent: "center", paddingHorizontal: 18 }}>
       <Text style={{ fontFamily: FONT.semi, fontSize: 15, color: solid ? "#FFFFFF" : c.blue }}>{label}</Text>

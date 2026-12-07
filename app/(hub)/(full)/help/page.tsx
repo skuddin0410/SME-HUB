@@ -7,8 +7,8 @@ import "@/styles/help-extra.css";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: { absolute: "Help Centre | SME Hub" },
-  description: "Step-by-step answers with screenshots for every part of SME Hub, from your first post to running your business page.",
+  title: { absolute: "Help Centre | SMB Circle" },
+  description: "Step-by-step answers with screenshots for every part of SMB Circle, from your first post to running your business page.",
   alternates: { canonical: "/help" },
 };
 

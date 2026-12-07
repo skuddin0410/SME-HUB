@@ -74,7 +74,7 @@ export function CookieHost({ member }: { member: boolean }) {
           <div className="modal polmodal" role="dialog" aria-modal="true" aria-labelledby="ckmt" onClick={(e) => e.stopPropagation()}>
             <div className="polmh"><h2 id="ckmt">Cookie settings</h2><button type="button" className="iconbtn" aria-label="Close" onClick={() => setOpen(false)}><Ic n="x" s={18} /></button></div>
             <p className="small muted">Choose which optional tools can run in this browser. You can change this at any time from <b>Cookie settings</b> at the bottom of any page. <Link href="/policies/cookies" onClick={() => setOpen(false)}>Read the cookies notice</Link></p>
-            <div className="polck"><span><b>Necessary</b><small>Sign-in, security and remembering these choices. SME Hub can’t work without them.</small></span><span className="polalways">Always on</span></div>
+            <div className="polck"><span><b>Necessary</b><small>Sign-in, security and remembering these choices. SMB Circle can’t work without them.</small></span><span className="polalways">Always on</span></div>
             <div className="polck"><span><b>Analytics</b><small>Helps us see which pages people use and where they get stuck.</small></span><Sw on={d.analytics} label="Analytics" onClick={() => setD((x) => ({ ...x, analytics: !x.analytics }))} /></div>
             <div className="polck"><span><b>Podcast, video and magazine players</b><small>Players from other sites get some device details when they load. If you turn this off, you can still open the content on their site.</small></span><Sw on={d.media} label="Podcast, video and magazine players" onClick={() => setD((x) => ({ ...x, media: !x.media }))} /></div>
             <div className="polmf">
@@ -86,7 +86,7 @@ export function CookieHost({ member }: { member: boolean }) {
       )}
       {bar && !open && (
         <div className="polbar" role="region" aria-label="Cookie choices">
-          <span>We use necessary cookies to run SME Hub. With your OK, we also use analytics and podcast or video players. <Link href="/policies/cookies">Learn more</Link></span>
+          <span>We use necessary cookies to run SMB Circle. With your OK, we also use analytics and podcast or video players. <Link href="/policies/cookies">Learn more</Link></span>
           <span className="row">
             <CookieButton className="btn sm ghost" label="Choose" />
             <button type="button" className="btn sm ghost" onClick={() => all(false)}>Necessary only</button>

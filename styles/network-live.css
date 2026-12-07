@@ -18,7 +18,7 @@
 .zip .nllegend { position: absolute; left: 18px; bottom: 18px; display: flex; gap: 14px; flex-wrap: wrap; color: rgba(255,255,255,.78); font-size: 12px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 8px 12px; max-width: calc(100% - 360px); }
 .zip .nllegend span { display: flex; align-items: center; gap: 7px; }
 .zip .nllegend i { width: 10px; height: 10px; border-radius: 50%; }
-.zip .nllegend i.you { background: #D42A2A; box-shadow: 0 0 0 3px rgba(212,42,42,.35); }
+.zip .nllegend i.you { background: #04316D; box-shadow: 0 0 0 3px rgba(4,49,109,.35); }
 .zip .nllegend i.on { background: #fff; box-shadow: inset 0 0 0 2px #16A34A; }
 .zip .nllegend i.beam { background: linear-gradient(90deg, #60A5FA, #fff); }
 .zip .nlbub { position: absolute; pointer-events: none; transform: translate(-50%, calc(-100% - 26px)); display: flex; align-items: center; gap: 7px; background: #fff; color: #18181B; border-radius: 14px; padding: 8px 12px; box-shadow: 0 14px 34px rgba(0,0,0,.32); white-space: nowrap; font-size: 12.5px; z-index: 3; animation: nlpop .45s cubic-bezier(.2,1.4,.4,1) both; }

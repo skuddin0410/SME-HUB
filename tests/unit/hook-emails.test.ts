@@ -35,7 +35,7 @@ describe("buildAuthEmails", () => {
   it("recovery: sent from security@, always lands on the new password page", async () => {
     const [m] = await buildAuthEmails(payload("recovery", { redirect_to: "https://smehub.ca/groups" }), site);
     expect(m.message.from).toBe("security");
-    expect(m.message.subject).toBe("Reset your SME Hub password");
+    expect(m.message.subject).toBe("Reset your SMB Circle password");
     expect(confirm(m.message.html)).toContain("type=recovery&next=/auth/update-password");
   });
   it("never puts another site into next", async () => {
@@ -49,7 +49,7 @@ describe("buildAuthEmails", () => {
     const toNew = mails.find((m) => m.to === "ana@new.ca")!;
     const toCurrent = mails.find((m) => m.to === "ana@example.com")!;
     expect(toNew.message.subject).toBe("Confirm your new email address");
-    expect(toCurrent.message.subject).toBe("Approve the email change on your SME Hub account");
+    expect(toCurrent.message.subject).toBe("Approve the email change on your SMB Circle account");
     expect(confirm(toNew.message.html)).toContain("token_hash=for-new");
     expect(confirm(toCurrent.message.html)).toContain("token_hash=for-current");
   });
@@ -60,7 +60,7 @@ describe("buildAuthEmails", () => {
   it("reauthentication and magic link send the code, not a link", async () => {
     for (const type of ["reauthentication", "magiclink"]) {
       const [m] = await buildAuthEmails(payload(type), site);
-      expect(m.message.subject).toBe("Your SME Hub sign-in code: 123456");
+      expect(m.message.subject).toBe("Your SMB Circle sign-in code: 123456");
       expect(m.message.text).toContain("123456");
       expect(m.message.html).not.toContain("/auth/confirm");
     }

@@ -78,7 +78,7 @@ export function ManagerBody({ stats }: { stats: NudgeStat[] | null }) {
 
       <div className="card">
         <h2>Tip by role</h2>
-        <Note>One short tip for each kind of member. The link must be a page on SME Hub, starting with &ldquo;/&rdquo;.</Note>
+        <Note>One short tip for each kind of member. The link must be a page on SMB Circle, starting with &ldquo;/&rdquo;.</Note>
         {(Object.keys(ROLE_LABEL) as MgrRole[]).map((r) => {
           const tip = (get(`tips.${r}`) as [string, string, string] | undefined) ?? ["", "", ""];
           const put = (i: number, v: string) => set(`tips.${r}`, tip.map((x, j) => (j === i ? v : x)));

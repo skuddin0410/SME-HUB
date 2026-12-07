@@ -41,7 +41,7 @@ test.describe("visitors", () => {
     expect(html).not.toContain("Nadia");
     expect(html).not.toContain("The brand, recipes, booking system");
     await expect(page.getByRole("link", { name: "Join free to contact the seller" })).toBeVisible();
-    await expect(page).toHaveTitle(/Prairie Roots Catering.*\| Businesses for sale \| SME Hub/);
+    await expect(page).toHaveTitle(/Prairie Roots Catering.*\| Businesses for sale \| SMB Circle/);
   });
   test("sell your business asks a visitor to join", async ({ page }) => {
     await page.goto("/for-sale");

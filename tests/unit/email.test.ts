@@ -9,8 +9,8 @@ describe("senders", () => {
   afterEach(() => vi.unstubAllEnvs());
   it("uses smehub.ca by default", () => {
     expect(senderAddress("security")).toBe("support@smehub.ca");
-    expect(fromHeader("hello")).toBe("SME Hub <support@smehub.ca>");
-    expect(fromHeader("community")).toBe("SME Hub Community Team <support@smehub.ca>");
+    expect(fromHeader("hello")).toBe("SMB Circle <support@smehub.ca>");
+    expect(fromHeader("community")).toBe("SMB Circle Community Team <support@smehub.ca>");
   });
   it("can switch domain", () => {
     vi.stubEnv("EMAIL_DOMAIN", "Staging.SMEHub.ca");
@@ -20,7 +20,7 @@ describe("senders", () => {
     expect(replyTo()).toBe("support@smehub.ca");
   });
   it("reads the sender out of a catalogue line", () => {
-    expect(senderFromCatalogue("SME Hub Security <security@smehub.ca>")).toBe("security");
+    expect(senderFromCatalogue("SMB Circle Security <security@smehub.ca>")).toBe("security");
     expect(() => senderFromCatalogue("Someone <who@smehub.ca>")).toThrow(/Unknown sender/);
   });
 });
@@ -88,14 +88,14 @@ describe("sendEmail", () => {
     expect(init.headers.Authorization).toBe("Bearer re_test");
     expect(init.headers["Idempotency-Key"]).toBe("welcome-1");
     const body = JSON.parse(init.body);
-    expect(body.from).toBe("SME Hub <support@smehub.ca>");
+    expect(body.from).toBe("SMB Circle <support@smehub.ca>");
     expect(body.reply_to).toBe("support@smehub.ca");
     expect(body.to).toEqual(["ana@example.com"]);
   });
   it("security emails send from security@", async () => {
     const f = vi.fn().mockResolvedValue(ok());
     await sendEmail(msg, f);
-    expect(JSON.parse(f.mock.calls[0][1].body).from).toBe("SME Hub Security <support@smehub.ca>");
+    expect(JSON.parse(f.mock.calls[0][1].body).from).toBe("SMB Circle Security <support@smehub.ca>");
   });
   it("retries once on a provider error, then succeeds", async () => {
     const f = vi.fn().mockResolvedValueOnce(new Response("down", { status: 503 })).mockResolvedValueOnce(ok());

@@ -16,7 +16,7 @@ type R<T = object> = Promise<({ error?: string } & Partial<T>)>;
 const msg = (e: { message: string } | null | undefined) => (e ? { error: e.message.replace(/^.*?: /, "") } : {});
 const refresh = () => revalidatePath("/courses", "layout");
 const why = (e: unknown) => ({ error: (e as Error).message || "Something went wrong. Try again." });
-const REASON = "you take or teach a course on SME Hub";
+const REASON = "you take or teach a course on SMB Circle";
 
 async function courseInfo(courseId: string) {
   const { supabase } = await getViewer();
@@ -222,7 +222,7 @@ export async function buyCourse(courseId: string, prov: string): R<{ url: string
       mode: "payment",
       currency: "cad",
       line_items: [
-        { quantity: 1, price_data: { currency: "cad", unit_amount: t.cents, product_data: { name: c.title as string, description: "SME Hub course · lifetime access" } } },
+        { quantity: 1, price_data: { currency: "cad", unit_amount: t.cents, product_data: { name: c.title as string, description: "SMB Circle course · lifetime access" } } },
         { quantity: 1, price_data: { currency: "cad", unit_amount: t.tax, product_data: { name: t.label } } },
       ],
       client_reference_id: userId,
@@ -292,7 +292,7 @@ export async function askPublish(courseId: string): R {
   if (c) {
     await courseMail("team-course-publish", teamInbox(), {
       ask_instructor: (profile as { full_name?: string } | null)?.full_name ?? "An instructor", pub_course: c.title,
-      editor_url: `${siteUrl()}/courses/edit/${c.id}`, admin_courses_url: `${siteUrl()}/courses/manage`, reason: "you're on the SME Hub team", unsubscribe_url: `${siteUrl()}/settings`,
+      editor_url: `${siteUrl()}/courses/edit/${c.id}`, admin_courses_url: `${siteUrl()}/courses/manage`, reason: "you're on the SMB Circle team", unsubscribe_url: `${siteUrl()}/settings`,
     });
   }
   refresh();

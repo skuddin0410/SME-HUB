@@ -7,7 +7,7 @@ import { mapleSetup, type LaunchStep } from "@/lib/maple-manager";
 import "@/styles/zip.css";
 import "@/styles/zip-extra.css";
 
-export const metadata = pageMeta({ title: "Maple, SME Hub’s AI assistant", description: "Maple answers business questions in plain language, with sources, and points you to members and SME Advisors who can help.", path: "/maple" });
+export const metadata = pageMeta({ title: "Maple, SMB Circle’s AI assistant", description: "Maple answers business questions in plain language, with sources, and points you to members and SME Advisors who can help.", path: "/maple" });
 
 /** Update 46: Maple's profile page. */
 export default async function MaplePage() {

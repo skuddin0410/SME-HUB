@@ -154,7 +154,7 @@ test("Maple answers on /ask with Hub tools, members who can help, and counts the
   await request.get(`${MOCK}/__reset_ask`);
   await context.addCookies([memberCookie(baseURL!)]);
   await page.goto("/ask", { waitUntil: "domcontentloaded" });
-  await expect(page.getByText(/I’m Maple, SME Hub’s AI assistant/)).toBeVisible();
+  await expect(page.getByText(/I’m Maple, SMB Circle’s AI assistant/)).toBeVisible();
   await expect(page.getByText("10 of 10 questions left this month")).toBeVisible();
   await page.getByLabel("Ask Maple").fill("How should I price wholesale orders?");
   await page.getByRole("button", { name: "Send" }).click();

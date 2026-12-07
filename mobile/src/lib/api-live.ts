@@ -556,7 +556,7 @@ export async function cardPublic(handle: string): Promise<PublicCard | null> {
   if (!j) return null;
   const s = (k: string) => (typeof j[k] === "string" && j[k] ? (j[k] as string) : undefined);
   return {
-    id: String(j.id), handle: String(j.handle), name: String(j.name ?? "SME Hub member"), avatar: s("avatar") ?? null, paused: j.paused === true,
+    id: String(j.id), handle: String(j.handle), name: String(j.name ?? "SMB Circle member"), avatar: s("avatar") ?? null, paused: j.paused === true,
     style: (s("style") as CardStyle) in CARD_STYLES ? (s("style") as CardStyle) : "classic",
     title: s("title"), business: s("business"), city: s("city"), phone: s("phone"), email: s("email"), website: s("website"),
     bizSlug: s("biz_slug"), bizName: s("biz_name"), bizRating: typeof j.biz_rating === "number" ? j.biz_rating : undefined, bizReviews: typeof j.biz_reviews === "number" ? j.biz_reviews : undefined,
@@ -567,7 +567,7 @@ export async function cardCount(handle: string, kind: "open" | "save") {
   await supabase.rpc("card_count", { p_handle: handle, p_kind: kind });
 }
 
-// ---------- My leads (the website's My leads, Update 30: everyone who contacted the member's business through SME Hub) ----------
+// ---------- My leads (the website's My leads, Update 30: everyone who contacted the member's business through SMB Circle) ----------
 export type LeadStatus = "new" | "quoted" | "won" | "lost";
 export type Lead = {
   id: string; source: "message" | "page" | "quote" | "request" | "consult" | "event"; need: string | null; status: LeadStatus; lost_reason: string | null;

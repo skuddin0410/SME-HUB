@@ -1,0 +1,20 @@
+You’ve reached your limit for {{limit_item}}
+
+YOU’VE REACHED YOUR LIMIT FOR {{limit_item}}
+
+On Free: {{limit_free}}
+On Plus: {{limit_plus}}
+You can close an existing one to make room, or upgrade for more.
+
+See Plus: {{plans_url}}
+Manage my posts: {{job_manage_url}}
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle notification emails.
+Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
+
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.

@@ -55,7 +55,7 @@ export default async function EditProfilePage() {
         <section className="panel mt-3 p-6" id="businesses">
           <h2 className="mb-1 text-xl font-semibold">Businesses I run</h2>
           <p className="mb-4 text-sm text-muted-foreground">
-            List every business you founded or run, even ones without an SME Hub page. They show on your profile; your main business also shows beside your name.
+            List every business you founded or run, even ones without an SMB Circle page. They show on your profile; your main business also shows beside your name.
           </p>
           <VenturesEditor initial={ventures} pages={[...pageMap.values()]} city={profile.location ?? ""} />
         </section>
@@ -70,7 +70,7 @@ export default async function EditProfilePage() {
           </nav>
           <section className="panel mt-3 p-6">
             <h2 className="mb-1 text-xl font-semibold">Help, needs and connecting</h2>
-            <p className="mb-5 text-sm text-muted-foreground">Members find you by these answers in search and the directory, and SME Hub uses them to suggest introductions and referrals.</p>
+            <p className="mb-5 text-sm text-muted-foreground">Members find you by these answers in search and the directory, and SMB Circle uses them to suggest introductions and referrals.</p>
             <MatchingForm initial={matching} />
           </section>
           <section className="panel mt-3 p-6" id="requests">

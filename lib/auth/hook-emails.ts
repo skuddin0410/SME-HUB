@@ -31,7 +31,7 @@ export function confirmLink(siteUrl: string, tokenHash: string, type: string, ne
 }
 
 /**
- * Turns one hook call into the emails to send, using the SME Hub templates. Every case is unit tested.
+ * Turns one hook call into the emails to send, using the SMB Circle templates. Every case is unit tested.
  * The hook does not tell us the device or place of the request, so those rows say "Not available"
  * rather than guess.
  *

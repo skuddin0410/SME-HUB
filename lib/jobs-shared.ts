@@ -1,4 +1,4 @@
-/** Update 43: SME Hub Jobs. Types and formatting shared by the server and the browser. */
+/** Update 43: SMB Circle Jobs. Types and formatting shared by the server and the browser. */
 
 export const JOB_TYPES = ["Full-time", "Part-time", "Contract", "Freelance", "Seasonal"] as const;
 export type JobType = (typeof JOB_TYPES)[number];

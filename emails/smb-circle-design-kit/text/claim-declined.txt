@@ -1,0 +1,20 @@
+About your claim for {{claim_business}}
+
+WE COULDN’T CONFIRM YOUR CLAIM
+Hi {{first_name}}, we couldn’t confirm that you manage {{claim_business}}:
+
+[WHY]
+{{claim_decline_reason}}
+The quickest fix is to claim again with an email address at the business’s own website, or upload a business document.
+
+Try again: {{claim_retry_url}}
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle business page emails for {{business_name}}.
+Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
+
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.

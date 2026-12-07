@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/auth/safe-next";
 import { whoIs } from "@/lib/auth/who";
 
-export const metadata = { title: "Welcome to SME Hub", robots: { index: false, follow: false } };
+export const metadata = { title: "Welcome to SMB Circle", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 /** After Google or LinkedIn (and after finishing a Google or LinkedIn sign-up): the same welcome moment as the log-in form. */

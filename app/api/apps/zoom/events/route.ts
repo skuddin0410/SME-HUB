@@ -7,10 +7,10 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Update 36: Zoom's event notifications for the SME Hub app (set this address as the app's event endpoint and its
+ * Update 36: Zoom's event notifications for the SMB Circle app (set this address as the app's event endpoint and its
  * deauthorization endpoint, with ZOOM_WEBHOOK_SECRET as the secret token).
  *  - endpoint.url_validation: Zoom checks we own this address.
- *  - app_deauthorized: an Advisor removed SME Hub inside Zoom. We forget their tokens and email them the list of
+ *  - app_deauthorized: an Advisor removed SMB Circle inside Zoom. We forget their tokens and email them the list of
  *    upcoming events and calls that now need a link. Their meetings stay in their Zoom.
  */
 export async function POST(req: Request) {

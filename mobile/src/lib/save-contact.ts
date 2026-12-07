@@ -19,7 +19,7 @@ export async function saveContact(d: CardData) {
         emails: d.email ? [{ label: "work", address: d.email }] : undefined,
         urlAddresses: d.website ? [{ label: "work", url: /^https?:\/\//.test(d.website) ? d.website : `https://${d.website}` }] : undefined,
         addresses: city ? [{ label: "work", city, region: province, country: "Canada" }] : undefined,
-        note: `Saved from SME Hub · ${contactUrl(d.handle, SITE_URL).replace(/\/contact\.vcf$/, "")}`,
+        note: `Saved from SMB Circle · ${contactUrl(d.handle, SITE_URL).replace(/\/contact\.vcf$/, "")}`,
       });
       return;
     } catch { /* fall back to the contact file */ }

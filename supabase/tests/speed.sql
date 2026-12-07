@@ -42,7 +42,7 @@ select t.expect('visitors cannot read the table', t.err('select count(*) from sp
 reset role; select t.as_user('', :'SERVER'); set role anon;
 select t.expect('the website server saves only the good timings', speed_log(:'ROWS', false) = 2);
 reset role; select t.as_user('00000000-0000-0000-0000-0000000000a1', :'SERVER'); set role authenticated;
-select t.expect('a member cannot see the speed summary', t.err('select * from speed_summary(7)') like 'Only the SME Hub team%');
+select t.expect('a member cannot see the speed summary', t.err('select * from speed_summary(7)') like 'Only the SMB Circle team%');
 reset role; select t.as_user('00000000-0000-0000-0000-0000000000d1', :'SERVER'); set role authenticated;
 select t.expect('the team sees the middle time per page', (select p50 = 400 and n = 2 from speed_summary(7) where route = '/feed' and metric = 'NAV'));
 reset role; select t.as_inside();

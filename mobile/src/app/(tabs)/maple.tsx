@@ -27,7 +27,7 @@ function Rich({ text, color }: { text: string; color: string }) {
 
 
 /**
- * Maple, SME Hub's AI assistant, in its own tab, in the app's new style: a hello card with this month's allowance,
+ * Maple, SMB Circle's AI assistant, in its own tab, in the app's new style: a hello card with this month's allowance,
  * four "What can I help with?" tiles, people Maple suggests, then the conversation as cards. The same Maple as on the website (maple-ask function, answer library,
  * monthly allowance by plan); always labelled AI, answers with sources, and points to members and SME Advisors who can help.
  */

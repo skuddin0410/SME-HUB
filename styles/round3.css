@@ -5,8 +5,8 @@
 /* Dec 3 (SK): small grey sentence-case headings (option C). The old rule's font shorthand was invalid, so it showed at 14px */
 .zip .lnav .lnlabel { margin: 6px 8px 4px; font-family: var(--body, Inter, sans-serif); font-size: 12px; font-weight: 600; line-height: 1.4; letter-spacing: 0; text-transform: none; color: #71717A; }
 .zip .lnav .mrow { padding: 8px; }
-.zip .lnav .mrow.on { background: var(--surface-2); font-weight: 600; box-shadow: inset 3px 0 0 #C8102E; }
-.zip .lnav .mrow.on svg:first-child { color: #C8102E; }
+.zip .lnav .mrow.on { background: var(--surface-2); font-weight: 600; box-shadow: inset 3px 0 0 #0079C4; }
+.zip .lnav .mrow.on svg:first-child { color: #0068A8; }
 .zip .lnav .lncount { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: #C8102E; color: #fff; font: 600 11.5px/20px inherit; text-align: center; }
 .zip .lnav .lncount.muted { background: var(--surface-2); color: #52525B; }
 .dark .zip .lnav .lnlabel { color: #A1A1AA; }
@@ -20,7 +20,7 @@
 /* 5. Who reacted */
 .zip .wrwrap { position: relative; display: inline-flex; }
 .zip .wrbtn { border: 0; background: none; padding: 4px 6px; margin: -4px -6px; border-radius: 8px; cursor: pointer; color: inherit; font: inherit; }
-.zip .wrbtn:hover .rxsum, .zip .wrbtn:focus-visible .rxsum { text-decoration: underline; color: var(--link, #1D4ED8); }
+.zip .wrbtn:hover .rxsum, .zip .wrbtn:focus-visible .rxsum { text-decoration: underline; color: var(--link, #0079C4); }
 .zip .wrpeek { position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 30; min-width: 160px; max-width: 240px; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 8px; background: #18181B; color: #fff; font-size: 12.5px; line-height: 1.4; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
 .zip .wrpeek .wrmore { color: #D4D4D8; }
 .zip .wrmodal { width: min(520px, calc(100vw - 24px)); max-height: min(640px, calc(100vh - 48px)); display: flex; flex-direction: column; padding: 0; }
@@ -28,7 +28,7 @@
 .zip .wrtop h2 { margin: 0; font-size: 17px; }
 .zip .wrtabs { display: flex; gap: 4px; padding: 8px 12px 0; overflow-x: auto; border-bottom: 1px solid var(--line); }
 .zip .wrtabs button { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; border: 0; border-bottom: 2px solid transparent; background: none; color: #52525B; font: 600 13px/1 inherit; white-space: nowrap; cursor: pointer; }
-.zip .wrtabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: #C8102E; }
+.zip .wrtabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: #0079C4; }
 .zip .wrlist { overflow-y: auto; padding: 4px 8px; flex: 1; }
 .zip .wrlist ul { list-style: none; margin: 0; padding: 0; }
 .zip .wrlist li { display: flex; align-items: center; gap: 10px; padding: 10px 8px; border-bottom: 1px solid var(--line); }
@@ -51,8 +51,8 @@
 .dark .zip .wrbtn:hover .rxsum { color: #93C5FD; }
 
 /* 6. New story: drag and drop */
-.zip .stdrop .stbrowse { color: var(--link, #1D4ED8); text-decoration: underline; }
-.zip .stdrop.over { border-color: #C8102E !important; border-style: solid !important; background: #FEF2F2 !important; box-shadow: 0 0 0 3px rgba(200,16,46,.15); }
+.zip .stdrop .stbrowse { color: var(--link, #0079C4); text-decoration: underline; }
+.zip .stdrop.over { border-color: #0079C4 !important; border-style: solid !important; background: #FEF2F2 !important; box-shadow: 0 0 0 3px rgba(0,121,196,.15); }
 .dark .zip .stdrop .stbrowse { color: #93C5FD; }
 .dark .zip .stdrop.over { background: #3F1D22 !important; }
 
@@ -73,7 +73,7 @@
 .zip .mlsetup { gap: 10px; }
 .zip .mlsetup h2 { margin: 0; }
 .zip .mlsbar { display: block; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
-.zip .mlsbar i { display: block; height: 100%; background: #C8102E; }
+.zip .mlsbar i { display: block; height: 100%; background: #0079C4; }
 .zip .mlsetup ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .zip .mlsrow { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 6px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; color: var(--ink); text-decoration: none; font: inherit; cursor: pointer; }
 .zip .mlsrow:hover { background: var(--surface-2); }
@@ -81,7 +81,7 @@
 .zip .mlsetup li.done b { color: #52525B; }
 .zip .mlsck { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #A1A1AA; display: flex; align-items: center; justify-content: center; flex: none; }
 .zip .mlsck.ok { background: #15803D; border-color: #15803D; color: #fff; }
-.zip .mlsgo { margin-left: auto; font-size: 12.5px; font-weight: 600; color: var(--link, #1D4ED8); flex: none; }
+.zip .mlsgo { margin-left: auto; font-size: 12.5px; font-weight: 600; color: var(--link, #0079C4); flex: none; }
 .dark .zip .mlsrow small, .dark .zip .mlsetup li.done b { color: #D4D4D8; }
 .dark .zip .mlsgo { color: #93C5FD; }
 
@@ -105,8 +105,8 @@
 .dark .zip .mterr { color: #FCA5A5; }
 
 /* 2. If someone does land on Edit profile, the "Who I want to meet" part is highlighted */
-#looking:target { outline: 2px solid #C8102E; outline-offset: 6px; border-radius: 6px; animation: r3glow 2.4s ease-out 1; }
-@keyframes r3glow { 0% { box-shadow: 0 0 0 8px rgba(200,16,46,.18); } 100% { box-shadow: 0 0 0 0 rgba(200,16,46,0); } }
+#looking:target { outline: 2px solid #0079C4; outline-offset: 6px; border-radius: 6px; animation: r3glow 2.4s ease-out 1; }
+@keyframes r3glow { 0% { box-shadow: 0 0 0 8px rgba(0,121,196,.18); } 100% { box-shadow: 0 0 0 0 rgba(0,121,196,0); } }
 @media (prefers-reduced-motion: reduce) { #looking:target { animation: none; } }
 
 /* Update 78: profile photo cropper */
@@ -115,14 +115,14 @@
 .zip .avctop h2 { margin: 0; font-size: 18px; }
 .zip .avstage { position: relative; align-self: center; overflow: hidden; border-radius: 8px; background: #18181B; cursor: grab; touch-action: none; user-select: none; }
 .zip .avstage:active { cursor: grabbing; }
-.zip .avstage:focus-visible { outline: 3px solid #C8102E; outline-offset: 2px; }
+.zip .avstage:focus-visible { outline: 3px solid #0079C4; outline-offset: 2px; }
 .zip .avstage img { position: absolute; max-width: none; pointer-events: none; }
 .zip .avmask { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 999px rgba(0,0,0,.55); outline: 2px solid rgba(255,255,255,.9); outline-offset: -2px; pointer-events: none; }
 .zip .avfoot { display: flex; align-items: center; gap: 8px; }
 
 /* Update 78: drop files onto the post window */
 .zip .modal.cpm { position: relative; }
-.zip .modal.cpm.cpdrop { outline: 3px dashed #C8102E; outline-offset: -6px; }
+.zip .modal.cpm.cpdrop { outline: 3px dashed #0079C4; outline-offset: -6px; }
 .zip .cpdropmsg { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: rgba(255,255,255,.92); color: #18181B; border-radius: inherit; pointer-events: none; }
 .zip .cpdropmsg span { font-size: 13px; color: #52525B; }
 .dark .zip .cpdropmsg { background: rgba(24,24,27,.92); color: #fff; }
@@ -139,7 +139,7 @@
 .zip .emjpop button:hover, .zip .emjpop button:focus-visible { background: var(--surface-2); }
 @media (max-width: 420px) { .zip .emjpop { grid-template-columns: repeat(6, 32px); } }
 .zip .wrrep { font-size: 12.5px; color: #52525B; margin-left: 8px; }
-.zip .wrrep:hover { text-decoration: underline; color: var(--link, #1D4ED8); }
+.zip .wrrep:hover { text-decoration: underline; color: var(--link, #0079C4); }
 .dark .zip .wrrep { color: #D4D4D8; }
 
 /* Update 78: a story shows a soft preview and a spinner while its picture or video arrives */

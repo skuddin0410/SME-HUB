@@ -102,10 +102,10 @@ export function FinishForm({ next, via, email, initial }: { next: string; via: s
           <div className="er" id="tm-err" style={{ margin: "-8px 0 12px" }}>{errs.tm}</div>
           <label className="cb">
             <input type="checkbox" id="nl" checked={v.nl} onChange={(e) => set("nl", e.target.checked)} />
-            <span>Email me the SME Hub newsletter. <em style={{ fontStyle: "normal", color: "var(--muted)" }}>Optional.</em> Unsubscribe any time.</span>
+            <span>Email me the SMB Circle newsletter. <em style={{ fontStyle: "normal", color: "var(--muted)" }}>Optional.</em> Unsubscribe any time.</span>
           </label>
           <button className="btn p" type="submit" id="go" disabled={busy}>
-            {busy ? (<><Spin />Saving</>) : "Continue to SME Hub"}
+            {busy ? (<><Spin />Saving</>) : "Continue to SMB Circle"}
           </button>
         </form>
       </div>

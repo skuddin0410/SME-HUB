@@ -53,7 +53,7 @@ function icsFor(b: Booking, adv: Person, mem: Person, forMember: boolean, cancel
       ? `Free ${b.minutes}-minute consultation on Zoom with ${adv.name}, SME Advisor.${b.join_url ? `\n\nJoin: ${b.join_url}` : ""}\n\n${b.topic ? `Your note: ${b.topic}\n\n` : ""}Reschedule or cancel: ${site}/members/${b.advisor_id}#advbook`
       : `Free ${b.minutes}-minute consultation with ${mem.name}${b.biz ? ` (${b.biz})` : ""}.\n\n${b.topic ? `Their question: ${b.topic}\n\n` : ""}Start the Zoom meeting: ${site}/consult/${b.id}/start`,
     location: forMember ? (b.join_url ?? "Zoom") : `${site}/consult/${b.id}/start`,
-    organizer: { name: `${adv.name} via SME Hub`, email: SENDER },
+    organizer: { name: `${adv.name} via SMB Circle`, email: SENDER },
     attendees: [{ name: adv.name, email: adv.email }, { name: mem.name, email: mem.email }],
   });
 }
@@ -160,7 +160,7 @@ export async function memberIcs(b: Booking, forMember: boolean) {
   return icsFor(b, adv, mem, forMember, b.status === "cancelled");
 }
 
-/** The "Zoom is disconnected" email (also sent when the Advisor removes SME Hub inside Zoom). */
+/** The "Zoom is disconnected" email (also sent when the Advisor removes SMB Circle inside Zoom). */
 export async function zoomGoneEmail(userId: string) {
   const db = serviceClient();
   if (!db) return;

@@ -1,0 +1,20 @@
+You’re approved as an SME Advisor
+
+WELCOME TO SME ADVISORS, {{first_name}}
+Your application is approved. Members across Canada can now find you on the Advisors page and book free intro calls with you.
+
+1. Set your call times — Choose when members can book 15-minute intro calls. (Set my times: {{advisor_setup_url}})
+2. Add your services — What you do, who for and your starting prices.
+3. Answer one question — Answers in Ask an Advisor are the fastest way to get noticed.
+
+Set up my Advisor page: {{advisor_setup_url}}
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle account emails.
+Help ({{help_url}})
+
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.

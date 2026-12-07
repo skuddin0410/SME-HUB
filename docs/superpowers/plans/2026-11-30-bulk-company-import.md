@@ -2,13 +2,13 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** An SME Hub admin uploads one .xlsx file of up to 50 companies. The CMS checks every row and saves nothing until all pass. It then creates one member account and one published business page per row, and shows each owner's one-time set-up link once, for the admin to share themselves. The owner opens it and chooses their own password.
+**Goal:** An SMB Circle admin uploads one .xlsx file of up to 50 companies. The CMS checks every row and saves nothing until all pass. It then creates one member account and one published business page per row, and shows each owner's one-time set-up link once, for the admin to share themselves. The owner opens it and chooses their own password.
 
 **Architecture:** Two-step flow inside the existing CMS (`app/cms/(console)/businesses/import`), run as Server Actions with no job queue. Check first and stage the cleaned rows in `import_jobs`/`import_rows`. Then import: Auth accounts are created in 10-row calls with the service key; all pages are written in one database transaction by `cms_import_companies()`; set-up links are made last and returned once. If anything fails before pages commit, everything is undone (Auth users deleted, uploaded logos removed).
 
 **Tech Stack:** Next.js 15.5 App Router + Server Actions, TypeScript, Supabase (Postgres, Auth admin API, Storage `media` bucket), AWS Amplify. New packages: `exceljs`, `zod`, `yauzl` (+ `@types/yauzl`). `sharp` is already installed.
 
-**Spec:** `docs/superpowers/specs/2026-11-29-bulk-company-import-guide.pdf` ("SME Hub CMS: bulk company import from Excel", 29 Nov 2026). This plan follows it except where **Corrections to the guide** says otherwise.
+**Spec:** `docs/superpowers/specs/2026-11-29-bulk-company-import-guide.pdf` ("SMB Circle CMS: bulk company import from Excel", 29 Nov 2026). This plan follows it except where **Corrections to the guide** says otherwise.
 
 ## Corrections to the guide (current v2 code, 30 Nov 2026)
 
@@ -64,7 +64,7 @@ The guide's temporary passwords are replaced. **No password is ever made or seen
 
 - **The same file uploaded twice, or a double-click on Import.** Expect one set of accounts. `startImport` locks the job (`status = 'checked'` → `'importing'` in one update with a `where status = 'checked'` guard). Test: two concurrent `startImport` calls, one succeeds.
 - **Excel turning numbers into numbers.** A phone typed as `4165550134` arrives as a number, and a postal code or row with leading zeros as a number or date. Expect them read as text. Test: numeric phone cell → `"4165550134"` passes.
-- **An owner who never opens the link, or opens it twice.** Expect the link refused after 14 days or after first use with "This link has expired or was already used. Ask the SME Hub team for a new one.", and "Create new link" working. Test in Task 6.
+- **An owner who never opens the link, or opens it twice.** Expect the link refused after 14 days or after first use with "This link has expired or was already used. Ask the SMB Circle team for a new one.", and "Create new link" working. Test in Task 6.
 - **A logo link that redirects to a private address, or to something that isn't an image.** Expect a warning and initials, never a fetch inside the network. Test in Task 4 (redirect to `127.0.0.1`, `169.254.169.254`, `text/html`).
 - **The admin closes the tab mid-import.** Expect Continue or Cancel and undo on return, and the daily cleanup to undo jobs left `importing` over an hour. Test in Task 5 (`undoImport` on a half-done job leaves no users or files).
 
@@ -251,7 +251,7 @@ The guide's temporary passwords are replaced. **No password is ever made or seen
 - Produces: `setUpAccount(input: { token: string; password: string; confirm: string; terms: boolean; newsletter: boolean }): Promise<{ ok: true; email: string } | { ok: false; error: string; field?: "password" | "confirm" | "terms" }>`.
 
 - [ ] **Step 1: Write the failing tests:**
-  - `a bad, used or expired token shows "This link has expired or was already used. Ask the SME Hub team for a new one." and no form`;
+  - `a bad, used or expired token shows "This link has expired or was already used. Ask the SMB Circle team for a new one." and no form`;
   - `a weak password, a mismatch or no Terms tick are refused without using the link`;
   - `a good submit uses the link once, sets the password with the service key, saves terms_at/terms_wording (and the newsletter consent only when ticked) through finishFor, and returns the email`;
   - `if setting the password fails, the link is released (setup_link_unuse) so it can be tried again`;

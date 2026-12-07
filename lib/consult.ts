@@ -98,9 +98,9 @@ export function consultIcs(o: {
   const s = new Date(o.start);
   const e = new Date(s.getTime() + o.minutes * 60000);
   const host = o.site.replace(/^https?:\/\//, "");
-  const cn = (n: string) => n.replace(/[";:,\\]/g, " ").trim() || "SME Hub member";
+  const cn = (n: string) => n.replace(/[";:,\\]/g, " ").trim() || "SMB Circle member";
   const L = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SME Hub//Consultations//EN", "CALSCALE:GREGORIAN", `METHOD:${o.cancelled ? "CANCEL" : "REQUEST"}`,
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SMB Circle//Consultations//EN", "CALSCALE:GREGORIAN", `METHOD:${o.cancelled ? "CANCEL" : "REQUEST"}`,
     "BEGIN:VEVENT", `UID:call-${o.id}@${host}`, `SEQUENCE:${o.seq}`, `DTSTAMP:${icsZ(new Date())}`, `DTSTART:${icsZ(s)}`, `DTEND:${icsZ(e)}`,
     `SUMMARY:${icsText(o.summary)}`, `DESCRIPTION:${icsText(o.description)}`, `LOCATION:${icsText(o.location)}`,
     `ORGANIZER;CN=${cn(o.organizer.name)}:mailto:${o.organizer.email}`,

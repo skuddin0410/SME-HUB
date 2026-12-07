@@ -3,8 +3,8 @@ Your plan is changing to {{new_plan}} on {{change_date}}
 YOUR PLAN IS CHANGING TO {{new_plan}}
 Hi {{first_name}}, we’ve noted your change from {{old_plan}} to {{new_plan}}. Nothing changes until your current period ends.
 
-From: SME Hub {{old_plan}}
-To: SME Hub {{new_plan}}
+From: SMB Circle {{old_plan}}
+To: SMB Circle {{new_plan}}
 Takes effect: {{change_date}}
 New price: {{new_price}}
 
@@ -18,9 +18,8 @@ Changed your mind? Keep your current plan any time before {{change_date}}.
 --
 This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
 Learn why we included this: {{why_url}}
-You are receiving SME Hub billing emails. Keep this one for your records.
+You are receiving SMB Circle billing emails. Keep this one for your records.
 Help ({{help_url}})
 
-© {{year}} CanadianSME (Cmarketing Inc.),
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
-SME Hub and the SME Hub logo are trademarks of Cmarketing Inc.

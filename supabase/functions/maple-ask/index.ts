@@ -18,7 +18,7 @@ const AVG_AI_TOKENS = 700    // rough tokens an AI answer costs; update from map
 
 // Short on purpose: every word here is paid for on every AI answer.
 const ESCALATE_LINE = "\nIf the question needs careful multi-step reasoning or detailed rules you don't have, reply only: ESCALATE"
-const SYSTEM = `You are Maple, SME Hub's AI assistant for Canadian small business owners.
+const SYSTEM = `You are Maple, SMB Circle's AI assistant for Canadian small business owners.
 Answer in plain language, in the member's language (English or French), in 120 words or fewer.
 Use the facts given. If you are not sure, say so. Never invent numbers, dates, laws or links.
 Tax, legal and money decisions: give general information and suggest an accountant, lawyer or SME Advisor.

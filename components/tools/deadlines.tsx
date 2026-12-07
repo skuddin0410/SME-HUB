@@ -164,7 +164,7 @@ export function DeadlinesPage({ today, setup, done: done0, rem: rem0, custom, pr
   const remDays = (["d14", "d7", "d1"] as const).filter((k) => rem[k]).map((k) => ({ d14: "14", d7: "7", d1: "1" })[k]);
   function icsAll() {
     const L = up.filter((o) => !done[o.key]);
-    download(L, rem, "sme-hub-my-deadlines.ics");
+    download(L, rem, "smb-circle-my-deadlines.ics");
     toast(`${L.length} deadlines downloaded. Open the file to add them to your calendar.`);
   }
   const icsOne = (o: DlItem) => { download([o], rem, `${slug(o.t)}-${o.iso}.ics`); toast(`Calendar file downloaded. Open it to add “${o.t}” to your calendar.`); };
@@ -335,7 +335,7 @@ export function DeadlinesPage({ today, setup, done: done0, rem: rem0, custom, pr
           <div className="dxcard" id="reminders">
             <div className="dxch"><h2>Reminders</h2></div>
             {sw("email", "By email", "To your account email")}
-            {sw("bell", "In the bell", "On SME Hub")}
+            {sw("bell", "In the bell", "On SMB Circle")}
             <p className="dxlab">When</p>
             <div className="dxwhen">
               {([["d14", "14 days"], ["d7", "7 days"], ["d1", "1 day"]] as const).map(([k, l]) => (

@@ -1,0 +1,20 @@
+{{rec_name}} recommended you
+
+{{rec_first}} RECOMMENDED YOU
+
+{{rec_name}} — {{rec_role}} · {{rec_relation}}
+"{{rec_text}}"
+Recommendations only appear on your profile after you approve them.
+
+Show on my profile: {{rec_approve_url}}
+Review first: {{rec_review_url}}
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle notification emails.
+Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
+
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.

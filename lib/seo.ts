@@ -26,7 +26,7 @@ export const BLOCKED_BOTS = [
   // bulk data and SEO scrapers
   "DataForSeoBot", "SemrushBot-BA", "Scrapy", "magpie-crawler", "Seekr", "Sidetrade indexer bot", "TurnitinBot",
 ];
-export const SITE_NAME = "SME Hub";
+export const SITE_NAME = "SMB Circle";
 export const SITE_DESCRIPTION = "Canada's small business network. Connect, learn and grow with entrepreneurs, professionals and business leaders across Canada.";
 
 /** One or two sentences for a search result, cut at a word. */

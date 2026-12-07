@@ -1,0 +1,18 @@
+Your job post closes in 3 days
+
+YOUR JOB POST CLOSES ON {{job_ends}}
+{{job_title}} has {{applicant_count}} applicants so far. Still hiring? Keep it open for another 30 days.
+
+Keep it open: {{job_renew_url}}
+See applicants: {{job_manage_url}}
+Filled the role? Close the post so people stop applying.
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle notification emails.
+Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
+
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.

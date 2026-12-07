@@ -4,7 +4,7 @@ import { MEMBER_TYPES } from "@/lib/hub";
 import { Badge, Card, PageHeader, Person, PLAN_TONE, Stat } from "@/components/cms/ui";
 import { ActivityList, peopleFor } from "@/components/cms/activity";
 
-export const metadata = { title: { absolute: "Dashboard · SME Hub CMS" } };
+export const metadata = { title: { absolute: "Dashboard · SMB Circle CMS" } };
 
 type Overview = Record<string, number> & {
   plans: Record<string, number>;
@@ -38,7 +38,7 @@ function DailyBars({ title, data, field }: { title: string; data: Overview["seri
               <rect x={x} y={0} width={bw + gap} height={H} fill="transparent">
                 <title>{`${fmtDate(d.day)}: ${d[field]}`}</title>
               </rect>
-              {h > 0 && <path d={`M${x},${H} v${-(h - 2)} q0,-2 2,-2 h${bw - 4} q2,0 2,2 v${h - 2} z`} fill="#2563EB" pointerEvents="none" />}
+              {h > 0 && <path d={`M${x},${H} v${-(h - 2)} q0,-2 2,-2 h${bw - 4} q2,0 2,2 v${h - 2} z`} fill="#0079C4" pointerEvents="none" />}
             </g>
           );
         })}
@@ -71,7 +71,7 @@ export default async function CmsDashboard() {
 
   return (
     <>
-      <PageHeader title="Dashboard" description="Everything happening on SME Hub, updated live." />
+      <PageHeader title="Dashboard" description="Everything happening on SMB Circle, updated live." />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-6">
         <Stat label="Members" value={o.members} hint={`${o.signed_in_7d} signed in this week`} href="/cms/members" />

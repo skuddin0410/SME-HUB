@@ -1,0 +1,1 @@
+[{"id": "signup", "name": "Sign up"}, {"id": "verify", "name": "Confirm email"}, {"id": "login", "name": "Log in"}, {"id": "forgot", "name": "Forgot password"}, {"id": "reset", "name": "New password"}, {"id": "change-password", "name": "Change password"}]

@@ -158,7 +158,7 @@ export function Listing({ l, similar }: { l: SaleDetail; similar: SaleCard[] }) 
                     <span className="stack" style={{ gap: 1 }}><b>Confidential seller</b><span className="small muted">The seller shares their name after you make contact.</span></span>
                   </div>
                 )}
-                <span className="small fsver"><Ic n="shield" s={14} />{plan} on SME Hub</span>
+                <span className="small fsver"><Ic n="shield" s={14} />{plan} on SMB Circle</span>
               </>
             ) : (
               <span className="small muted"><Ic n="lock" s={13} /> Members see who is selling.</span>
@@ -169,7 +169,7 @@ export function Listing({ l, similar }: { l: SaleDetail; similar: SaleCard[] }) 
             <ul className="fsul small">
               <li><Ic n="check" s={14} /><span>Ask an accountant to check the financial statements.</span></li>
               <li><Ic n="check" s={14} /><span>Use a lawyer for the offer and purchase agreement.</span></li>
-              <li><Ic n="check" s={14} /><span>Never send money to hold a business. SME Hub never asks for payment.</span></li>
+              <li><Ic n="check" s={14} /><span>Never send money to hold a business. SMB Circle never asks for payment.</span></li>
             </ul>
             {m && !l.mine && <button type="button" className="linkbtn small" onClick={() => x.open({ type: "report", l })}><Ic n="flag" s={13} /> Report this listing</button>}
           </div>

@@ -269,7 +269,7 @@
 /* Current plan */
 .zip .blplan{border-top:4px solid var(--muted);gap:14px}
 .zip .blplan.blp-plus{border-top-color:var(--brand,#B3241A)}
-.zip .blplan.blp-advisor{border-top-color:#1D4ED8}
+.zip .blplan.blp-advisor{border-top-color:#0079C4}
 .zip .blptop{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
 .zip .bleye{margin:0 0 2px;font:700 11.5px var(--body);letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
 .zip .blptop h2{font:800 26px var(--display);margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -422,7 +422,7 @@
 .zip .evbody{display:flex;flex-direction:column;gap:3px;min-width:0}
 .zip .evtags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:2px}
 .zip .evtag{display:inline-flex;align-items:center;gap:4px;font:600 11.5px var(--body);padding:2px 7px;border-radius:3px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
-.zip .evtag.on{background:#EFF6FF;border-color:#BFDBFE;color:#1E40AF}
+.zip .evtag.on{background:#EFF6FF;border-color:#BFDBFE;color:#04316D}
 .zip .evtag.ip{background:#FFF7ED;border-color:#FED7AA;color:#9A3412}
 .zip .evtag.free{background:#DCFCE7;border-color:#BBF7D0;color:#14532D}
 .zip .evbody h3{font:800 16.5px/1.3 var(--display);margin:0}
@@ -567,7 +567,7 @@
 .zip .zmmb h3{margin:0;font:800 17px var(--display)}
 .zip .zmmlogo{height:18px;width:auto;align-self:flex-start}
 .zip .zmmc{border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.zip .zmmct{color:#fff;padding:10px 12px;display:flex;flex-direction:column}.zip .zmmct.red{background:linear-gradient(135deg,#B3241A,#7F1D1D)}.zip .zmmct.blue{background:linear-gradient(135deg,#1D4ED8,#1E3A8A)}
+.zip .zmmct{color:#fff;padding:10px 12px;display:flex;flex-direction:column}.zip .zmmct.red{background:linear-gradient(135deg,#B3241A,#7F1D1D)}.zip .zmmct.blue{background:linear-gradient(135deg,#0079C4,#1E3A8A)}
 .zip .zmmct small{font:700 10.5px var(--body);letter-spacing:.5px;text-transform:uppercase;opacity:.85}.zip .zmmct b{font-size:15px}
 .zip .zmmc dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;padding:10px 12px;font-size:13px}.zip .zmmc dt{color:var(--muted)}.zip .zmmc dd{margin:0;font-weight:600}
 .zip .zmq{margin:0;border-left:3px solid #B3241A;padding:6px 10px;background:var(--bg);font-size:13px}
@@ -641,7 +641,7 @@
 .zip .zmok{color:#15803D;font-weight:700;font-size:13px}
 .zip .zmday .sxl{flex:0 0 60px}
 .zip .zmblk{padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--muted);font:600 12.5px var(--body);cursor:pointer}
-.zip .zmblk.on{background:#EFF6FF;border-color:#BFDBFE;color:#1E40AF}
+.zip .zmblk.on{background:#EFF6FF;border-color:#BFDBFE;color:#04316D}
 .zip .zmlive2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding:10px 12px;border-radius:4px;background:#14171F;color:#fff;font-size:13.5px}
 .zip .zmlive2 .zmurl{color:#C9CCD3}.zip .zmlive2 .linkbtn{color:#FCA5A5;font-weight:700;margin-left:auto}
 .zip .zmdot{width:9px;height:9px;border-radius:50%;background:#16A34A;flex:none}
@@ -661,7 +661,7 @@
 .zip .zmtz{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
 .zip .zmslots{padding:14px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:7px;background:var(--bg)}
 .zip .zmslots b{font-size:14px}.zip .zmslots small{color:var(--muted);font-size:12px}
-.zip .zmslot{height:38px;border:1px solid #BFDBFE;color:#1D4ED8;background:var(--surface);border-radius:4px;font:700 13.5px var(--body);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.zip .zmslot{height:38px;border:1px solid #BFDBFE;color:#0068A8;background:var(--surface);border-radius:4px;font:700 13.5px var(--body);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .zip .zmslot.on{display:grid;grid-template-columns:1fr 1fr;gap:4px;border:0;height:auto;background:none;cursor:default}
 .zip .zmslot.on span{height:38px;display:flex;align-items:center;justify-content:center;border-radius:4px;background:#6B7280;color:#fff;font-size:13px}
 .zip .zmslot.on button{height:38px;border:0;border-radius:4px;background:#B3241A;color:#fff;font:700 13px var(--body);cursor:pointer}

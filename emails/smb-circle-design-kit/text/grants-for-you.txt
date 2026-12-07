@@ -1,0 +1,18 @@
+{{grants_count}} grants you may qualify for
+
+{{grants_count}} NEW GRANTS FOR YOUR BUSINESS
+Hi {{first_name}}, these match your province, industry and business size. Check the deadlines: some close soon.
+{{#each grants}}- {{name}}: {{amount}}, {{deadline}} ({{url}})
+{{/each}}
+See all grants: {{grants_url}}
+We match grants from public sources. Always check the details with the funder before you apply.
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle digest emails.
+Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
+
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.

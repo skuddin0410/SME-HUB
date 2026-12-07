@@ -40,7 +40,7 @@ async function wasHeld(supabase: Awaited<ReturnType<typeof createClient>>, error
   const [{ data: blocked }, { data: held }] = await Promise.all([supabase.rpc("cs_just_blocked"), supabase.rpc("safety_just_held")]);
   return blocked === true ? "blocked" : held === true ? "held" : null;
 }
-const BLOCKED = "safety: This wasn’t shared. It breaks SME Hub’s community rules.";
+const BLOCKED = "safety: This wasn’t shared. It breaks SMB Circle’s community rules.";
 
 /**
  * A picture the browser already uploaded. Only an address inside this member's own storage folder is accepted,

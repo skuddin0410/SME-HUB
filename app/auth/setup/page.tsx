@@ -5,7 +5,7 @@ import { SetupExpired, SetupForm } from "@/components/sa/setup-form";
 import { peekSetup } from "@/lib/auth/setup";
 
 // no-referrer: the token in this page's address must never leave in a Referer header
-export const metadata: Metadata = { title: "Set up your SME Hub account", robots: { index: false, follow: false }, referrer: "no-referrer" };
+export const metadata: Metadata = { title: "Set up your SMB Circle account", robots: { index: false, follow: false }, referrer: "no-referrer" };
 export const dynamic = "force-dynamic";
 
 /** Owners added by a bulk import open their one-time link here, choose a password and accept the Terms. */

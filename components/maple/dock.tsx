@@ -18,7 +18,7 @@ export function MapleDockPanel() {
   return (
     <div className="zip" style={{ display: "contents" }}>
       <div className="mldockwrap">
-        <section className="dpanel dchatp mldock" aria-label="Maple, SME Hub’s AI assistant">
+        <section className="dpanel dchatp mldock" aria-label="Maple, SMB Circle’s AI assistant">
           <div className="dhead">
             <MapleLeaf size={32} />
             <span className="stack grow" style={{ minWidth: 0 }}>
@@ -79,9 +79,9 @@ export function MapleTab() {
   return (
     <div className="zip" style={{ display: "contents" }}>
       {m.member ? (
-        <button type="button" className="mltab" aria-label="Ask Maple, SME Hub’s AI assistant" onClick={() => m.openDock()}>{inner}</button>
+        <button type="button" className="mltab" aria-label="Ask Maple, SMB Circle’s AI assistant" onClick={() => m.openDock()}>{inner}</button>
       ) : (
-        <Link className="mltab" href="/auth/sign-up?next=/ask" aria-label="Ask Maple, SME Hub’s AI assistant">{inner}</Link>
+        <Link className="mltab" href="/auth/sign-up?next=/ask" aria-label="Ask Maple, SMB Circle’s AI assistant">{inner}</Link>
       )}
     </div>
   );

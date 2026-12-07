@@ -67,7 +67,7 @@ async function receiptsOf(stripe: Stripe, customerId: string): Promise<Receipt[]
     .map((i) => ({
       id: i.id ?? "",
       date: day(i.status_transitions?.paid_at ?? i.created),
-      what: i.lines.data[0]?.description?.replace(/^\d+ × /, "").replace(/ \(at .*\)$/, "") ?? "SME Hub plan",
+      what: i.lines.data[0]?.description?.replace(/^\d+ × /, "").replace(/ \(at .*\)$/, "") ?? "SMB Circle plan",
       total: cents(i.total),
       status: "Paid",
       pdf: i.invoice_pdf ?? null,

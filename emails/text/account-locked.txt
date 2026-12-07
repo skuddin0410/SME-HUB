@@ -1,4 +1,4 @@
-We paused sign-ins to your SME Hub account
+We paused sign-ins to your SMB Circle account
 
 WE PAUSED SIGN-INS FOR {{lock_minutes}} MINUTES
 There were 5 unsuccessful attempts to log in to your account. To keep it safe, we’ve paused sign-ins for {{lock_minutes}} minutes.
@@ -13,9 +13,8 @@ Reset my password: {{forgot_url}}
 --
 This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
 Learn why we included this: {{why_url}}
-You are receiving SME Hub account security emails. We always send these, even if you’ve turned off other emails.
+You are receiving SMB Circle account security emails. We always send these, even if you’ve turned off other emails.
 Help ({{help_url}})
 
-© {{year}} CanadianSME (Cmarketing Inc.),
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
 6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.
-SME Hub and the SME Hub logo are trademarks of Cmarketing Inc.

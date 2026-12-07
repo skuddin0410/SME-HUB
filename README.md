@@ -1,4 +1,4 @@
-# SME Hub
+# SMB Circle
 
 A LinkedIn-style networking hub for small business owners. Next.js (App Router) + Supabase, started from the official Supabase Next.js starter with shadcn/ui components.
 

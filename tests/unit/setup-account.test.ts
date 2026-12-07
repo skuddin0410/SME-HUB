@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const TOKEN = "A".repeat(20) + "b".repeat(20) + "_-9"; // 43 base64url characters
 const HASH = createHash("sha256").update(TOKEN).digest("hex");
 const UID = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
-const EXPIRED = "This link has expired or was already used. Ask the SME Hub team for a new one.";
+const EXPIRED = "This link has expired or was already used. Ask the SMB Circle team for a new one.";
 
 const s = vi.hoisted(() => ({
   link: { used: false, expired: false } as { used: boolean; expired: boolean } | null,
@@ -76,7 +76,7 @@ beforeEach(() => {
 });
 
 describe("set-up links for imported owners", () => {
-  it('a bad, used or expired token shows "This link has expired or was already used. Ask the SME Hub team for a new one." and no form', async () => {
+  it('a bad, used or expired token shows "This link has expired or was already used. Ask the SMB Circle team for a new one." and no form', async () => {
     const { peekSetup, setUpFor } = await setup();
     expect(await peekSetup("short")).toEqual({ ok: false, error: EXPIRED });
     expect(await peekSetup("Z".repeat(43))).toEqual({ ok: false, error: EXPIRED });

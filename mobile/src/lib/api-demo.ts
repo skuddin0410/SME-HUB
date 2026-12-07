@@ -1,6 +1,6 @@
 /**
  * Sample data for preview builds only (EXPO_PUBLIC_DEMO=1). Never used in a store build.
- * The same sample members, businesses, posts, stories and courses as the SME Hub website preview, with their photos
+ * The same sample members, businesses, posts, stories and courses as the SMB Circle website preview, with their photos
  * (files in public/demo, served beside the preview).
  */
 import type * as L from "./api-live";
@@ -196,7 +196,7 @@ const EXTRA: Record<string, Extra> = {
     history: [["Managing Partner", "Asante Legal", "2014 – now"], ["Associate", "Bay Street firm", "2008 – 2014"]], biz: "asante", groups: ["Retail Roundtable"], recs: [], conns: 288, followers: 302, mutual: 5, advisor: true },
 };
 const extraFor = (p: P): Extra => EXTRA[p.key] ?? {
-  bio: `${p.headline}. Member of SME Hub since 2026, based in ${p.location}.`, helps: [], needs: [], industry: "", founded: "", team: "",
+  bio: `${p.headline}. Member of SMB Circle since 2026, based in ${p.location}.`, helps: [], needs: [], industry: "", founded: "", team: "",
   history: [[p.headline?.split(", ")[0] ?? "Owner", p.headline?.split(", ")[1] ?? "", "now"]], groups: [], recs: [], conns: 96 + p.full_name.length * 7, followers: 120 + p.full_name.length * 11, mutual: 3,
 };
 // Alex's own profile: starts with sample answers and keeps whatever is saved in the preview's Edit profile screen
@@ -258,7 +258,7 @@ const LEADS: L.Lead[] = ([
   replied_at: replied, created_at: ago(h), last_contact_at: ago(h), inquiry_id: inq,
   contact: { id: who(by).id, full_name: who(by).full_name, avatar_url: who(by).avatar_url, location: PEOPLE.find((p) => p.key === by)?.location ?? null },
   company: { slug: "morgan-home-renovations", name: "Morgan Home Renovations" },
-  events: [{ body: status === "won" ? "Marked as won" : status === "lost" ? "Marked as lost" : `New ${source === "quote" ? "quote request" : "enquiry"} on SME Hub`, created_at: ago(h) }],
+  events: [{ body: status === "won" ? "Marked as won" : status === "lost" ? "Marked as lost" : `New ${source === "quote" ? "quote request" : "enquiry"} on SMB Circle`, created_at: ago(h) }],
 }));
 const seen = (authorId?: string | null) => !authorId || !BLOCKED.has(authorId);
 
@@ -391,7 +391,7 @@ export const demoApi: Partial<Record<keyof typeof L, unknown>> = {
     { id: "m1", body: "Hi, I’m at your booth. Do you cater breakfast for 40 people?", created_at: ago(0.6), author_id: ME_ID, as_business: false, author: { id: ME_ID, full_name: DEMO_ME.full_name, avatar_url: DEMO_ME.avatar_url } },
     { id: "m2", body: "Yes! Our office breakfast trays start at $120. Want a quote for next Friday?", created_at: ago(0.3), author_id: who("priya").id, as_business: true, author: who("priya") },
   ] }),
-  person: async (id: string) => { const p = PEOPLE.find((x) => x.id === id); return p ? { ...p, bio: `${p.headline}. Member of SME Hub.`, website: "", cover_url: IMG(`cover-${p.key}.jpg`) } : id === ME_ID ? { ...DEMO_ME, bio: "Renovations across Peel Region.", location: "Mississauga, ON", website: "", cover_url: IMG("cover-me.jpg") } : null; },
+  person: async (id: string) => { const p = PEOPLE.find((x) => x.id === id); return p ? { ...p, bio: `${p.headline}. Member of SMB Circle.`, website: "", cover_url: IMG(`cover-${p.key}.jpg`) } : id === ME_ID ? { ...DEMO_ME, bio: "Renovations across Peel Region.", location: "Mississauga, ON", website: "", cover_url: IMG("cover-me.jpg") } : null; },
   conversations: async () => [
     { with: who("sara"), last: { id: "x1", sender_id: who("sara").id, recipient_id: ME_ID, body: "Here’s the year-end checklist I mentioned.", created_at: ago(0.7), read_at: null, unread: 1 } },
     { with: who("priya"), last: { id: "x2", sender_id: ME_ID, recipient_id: who("priya").id, body: "Thanks, see you at the show.", created_at: ago(26), read_at: ago(25), unread: 0 } },

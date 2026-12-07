@@ -17,7 +17,7 @@ export const COLUMNS: Column[] = [
   { key: "name", header: "Company name *", required: true, example: "Maple Bakery", help: "1 to 100 characters." },
   { key: "ownerFirst", header: "First name *", required: true, example: "Priya", help: "The owner's first name. 1 to 60 characters.", was: ["Owner first name"] },
   { key: "ownerLast", header: "Last name *", required: true, example: "Raman", help: "The owner's last name. 1 to 60 characters.", was: ["Owner last name"] },
-  { key: "ownerEmail", header: "Email *", required: true, example: "priya@maplebakery.ca", help: "The owner's email: they sign in with this. Once per file, and new to SME Hub.", was: ["Owner email"] },
+  { key: "ownerEmail", header: "Email *", required: true, example: "priya@maplebakery.ca", help: "The owner's email: they sign in with this. Once per file, and new to SMB Circle.", was: ["Owner email"] },
   { key: "ownerTitle", header: "Owner job title", required: false, example: "Founder", help: "80 characters at most." },
   { key: "category", header: "Category *", required: true, example: "Food & Drink", help: "Pick from the list." },
   { key: "sub", header: "Subcategory", required: false, example: "Bakeries", help: "Pick from the list for the chosen category." },
@@ -45,7 +45,7 @@ export const COLUMNS: Column[] = [
 
 export const PROVINCE_CODES = ["AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "QC", "SK", "YT"] as const;
 export const TEMPLATE_ROWS = 50;
-export const TEMPLATE_FILE = "sme-hub-company-import-template.xlsx";
+export const TEMPLATE_FILE = "smb-circle-company-import-template.xlsx";
 
 const letter = (key: ColumnKey) => {
   let n = COLUMNS.findIndex((c) => c.key === key) + 1;
@@ -59,14 +59,14 @@ export const rangeName = (category: string) => `c_${category.replace(/[^A-Za-z0-
 /** The .xlsx admins download: instructions, the Companies sheet with dropdowns, and a hidden Lists sheet. */
 export async function buildTemplate(lists: { categories: string[]; specialities: Record<string, string[]> }): Promise<Buffer> {
   const wb = new ExcelJS.Workbook();
-  wb.creator = "SME Hub";
+  wb.creator = "SMB Circle";
 
   const readme = wb.addWorksheet("Read me");
   readme.getColumn(1).width = 110;
   [
     "Import up to 50 companies per file. Save it as Excel Workbook (.xlsx), 2 MB at most.",
     "Fill in one company per row on the Companies sheet, from row 2. Columns marked * are required.",
-    "Each row creates one SME Hub account for the owner and one business page. Nothing is saved until every row passes the check.",
+    "Each row creates one SMB Circle account for the owner and one business page. Nothing is saved until every row passes the check.",
     "No email is sent. After the import you get a one-time set-up link for each owner, to share with them yourself.",
     "Type values; don't use formulas. Text can't start with = + - or @.",
     "",

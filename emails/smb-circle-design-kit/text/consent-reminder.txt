@@ -1,0 +1,17 @@
+Do you still want emails from SMB Circle?
+
+STILL WANT TO HEAR FROM US?
+Hi {{first_name}}, Canada’s anti-spam law says we need your OK to keep sending you our newsletter and offers. Without it, they stop on {{consent_expires}}.
+
+Yes, keep sending: {{consent_confirm_url}}
+Do nothing and we’ll stop the newsletter and offers. You’ll still get account, security and billing emails, and any notifications you’ve turned on.
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle account emails.
+Help ({{help_url}})
+
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.

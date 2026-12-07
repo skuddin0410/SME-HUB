@@ -1,0 +1,22 @@
+You’re subscribed to {{newsletter_name}}
+
+YOU’RE ON THE LIST, {{first_name}}
+Thanks for subscribing to {{newsletter_name}}: one email a week with the best posts, new grants and member offers.
+
+Your consent record
+Email: {{email}}
+Subscribed: {{consent_date}}
+You agreed to: {{consent_wording}}
+
+Choose what we send you: {{preferences_url}}
+Changed your mind? Unsubscribe in one click. It takes effect right away.
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle account emails.
+Help ({{help_url}})
+
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.

@@ -11,7 +11,7 @@ import { serviceClient } from "@/lib/supabase/service";
  * SHA-256 is in the database. Everything is checked before the link is used, and the link is released again if saving
  * fails, so a mistake never costs the owner their link. The token itself never reaches the database or a log.
  */
-export const SETUP_EXPIRED = "This link has expired or was already used. Ask the SME Hub team for a new one.";
+export const SETUP_EXPIRED = "This link has expired or was already used. Ask the SMB Circle team for a new one.";
 const STRONGER = "Choose a stronger password. Follow the tips below.";
 const BREACHED = "That password has appeared in a data breach. Choose another one.";
 const SAVE_FAILED = "We couldn’t save your password. Try again in a minute.";
@@ -85,7 +85,7 @@ export async function setUpFor(input: SetupInput, ip: string, rate: (key: string
     console.error("setup: profile not finished", { user: userId });
     // say what's wrong when finishFor said it (for example a protected name), otherwise the general message
     const why = Object.values(finished.fields ?? {})[0] ?? finished.form;
-    return { ok: false, error: why ? `${why} Ask the SME Hub team for help.` : "We couldn’t finish setting up your account. Ask the SME Hub team for help." };
+    return { ok: false, error: why ? `${why} Ask the SMB Circle team for help.` : "We couldn’t finish setting up your account. Ask the SMB Circle team for help." };
   }
 
   const { error } = await admin.auth.admin.updateUserById(userId, { password: pw });

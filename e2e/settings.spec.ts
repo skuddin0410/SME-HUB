@@ -116,7 +116,7 @@ test("Help Centre settings: members see the gate, the team edits searches and qu
   await expect(page.getByText("8 chosen. Remove one to add another.")).toBeVisible();
   await page.getByRole("button", { name: "Create your account", exact: true }).click(); // take one off
   await page.getByRole("button", { name: "Move Edit your profile up" }).click();
-  await expect(page.locator(".setgrid ol li").first()).toContainText("What is SME Hub?");
+  await expect(page.locator(".setgrid ol li").first()).toContainText("What is SMB Circle?");
   await expect(page.locator(".setgrid ol li").nth(1)).toContainText("Edit your profile");
   await expect(save).toBeEnabled();
 });

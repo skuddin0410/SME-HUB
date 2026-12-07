@@ -1,0 +1,21 @@
+New applicant for {{job_title}}: {{applicant_name}}
+
+{{applicant_name}} APPLIED
+For your job post {{job_title}}. {{applicant_count}} people have applied so far.
+
+{{applicant_name}} — {{applicant_role}}
+"{{applicant_note}}"
+
+See the application: {{applicant_url}}
+All applicants: {{job_manage_url}}
+Please reply to every applicant, even with a quick no. It keeps SMB Circle a place people want to apply.
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle notification emails.
+Unsubscribe ({{unsubscribe_url}})  ·  Help ({{help_url}})
+
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.

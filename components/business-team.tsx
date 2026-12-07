@@ -12,7 +12,7 @@ export type TeamRow = { user_id: string; role: Role; title: string | null; shown
 type Person = { id: string; full_name: string; headline: string | null; avatar_url: string | null };
 
 /**
- * Update 79: the Team tab in Manage page. The owner finds any SME Hub member by name (not only connections), gives
+ * Update 79: the Team tab in Manage page. The owner finds any SMB Circle member by name (not only connections), gives
  * them a role and a job title, and chooses who shows on the public page. Everyone on the team can see the list.
  */
 export function TeamEditor({ companyId, slug, team, isOwner, meId }: { companyId: string; slug: string; team: TeamRow[]; isOwner: boolean; meId: string }) {
@@ -103,7 +103,7 @@ function AddMember({ companyId }: { companyId: string }) {
   return (
     <form action={action} className="card bztmadd" style={{ gap: 10 }}>
       <h3 style={{ margin: 0, font: "700 15px var(--display)" }}>Add a team member</h3>
-      <p className="muted small" style={{ margin: 0 }}>Find anyone on SME Hub by name: your marketing manager, sales lead, a partner. They need an SME Hub account first.</p>
+      <p className="muted small" style={{ margin: 0 }}>Find anyone on SMB Circle by name: your marketing manager, sales lead, a partner. They need an SMB Circle account first.</p>
       <input type="hidden" name="company_id" value={companyId} />
       <input type="hidden" name="member" value={pick?.id ?? ""} />
       {pick ? (
@@ -119,7 +119,7 @@ function AddMember({ companyId }: { companyId: string }) {
           <span id="tmqh" className="sr">Results appear below as you type.</span>
           {found && (
             <ul className="bztmfound" aria-live="polite">
-              {found.length === 0 ? <li className="muted small">No members found. Ask them to join SME Hub first.</li> : found.map((p) => (
+              {found.length === 0 ? <li className="muted small">No members found. Ask them to join SMB Circle first.</li> : found.map((p) => (
                 <li key={p.id}>
                   <button type="button" onClick={() => setPick(p)}>
                     <ZipAv name={p.full_name} src={p.avatar_url} size="s" />

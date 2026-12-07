@@ -250,7 +250,7 @@ function SigningOut() {
 .dark .hub-leaving,:root.dark .hub-leaving{background:rgba(11,16,32,.82)}
 .hub-leaving>div{display:flex;flex-direction:column;align-items:center;gap:14px;padding:28px 36px;border-radius:18px;background:#fff;box-shadow:0 20px 60px rgba(24,24,27,.16);color:#18181B;animation:hlUp .3s .05s cubic-bezier(.2,.8,.2,1) both}
 .dark .hub-leaving>div{background:#111827;color:#F4F4F5;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-.hub-leaving i{width:34px;height:34px;border-radius:50%;border:3px solid rgba(37,99,235,.2);border-top-color:#2563EB;animation:hlSp .7s linear infinite}
+.hub-leaving i{width:34px;height:34px;border-radius:50%;border:3px solid rgba(37,99,235,.2);border-top-color:#0079C4;animation:hlSp .7s linear infinite}
 .hub-leaving b{font-size:16px;font-weight:600}.hub-leaving small{font-size:13px;opacity:.7}
 @keyframes hlIn{from{opacity:0}}@keyframes hlUp{from{opacity:0;transform:translateY(8px) scale(.98)}}@keyframes hlSp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.hub-leaving,.hub-leaving>div{animation:none}.hub-leaving i{animation-duration:1.6s}}`}</style>
@@ -793,7 +793,7 @@ export function PostMenu({ postId, canDelete, canReport, canEdit = false }: { po
 // like = Helpful, love = Insightful, celebrate = Celebrate.
 // Update 65 (review item 3): business reactions, each with its name always shown in the picker
 const REACTIONS: { kind: ReactionKind; emoji: string; label: string; on: string; color: string }[] = [
-  { kind: "like", emoji: "💎", label: REACTION_LABEL.like, on: "bg-blue-50 text-blue-700 border-blue-200", color: "#2563EB" },
+  { kind: "like", emoji: "💎", label: REACTION_LABEL.like, on: "bg-blue-50 text-blue-700 border-blue-200", color: "#0068A8" },
   { kind: "insight", emoji: "💡", label: REACTION_LABEL.insight, on: "bg-amber-50 text-amber-800 border-amber-200", color: "#B45309" },
   { kind: "interested", emoji: "👀", label: REACTION_LABEL.interested, on: "bg-cyan-50 text-cyan-800 border-cyan-200", color: "#0E7490" },
   { kind: "support", emoji: "🤝", label: REACTION_LABEL.support, on: "bg-emerald-50 text-emerald-700 border-emerald-200", color: "#059669" },
@@ -808,7 +808,7 @@ const ICON_CLASS: Record<ReactionKind, string> = { like: "react-like", celebrate
  * shakes and fires confetti (Celebrate). The count rolls to its new value. Turning it off just
  * settles. Phones that support it get a tiny tap of vibration. Reduced-motion settings skip it all.
  */
-const CONFETTI = ["#2563EB", "#E11D48", "#F59E0B", "#10B981", "#8B5CF6", "#EC4899"];
+const CONFETTI = ["#0079C4", "#E11D48", "#F59E0B", "#10B981", "#8B5CF6", "#EC4899"];
 type Particle = { id: number; dx: number; dy: number; r: number; delay: number; content: string; color?: string; size: number };
 
 function burstFor(kind: ReactionKind, seed: number): Particle[] {

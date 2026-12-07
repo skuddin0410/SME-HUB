@@ -138,7 +138,7 @@ async function consultCard(advisorId: string, name: string, userId: string | nul
     const p = (me.data ?? {}) as { full_name?: string | null; location?: string | null; website?: string | null };
     const city = (p.location ?? "").split(",")[0].trim();
     const coName = (co.data as { name?: string } | null)?.name ?? "";
-    viewer = { signedIn: true, email: u.data.user?.email ?? "", name: p.full_name || "SME Hub member", biz: [coName, city].filter(Boolean).join(", "), web: p.website ?? "" };
+    viewer = { signedIn: true, email: u.data.user?.email ?? "", name: p.full_name || "SMB Circle member", biz: [coName, city].filter(Boolean).join(", "), web: p.website ?? "" };
     const b = bk.data as { id: string; starts_at: string; minutes: number; topic: string; biz: string; join_url: string | null } | null;
     if (b) booked = { id: b.id, at: b.starts_at, minutes: b.minutes, topic: b.topic, biz: b.biz, joinUrl: b.join_url };
   }

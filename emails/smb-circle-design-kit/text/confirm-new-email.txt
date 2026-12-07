@@ -1,0 +1,17 @@
+Confirm your new email address
+
+CONFIRM YOUR NEW EMAIL ADDRESS
+You asked to change your SMB Circle email to {{new_email}}. Confirm it to finish the change.
+
+Confirm new email: {{confirm_new_url}}
+Until you confirm, you’ll keep signing in with your old address. This link expires in {{expires_minutes}} minutes. Didn’t ask for this? Ignore this email.
+
+--
+This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.
+Learn why we included this: {{why_url}}
+You are receiving SMB Circle account security emails. We always send these, even if you’ve turned off other emails.
+Help ({{help_url}})
+
+© {{year}} SMB Circle, a trademark of Cmarketing Inc.
+
+6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6, Canada.

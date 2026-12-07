@@ -219,7 +219,7 @@ export async function GroupsCard() {
   );
 }
 
-/** Right rail, top: SME Hub's social accounts. */
+/** Right rail, top: SMB Circle's social accounts. */
 export function SocialCard() {
   return (
     <div className="panel p-4 space-y-3">
@@ -324,7 +324,7 @@ export async function QuickLinks() {
 export function FoundingCard() {
   return (
     <div className="rounded-2xl bg-zinc-950 p-5 text-white dark:bg-[#262C3A]">
-      <span className="inline-block rounded-md bg-[#D42A2A] px-2 py-0.5 text-[0.75rem] font-semibold">Founding Member</span>
+      <span className="inline-block rounded-md bg-[#04316D] px-2 py-0.5 text-[0.75rem] font-semibold">Founding Member</span>
       <p className="mt-3 font-display text-lg font-bold leading-snug">Be one of the first 500 members.</p>
       <p className="mt-2 text-[0.875rem] leading-relaxed text-white/80">Join now and keep a permanent Founding Member badge on your profile.</p>
       <Link href="/auth/sign-up" className="mt-4 inline-flex h-9 items-center rounded-full bg-white px-4 text-[0.875rem] font-semibold text-zinc-900 hover:bg-zinc-100">

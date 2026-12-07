@@ -45,7 +45,7 @@ export function ZipContact() {
   return (
     <Wrap>
       <div className="card doc">
-        <p className="eyebrow">About SME Hub</p>
+        <p className="eyebrow">About SMB Circle</p>
         <h1>Contact us</h1>
         <p className="lead">Questions about your account, a membership plan or working with CanadianSME? Call or email and our team will help.</p>
         <div className="feat">
@@ -64,9 +64,9 @@ export function ZipMagazine() {
   return (
     <Wrap>
       <div className="card doc">
-        <p className="eyebrow">About SME Hub</p>
+        <p className="eyebrow">About SMB Circle</p>
         <h1>CanadianSME Small Business Magazine</h1>
-        <p className="lead">The magazine behind SME Hub. Each issue covers growth, innovation and marketing for Canadian small and medium businesses.</p>
+        <p className="lead">The magazine behind SMB Circle. Each issue covers growth, innovation and marketing for Canadian small and medium businesses.</p>
         <p className="eyebrow">Latest issue</p>
         <h2>{MAGAZINE.issue}</h2>
         <iframe src={MAGAZINE.reader} title={`CanadianSME Small Business Magazine, ${MAGAZINE.issue}`} allowFullScreen loading="lazy" style={{ width: "100%", aspectRatio: "4/3", border: "1px solid var(--line)", borderRadius: 12, background: "var(--surface-2)" }} />
@@ -108,14 +108,14 @@ export function ZipPolicy({ slug }: { slug: string }) {
 }
 
 const BEN: [string, string, string, string, string, string][] = [
-  ["Guidance and mentorship", "Manuals, plus direct advice from experienced SME Advisors.", "/smb-advisor", "users", "#2563EB", "Meet the advisors"],
+  ["Guidance and mentorship", "Manuals, plus direct advice from experienced SME Advisors.", "/smb-advisor", "users", "#0079C4", "Meet the advisors"],
   ["Access to resources", "How-to guides on everything from your first idea to regulatory compliance.", "/guides", "book", "#0F766E", "Open the guides"],
   // ["Access to training courses", "Expert-led courses on marketing, sales, finance and strategy.", "/courses", "book", "#7C3AED", "Browse courses"], // Dec 3 (SK): paused for a few months (lib/paused.ts); bring back with the section.
   ["Exclusive offers from partners", "Member discounts from partners that lower your early costs.", "/membership-plans", "tag", "#B45309", "See the plans"],
   ["Buy or sell a business", "A marketplace that connects business buyers with sellers.", "/businesses", "store", "#BE185D", "Explore businesses"],
   ["Community and networking", "Meet other owners, share ideas and form partnerships.", "/groups", "msg", "#15803D", "Join a group"],
   ["Funding information", "Clear details on venture capital, angel investors and government grants.", "/ask", "coin", "#4338CA", "Ask about funding"],
-  ["Opportunities for visibility", "Get recognised by customers, partners and investors.", "/pavilion", "eye", "#D42A2A", "Get listed"],
+  ["Opportunities for visibility", "Get recognised by customers, partners and investors.", "/pavilion", "eye", "#04316D", "Get listed"],
 ];
 const NAV: [string, string][] = [["story", "Our story"], ["what", "What CanadianSME does"], ["hub", "Inside the Hub"], ["year", "A year with us"], ["benefits", "What members get"], ["resources", "Resource centres"]];
 const RES5: [string, string, string][] = [["women", "Women Entrepreneurs Resource Centre", "women-entrepreneurs"], ["lgbtq", "LGBTQ+ Entrepreneurs Resource Centre", "lgbtq"], ["black", "Black Entrepreneurs Resource Centre", "black-entrepreneurs"], ["immigrant", "Immigrant Entrepreneurs Resource Centre", "immigrant-entrepreneurs"], ["indigenous", "Indigenous Entrepreneurs Resource Centre", "indigenous-entrepreneurs"]];
@@ -150,14 +150,14 @@ export async function ZipAbout() {
   const join = userId ? <Link className="btn w" href="/feed">Go to the feed</Link> : <Link className="btn w" href="/auth/sign-up">Join free</Link>;
   const join2 = userId ? <Link className="btn" href="/feed">Go to the feed</Link> : <Link className="btn" href="/auth/sign-up">Join free</Link>;
   const pillars: [string, string, string, string, string, string][] = [
-    ["#D42A2A", "book", "The magazine", "A monthly digital magazine with expert articles, case studies and interviews with business leaders. Each edition has a theme, from banking and finance to cybersecurity.", "/magazine", "Read the magazine"],
-    ["#2563EB", "msg", "The podcast", "The Small Business Podcast: practical conversations with founders and experts you can act on the same week.", "/podcast", "Listen to the podcast"],
+    ["#04316D", "book", "The magazine", "A monthly digital magazine with expert articles, case studies and interviews with business leaders. Each edition has a theme, from banking and finance to cybersecurity.", "/magazine", "Read the magazine"],
+    ["#0079C4", "msg", "The podcast", "The Small Business Podcast: practical conversations with founders and experts you can act on the same week.", "/podcast", "Listen to the podcast"],
     ["#17552F", "cal", "The events", "The Small Business Show each May, the Small Business Summit each October, and the Canada Business Talks series through the year.", "/events", "See what is coming up"],
     ["#6B4300", "crown", "The awards", "The CanadianSME National Small Business Awards celebrate the owners who drive innovation and growth in their communities.", "/news", "Read about the winners"],
   ];
   return (
     <Wrap wide>
-      <section className="abh" aria-label="About SME Hub">
+      <section className="abh" aria-label="About SMB Circle">
         <img src="/zip/img/community.jpg" alt="" />
         <div className="in">
           <p className="eyebrow">About us · From CanadianSME Small Business Magazine</p>
