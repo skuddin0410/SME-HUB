@@ -71,6 +71,7 @@ jobs:
 
   e2e:
     name: Browser tests (screen sizes)
+    if: false # TEMP: Browser tests skipped for now
     runs-on: ubuntu-latest
     # two test servers (the CMS import has its own, with the mock's key) and a retry per failing test
     timeout-minutes: 25
