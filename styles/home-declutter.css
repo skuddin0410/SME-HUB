@@ -1,0 +1,30 @@
+/* Dec 7 (SK): the decluttered Home page (components/home/home-cards.tsx), as approved in the version 3 preview. */
+html .zip .hdweek{gap:8px}
+html .zip .hdwh{display:flex;align-items:center;justify-content:space-between}
+html .zip .hdwh h2{font:700 15px var(--display);margin:0;color:#04316D}
+html .zip .hdwl{display:flex;flex-direction:column;gap:4px;font-size:13.5px;line-height:20px}
+html .zip .hdtw{display:block;color:var(--ink);text-decoration:none}
+html .zip a.hdtw:hover{text-decoration:underline}
+html .zip .hdtw b{color:#0068A8;margin-right:4px}
+html .zip .hdtw.now b{color:#1D1F26;background:#F5A524;padding:0 6px}
+html .zip .hdlive .btn{min-height:0;height:24px;padding:0 8px;font-size:12px;vertical-align:middle;margin-left:4px}
+html .zip .hdnm{font:700 14px var(--display)}
+html .zip .hdmag{width:40px;height:40px;border-radius:50%;background:#C62828;color:#fff;display:flex;align-items:center;justify-content:center;font:700 16px var(--display);flex:none}
+html .zip .hdcover{position:relative;display:block;border-radius:12px;overflow:hidden;text-decoration:none;line-height:0}
+html .zip .hdcover .pic{display:block;height:220px;overflow:hidden;background:#04316D}
+html .zip .hdcover .pic img{width:100%;height:220px;object-fit:cover;display:block}
+html .zip .hdct{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:18px 20px;background:linear-gradient(180deg,rgba(4,49,109,.15) 0%,rgba(4,49,109,.92) 75%);color:#fff;line-height:1.25}
+html .zip .hdct small{font:600 11.5px var(--body);letter-spacing:.08em;text-transform:uppercase;opacity:.9;margin-bottom:6px}
+html .zip .hdct b{font:700 19px/1.3 var(--display)}
+html .zip .hdhelp{border-left:4px solid #F5A524}
+html .zip .hdq{text-decoration:none;color:var(--ink)}
+html .zip .hdq:hover .body{text-decoration:underline}
+html .zip .hdbiz h2{font:700 15px var(--display);color:#04316D;margin:0}
+html .zip .hdfb{display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:var(--ink);padding:10px 0;border-top:1px solid var(--line)}
+html .zip .hdbiz h2+.hdfb{border-top:none;padding-top:2px}
+html .zip .hdn{width:36px;height:36px;flex:none;display:flex;align-items:center;justify-content:center;background:#E6F2FA;color:#04316D;font:800 15px var(--display)}
+html .zip .hdtom{margin:4px 0 0}
+html.dark .zip .hdwh h2,html.dark .zip .hdbiz h2{color:#E6F2FA}
+html.dark .zip .hdn{background:#16305A;color:#E6F2FA}
+html.dark .zip .hdtw b{color:#E6F2FA}
+html.dark .zip .hdtw.now b{color:#1D1F26}

@@ -8,7 +8,8 @@ import { useMaple } from "@/components/maple/provider";
 import { MapleComposer, MapleThread } from "@/components/maple/chat";
 import { MapleBriefStrip } from "@/components/maple/companion";
 
-const HIDE_TAB = ["/ask", "/maple"];
+// Dec 7 (SK): not on Home either, which already has the Ask Maple card in its right column
+const HIDE_TAB = ["/ask", "/maple", "/feed"];
 
 /** Maple's chat beside the Messaging panel (Update 46). */
 export function MapleDockPanel() {

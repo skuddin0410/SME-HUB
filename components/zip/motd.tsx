@@ -10,7 +10,8 @@ import { getViewer } from "@/lib/hub";
  * Entrepreneur of the Day (Update 11), in the left panel under the menu and above Recent articles.
  * Everything in this card is left-aligned, as SK asked for this card only.
  */
-export async function MemberOfTheDay() {
+/** Dec 7 (SK): on Home only one spotlight shows each day; `tomorrow` names the one coming next. */
+export async function MemberOfTheDay({ tomorrow }: { tomorrow?: string | null } = {}) {
   const [today, { userId }] = await Promise.all([getMemberOfTheDay(), getViewer()]);
   if (!today) return null;
   const { m, link, me } = today;
@@ -36,6 +37,7 @@ export async function MemberOfTheDay() {
           <Link className="btn sm" href={`/members/${m.id}`}>View profile</Link>
           {!me && <MotdConnect id={m.id} initial={link} signedIn={!!userId} />}
         </div>
+        {tomorrow && <p className="small muted hdtom">Tomorrow: {tomorrow}</p>}
         <p className="small muted motd-foot">{date} · <Link href="/spotlight">Want to be featured?</Link></p>
       </div>
     </section>
