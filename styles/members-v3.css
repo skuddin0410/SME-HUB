@@ -1,0 +1,84 @@
+/* Dec 7 (SK): the Members page from the version 3 preview (components/zip/directory.tsx and directory-client.tsx). */
+html .zip .mpprov.sel{fill:#BFDDF0!important;stroke:#0079C4!important}
+html .zip .mpprov.flt{fill:#E6F2FA!important;stroke:#0079C4!important}
+html.dark .zip .mpprov.sel{fill:#16305A!important}
+html .zip .v3mapwrap{margin:4px 0 18px}
+html .zip .v3mapwrap .dirmap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;position:static;max-height:none;height:auto}
+html .zip .v3mapwrap .mpbox{border-radius:0;border:0;max-height:560px;width:100%}
+html .zip .v3mapwrap .pop{border-left:1px solid var(--line);border-top:0;padding:20px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+html .zip .v3city{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:3px}
+html .zip .v3city:hover{color:#0068A8;text-decoration:underline}
+html .zip .v3row.v3sel{border-color:#0079C4;box-shadow:0 0 0 1px #0079C4}
+@media (max-width:1024px){
+html .zip .v3mapwrap .dirmap{grid-template-columns:1fr}
+html .zip .v3mapwrap .pop{border-left:0;border-top:1px solid var(--line)}
+}
+html .zip .v3fold>summary{display:none}
+html .zip .v3fgs{display:flex;flex-direction:column;gap:14px}
+@media (max-width:760px){
+html .zip .v3fold>summary{display:block;font:600 14px var(--display);color:#04316D;cursor:pointer;padding:4px 0}
+html .zip .v3fold[open]>summary{margin-bottom:10px}
+}
+html .zip .v3mp{max-width:1360px;margin:0 auto;padding:24px 0 60px}
+html .zip .v3mph{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px}
+html .zip .v3mph h1{font:800 28px/1.2 var(--display);color:#04316D;margin:0}
+html .zip .v3mph p{margin:4px 0 0;color:var(--muted);font-size:14px}
+html .zip .v3tabs{display:flex;gap:0;border-bottom:2px solid var(--line);margin-bottom:12px;overflow-x:auto}
+html .zip .v3tab{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:10px 16px;font:600 14px var(--display);color:var(--muted);cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:8px}
+html .zip .v3tab span{font:600 12px var(--body);background:var(--surface-2);color:var(--muted);padding:1px 7px}
+html .zip .v3tab[aria-current="page"]{color:#04316D;border-bottom-color:#0079C4}
+html .zip .v3tab[aria-current="page"] span{background:#E6F2FA;color:#04316D}
+html .zip .v3tab:focus-visible{outline:3px solid #F5A524;outline-offset:2px}
+html .zip .v3why{margin:0 0 14px;font-size:13.5px;color:var(--muted)}
+html .zip .v3why b{color:var(--ink)}
+html .zip .v3mpgrid{display:grid;grid-template-columns:250px 1fr;gap:20px;align-items:start}
+html .zip .v3filters{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px;position:sticky;top:84px}
+html .zip .v3filters .field{width:100%}
+html .zip .v3fg h2{font:700 12px var(--display);color:#0068A8;margin:0 0 6px;letter-spacing:.02em}
+html .zip .v3tick{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:6px 2px;font:400 13.5px var(--body);color:var(--ink);cursor:pointer;text-align:left}
+html .zip .v3tick:hover{color:#0068A8}
+html .zip .v3tick:focus-visible{outline:3px solid #F5A524;outline-offset:1px}
+html .zip .v3box{width:18px;height:18px;flex:none;border:2px solid #9AA6B8;display:flex;align-items:center;justify-content:center;font:700 12px/1 var(--body);color:#fff}
+html .zip .v3tick[aria-checked="true"] .v3box{background:#0079C4;border-color:#0079C4}
+html .zip .v3cnt{font-size:12px;color:var(--muted)}
+html .zip .v3lh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font:700 15px var(--display);color:#04316D}
+html .zip .v3sort{display:flex;align-items:center;gap:8px;font:400 13px var(--body);color:var(--muted)}
+html .zip .v3sort .field{width:180px}
+html .zip .v3list{display:flex;flex-direction:column;gap:10px}
+html .zip .v3row{display:grid;grid-template-columns:auto 1fr 230px;gap:16px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+html .zip .v3main{display:flex;flex-direction:column;gap:6px;min-width:0}
+html .zip .v3top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+html .zip .v3fm{font:600 12px var(--body);color:#1D1F26;background:#FDEFD3;padding:1px 8px}
+html .zip .v3meta{font-size:13px;color:var(--muted)}
+html .zip .v3on{color:#11643C;font-weight:600}
+html .zip .v3hw,html .zip .v3nd{color:var(--ink);display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13.5px}
+html .zip .v3lab{font:700 12px var(--display);color:var(--muted);margin-right:2px}
+html .zip .v3chip{color:var(--ink);font-size:12.5px;padding:2px 8px;border:1px solid var(--line);background:var(--surface-2)}
+html .zip .v3chip.hit{background:#E6F2FA;border-color:#0079C4;color:#04316D;font-weight:600}
+html .zip .v3side{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+html .zip .v3match{font:600 12.5px/1.4 var(--body);color:#04316D;background:#E6F2FA;padding:4px 8px}
+html .zip .v3match.you{background:#FDEFD3;color:#1D1F26}
+html .zip .v3btns{display:flex;gap:8px;flex-wrap:wrap}
+html.dark .zip .v3mph h1,html.dark .zip .v3lh,html.dark .zip .v3tab[aria-current="page"]{color:#E6F2FA}
+html.dark .zip .v3match{background:#16305A;color:#E6F2FA}
+html.dark .zip .v3chip.hit{background:#16305A;color:#E6F2FA}
+@media (max-width:1024px){
+html .zip .v3row{grid-template-columns:auto 1fr}
+html .zip .v3side{grid-column:2}
+}
+@media (max-width:760px){
+html .zip .v3mpgrid{grid-template-columns:1fr}
+html .zip .v3filters{position:static}
+html .zip .v3mph{flex-direction:column;align-items:flex-start}
+html .zip .v3row{grid-template-columns:1fr}
+html .zip .v3side{grid-column:auto}
+html .zip .v3row>.av{display:none}
+html .zip .v3sort .field{width:150px}
+html .zip .v3btns .btn{min-height:44px}
+}
+html .zip .v3mp{padding:24px 20px 60px}
+html .zip .v3tab,html .zip .v3tick{text-decoration:none}
+html .zip .v3more>summary{cursor:pointer;font:600 13px var(--display);color:#0068A8;padding:4px 0}
+html .zip .v3more[open]>summary{margin-bottom:8px}
+html .zip .v3row .avwrap{position:relative;display:inline-flex}
+html.dark .zip .v3fm{background:#4A3A12;color:#FDEFD3}

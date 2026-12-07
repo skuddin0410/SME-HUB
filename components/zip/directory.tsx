@@ -1,4 +1,3 @@
-import { Crumbs } from "@/components/zip/crumbs";
 import { ReadyBanner } from "@/components/ready/card";
 import { getHubSettings } from "@/lib/zip/settings-load";
 import Link from "next/link";
@@ -10,6 +9,8 @@ import { DirectoryBody, type DirMember } from "@/components/zip/directory-client
 import { TYPES } from "@/lib/zip/types";
 import { AVAILABILITY, INDUSTRIES, PROFILE_TYPES, PROVINCES } from "@/lib/profile-extra";
 import { STAGES, WAYS } from "@/lib/matching";
+import { hits, MEMBER_TABS, provinceOf, type MemberTab } from "@/lib/members-match";
+import "@/styles/members-v3.css";
 import "@/styles/zip.css";
 import "@/styles/zip-extra.css";
 
@@ -30,14 +31,21 @@ function activity(at: string | null | undefined): { label: string; today: boolea
   return { label: "Active earlier", today: false };
 }
 
-/** The guide's "Member directory": search and filters on the left, cards below, the map and the chosen member on the right. */
+/**
+ * Dec 7 (SK): SMB Circle's own Members page (it replaces the layout copied from Hivebrite): the map large at the top,
+ * referral tabs (Can help me, I can help, Near me, Everyone), tick-box Province and Profile type filters with counts,
+ * and one row per member showing what they can help with and what they are looking for.
+ */
 export async function Directory({ searchParams, base }: { searchParams: Record<string, string | string[] | undefined>; base: string }) {
   // Speed (speed card, 2 Dec): the settings and the viewer are asked for together
-  const [ps, { supabase, userId }] = await Promise.all([getHubSettings("profiles"), getViewer()]);
+  const [ps, { supabase, userId, profile }] = await Promise.all([getHubSettings("profiles"), getViewer()]);
   const q = one(searchParams.q).slice(0, 80);
   const province = one(searchParams.province);
   const type = one(searchParams.type);
-  const sort = one(searchParams.sort) === "name" ? "name" : "active";
+  const sortRaw = one(searchParams.sort);
+  const sort = sortRaw === "name" ? "name" : sortRaw === "match" && userId ? "match" : "active";
+  const showRaw = one(searchParams.show);
+  const show: MemberTab = userId && MEMBER_TABS.some(([k]) => k === showRaw) ? (showRaw as MemberTab) : "all";
   const plan = one(searchParams.plan);
   const help = one(searchParams.help).trim().slice(0, 60);
   const avail = one(searchParams.avail);
@@ -52,16 +60,17 @@ export async function Directory({ searchParams, base }: { searchParams: Record<s
 
   const args = {
     q,
-    p_type: type in PROFILE_TYPES ? type : null,
-    p_province: (PROVINCES as readonly string[]).includes(province) ? province : null,
+    // Dec 7: province and profile type are applied below, so each tick box can show how many members it has
+    p_type: null,
+    p_province: null,
     p_help: help || null,
     p_avail: (AVAILABILITY as readonly string[]).includes(avail) ? avail : null,
-    p_limit: 100,
+    p_limit: 300,
     p_offset: 0,
   };
   // Speed: the member list, the hidden members, the viewer's links and their connections don't depend on each other,
   // so they are asked for in one round instead of one after another
-  const [first, hidden, links, network] = await Promise.all([
+  const [first, hidden, links, network, mine] = await Promise.all([
     supabase.rpc("member_directory", args),
     // Update 33: members who turned off "Show me in the member directory", or who paused their profile
     supabase.rpc("hidden_member_ids"),
@@ -71,6 +80,11 @@ export async function Directory({ searchParams, base }: { searchParams: Record<s
       ? supabase.from("connections").select("requester_id, addressee_id").eq("status", "accepted").or(`requester_id.eq.${userId},addressee_id.eq.${userId}`).limit(1000)
           .then(({ data }) => ((data ?? []) as { requester_id: string; addressee_id: string }[]).map((c) => (c.requester_id === userId ? c.addressee_id : c.requester_id)))
       : Promise.resolve([] as string[]),
+    // Dec 7: what the viewer offers and needs, for the Can help me and I can help tabs
+    userId
+      ? supabase.from("profile_details").select("helps_with, needs").eq("user_id", userId).maybeSingle()
+          .then(({ data }) => (data as { helps_with: string[] | null; needs: string[] | null } | null) ?? null)
+      : Promise.resolve(null),
   ]);
   // member_directory adds each card's extra lines; until that migration is applied the older search still fills the cards
   let res = first;
@@ -114,116 +128,139 @@ export async function Directory({ searchParams, base }: { searchParams: Record<s
     rows = rows.filter((r) => ind.get(r.id) === industry);
   }
 
+  // Dec 7: counts for the tick boxes come from everyone who matches the other filters
+  const myHelps = mine?.helps_with ?? [];
+  const myNeeds = mine?.needs ?? [];
+  const myProv = provinceOf(profile?.location);
+  const provCount = new Map<string, number>();
+  const typeCount = new Map<string, number>();
+  for (const r of rows) {
+    const p = provinceOf(r.location);
+    if (p) provCount.set(p, (provCount.get(p) ?? 0) + 1);
+    if (r.profile_type) typeCount.set(r.profile_type, (typeCount.get(r.profile_type) ?? 0) + 1);
+  }
+  if ((PROVINCES as readonly string[]).includes(province)) rows = rows.filter((r) => provinceOf(r.location) === province);
+  if (type in PROFILE_TYPES) rows = rows.filter((r) => r.profile_type === type);
+  const tabOk = (r: Row, t: MemberTab) =>
+    t === "helpme" ? hits(r.helps_with ?? [], myNeeds).length > 0 : t === "ihelp" ? hits(r.needs ?? [], myHelps).length > 0 : t === "near" ? !!myProv && provinceOf(r.location) === myProv : true;
+  const tabCounts = Object.fromEntries(MEMBER_TABS.map(([k]) => [k, rows.filter((r) => tabOk(r, k)).length])) as Record<MemberTab, number>;
+  rows = rows.filter((r) => tabOk(r, show));
+
   const members: DirMember[] = rows.map((r) => {
     const a = activity(r.last_active);
     // Update 65 (review item 14): trust signals: verified work email and how complete the profile is
     const complete = Math.round((([r.avatar_url, r.headline, r.location, (r.helps_with ?? []).length > 0, mm.has(r.id)] as unknown[]).filter(Boolean).length / 5) * 100);
-    return { id: r.id, name: r.full_name, headline: r.headline, city: r.location, avatar: r.avatar_url, type: r.profile_type, recs: r.recommended_by ?? 0, active: a.label, today: a.today, helps: r.helps_with ?? [], needs: r.needs ?? [], verified: vf.get(r.id) ?? null, complete, referrals: !!mm.get(r.id)?.open_referrals };
+    return { id: r.id, name: r.full_name, headline: r.headline, city: r.location, avatar: r.avatar_url, type: r.profile_type, recs: r.recommended_by ?? 0, active: a.label, today: a.today, helps: r.helps_with ?? [], needs: r.needs ?? [], verified: vf.get(r.id) ?? null, complete, referrals: !!mm.get(r.id)?.open_referrals, founding: r.founding_number != null, canHelpMe: userId ? hits(r.helps_with ?? [], myNeeds) : [], iCanHelp: userId ? hits(r.needs ?? [], myHelps) : [] };
   });
-  if (sort === "active") {
+  if (sort === "match") {
+    const score = (m: DirMember) => (m.canHelpMe?.length ?? 0) * 2 + (m.iCanHelp?.length ?? 0);
+    members.sort((x, y) => score(y) - score(x) || x.name.localeCompare(y.name));
+  } else if (sort === "active") {
     const rank = (m: DirMember) => (m.today ? 0 : m.active === "Active this week" ? 1 : m.active === "Active this month" ? 2 : 3);
     members.sort((x, y) => rank(x) - rank(y) || x.name.localeCompare(y.name));
   } else members.sort((x, y) => x.name.localeCompare(y.name));
 
-  const nf = (plan ? 1 : 0) + (founding ? 1 : 0) + (help ? 1 : 0) + (avail ? 1 : 0) + (industry ? 1 : 0) + (stage ? 1 : 0) + (way ? 1 : 0) + (needs ? 1 : 0) + (meet ? 1 : 0) + (refer ? 1 : 0);
-  const filtered = nf > 0 || q || province || type;
-
-  const form = (
-    <LiveForm className="stack" role="search">
-      <div className="stack" style={{ gap: 14 }}>
-        <input type="hidden" name="sort" value={sort} />
-        <div className="dirtools">
-          <label className="sr" htmlFor="pq">Search members</label>
-          <input id="pq" name="q" className="field" type="search" placeholder="Name, business or skill, such as payroll" defaultValue={q} />
-          <label className="sr" htmlFor="prov">Location</label>
-          <select id="prov" name="province" className="field" style={{ flex: "0 1 170px" }} defaultValue={province}>
-            <option value="">All of Canada</option>
-            {PROVINCES.map((p) => <option key={p} value={p}>{PNAME[p] ?? p}</option>)}
-          </select>
-          <label className="sr" htmlFor="ptype">Profile type</label>
-          <select id="ptype" name="type" className="field" style={{ flex: "0 1 170px" }} defaultValue={type}>
-            <option value="">All types</option>
-            {Object.keys(PROFILE_TYPES).map((t) => <option key={t} value={t}>{TYPES[t]?.[0] ?? PROFILE_TYPES[t as keyof typeof PROFILE_TYPES]}</option>)}
-          </select>
-          <button type="submit" className="chip" aria-pressed={nf > 0} name="more" value="1"><Ic n="filter" s={14} />Profile search{nf ? ` (${nf})` : ""}</button>
-        </div>
-        {(one(searchParams.more) === "1" || nf > 0) && (
-          <div className="dirfilters">
-            <div className="row" style={{ flexWrap: "wrap" }}>
-              <label className="stack small" style={{ gap: 4, flex: "1 1 200px", fontWeight: 600 }}>Can help with
-                <input name="help" className="field" defaultValue={help} placeholder="For example, Wholesale" />
-              </label>
-              <label className="stack small" style={{ gap: 4, flex: "1 1 200px", fontWeight: 600 }}>Availability
-                <select name="avail" className="field" defaultValue={avail}>
-                  <option value="">Any time</option>
-                  {AVAILABILITY.map((a) => <option key={a} value={a}>{a}</option>)}
-                </select>
-              </label>
-            </div>
-            <div className="row" style={{ flexWrap: "wrap" }}>
-              <label className="stack small" style={{ gap: 4, flex: "1 1 180px", fontWeight: 600 }}>Industry
-                <select name="industry" className="field" defaultValue={industry}>
-                  <option value="">Any industry</option>
-                  {INDUSTRIES.map((x) => <option key={x} value={x}>{x}</option>)}
-                </select>
-              </label>
-              <label className="stack small" style={{ gap: 4, flex: "1 1 180px", fontWeight: 600 }}>Business stage
-                <select name="stage" className="field" defaultValue={stage}>
-                  <option value="">Any stage</option>
-                  {STAGES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-                </select>
-              </label>
-              <label className="stack small" style={{ gap: 4, flex: "1 1 180px", fontWeight: 600 }}>Offers
-                <select name="way" className="field" defaultValue={way}>
-                  <option value="">Anything</option>
-                  {WAYS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-                </select>
-              </label>
-            </div>
-            <div className="row" style={{ flexWrap: "wrap" }}>
-              <label className="stack small" style={{ gap: 4, flex: "1 1 200px", fontWeight: 600 }}>Needs
-                <input name="needs" className="field" defaultValue={needs} placeholder="For example, suppliers" />
-              </label>
-              <label className="stack small" style={{ gap: 4, flex: "1 1 200px", fontWeight: 600 }}>Wants to meet
-                <input name="meet" className="field" defaultValue={meet} placeholder="For example, marketing directors" />
-              </label>
-              <label className="chip" style={{ cursor: "pointer", alignSelf: "flex-end" }}>
-                <input type="checkbox" name="refer" value="1" defaultChecked={refer} style={{ marginRight: 6 }} />Open to referrals
-              </label>
-            </div>
-            <div className="stack" style={{ gap: 6 }}>
-              <span className="small"><strong>Membership</strong></span>
-              <div className="chips">
-                {[["", "Everyone"], ["advisor", "SME Advisors"], ["plus", "Plus members"], ["free", "Free members"]].map(([v, l]) => (
-                  <Link key={v} href={`${base}?${new URLSearchParams({ q, province, type, sort, help, avail, ...(v ? { plan: v } : {}), ...(founding ? { founding: "1" } : {}), more: "1" })}`} className="chip" aria-current={plan === v ? "true" : undefined}>{l}</Link>
-                ))}
-              </div>
-            </div>
-            <div className="row" style={{ flexWrap: "wrap" }}>
-              <label className="chip" style={{ cursor: "pointer" }}>
-                <input type="checkbox" name="founding" value="1" defaultChecked={founding} style={{ marginRight: 6 }} />Founding Members only
-              </label>
-              <input type="hidden" name="plan" value={plan} />
-              <button type="submit" className="btn sm">Apply</button>
-              {filtered && <Link href={base} className="linkbtn">Clear all</Link>}
-            </div>
-          </div>
-        )}
-      </div>
-    </LiveForm>
+  // the finer filters (Update 65) stay, folded under "More filters"; Open to referrals is a tick box of its own
+  const nf = (plan ? 1 : 0) + (founding ? 1 : 0) + (help ? 1 : 0) + (avail ? 1 : 0) + (industry ? 1 : 0) + (stage ? 1 : 0) + (way ? 1 : 0) + (needs ? 1 : 0) + (meet ? 1 : 0);
+  const filtered = nf > 0 || refer || q || province || type;
+  const cur: Record<string, string> = { q, province, type, sort: sortRaw, show: show === "all" ? "" : show, plan, help, avail, founding: founding ? "1" : "", industry, stage, way, needs, meet, refer: refer ? "1" : "" };
+  const link = (patch: Record<string, string>) => {
+    const qs = new URLSearchParams(Object.entries({ ...cur, ...patch }).filter(([, v]) => v) as [string, string][]).toString();
+    return qs ? `${base}?${qs}` : base;
+  };
+  const Tick = ({ on, href, label, n }: { on: boolean; href: string; label: string; n?: number }) => (
+    <Link className="v3tick" role="checkbox" aria-checked={on} href={href} scroll={false}>
+      <span className="v3box" aria-hidden="true">{on ? "✓" : ""}</span><span className="grow">{label}</span>{n !== undefined && <span className="v3cnt">{n}</span>}
+    </Link>
   );
+  const provs = [...provCount.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const typeLabel = (t: string) => TYPES[t]?.[0] ?? PROFILE_TYPES[t as keyof typeof PROFILE_TYPES] ?? t;
+
+  const filters = (
+    <>
+      <LiveForm className="stack" role="search">
+        <label className="sr" htmlFor="pq">Search members</label>
+        <input id="pq" name="q" className="field" type="search" placeholder="Name, business or skill" defaultValue={q} />
+        {Object.entries(cur).filter(([k, v]) => k !== "q" && v).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+      </LiveForm>
+      <details className="v3fold" open>
+        <summary>Filters{filtered ? " (on)" : ""}</summary>
+        <div className="v3fgs">
+          {provs.length > 0 && (
+            <div className="v3fg"><h2>Province</h2>
+              {provs.map(([p, n]) => <Tick key={p} on={province === p} href={link({ province: province === p ? "" : p })} label={PNAME[p] ?? p} n={n} />)}
+            </div>
+          )}
+          {typeCount.size > 0 && (
+            <div className="v3fg"><h2>Profile type</h2>
+              {[...typeCount.entries()].map(([t, n]) => <Tick key={t} on={type === t} href={link({ type: type === t ? "" : t })} label={typeLabel(t)} n={n} />)}
+            </div>
+          )}
+          <div className="v3fg"><h2>More</h2>
+            <Tick on={refer} href={link({ refer: refer ? "" : "1" })} label="Open to referrals" />
+          </div>
+          <details className="v3more" open={nf > 0 || one(searchParams.more) === "1"}>
+            <summary>More filters{nf ? ` (${nf})` : ""}</summary>
+            <form className="stack" action={base} style={{ gap: 10 }}>
+              {Object.entries(cur).filter(([k, v]) => ["q", "province", "type", "sort", "show", "refer"].includes(k) && v).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+              <label className="stack small" style={{ gap: 4, fontWeight: 600 }}>Can help with<input name="help" className="field" defaultValue={help} placeholder="For example, Wholesale" /></label>
+              <label className="stack small" style={{ gap: 4, fontWeight: 600 }}>Looking for<input name="needs" className="field" defaultValue={needs} placeholder="For example, suppliers" /></label>
+              <label className="stack small" style={{ gap: 4, fontWeight: 600 }}>Wants to meet<input name="meet" className="field" defaultValue={meet} placeholder="For example, marketing directors" /></label>
+              <label className="stack small" style={{ gap: 4, fontWeight: 600 }}>Availability
+                <select name="avail" className="field" defaultValue={avail}><option value="">Any time</option>{AVAILABILITY.map((a) => <option key={a} value={a}>{a}</option>)}</select>
+              </label>
+              <label className="stack small" style={{ gap: 4, fontWeight: 600 }}>Industry
+                <select name="industry" className="field" defaultValue={industry}><option value="">Any industry</option>{INDUSTRIES.map((x) => <option key={x} value={x}>{x}</option>)}</select>
+              </label>
+              <label className="stack small" style={{ gap: 4, fontWeight: 600 }}>Business stage
+                <select name="stage" className="field" defaultValue={stage}><option value="">Any stage</option>{STAGES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+              </label>
+              <label className="stack small" style={{ gap: 4, fontWeight: 600 }}>Offers
+                <select name="way" className="field" defaultValue={way}><option value="">Anything</option>{WAYS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+              </label>
+              <label className="stack small" style={{ gap: 4, fontWeight: 600 }}>Membership
+                <select name="plan" className="field" defaultValue={plan}><option value="">Everyone</option><option value="advisor">SME Advisors</option><option value="plus">Plus members</option><option value="free">Free members</option></select>
+              </label>
+              <label className="small" style={{ display: "flex", gap: 8, alignItems: "center", cursor: "pointer" }}><input type="checkbox" name="founding" value="1" defaultChecked={founding} />Founding Members only</label>
+              <button type="submit" className="btn sm" style={{ alignSelf: "flex-start" }}>Apply</button>
+            </form>
+          </details>
+        </div>
+      </details>
+      {filtered && <Link href={show === "all" ? base : `${base}?show=${show}`} className="linkbtn small" style={{ color: "var(--link)", fontWeight: 600 }}>Clear filters</Link>}
+    </>
+  );
+
+  const why =
+    show === "helpme" ? <p className="v3why">Members whose skills match what you said you need: <b>{myNeeds.join(", ") || "nothing yet"}</b>. <Link href="/profile/edit">Edit</Link></p>
+    : show === "ihelp" ? <p className="v3why">Members looking for what you offer: <b>{myHelps.join(", ") || "nothing yet"}</b>. <Link href="/profile/edit">Edit</Link></p>
+    : show === "near" ? <p className="v3why">Members in <b>{PNAME[myProv] ?? "your province"}</b>.</p>
+    : null;
 
   return (
     <div className="zip">
-      <div className="wrap" style={{ paddingTop: 20, paddingBottom: 40 }}>
+      <div className="wrap v3mp">
         {userId && <ReadyBanner kind="people" />}
-        <div className="dirhead">
-          <Crumbs items={[["Network", "/network"], ["Member directory"]]} />
-          <h1>Member directory</h1>
-          <p className="muted" style={{ fontSize: 15 }}>Find the right owner by name, skill or place, then connect in one click.</p>
-          {userId && <LiveTowerButton network={network} />}
-        </div>
-        <DirectoryBody members={members} signedIn={!!userId} links={Object.fromEntries(links)} following={follows} form={form} invite={!!userId} rules={{ dview: String(ps.dview), dswitch: !!ps.dswitch, dcard: ps.dcard as Record<string, boolean>, dname: String(ps.dname), invites: !!ps.invites }} />
+        <header className="v3mph">
+          <div><h1>Members</h1><p>Find owners who can help your business, and owners you can help.</p></div>
+          {userId && <div className="row" style={{ gap: 8, flexWrap: "wrap" }}><LiveTowerButton network={network} /><Link className="btn sm ghost" href="/matches"><Ic n="spark" s={14} />AI matchmaking</Link></div>}
+        </header>
+        <DirectoryBody
+          members={members}
+          signedIn={!!userId}
+          links={Object.fromEntries(links)}
+          following={follows}
+          filters={filters}
+          tabs={userId ? (
+            <nav className="v3tabs" aria-label="Show members">
+              {MEMBER_TABS.map(([k, l]) => <Link key={k} className="v3tab" aria-current={show === k ? "page" : undefined} href={link({ show: k === "all" ? "" : k })} scroll={false}>{l}<span>{tabCounts[k]}</span></Link>)}
+            </nav>
+          ) : null}
+          why={why}
+          sortMatch={!!userId}
+          invite={!!userId}
+          rules={{ dview: String(ps.dview), dswitch: !!ps.dswitch, dcard: ps.dcard as Record<string, boolean>, dname: String(ps.dname), invites: !!ps.invites }}
+        />
       </div>
     </div>
   );

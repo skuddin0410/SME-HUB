@@ -32,6 +32,10 @@ export type DirMember = {
   verified?: string | null;
   complete?: number;
   referrals?: boolean;
+  /** Dec 7: Founding Member, and what matches the viewer (their skills I need; their needs I offer) */
+  founding?: boolean;
+  canHelpMe?: string[];
+  iCanHelp?: string[];
 };
 
 /** Verified work email, profile completeness and "open to referrals" on every card. */
@@ -48,108 +52,139 @@ function Trust({ m }: { m: DirMember }) {
 
 const TypeTag = ({ type }: { type: string }) => <TypeBadge type={type} />;
 
-/** Selecting a card or a pin shows that member in the panel under the map, like the guide. */
-export function DirectoryBody({ members: all, signedIn, links, following, form, invite, rules }: {
-  members: DirMember[]; signedIn: boolean; links: Record<string, LinkState>; following: string[]; form: React.ReactNode; invite: boolean;
-  /** what the team chose on Profile settings: layout, card fields, name style, invite button */
+/**
+ * Dec 7 (SK): the Members page layout from the version 3 preview. The map sits large at the top with the chosen member
+ * beside it; tapping a pin or a member's city chooses them. Below: the tabs, the filters on the left and one row per member.
+ */
+export function DirectoryBody({ members: all, signedIn, links, following, filters, tabs, why, sortMatch, invite, rules }: {
+  members: DirMember[]; signedIn: boolean; links: Record<string, LinkState>; following: string[];
+  filters: React.ReactNode; tabs: React.ReactNode; why: React.ReactNode; sortMatch: boolean; invite: boolean;
+  /** what the team chose on Profile settings: card fields, name style, invite button */
   rules?: { dview: string; dswitch: boolean; dcard: Record<string, boolean>; dname: string; invites: boolean };
 }) {
   const card = { online: true, type: true, last: true, ...rules?.dcard };
   const members = all.map((m) => ({ ...m, name: displayName(m.name, rules?.dname ?? "full") }));
-  const [view, setView] = useState<"grid" | "list">(rules?.dview === "list" ? "list" : "grid");
   const [selId, setSelId] = useState<string | null>(null);
   const sel = members.find((m) => m.id === selId) ?? members[0] ?? null;
   const province = useSearchParams().get("province") ?? "";
+  const show = (id: string) => {
+    setSelId(id);
+    document.getElementById("v3map")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   return (
-    <div className="dirwrap">
-      <section className="stack" style={{ gap: 14 }}>
-        {form}
-        <div className="row" style={{ flexWrap: "wrap" }}>
-          <h2 className="grow" style={{ font: "800 20px var(--display)" }}>Members · {members.length}</h2>
-          {rules?.dswitch !== false && <span className="vsw" role="group" aria-label="Layout">
-            <button type="button" aria-pressed={view === "grid"} aria-label="Grid" onClick={() => setView("grid")}><Ic n="grid" s={16} /></button>
-            <button type="button" aria-pressed={view === "list"} aria-label="List" onClick={() => setView("list")}><Ic n="filter" s={16} /></button>
-          </span>}
-          <SortSelect />
-          {invite && rules?.invites !== false && <Link href="/network/connections" className="btn sm"><Ic n="users" s={15} />Invite</Link>}
+    <>
+      <section className="v3mapwrap" id="v3map" aria-label="Where members are">
+        <div className="dirmap mpmap">
+          {/* Update 25: the real map of Canada; its pins follow the tab and filters */}
+          <MemberMap members={members} sel={sel} onPick={setSelId} province={province} />
+          {sel ? <Pop m={sel} signedIn={signedIn} link={links[sel.id] ?? "none"} following={following.includes(sel.id)} key={sel.id} /> : <div className="pop"><span className="muted small">No members to show here yet.</span></div>}
         </div>
-        {members.length === 0 ? (
-          <div className="card">
-            <strong>No members match.</strong>
-            <p className="muted">Try a different word or reset the search.</p>
-            <Link href="/network" className="btn sm ghost" style={{ alignSelf: "flex-start" }}>Reset</Link>
-          </div>
-        ) : (
-          <AnimatedList className={view === "list" ? "dirlist" : "dirgrid"}>
-            {members.map((m) => {
-              const pressed = sel?.id === m.id;
-              const meta = (
-                <>
-                  {m.recs > 0 && <span className="recby"><Ic n="spark" s={13} />Recommended by {m.recs}</span>}
-                  <Trust m={m} />
-                  {card.last && m.active && <span className="muted small">{m.active}</span>}
-                </>
-              );
-              const av = <span className="avwrap"><ZipAv name={m.name} src={m.avatar} size="l" />{card.online && m.today && <i className="ondot sm" />}</span>;
-              return view === "list" ? (
-                <button key={m.id} type="button" className="dircard dirrow" aria-pressed={pressed} onClick={() => setSelId(m.id)}>
-                  {av}
-                  <span className="stack grow" style={{ gap: 2, minWidth: 0 }}>
-                    <span className="nm">{m.name}</span>
-                    <span className="row" style={{ gap: 8, flexWrap: "wrap" }}><span className="muted small">{m.city}{card.last && m.active ? ` · ${m.active}` : ""}</span>{card.type && <TypeTag type={m.type} />}</span>
-                    <span>{m.headline}</span>
-                    {m.recs > 0 && <span className="recby"><Ic n="spark" s={13} />Recommended by {m.recs}</span>}
-                    <Trust m={m} />
-                  </span>
-                </button>
-              ) : (
-                <button key={m.id} type="button" className="dircard" aria-pressed={pressed} onClick={() => setSelId(m.id)}>
-                  <span className="row">
-                    {av}
-                    <span className="stack grow" style={{ minWidth: 0, gap: 3 }}>
-                      <span className="nm">{m.name}</span>
-                      <span className="muted small">{m.city}</span>
-                      {card.type && <span><TypeTag type={m.type} /></span>}
-                    </span>
-                  </span>
-                  <span>{m.headline}</span>
-                  {meta}
-                </button>
-              );
-            })}
-          </AnimatedList>
-        )}
       </section>
-
-      <aside className="dirmap mpmap" aria-label="Member map">
-        {/* Update 25: the real map of Canada */}
-        <MemberMap members={members} sel={sel} onPick={setSelId} province={province} />
-        {sel ? <Pop m={sel} signedIn={signedIn} link={links[sel.id] ?? "none"} following={following.includes(sel.id)} key={sel.id} /> : <div className="pop"><span className="muted small">Choose a member from the list or tap a pin on the map.</span></div>}
-      </aside>
-    </div>
+      {tabs}
+      {why}
+      <div className="v3mpgrid">
+        <aside className="v3filters" aria-label="Filters">{filters}</aside>
+        <section className="v3list" aria-label="Members">
+          <div className="v3lh">
+            <b>{members.length} member{members.length === 1 ? "" : "s"}</b>
+            <span className="row" style={{ gap: 10, alignItems: "center" }}>
+              <SortSelect match={sortMatch} />
+              {invite && rules?.invites !== false && <Link href="/network/connections" className="btn sm ghost"><Ic n="users" s={15} />Invite</Link>}
+            </span>
+          </div>
+          {members.length === 0 ? (
+            <div className="card">
+              <p style={{ margin: 0 }}>No members match. Try another tab or clear the filters.</p>
+              <Link href="?" className="btn sm ghost" style={{ alignSelf: "flex-start" }}>Show everyone</Link>
+            </div>
+          ) : (
+            <AnimatedList className="v3list">
+              {members.map((m) => {
+                const mine = m.canHelpMe ?? [];
+                const theirs = m.iCanHelp ?? [];
+                return (
+                  <article key={m.id} className={`v3row${sel?.id === m.id ? " v3sel" : ""}`}>
+                    <span className="avwrap"><ZipAv name={m.name} src={m.avatar} size="l" />{card.online && m.today && <i className="ondot sm" />}</span>
+                    <div className="v3main">
+                      <div className="v3top">
+                        <Link href={`/members/${m.id}`} className="namebtn">{m.name}</Link>
+                        {card.type && <TypeTag type={m.type} />}
+                        {m.founding && <span className="v3fm">Founding member</span>}
+                      </div>
+                      <div className="v3meta">
+                        {m.headline}{m.headline && m.city ? " · " : ""}
+                        {m.city && <button type="button" className="v3city" onClick={() => show(m.id)} title="Show on the map"><Ic n="pin" s={12} />{m.city}</button>}
+                        {card.last && m.active && <> · <span className={m.today ? "v3on" : undefined}>{m.active}</span></>}
+                      </div>
+                      {m.helps.length > 0 && (
+                        <div className="v3hw"><span className="v3lab">Can help with</span>{m.helps.map((x) => <span key={x} className={`v3chip${mine.includes(x) ? " hit" : ""}`}>{x}</span>)}</div>
+                      )}
+                      {m.needs.length > 0 && <div className="v3nd"><span className="v3lab">Looking for</span>{m.needs.join(", ")}</div>}
+                    </div>
+                    <div className="v3side">
+                      {mine.length > 0 ? <span className="v3match">✓ Can help you with {mine.join(", ")}</span>
+                        : theirs.length > 0 ? <span className="v3match you">You can help with {theirs.join(", ")}</span> : null}
+                      {m.recs > 0 && <span className="recby"><Ic n="spark" s={13} />Recommended by {m.recs}</span>}
+                      <Trust m={m} />
+                      <div className="v3btns">
+                        <ConnectButton id={m.id} signedIn={signedIn} link={links[m.id] ?? "none"} />
+                        <Link href={signedIn ? `/messages?with=${m.id}` : "/auth/sign-up"} className="btn sm ghost">Message</Link>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </AnimatedList>
+          )}
+        </section>
+      </div>
+    </>
   );
 }
 
-function SortSelect() {
+function SortSelect({ match }: { match: boolean }) {
   const router = useRouter();
   const sp = useSearchParams();
   return (
     <>
       <label htmlFor="psort" className="small" style={{ fontWeight: 600 }}>Sort by</label>
-      <select id="psort" className="field" style={{ width: "auto", borderRadius: 999 }} value={sp.get("sort") === "name" ? "name" : "active"}
-        onChange={(e) => { const next = new URLSearchParams(sp.toString()); next.set("sort", e.target.value); router.push(`?${next.toString()}`); }}>
+      <select id="psort" className="field" style={{ width: "auto", borderRadius: 999 }} value={sp.get("sort") === "name" ? "name" : match && sp.get("sort") === "match" ? "match" : "active"}
+        onChange={(e) => { const next = new URLSearchParams(sp.toString()); next.set("sort", e.target.value); router.push(`?${next.toString()}`, { scroll: false }); }}>
         <option value="active">Recently active</option>
         <option value="name">Name, A to Z</option>
+        {match && <option value="match">Best match for me</option>}
       </select>
     </>
   );
 }
 
-function Pop({ m, signedIn, link, following }: { m: DirMember; signedIn: boolean; link: LinkState; following: boolean }) {
+/** Connect (or Pending / Respond / Connected), used in the map panel and on every member row. */
+function ConnectButton({ id, signedIn, link, ghost = false }: { id: string; signedIn: boolean; link: LinkState; ghost?: boolean }) {
   const router = useRouter();
   const ready = useReady();
   const [state, setState] = useState<LinkState>(link);
+  const [, start] = useTransition();
+  const cls = ghost ? "btn sm ghost" : "btn sm";
+  if (state === "connected") return <span className="btn sm ghost" aria-disabled="true">Connected</span>;
+  return (
+    <button type="button" className={cls} onClick={() => {
+      if (!signedIn) { router.push("/auth/sign-up"); return; }
+      const run = () => {
+        const before = state;
+        const next: LinkState = state === "sent" ? "none" : "sent";
+        setState(next);
+        start(async () => { try { const r = await (before === "sent" ? removeConnection(id) : requestConnection(id)); if (r && "error" in r && r.error) { setState(before); toast(r.error); } } catch { setState(before); } });
+      };
+      if (ready && state !== "sent") ready.gate("connect", run); else run();
+    }}>
+      <Ic n="users" s={14} />{state === "sent" ? "Pending" : state === "received" ? "Respond" : "Connect"}
+    </button>
+  );
+}
+
+function Pop({ m, signedIn, link, following }: { m: DirMember; signedIn: boolean; link: LinkState; following: boolean }) {
+  const router = useRouter();
   const [follows, setFollows] = useState(following);
   const [, start] = useTransition();
   const gate = (fn: () => void) => (signedIn ? fn() : router.push("/auth/sign-up"));
@@ -168,21 +203,7 @@ function Pop({ m, signedIn, link, following }: { m: DirMember; signedIn: boolean
       {m.needs.length > 0 && <div className="small"><strong>Looking for:</strong> {m.needs.join(", ")}</div>}
       <div className="row" style={{ flexWrap: "wrap" }}>
         <Link href={signedIn ? `/messages?with=${m.id}` : "/auth/sign-up"} className="btn sm"><Ic n="msg" s={14} />Send message</Link>
-        {state === "connected" ? (
-          <span className="btn sm ghost" aria-disabled="true">Connected</span>
-        ) : (
-          <button type="button" className="btn sm ghost" onClick={() => gate(() => {
-            const run = () => {
-              const before = state;
-              const next: LinkState = state === "sent" ? "none" : "sent";
-              setState(next);
-              start(async () => { try { const r = await (before === "sent" ? removeConnection(m.id) : requestConnection(m.id)); if (r && "error" in r && r.error) { setState(before); toast(r.error); } } catch { setState(before); } });
-            };
-            if (ready && state !== "sent") ready.gate("connect", run); else run();
-          })}>
-            <Ic n="users" s={14} />{state === "sent" ? "Pending" : state === "received" ? "Respond" : "Connect"}
-          </button>
-        )}
+        <ConnectButton id={m.id} signedIn={signedIn} link={link} ghost />
         <button type="button" className="btn sm ghost" aria-pressed={follows} onClick={() => gate(() => {
           const before = follows;
           setFollows(!before);
