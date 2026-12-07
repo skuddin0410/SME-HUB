@@ -90,7 +90,7 @@ export function SafetyHost({ leave, member }: { leave: boolean; member: boolean 
               <p className="sffl">During your welcome week</p>
               <ul>
                 <li><Ic n="x" s={13} />No links in posts, comments or messages</li>
-                <li><Ic n="x" s={13} />No new groups, offers or businesses for sale</li>
+                <li><Ic n="x" s={13} />No new groups or offers</li>
                 <li><Ic n="check" s={13} />Up to {week.conn_day} connection requests and {week.msgs_day} messages a day</li>
                 <li><Ic n="check" s={13} />Everything else: posting, asking, commenting, events</li>
               </ul>

@@ -7,7 +7,7 @@ export function GET() {
   return NextResponse.json(
     { applinks: { details: [{ appIDs: [`${team}.ca.canadiansme.smehub`], components: [
       { "/": "/posts/*" }, { "/": "/businesses/*" }, { "/": "/members/*" }, { "/": "/groups/*" }, { "/": "/events/*" },
-      { "/": "/courses/*" }, { "/": "/messages*" }, { "/": "/jobs" },
+      { "/": "/messages*" }, // Dec 7 (SK): /courses and /jobs removed
       // business cards open in the app; the contact file still downloads in the browser
       { "/": "/c/*/contact.vcf", exclude: true }, { "/": "/c/*" }, { "/": "/mycard" },
     ] }] } },

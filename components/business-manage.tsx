@@ -2,6 +2,7 @@
 // The hub stylesheet has a .zip .grid layout rule, so these forms use [display:grid] instead of the grid class.
 
 import { useActionState, useEffect, useRef, useState } from "react";
+import { PAUSED } from "@/lib/paused";
 import { addTeamMember, claimBusiness, replyInquiry, saveBusinessDetails, saveBusinessSettings, saveEvent, saveJob, savePhoto, saveProduct, saveService, sendInquiry, type BizState } from "@/app/(hub)/business-actions";
 import { SubmitButton } from "@/components/hub-client";
 import { Notice } from "@/components/business-form";
@@ -529,11 +530,13 @@ export function SettingsForm({ s }: { s: BusinessSettings }) {
       </label>
       <fieldset className="flex flex-wrap gap-4">
         <legend className="mb-1 text-sm font-semibold">Tabs on a business page</legend>
-        {(["photos", "events", "jobs", "shop"] as const).map((t) => (
+        {(["photos", "events", "jobs", "shop"] as const).filter((t) => !(t === "jobs" && PAUSED.jobs)).map((t) => (
           <label key={t} className={check}>
             <input type="checkbox" name={`tab_${t}`} defaultChecked={s.tabs[t]} /> <span className="capitalize">{t}</span>
           </label>
         ))}
+        {/* Dec 7 (SK): Jobs is removed; keep the saved choice so it comes back as it was if Jobs returns */}
+        {PAUSED.jobs && s.tabs.jobs && <input type="hidden" name="tab_jobs" value="on" />}
       </fieldset>
       <label className={label}>
         Categories (one per line)

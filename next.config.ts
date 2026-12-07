@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { execSync } from "node:child_process";
+import { PAUSED, REMOVED_TO } from "./lib/paused";
 
 // Sent with every page. They stop the hub being framed by other sites, stop browsers guessing
 // file types, keep full addresses out of outbound referrers, and switch off device features the hub never uses.
@@ -47,7 +48,14 @@ const nextConfig: NextConfig = {
   // Update 4: the sample course videos, captions and worksheet are served by /api/course-media after an access check
   outputFileTracingIncludes: { "/api/course-media": ["./content/course-media/**"] },
   async redirects() {
+    // Dec 7 (SK): Jobs, Businesses for sale and Courses are removed; old links go to Home with a short note (components/removed-note.tsx)
+    const removed: [boolean, string[], string][] = [
+      [PAUSED.jobs, ["/jobs", "/jobs/:path*"], REMOVED_TO.jobs],
+      [PAUSED.forSale, ["/for-sale", "/for-sale/:path*", "/team/for-sale", "/team/for-sale/:path*"], REMOVED_TO.forSale],
+      [PAUSED.courses, ["/courses", "/courses/:path*"], REMOVED_TO.courses],
+    ];
     return [
+      ...removed.flatMap(([on, sources, to]) => (on ? sources.map((source) => ({ source, destination: to, permanent: false })) : [])),
       ...OLD_GUIDES.map((g) => ({ source: `/business-guide-${g}`, destination: `/guides/${g}`, permanent: true })),
       // Update 12: the hand-off's guide addresses (/guide-alberta and so on) open the same pages
       ...OLD_GUIDES.map((g) => ({ source: `/guide-${g}`, destination: `/guides/${g}`, permanent: true })),

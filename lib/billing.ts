@@ -11,14 +11,14 @@ export const PLAN_INFO = {
 /** Update 43: the Founding Member price. $99 in year one, then $19 a month or $190 a year, kept on the subscription for as long as it lasts. */
 export const FOUNDING = { first: 99, month: 19, year: 190 } as const;
 
-/** A line starting with "=" is a heading inside the list. Wording is from the design guide. */
+/** A line starting with "=" is a heading inside the list. Wording is from the design guide.
+ *  Dec 7 (SK): Jobs, Businesses for sale and Courses are removed, so their perks are gone; hiring posts in the feed stay. */
 export const PLAN_FEATURES: Record<PlanKey, string[]> = {
   free: [
     "Profile, connections and messages",
     "One company listing in the directory",
     "Join any group, read every article",
-    "Post questions, wins, jobs and introductions",
-    "1 job post at a time on SMB Circle Jobs",
+    "Post questions, wins, hiring posts and introductions",
     "Write blog posts (reviewed before they go live)",
     "3 people to meet every day, and warm introductions",
     "10 questions a month to Maple, the AI assistant",
@@ -27,8 +27,6 @@ export const PLAN_FEATURES: Record<PlanKey, string[]> = {
     "=Everything in Free, and:",
     "Featured company listing, shown first, and up to 3 business pages",
     "Post 2 offers a month to all members",
-    "List your business for sale, with your name hidden if you like",
-    "Unlimited job posts, with one featured job a month",
     "Host 1 private group of your own",
     "Publish blog posts straight away",
     "Shown more often in other members\u2019 daily suggestions",
@@ -42,7 +40,7 @@ export const PLAN_FEATURES: Record<PlanKey, string[]> = {
     "Members book free consultations with you, on your own Zoom",
     "Post 4 offers a month",
     "Host 3 private groups, such as a client circle",
-    "Host events on your own Zoom and sell courses",
+    "Host events on your own Zoom",
     "One podcast interview and one advertorial a year: our team contacts you to schedule both after you join",
     "AI leads: we send you members whose questions match your specialty",
   ],
@@ -54,11 +52,8 @@ export const COMPARE: CompareRow[] = [
   ["g", "Take part"],
   ["Profile, connections and messages", 1, 1, 1],
   ["Join groups and live sessions", 1, 1, 1],
-  ["Post questions, wins, jobs and introductions", 1, 1, 1],
-  ["Job posts on SMB Circle Jobs", "1 at a time", "Unlimited", "Unlimited"],
-  ["Featured job each month", 0, 1, 1],
+  ["Post questions, wins, hiring posts and introductions", 1, 1, 1],
   ["Post offers to members", "None", "2 a month", "4 a month"],
-  ["List a business for sale", 0, 1, 1],
   ["Ask for a new public group", 1, 1, 1],
   ["Host a private group", 0, "1 group", "3 groups"],
   ["Write blog posts", "After review", "Straight away", "Straight away"],
@@ -78,7 +73,6 @@ export const COMPARE: CompareRow[] = [
   ["Discounts on CanadianSME events", 0, 1, 1],
   ["Host events on Hub Events", 0, 0, 1],
   ["Your own Zoom for events and free consultations", 0, 0, 1],
-  ["Sell courses", 0, 0, 1],
   ["Podcast interview and advertorial", 0, 0, "1 each a year"],
 ];
 

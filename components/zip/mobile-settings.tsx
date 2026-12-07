@@ -2,6 +2,7 @@
 /** Update 49: the Mobile app settings page body. The app checks every value again (src/lib/mobile-settings.ts). */
 import { useState, useTransition } from "react";
 import { saveHubSettings } from "@/app/(hub)/team-actions";
+import { PAUSED } from "@/lib/paused";
 
 /** The four tabs the team can reorder. Post always sits in the middle; Messages and Me are in the app's top bar. */
 const TABS = [["home", "Home"], ["network", "My Network"], ["maple", "Maple (AI)"], ["notifications", "Notifications"]] as const;
@@ -86,7 +87,7 @@ export function MobileSettingsBody({ initial, choices, storeProducts }: {
                 return (
                   <div key={si} style={{ display: "grid", gridTemplateColumns: "1.2fr 1.4fr 80px 2fr auto", gap: 8, alignItems: "start" }}>
                     <select className="field" aria-label="Section type" value={s.type} onChange={(e) => edit((d) => { d.pages[pi].sections[si] = { ...s, type: e.target.value, ids: undefined }; })}>
-                      {TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                      {TYPES.filter(([k]) => !(k === "courses" && PAUSED.courses)).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
                     </select>
                     <input className="field" aria-label="Section title" placeholder="Section title" value={s.title} maxLength={60} onChange={(e) => edit((d) => { d.pages[pi].sections[si].title = e.target.value; })} />
                     <input className="field" aria-label="How many" type="number" min={1} max={20} value={s.limit} onChange={(e) => edit((d) => { d.pages[pi].sections[si].limit = Math.min(20, Math.max(1, Number(e.target.value) || 6)); })} />

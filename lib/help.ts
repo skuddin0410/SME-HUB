@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { createClient as createPlainClient } from "@supabase/supabase-js";
+import { PAUSED } from "@/lib/paused";
 
 export type HelpTopic = { id: string; title: string; description: string; icon: string; position: number };
 export type HelpArticle = { id: string; topic: string; title: string; summary: string; tags: string; popular: boolean; html: string; position: number; updated_on: string; body_text: string };
@@ -11,11 +12,20 @@ function db() {
   return createPlainClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
+/** Dec 7 (SK): Jobs, Businesses for sale and Courses are removed, so their Help Centre pages are left out (the rows stay in the database). */
+const REMOVED_TOPICS = new Set<string>(PAUSED.courses ? ["courses"] : []);
+const REMOVED_ARTICLES = new Set<string>([
+  ...(PAUSED.jobs ? ["find-a-job", "post-a-job"] : []),
+  ...(PAUSED.forSale ? ["buy-a-business", "sell-your-business"] : []),
+]);
+
 /** Everything in the Help Centre (82 short articles), read once per request. No videos (Update 7). */
 export const loadHelp = cache(async (): Promise<HelpKb> => {
   const s = db();
   const [t, a] = await Promise.all([s.from("help_topics").select("*").order("position"), s.from("help_articles").select("*").order("position")]);
-  return { topics: (t.data ?? []) as HelpTopic[], articles: (a.data ?? []) as HelpArticle[] };
+  const topics = ((t.data ?? []) as HelpTopic[]).filter((x) => !REMOVED_TOPICS.has(x.id));
+  const articles = ((a.data ?? []) as HelpArticle[]).filter((x) => !REMOVED_TOPICS.has(x.topic) && !REMOVED_ARTICLES.has(x.id));
+  return { topics, articles };
 });
 
 /** Article text keeps its original links (#/a/<id>, #/c/<id>) and picture paths (media/<file>); point them at the real pages. */

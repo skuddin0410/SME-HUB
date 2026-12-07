@@ -47,8 +47,7 @@ export default function More() {
         <ListItem icon="bookmark-outline" title={t("more.saved")} onPress={() => router.push("/saved")} />
         <ListItem icon="download-outline" title={t("more.downloads")} onPress={() => router.push("/downloads")} />
         <ListItem icon="calendar-outline" title={t("more.events")} onPress={() => router.push("/events")} />
-        <ListItem icon="school-outline" title={t("more.courses")} onPress={() => router.push("/learn")} />
-        <ListItem icon="briefcase-outline" title={t("more.jobs")} onPress={() => router.push("/jobs")} />
+        {/* Dec 7 (SK): Courses and Jobs are removed from SMB Circle, so they are no longer listed here */}
         {s.storeEnabled ? <ListItem icon="star-outline" title={t("more.plans")} onPress={() => router.push("/plans")} /> : null}
       </Card>
       {s.pages.length || s.more.length ? (

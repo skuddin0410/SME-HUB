@@ -59,9 +59,6 @@ export const MAPLE_HREF = {
   deadlines: "/deadlines",
   tools: "/tools",
   advisors: "/smb-advisor",
-  jobs: "/jobs",
-  postjob: "/jobs/post",
-  myjobs: "/jobs/mine",
   events: "/events",
   helpEvents: "/help/events",
   helpSafe: "/help/how-we-keep-you-safe",
@@ -150,17 +147,15 @@ export function mapleHubAnswer(q: string, ctx: MapleCtx, found: MapleFound): Map
       acts: [["Find an SME Advisor", "nav", MAPLE_HREF.advisors], ["Ask the community", "ask", q]],
     };
   }
+  // Dec 7 (SK): Jobs is removed from SMB Circle; hiring happens through hiring posts in the feed
   if (/\bjob|hire|hiring|staff|employee|candidate|resume|work for/.test(t)) {
-    if (/post|hire|hiring|staff|employee|candidate/.test(t)) {
-      return {
-        t: [
-          "You can post a job on **SMB Circle Jobs**. Free members can have 1 job open at a time; Plus members can post as many as they like, plus 1 featured job a month.",
-          `Show the pay range, say what the job is in plain words, and answer applicants quickly. Good candidates go first.${ctx.ontario ? " In Ontario, employers with 25 or more people must show a pay range and say if they use AI in hiring. The form checks this for you." : ""}`,
-        ],
-        acts: [["Post a job", "nav", MAPLE_HREF.postjob], ["My job posts", "nav", MAPLE_HREF.myjobs]],
-      };
-    }
-    return { t: ["**SMB Circle Jobs** lists jobs at Canadian small businesses, with the pay on every job. You can filter by city, type of work and remote or on-site."], acts: [["See jobs", "nav", MAPLE_HREF.jobs]] };
+    return {
+      t: [
+        "To find staff, share a **hiring post** in the feed. Members often reply with people they know.",
+        `Show the pay range, say what the job is in plain words, and answer applicants quickly. Good candidates go first.${ctx.ontario ? " In Ontario, employers with 25 or more people must show a pay range and say if they use AI in hiring." : ""}`,
+      ],
+      acts: [["Write a hiring post", "nav", "/"], ["Ask the community", "ask", q]],
+    };
   }
   if (/event|webinar|workshop|meetup|summit|conference|show\b/.test(t)) {
     return {
