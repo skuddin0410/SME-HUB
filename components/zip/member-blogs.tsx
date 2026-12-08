@@ -61,7 +61,7 @@ export async function MemberBlogsIndex({ q = "", cat = "" }: { q?: string; cat?:
           <div className="stack grow" style={{ flexBasis: 380, gap: 6 }}>
             <Crumbs items={[["Member blogs"]]} />
             <h1>Member blogs</h1>
-            <p className="muted" style={{ fontSize: 15 }}>Lessons, how-tos and stories from owners in the Hub. Anyone can read. Members can write.</p>
+            <p className="muted" style={{ fontSize: 15 }}>Lessons, how-tos and stories from owners in SMB Circle. Anyone can read. Members can write.</p>
           </div>
           <div className="row" style={{ flex: "0 1 460px", flexWrap: "wrap" }}>
             <form role="search" className="grow" style={{ flexBasis: 180 }}>
@@ -224,7 +224,7 @@ export async function MemberBlogPage({ id }: { id: string }) {
             {p.status === "published" && (
               <div className="card" style={{ marginTop: 24 }}>
                 <h2>Talk about this with other owners</h2>
-                <p className="muted">Start a discussion in the Hub. The link to this post is added for you.</p>
+                <p className="muted">Start a discussion in SMB Circle. The link to this post is added for you.</p>
                 <Link className="btn" style={{ alignSelf: "flex-start" }} href="/feed?compose=question">Start a discussion</Link>
               </div>
             )}

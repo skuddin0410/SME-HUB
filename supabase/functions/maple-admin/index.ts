@@ -16,7 +16,7 @@ const OFFICIAL = /gst|hst|tps|tvh|tax|grant|cra|legal|incorporat/i
 Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') return json({ error: 'Use POST.' }, 405)
   const who = await caller(req)
-  if (!who || !(await isHubTeam(who.db, who.user.id))) return json({ error: 'Hub team only.' }, 403)
+  if (!who || !(await isHubTeam(who.db, who.user.id))) return json({ error: 'SMB Circle team only.' }, 403)
   const { user, db } = who
   const body = await req.json().catch(() => ({}))
 
@@ -74,7 +74,7 @@ Deno.serve(async (req: Request) => {
       if (!MODELS.small) return json({ draft: '' })
       try {
         const { text } = await chat(MODELS.small,
-          'Write a short, plain-language answer (under 120 words) for Canadian small business owners. Say which official source the team should check. The Hub team will check every fact before it is used.',
+          'Write a short, plain-language answer (under 120 words) for Canadian small business owners. Say which official source the team should check. The SMB Circle team will check every fact before it is used.',
           q, 300)
         return json({ draft: text })
       } catch (e) {

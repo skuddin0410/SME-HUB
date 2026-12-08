@@ -184,8 +184,8 @@ describe("bulk import server actions", () => {
     ] });
     const r = await checkImport((await form([goodRow(1), goodRow(2)])).f);
     expect(r.jobId).toBeNull();
-    expect(r.issues).toContainEqual({ rowNo: 2, column: "ownerEmail", level: "error", message: "This email already has an account on the Hub." });
-    expect(r.issues).toContainEqual({ rowNo: 3, column: "name", level: "warning", message: "A company with this name is already on the Hub: Maple Bakery 2, Ottawa. Check it isn't the same one." });
+    expect(r.issues).toContainEqual({ rowNo: 2, column: "ownerEmail", level: "error", message: "This email already has an account on SMB Circle." });
+    expect(r.issues).toContainEqual({ rowNo: 3, column: "name", level: "warning", message: "A company with this name is already on SMB Circle: Maple Bakery 2, Ottawa. Check it isn't the same one." });
   });
 
   it("a file hash seen on a done job returns seenBefore", async () => {
@@ -463,7 +463,7 @@ describe("CMS Add a business (one business by hand)", () => {
     state.db.rpcs.cms_import_conflicts = () => ({ data: [{ kind: "email", value: "priya@maplebakery.ca", detail: null }] });
     const res = await addBusiness({}, fd());
     if (res.done) throw new Error("should not add");
-    expect(res.errors?.ownerEmail).toBe("This email already has an account on the Hub.");
+    expect(res.errors?.ownerEmail).toBe("This email already has an account on SMB Circle.");
     expect(state.created).toEqual([]);
   });
 

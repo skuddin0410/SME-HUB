@@ -72,7 +72,7 @@ export const MAPLE_HREF = {
 export function mapleUnknown(q: string): MapleAnswer {
   return {
     t: ["I don’t have a solid answer for that yet, and I’d rather not guess. Two good next steps:"],
-    acts: [["Ask the community", "ask", q], ["Find an SME Advisor", "nav", MAPLE_HREF.advisors]],
+    acts: [["Ask the community", "ask", q], ["Find an SMB Circle Advisor", "nav", MAPLE_HREF.advisors]],
   };
 }
 
@@ -104,7 +104,7 @@ export function mapleHubAnswer(q: string, ctx: MapleCtx, found: MapleFound): Map
         `**Grant Finder** checks the programs against your profile${city ? ` (${city}, ${ctx.industry ? ctx.industry.toLowerCase() : "your industry"})` : ""} and shows the deadline and the official page for each one.`,
       ],
       src: [MAPLE_SRC.grants],
-      acts: [["Open Grant Finder", "nav", MAPLE_HREF.grants], ["Talk to an SME Advisor", "nav", MAPLE_HREF.advisors]],
+      acts: [["Open Grant Finder", "nav", MAPLE_HREF.grants], ["Talk to an SMB Circle Advisor", "nav", MAPLE_HREF.advisors]],
     };
   }
   if (/(gst|hst)/.test(t) && /regist|number|sign up|account|need to charge|start charging|threshold/.test(t)) {
@@ -139,12 +139,12 @@ export function mapleHubAnswer(q: string, ctx: MapleCtx, found: MapleFound): Map
   if (/lease|contract|lawyer|legal|lawsuit|\bsue\b|incorporat|trademark|liabil/.test(t)) {
     return {
       t: [
-        "This depends on the details of your situation, so I won’t guess. A lawyer or an SME Advisor can look at it properly. Many SME Advisors offer a **free first consultation** you can book here.",
+        "This depends on the details of your situation, so I won’t guess. A lawyer or an SMB Circle Advisor can look at it properly. Many SMB Circle Advisors offer a **free first consultation** you can book here.",
         "Before you talk to someone, write down the dates, the amounts and what was agreed. It makes the call much shorter.",
       ],
       pro: true,
       need: { advisors: { n: 2, kw: ["law", "legal", "lease", "contract"] } },
-      acts: [["Find an SME Advisor", "nav", MAPLE_HREF.advisors], ["Ask the community", "ask", q]],
+      acts: [["Find an SMB Circle Advisor", "nav", MAPLE_HREF.advisors], ["Ask the community", "ask", q]],
     };
   }
   // Dec 7 (SK): Jobs is removed from SMB Circle; hiring happens through hiring posts in the feed

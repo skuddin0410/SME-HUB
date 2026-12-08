@@ -346,7 +346,7 @@ export function SettingsX({ data, initial, extra }: { data: SxData; initial: str
       <p className="small muted sxnote">Public means anyone on the internet. Members means signed-in SMB Circle members. Connections means people you have accepted.</p>
       <div className="sxsub">
         <h3>Activity</h3>
-        <Sw on={s.show_online} title="Show when I am online" sub="A green dot on your photo while you are on the Hub." onClick={() => put("show_online", !s.show_online, { show_online: !s.show_online })} />
+        <Sw on={s.show_online} title="Show when I am online" sub="A green dot on your photo while you are on SMB Circle." onClick={() => put("show_online", !s.show_online, { show_online: !s.show_online })} />
         {data.pvSwitch && (
           <Sw
             on={views}
@@ -373,7 +373,7 @@ export function SettingsX({ data, initial, extra }: { data: SxData; initial: str
   );
 
   const contactSec = (
-    <Sec id="contact" title="Messages and connections" intro="Control who can reach you on the Hub.">
+    <Sec id="contact" title="Messages and connections" intro="Control who can reach you on SMB Circle.">
       <Row title="Who can message me" sub="With Connections only, other members can still reply to a conversation you started.">
         <Seg opts={[["anyone", "Any member"], ["conn", "Connections only"]]} cur={s.who_message} label="Who can message me" onPick={(v) => put("who_message", v, { who_message: v })} />
       </Row>

@@ -31,7 +31,7 @@ export function AdvisorBooking({ advisorId, first, slots, booked, member }: { ad
       <h2>Book a free 15-minute intro call</h2>
       {done ? (
         <>
-          <div className="booked"><strong>Call booked.</strong> {advWhen(done.at)}. {first} has been told in the Hub and will send a video link.</div>
+          <div className="booked"><strong>Call booked.</strong> {advWhen(done.at)}. {first} has been told in SMB Circle and will send a video link.</div>
           <div className="row" style={{ flexWrap: "wrap" }}>
             <Link className="btn sm ghost" href={`/messages?with=${advisorId}`}><Ic n="msg" />Message {first}</Link>
             <button type="button" className="btn sm ghost" onClick={async () => { const r = await cancelAdvisorCall(done.id); if (r.error) return toast(r.error); setDone(null); toast("Call cancelled"); router.refresh(); }}>Cancel the call</button>

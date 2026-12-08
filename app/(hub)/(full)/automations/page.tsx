@@ -12,7 +12,7 @@ export default async function Page() {
   const initial = await loadSettings(supabase, "automations");
   return (
     <TeamWrap>
-      <TeamHead title="Automations" text="Set it up once and the Hub does the follow-up for you: welcomes, reminders, win-backs and scheduled posts. Press Save changes when you are done." />
+      <TeamHead title="Automations" text="Set it up once and SMB Circle does the follow-up for you: welcomes, reminders, win-backs and scheduled posts. Press Save changes when you are done." />
       <SettingsForm pageKey="automations" initial={initial}><AutomationsBody publish={publishQueuedPost} /></SettingsForm>
     </TeamWrap>
   );

@@ -11,7 +11,7 @@ export const CMS_SETTINGS: { title: string; items: { slug: string; title: string
       { slug: "stories", key: "stories", title: "Stories", text: "Who can post Community Stories, how long they stay and allowed files." },
       { slug: "help", key: "help", title: "Help Centre", text: "Popular searches and the most asked questions on Help home." },
       { slug: "mobile", key: "mobile", title: "Mobile app", text: "The app's tabs, More menu, pages and in-app purchases." },
-      { slug: "automations", key: "automations", title: "Automations", text: "Automatic emails and nudges the Hub sends." },
+      { slug: "automations", key: "automations", title: "Automations", text: "Automatic emails and nudges SMB Circle sends." },
     ],
   },
   {

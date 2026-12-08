@@ -65,7 +65,7 @@ export function MotdTeam({ today, rows, candidates }: { today: string; rows: Row
               </div>
             ))}
           </div>
-        ) : <p className="small muted">No picks yet. Today’s member is chosen automatically when the first person opens the Hub.</p>}
+        ) : <p className="small muted">No picks yet. Today’s member is chosen automatically when the first person opens SMB Circle.</p>}
         <h2 style={{ marginTop: 12 }}>Last 90 days</h2>
         {past.length ? (
           <div className="list">

@@ -68,7 +68,7 @@ export function ContentSafetyAdmin({ tab, stats, rules, rows, members, strikes }
               <li><b>What counts:</b> the words and phrases on the Rules tab, even disguised (f*ck, f u c k, fuuuck, $hit, look-alike letters), and insults aimed at someone (&ldquo;you are an idiot&rdquo;, &ldquo;@sara is a clown&rdquo;). Whole words only, so &ldquo;class&rdquo; and &ldquo;Essex&rdquo; are fine.</li>
               <li><b>A hit is never shown.</b> The member sees a warning window straight away and gets an email.</li>
               <li><b>Sometimes rude</b> words and phrases (&ldquo;sex&rdquo;, &ldquo;shut up&rdquo;) are held for the team in <Link href="/moderation?tab=held">Moderation &gt; Held for review</Link>, with no strike. Removing one there counts as a strike.</li>
-              <li><b>Strikes:</b> warning, final warning, then the account is suspended and hidden from the Hub, whatever the member&rsquo;s plan or role. Two strikes within {Number(rules.grace_secs ?? 120) / 60} minutes count as one.</li>
+              <li><b>Strikes:</b> warning, final warning, then the account is suspended and hidden from SMB Circle, whatever the member&rsquo;s plan or role. Two strikes within {Number(rules.grace_secs ?? 120) / 60} minutes count as one.</li>
               <li><b>Mistakes:</b> undo any strike in the <Link href="?tab=log">Strike log</Link>. A suspended member gets their account back when they drop under {strikes} strikes.</li>
             </ol>
           </div>

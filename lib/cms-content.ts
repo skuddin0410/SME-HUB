@@ -133,7 +133,7 @@ export const CONTENT: ContentKind[] = [
       { key: "status", label: "Status", kind: "select", options: [["live", "Live"], ["offer", "Offer accepted"], ["sold", "Sold"], ["paused", "Paused"], ["hidden", "Hidden by the team"]], required: true },
     ],
     create: false, remove: false, owner: "seller_id", view: "/for-sale/{slug}",
-    note: "Listings belong to their sellers. Hide one to take it off the Hub; the seller keeps their copy.",
+    note: "Listings belong to their sellers. Hide one to take it off SMB Circle; the seller keeps their copy.",
   },
   {
     slug: "pavilion", title: "Made in Canada Pavilion", noun: "Pavilion listing", text: "Pavilion listings and featured spots.",

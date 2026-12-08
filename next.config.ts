@@ -57,6 +57,9 @@ const nextConfig: NextConfig = {
     return [
       ...removed.flatMap(([on, sources, to]) => (on ? sources.map((source) => ({ source, destination: to, permanent: false })) : [])),
       { source: "/how-sme-hub-works", destination: "/how-smb-circle-works", permanent: true },
+      // Dec 9 (SK): help pages without the old name in the address
+      { source: "/help/what-is-smb-hub", destination: "/help/what-is-smb-circle", permanent: true },
+      { source: "/help/ask-hub-ai", destination: "/help/ask-maple", permanent: true },
       ...OLD_GUIDES.map((g) => ({ source: `/business-guide-${g}`, destination: `/guides/${g}`, permanent: true })),
       // Update 12: the hand-off's guide addresses (/guide-alberta and so on) open the same pages
       ...OLD_GUIDES.map((g) => ({ source: `/guide-${g}`, destination: `/guides/${g}`, permanent: true })),

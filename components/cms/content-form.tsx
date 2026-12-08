@@ -112,7 +112,7 @@ export function StatusButtons({ slug, id, current, options }: { slug: string; id
       {options.filter(([v]) => v !== current).map(([v, label]) => (
         <button key={v} type="button" disabled={pending} className={v === "removed" ? BTN_DANGER : BTN_OUTLINE}
           onClick={async () => {
-            if (v === "removed" && !(await askConfirm("Remove this job from the Hub?"))) return;
+            if (v === "removed" && !(await askConfirm("Remove this job from SMB Circle?"))) return;
             setErr("");
             start(async () => {
               const r = await cmsContentStatus(slug, id, v);

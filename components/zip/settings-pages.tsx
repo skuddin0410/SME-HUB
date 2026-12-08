@@ -45,7 +45,7 @@ export function ProfilesBody({ groups, signedUp }: { groups: [string, string][];
         {[["online", "Online now (green dot)"], ["type", "Profile type"], ["joined", "Joined date"], ["followers", "Followers"], ["last", "Last active"]].map(([k, l]) => <Sw key={k} path={`head.${k}`} label={l} />)}
         <Link className="btn sm ghost" style={{ alignSelf: "flex-start" }} href="/members">See the directory</Link></div>
       <div className="card"><h2>Display name</h2><Radio path="dname" label="Display name" opts={[["full", "First and last name"], ["first", "First name only"], ["nick", "Nickname"]]} />
-        <Note>This changes every name across the Hub.</Note>
+        <Note>This changes every name across SMB Circle.</Note>
         <H2>Profile link</H2><Radio path="link" label="Profile link" opts={[["name", "Uses the name"], ["id", "Uses a private number"]]} />
         <Note>A private number keeps names and email addresses out of web addresses.</Note></div>
       <div className="card"><h2>Profile tabs</h2><Note>Put the tabs in order, hide the ones you do not need and choose which opens first.</Note>
@@ -64,7 +64,7 @@ export function ProfilesBody({ groups, signedUp }: { groups: [string, string][];
             <button type="button" className="sw" role="switch" aria-checked={a[1]} onClick={() => set(`actions.${i}.1`, !a[1])}><i aria-hidden="true" /><span className="sr">Show {AL[a[0]]}</span></button></div>))}</div></div>
 
       <div className="card" style={{ gridColumn: "1/-1" }}><h2>Profile fields</h2>
-        <Note>Ask for exactly what the Hub needs. Set who sees each answer, whether the member may change that, and whether it becomes a search filter in the directory.</Note>
+        <Note>Ask for exactly what SMB Circle needs. Set who sees each answer, whether the member may change that, and whether it becomes a search filter in the directory.</Note>
         <div className="ftable">{fields.map((f, i) => (
           <div className="frow2" key={f.k} style={{ flexWrap: "wrap" }}>
             <span className="stack" style={{ gap: 1, flex: "1 1 200px" }}><strong>{f.l}</strong><span className="muted small">{f.g} · {f.t}</span></span>
@@ -147,7 +147,7 @@ export function FeedBody({ types }: { types: [string, string][] }) {
         <div className="card"><h2>Topics and search</h2><Sw path="topics" label="Show a topic bar above the feed" />
           <Note>The topics are your post types: Question, Win, Offer, Hiring and Intro. Every post already has one, and Offers stay for paid members.</Note>
           <Note>Search covers post titles, posts and every comment.</Note>
-          <H2>New posts and sharing</H2><Sw path="refresh" label="New posts arrive on their own" /><Sw path="share" label="Share button on every post" /><Sw path="shareOut" label="Allow sharing outside the Hub" /></div>
+          <H2>New posts and sharing</H2><Sw path="refresh" label="New posts arrive on their own" /><Sw path="share" label="Share button on every post" /><Sw path="shareOut" label="Allow sharing outside SMB Circle" /></div>
         <div className="card"><h2>Posting tools</h2><Sw path="polls" label="Polls" /><Small>Most options in a poll</Small>
           <Radio path="pollMax" label="Most options in a poll" opts={[["4", "4"], ["6", "6"], ["10", "10"]]} />
           <Sw path="cover" label="Cover image at the top of a post" /><Sw path="schedule" label="Team can schedule posts" /><Sw path="pin" label="Team can pin posts to the top" /><Sw path="closeC" label="Turn off commenting on a single post" /></div>
@@ -162,8 +162,8 @@ export function FeedBody({ types }: { types: [string, string][] }) {
         <div className="card"><h2>Who can post</h2><Radio path="access" label="Who can post" opts={[["all", "Every member"], ["paid", "Plus and Advisors only"], ["types", "Chosen profile types"]]} />
           {v.access === "types" && types.map(([k, l]) => <Sw key={k} path={`accessTypes.${k}`} label={l} />)}
           <Note>Everyone can still react, reply and vote. The SMB Circle team can always post.</Note></div>
-        <div className="card"><h2>Posts the Hub writes by itself</h2><Note>Small one-line updates that keep the feed from looking empty.</Note>
-          {[["register", "A new member joins the Hub"], ["joinGroup", "A member joins a public group"], ["connect", "Two members become connected"], ["blog", "A new Hub blog post is published"]].map(([k, l]) => <Sw key={k} path={`auto.${k}`} label={l} />)}</div>
+        <div className="card"><h2>Posts SMB Circle writes by itself</h2><Note>Small one-line updates that keep the feed from looking empty.</Note>
+          {[["register", "A new member joins SMB Circle"], ["joinGroup", "A member joins a public group"], ["connect", "Two members become connected"], ["blog", "A new Hub blog post is published"]].map(([k, l]) => <Sw key={k} path={`auto.${k}`} label={l} />)}</div>
         <div className="card"><div className="row"><h2 className="grow">Scheduled posts</h2><span className="pill on">0 waiting</span></div><p className="muted">Nothing is scheduled.</p></div>
       </div>
     </>

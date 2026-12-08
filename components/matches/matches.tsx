@@ -77,9 +77,9 @@ export function Matches({ me, prefs: p0, hasPrefs, list, booked: b0, round, visi
     const b = booked[m.id];
     return (
       <>
-        <div className="booked"><strong>Introduction booked.</strong> {b.slot}. {m.name.split(" ")[0]} has been told in the Hub; send a message to agree the video link.</div>
+        <div className="booked"><strong>Introduction booked.</strong> {b.slot}. {m.name.split(" ")[0]} has been told in SMB Circle; send a message to agree the video link.</div>
         <div className="row" style={{ flexWrap: "wrap" }}>
-          <Link className="btn sm ghost" href={`/messages?with=${m.id}&text=${encodeURIComponent(`Hi ${m.name.split(" ")[0]}, the Hub matched us. ${m.why[0] ?? "We have a lot in common"}. Our 20-minute call is booked for ${b.slot}. Here is a video link: `)}`}><Ic n="msg" s={14} />Open messages</Link>
+          <Link className="btn sm ghost" href={`/messages?with=${m.id}&text=${encodeURIComponent(`Hi ${m.name.split(" ")[0]}, SMB Circle matched us. ${m.why[0] ?? "We have a lot in common"}. Our 20-minute call is booked for ${b.slot}. Here is a video link: `)}`}><Ic n="msg" s={14} />Open messages</Link>
           {b.feedback ? <span className="muted small">Thanks. Your feedback improves future matches.</span> : (
             <>
               <span className="small">After the call, was it useful?</span>
@@ -132,7 +132,7 @@ export function Matches({ me, prefs: p0, hasPrefs, list, booked: b0, round, visi
         </div>
       </section>
       <ol className="mmsteps2">
-        {[["1", "Tell us your goal", "Five quick questions, two minutes."], ["2", "Get matched", "By need, skills, place and free time."], ["3", "Meet", "Pick a time and the Hub tells them."], ["4", "Rate it", "Your feedback makes the next match better."]].map(([n, t, s]) => (
+        {[["1", "Tell us your goal", "Five quick questions, two minutes."], ["2", "Get matched", "By need, skills, place and free time."], ["3", "Meet", "Pick a time and SMB Circle tells them."], ["4", "Rate it", "Your feedback makes the next match better."]].map(([n, t, s]) => (
           <li key={n}><span className="mn">{n}</span><span className="stack" style={{ gap: 2 }}><strong>{t}</strong><span className="muted small">{s}</span></span></li>
         ))}
       </ol>

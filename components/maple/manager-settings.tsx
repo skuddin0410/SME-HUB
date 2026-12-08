@@ -28,7 +28,7 @@ export function ManagerBody({ stats }: { stats: NudgeStat[] | null }) {
         {stats === null ? (
           <Note>The numbers appear once the database update for the hub manager (0103) has been run.</Note>
         ) : !stats.length ? (
-          <Note>No suggestions shown yet. Numbers appear here as members use the Hub.</Note>
+          <Note>No suggestions shown yet. Numbers appear here as members use SMB Circle.</Note>
         ) : (
           <>
             <Note>Counts only. Nobody&rsquo;s activity is shown. &ldquo;Acted on&rdquo; means the member followed the suggestion&rsquo;s link.</Note>

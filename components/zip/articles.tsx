@@ -170,7 +170,7 @@ export async function ZipStoryPage({ section, slug }: { section: SectionKey; slu
             </div>
             <div className="card" style={{ marginTop: 8 }}>
               <h2>Talk about this with other owners</h2>
-              <p className="muted">Start a discussion in the Hub. The link to this {L.one} is added for you.</p>
+              <p className="muted">Start a discussion in SMB Circle. The link to this {L.one} is added for you.</p>
               <Link className="btn" style={{ alignSelf: "flex-start" }} href="/feed?compose=question">Start a discussion</Link>
             </div>
           </article>

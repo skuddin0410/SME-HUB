@@ -177,7 +177,7 @@ export function HelpHome({ popular, topics, chips, q0, hits0 }: { popular: PopIt
             <div className="axhelp">
               <div className="card axbox ai">
                 <span className="axbig"><Ic n="spark" s={22} /></span>
-                <b>Ask the Hub AI</b>
+                <b>Ask Maple</b>
                 <span className="small muted">Get an instant answer in plain language.</span>
                 <Link className="btn sm" href="/ask" prefetch={false}>Ask a question</Link>
               </div>

@@ -59,7 +59,7 @@ export default async function TeamSpeedPage({ searchParams }: { searchParams: Pr
               </tbody>
             </table>
           </div>
-        ) : <p className="small muted">No timings yet. They appear as members use the Hub.</p>}
+        ) : <p className="small muted">No timings yet. They appear as members use SMB Circle.</p>}
       </div>
     </TeamWrap>
   );
