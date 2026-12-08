@@ -35,7 +35,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <GfProvider signedIn={!!me} saved={(me?.saves ?? []).map((s) => s.program_id)}>
         <div className="gfpage">
           <nav className="crumbs small" aria-label="Breadcrumb"><Link href="/grants">Grant Finder</Link> › {p.name}</nav>
-          <GfNote />
+          <GfNote all={[p]} />
           <div className="gfgrid">
             <div className="stack" style={{ gap: 16 }}>
               <section className="card gfhead">

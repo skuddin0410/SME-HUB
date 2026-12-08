@@ -12,7 +12,7 @@ export const GfBadge = ({ p }: { p: Pick<Grant, "checked"> }) =>
     <span className="gfbadge src"><Ic n="info" s={13} />From the official source · not yet checked by our team</span>
   );
 
-export const GfNote = () => (
+export const GfNote = ({ all }: { all: Pick<Grant, "checked">[] }) => all.every((g) => g.checked) ? null : (
   <p className="gfnote"><Ic n="info" s={14} /><span>The programs are real names, but some amounts, dates and rules are still sample details. Our team checks every program; always confirm on the official page before you apply.</span></p>
 );
 

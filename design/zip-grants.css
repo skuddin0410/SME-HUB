@@ -74,3 +74,8 @@
 .gfrc h3{display:flex;align-items:center;gap:6px;font:600 15px var(--display);margin:0 0 4px}.gfrc .btn{margin-top:8px}
 @media (max-width:900px){.gfgrid{grid-template-columns:1fr}.gfboard{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.gfsearch{grid-template-columns:1fr}.gflist{grid-template-columns:1fr}.gfboard{grid-template-columns:1fr}.gflock{flex-direction:column;align-items:flex-start}.gfmh{flex-direction:column}}
+
+/* review (8 Dec): one "sharper matches" bar instead of the same request on every card */
+.gfsharp{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;padding:12px 14px;margin:0 0 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.gfsharp>b{display:flex;align-items:center;gap:6px;flex:1 1 100%;font-size:14px}
+.gfsharp label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;flex:1 1 180px}

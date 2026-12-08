@@ -56,7 +56,7 @@ export async function ZipLeftRail({ home = false }: { home?: boolean } = {}) {
     ] },
     { label: "Business growth", rows: [
       { href: "/businesses/mine", ic: "store", label: "My Businesses" },
-      { href: "/grants", ic: "coin", label: "Grants" },
+      { href: "/grants", ic: "coin", label: "Grant Finder" },
       { href: "/deadlines", ic: "cal2", label: "Deadlines" },
       { href: "/tools", ic: "calc", label: "Business tools" },
     ] },

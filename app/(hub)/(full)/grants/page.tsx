@@ -3,7 +3,7 @@ import { Ic } from "@/components/zip/ic";
 import { GfNav, GfNote, GfTrust, GfWrap, GfTag } from "@/components/grants/bits";
 import { FindFunding, GfProvider } from "@/components/grants/client";
 import { getGrantMe, getGrants } from "@/lib/grants-server";
-import { PROV_NAMES } from "@/lib/grants";
+import { PROV_NAMES, rankMatches } from "@/lib/grants";
 import { GfMatches } from "@/components/grants/matches";
 import { pageMeta } from "@/lib/seo";
 import "@/styles/tools.css";
@@ -23,8 +23,8 @@ export default async function Page() {
       <GfProvider signedIn={!!me} saved={(me?.saves ?? []).map((s) => s.program_id)}>
         <div className="tlpage gfpage">
           <GfNav on="grants" />
-          <FindFunding all={all} prov={me?.prov ?? null}>
-            <GfNote />
+          <FindFunding all={all} prov={me?.prov ?? null} shown={me ? rankMatches(all, { prov: me.prov, industry: me.industry, team: me.team }, me.hidden).slice(0, 6).map((x) => x.p.id) : []}>
+            <GfNote all={all} />
             {me ? (
               <GfMatches all={all} me={{ prov: me.prov, industry: me.industry, team: me.team }} hidden={me.hidden} alerts={me.alerts} based={based} />
             ) : (
