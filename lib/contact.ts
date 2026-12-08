@@ -1,7 +1,7 @@
 /** Update 24: the Contact us topics, with the inbox each one goes to (shared by the page and the server). */
 export const CTOPICS: [key: string, label: string, inbox: string, icon: string][] = [
   ["account", "Account and sign-in help", "support@smehub.ca", "key"],
-  ["plans", "Membership plans and billing", "support@smehub.ca", "crown"],
+  ["plans", "Membership plans and billing", "billing@smehub.ca", "crown"],
   ["listing", "Business listings and the directory", "support@smehub.ca", "store"],
   ["partner", "Advertising, sponsorship and partnerships", "info@canadiansme.ca", "trend"],
   ["press", "Media and press", "info@canadiansme.ca", "doc"],

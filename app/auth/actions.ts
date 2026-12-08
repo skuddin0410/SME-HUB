@@ -419,10 +419,12 @@ export type SessionRow = { id: string; device: string; where: string; lastSeen: 
 export async function listSessions(): Promise<SessionRow[]> {
   const supabase = await createClient();
   const { data } = await supabase.rpc("my_sessions");
+  // review (8 Dec): the database does not always record a device name; this device is read from the request, the others say so plainly
+  const here = (await headers()).get("user-agent");
   return ((data as { id: string; user_agent: string | null; ip: string | null; last_seen: string; is_current: boolean }[] | null) ?? []).map((s) => ({
     id: s.id,
-    device: deviceFromUserAgent(s.user_agent),
-    where: maskIp(s.ip),
+    device: deviceFromUserAgent(s.user_agent || (s.is_current ? here : null)).replace(NOT_KNOWN, "Another device"),
+    where: maskIp(s.ip) === NOT_KNOWN ? "" : maskIp(s.ip),
     lastSeen: s.last_seen,
     current: s.is_current,
   }));
