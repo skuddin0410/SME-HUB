@@ -11,7 +11,7 @@
 .vpill.main { background: #EEF4FF; color: #1E3A8A; }
 .vpill.hub { background: #ECFDF5; color: #047857; }
 .vact { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-.vact button, .vbtn { font: 600 12px/1 Inter, system-ui, sans-serif; padding: 8px 11px; border: 1px solid #D4D4D8; border-radius: 8px; background: #fff; cursor: pointer; white-space: nowrap; }
+.vact button, .vbtn { font: 600 12px/1 Inter, system-ui, sans-serif; padding: 8px 11px; border: 1px solid #D4D4D8; border-radius: 6px; background: #fff; cursor: pointer; white-space: nowrap; }
 .vact button:disabled, .vbtn:disabled { opacity: .45; cursor: default; }
 .vbtn.dark { background: #18181B; color: #fff; border-color: #18181B; }
 .vadd { align-self: flex-start; font: 600 13px/1 Inter, system-ui, sans-serif; padding: 10px 14px; border: 1px dashed #A1A1AA; border-radius: 10px; background: #FAFAFA; cursor: pointer; }

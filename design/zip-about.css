@@ -94,7 +94,7 @@ a.xabcard:hover{border-color:var(--link);box-shadow:0 4px 18px rgba(20,23,31,.06
 .xmagfoot p{margin:0;color:#C7CDD8;font-size:15.5px}.xmagfoot b{color:#fff;font-weight:600}
 @media (max-width:900px){.xmagtop{grid-template-columns:1fr;gap:28px}.xmagpast ul{grid-template-columns:repeat(3,1fr)}.xmag{padding:28px}}
 @media (max-width:600px){.xmagpast ul{grid-template-columns:repeat(2,1fr);gap:14px}.xmag{padding:20px}}
-.xmag .btn{min-height:44px;padding:0 20px;font-size:15px;border-radius:8px;gap:8px}
+.xmag .btn{min-height:44px;padding:0 20px;font-size:15px;border-radius:6px;gap:8px}
 .xfam{display:flex;flex-direction:column;gap:22px}
 .xfamsub{margin:10px 0 0;color:var(--muted);font-size:15.5px;line-height:1.6;max-width:560px}
 .xfam .xabhead{margin-bottom:0}.xfam .btn.ghost{min-height:40px;padding:0 16px}

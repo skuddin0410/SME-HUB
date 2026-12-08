@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getViewer } from "@/lib/hub";
-import { currentWeekly, threadStats } from "@/lib/threads";
+import { currentWeekly, people, threadStats } from "@/lib/threads";
+import { ZipAv } from "@/components/zip/bits";
 import { THREAD_DAYS, torontoDow, type ThreadKey } from "@/lib/threads-shared";
 import { evWhen } from "@/lib/events";
 import { RsvpBtn } from "@/components/zip/rsvp-btn";
@@ -22,7 +23,21 @@ import "@/styles/home-declutter.css";
  * Moved into the feed: one CanadianSME Magazine article a day and "Can you help?" member questions.
  */
 
-/** "This week": Monday, Wednesday and Friday threads on one line each, plus this week's live session with Save my seat. */
+/** Copy for each day's card (Dec 9, SK: the three-card "This week on SMB Circle" design). */
+const WEEK_COPY: Record<ThreadKey, { sub: string; empty: string }> = {
+  mon: { sub: "Share one thing you want to get done this week.", empty: "Be the first to reply" },
+  wed: { sub: "SMB Circle Advisors answer here every Wednesday from 12–2 PM.", empty: "Be the first to ask" },
+  fri: { sub: "The one place on SMB Circle to promote your business.", empty: "Be the first to reply" },
+};
+
+const CHAT = <svg className="hdic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /></svg>;
+const ART: Record<ThreadKey, React.ReactNode> = {
+  mon: <svg className="hdart2" viewBox="0 0 80 80" fill="none" aria-hidden="true"><circle cx="40" cy="40" r="34" stroke="#fff" strokeOpacity=".9" strokeWidth="5" /><circle cx="40" cy="40" r="22" stroke="#F5A524" strokeWidth="5" /><circle cx="40" cy="40" r="9" fill="#F5A524" /><path d="M40 40 68 12" stroke="#fff" strokeWidth="4" strokeLinecap="round" /></svg>,
+  wed: null,
+  fri: <svg className="hdart2" viewBox="0 0 80 80" fill="none" aria-hidden="true"><path d="M24 14h32v18a16 16 0 0 1-32 0V14Z" fill="#F5A524" /><path d="M24 20H12c0 10 4 16 13 17M56 20h12c0 10-4 16-13 17" stroke="#F5A524" strokeWidth="4" fill="none" /><rect x="35" y="48" width="10" height="12" fill="#D98A00" /><rect x="26" y="60" width="28" height="7" rx="2" fill="#B26A00" /></svg>,
+};
+
+/** "This week on SMB Circle": three day cards (Monday, Wednesday, Friday; today's is navy), plus this week's live session with Save my seat. */
 export async function HomeWeek() {
   const { supabase, userId } = await getViewer();
   const [wk, ev] = await Promise.all([
@@ -32,34 +47,47 @@ export async function HomeWeek() {
   const keys = wk ? (["mon", "wed", "fri"] as ThreadKey[]).filter((k) => wk[k]) : [];
   const event = (ev.data ?? [])[1] ?? (ev.data ?? [])[0];
   if (!keys.length && !event) return null;
-  const [stats, rsv] = await Promise.all([
+  const [stats, rsv, adv] = await Promise.all([
     keys.length && wk ? threadStats(supabase, keys.map((k) => wk[k]!.id)) : Promise.resolve(new Map<string, { n: number }>()),
     event && userId ? supabase.from("event_rsvps").select("event_id").eq("user_id", userId).eq("event_id", event.id) : Promise.resolve({ data: [] as unknown[] }),
+    people(supabase, wk?.wed?.advisors ?? []),
   ]);
   const dow = torontoDow();
   const today = (k: ThreadKey) => !!wk && THREAD_DAYS[k].dow === dow && Date.now() - new Date(wk[k]!.opens_at).getTime() < 86_400_000;
   const saved = ((rsv.data ?? []) as unknown[]).length > 0;
+  const advisors = (wk?.wed?.advisors ?? []).map((a) => adv.get(a)).filter((x): x is NonNullable<typeof x> => !!x);
   return (
     <section className="card hdweek" aria-label="This week on SMB Circle">
-      <div className="hdwh"><h2>This week</h2>{keys.length > 0 && <Link className="small" href={`/thread/${keys[0]}`}>Open</Link>}</div>
-      <div className="hdwl">
-        {keys.map((k) => {
-          const t = wk![k]!;
-          const n = stats.get(t.id)?.n ?? 0;
-          const now = today(k);
-          return (
-            <Link key={k} className={`hdtw${now ? " now" : ""}`} href={`/thread/${k}`}>
-              <b>{now ? "Today" : THREAD_DAYS[k].day.slice(0, 3)}</b> {t.title} <span className="muted">· {n} {n === 1 ? "reply" : "replies"}</span>
-            </Link>
-          );
-        })}
-        {event && (
-          <span className="hdtw hdlive">
-            <b>Live</b> {event.title} <span className="muted">· {event.when_label || evWhen(event as unknown as { starts_at: string | null; ends_at: string | null; tz: string })}</span>{" "}
-            <RsvpBtn eventId={event.id} saved={saved} signedIn={!!userId} />
-          </span>
-        )}
-      </div>
+      <div className="hdwh"><h2>This week on SMB Circle</h2><span className="muted small">New threads every Monday, Wednesday and Friday</span></div>
+      {keys.length > 0 && (
+        <div className="hdcards">
+          {keys.map((k) => {
+            const t = wk![k]!;
+            const n = stats.get(t.id)?.n ?? 0;
+            const now = today(k);
+            return (
+              <Link key={k} className={`hdc hdc-${k}${now ? " now" : ""}`} href={`/thread/${k}`}>
+                <span className="hdd">{now ? "Today" : THREAD_DAYS[k].day}</span>
+                <h3>{t.title}</h3>
+                <p>{WEEK_COPY[k].sub}</p>
+                {ART[k]}
+                <span className="hdr">
+                  {k === "wed" && advisors.length > 0 && <span className="hdfaces">{advisors.slice(0, 4).map((f) => <ZipAv key={f.id} name={f.full_name || "A"} src={f.avatar_url} size="s" />)}</span>}
+                  <span className="hdrt">{CHAT}{n === 0 ? WEEK_COPY[k].empty : `${n} ${n === 1 ? "reply" : "replies"}`}</span>
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      )}
+      {event && (
+        <div className="hdlive2">
+          <span className="hdlv">Live</span>
+          <b>{event.title}</b>
+          <span className="muted small hdwhen">{event.when_label || evWhen(event as unknown as { starts_at: string | null; ends_at: string | null; tz: string })}</span>
+          <RsvpBtn eventId={event.id} saved={saved} signedIn={!!userId} />
+        </div>
+      )}
     </section>
   );
 }
