@@ -126,7 +126,7 @@ details{border-top:1px solid var(--line);padding:14px 0}summary{font-weight:600;
 .quote{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--surface-2)}
 .sum{font-size:14px;color:var(--muted)}
 .acts.top{border-top:0;padding-top:0}
-.msgs{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.threads{flex:1 1 260px;gap:4px}.conv{flex:999 1 420px;min-width:0}
+.msgs{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.threads{flex:0 0 380px;max-width:100%;min-width:0;gap:4px}.threads .thread{min-width:0;overflow:hidden}.threads .thread .grow{min-width:0}.threads .thread>.muted{white-space:nowrap;flex:none}.conv{flex:999 1 420px;min-width:0}
 .bubble{max-width:80%;padding:10px 14px;border-radius:16px;background:var(--surface-2);align-self:flex-start;white-space:pre-line}
 .bubble.mine{align-self:flex-end;background:var(--q-bg);color:var(--q-ink)}
 .thread{display:flex;gap:10px;align-items:center;width:100%;padding:10px;border:0;background:none;border-radius:12px;cursor:pointer;text-align:left}

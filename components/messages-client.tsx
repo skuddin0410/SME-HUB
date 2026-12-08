@@ -147,6 +147,11 @@ export function MessagingApp({
     ? messages.filter((m) => m.sender_id === active || m.recipient_id === active).sort((a, b) => a.created_at.localeCompare(b.created_at))
     : [];
 
+  // people whose messages are waiting for a reply, oldest first when opened
+  const waiting = threads.filter((t) => t.unread > 0);
+  const names = waiting.map((t) => t.person!.full_name);
+  const waitingNames = names.length <= 1 ? names[0] ?? "" : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+
   const open = (id: string) => {
     if (id !== active && file.att) file.clear();
     setActive(id);
@@ -267,7 +272,7 @@ export function MessagingApp({
         <label className="sr" htmlFor="msq">Search messages</label>
         <input id="msq" className="field" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search messages" style={{ marginBottom: 6 }} />
         <div className="chips" role="group" aria-label="Show" style={{ marginBottom: 6 }}>
-          {pill("all", "Focused")}
+          {pill("all", "All")}
           {pill("unread", "Unread")}
           {pill("connections", "Connections")}
           {biz.length > 0 && pill("business", "Businesses")}
@@ -393,9 +398,16 @@ export function MessagingApp({
             </div>
           </>
         ) : (
-          <div className="stack" style={{ margin: "auto", textAlign: "center", maxWidth: 320, padding: 24 }}>
-            <strong>Your messages</strong>
-            <span className="muted small">Pick a conversation on the left, or start one with a connection.</span>
+          <div className="stack" style={{ margin: "auto", textAlign: "center", maxWidth: 360, padding: 24, alignItems: "center", gap: 8 }}>
+            <strong>{waiting.length > 0 ? `${waiting.length} ${waiting.length === 1 ? "person is" : "people are"} waiting for your reply` : "Your messages"}</strong>
+            <span className="muted small">
+              {waiting.length > 0
+                ? waitingNames
+                : "Pick a conversation on the left, or start one with a connection."}
+            </span>
+            {waiting.length > 0 && (
+              <button type="button" className="btn sm" onClick={() => open(waiting[waiting.length - 1].id)}>Open the oldest unread</button>
+            )}
           </div>
         )}
       </div>

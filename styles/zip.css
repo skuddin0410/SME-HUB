@@ -127,7 +127,7 @@
 .zip .quote{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--surface-2)}
 .zip .sum{font-size:14px;color:var(--muted)}
 .zip .acts.top{border-top:0;padding-top:0}
-.zip .msgs{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.zip .threads{flex:1 1 260px;gap:4px}.zip .conv{flex:999 1 420px;min-width:0}
+.zip .msgs{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.zip .threads{flex:0 0 380px;max-width:100%;min-width:0;gap:4px}.zip .threads .thread{min-width:0;overflow:hidden}.zip .threads .thread .grow{min-width:0}.zip .threads .thread>.muted{white-space:nowrap;flex:none}.zip .conv{flex:999 1 420px;min-width:0}
 .zip .bubble{max-width:80%;padding:10px 14px;border-radius:16px;background:var(--surface-2);align-self:flex-start;white-space:pre-line}
 .zip .bubble.mine{align-self:flex-end;background:var(--q-bg);color:var(--q-ink)}
 .zip .thread{display:flex;gap:10px;align-items:center;width:100%;padding:10px;border:0;background:none;border-radius:12px;cursor:pointer;text-align:left}
