@@ -29,37 +29,36 @@ html.dark .zip .hdn{background:#16305A;color:#E6F2FA}
 html.dark .zip .hdtw b{color:#E6F2FA}
 html.dark .zip .hdtw.now b{color:#1D1F26}
 
-/* Dec 9 (SK): "This week on SMB Circle" as three day cards + a live strip. */
-html .zip .hdweek{gap:12px}
-html .zip .hdwh{flex-wrap:wrap;gap:4px 12px;align-items:baseline}
-html .zip .hdwh h2{font:800 18px var(--display)}
-html .zip .hdcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-html .zip .hdc{position:relative;display:flex;flex-direction:column;gap:6px;min-height:170px;padding:16px;border-radius:12px;overflow:hidden;text-decoration:none;border:1px solid transparent}
-html .zip .hdc .hdd{font:700 11px var(--display);letter-spacing:.06em;text-transform:uppercase}
-html .zip .hdc h3{margin:0;max-width:76%;font:800 17px/1.2 var(--display)}
-html .zip .hdc p{margin:0;max-width:76%;font-size:13px;line-height:1.45}
-html .zip .hdc .hdr{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:600}
-html .zip .hdc .hdrt{display:inline-flex;align-items:center;gap:6px}
-html .zip .hdc .hdic{width:14px;height:14px;flex:none}
-html .zip .hdc .hdart2{position:absolute;right:12px;top:50%;width:64px;height:64px;transform:translateY(-50%)}
-html .zip .hdc-fri .hdart2{top:56%}
-html .zip .hdc .hdfaces{display:inline-flex}html .zip .hdc .hdfaces .av{margin-right:-7px;border:2px solid #EAF3FB}
-html .zip .hdc:hover{box-shadow:0 2px 10px rgba(4,49,109,.14)}
-html .zip .hdc-mon{background:linear-gradient(135deg,#0A2A5E,#0079C4);color:#fff}
-html .zip .hdc-mon .hdd{align-self:flex-start;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.16)}
-html .zip .hdc-mon h3,html .zip .hdc-mon .hdr{color:#fff}html .zip .hdc-mon p{color:#D6E8F7}
-html .zip .hdc-wed{background:#EAF3FB;border-color:#CFE3F4;color:#04316D}
-html .zip .hdc-wed .hdd,html .zip .hdc-wed .hdr{color:#0079C4}html .zip .hdc-wed h3{color:#04316D}html .zip .hdc-wed p{color:#33507A}
-html .zip .hdc-fri{background:#FFF4E0;border-color:#F8DFB0;color:#5A3A00}
-html .zip .hdc-fri .hdd,html .zip .hdc-fri .hdr{color:#B26A00}html .zip .hdc-fri h3{color:#5A3A00}html .zip .hdc-fri p{color:#6B4A12}
-/* a day that is not today keeps its colour; today is always the navy card */
-html .zip .hdc.now:not(.hdc-mon){outline:2px solid #F5A524;outline-offset:-2px}
-html .zip .hdlive2{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2,#FAFAF8)}
-html .zip .hdlive2 b{font:700 14px var(--display);color:var(--ink)}
-html .zip .hdlive2 .hdwhen{flex:1;min-width:140px}
-html .zip .hdlv{font:800 11px var(--display);letter-spacing:.05em;text-transform:uppercase;color:#fff;background:#D92D20;border-radius:999px;padding:4px 9px}
-html .zip .hdlive2 .btn{margin-left:auto}
-@media (max-width:760px){html .zip .hdcards{grid-template-columns:1fr}html .zip .hdc{min-height:0}html .zip .hdc h3,html .zip .hdc p{max-width:70%}}
-html.dark .zip .hdc-wed{background:#0F2236;border-color:#1E3A57}html.dark .zip .hdc-wed h3{color:#E6F2FA}html.dark .zip .hdc-wed p{color:#B7CBE0}
-html.dark .zip .hdc-fri{background:#2A1F05;border-color:#5C4310}html.dark .zip .hdc-fri h3{color:#FDE8B8}html.dark .zip .hdc-fri p{color:#E9D3A0}
+/* Dec 9 (SK): "This week on SMB Circle" as three compact day cards + a live strip (approved mockup). */
+html .zip .hdweek{gap:10px}
+html .zip .hdwh{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+html .zip .hdwh h2{font:800 17px var(--display);margin:0;color:#04316D}
+html .zip .hdcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+html .zip a.hdc{display:flex;flex-direction:column;gap:3px;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid transparent;text-decoration:none}
+html .zip .hdc .hdtop{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px}
+html .zip .hdc .hdd{font:700 10.5px var(--display);letter-spacing:.06em;text-transform:uppercase}
+html .zip .hdc .hdart2{width:24px;height:24px;flex:none}
+html .zip .hdc h3{margin:0;font:800 15px/1.2 var(--display)}
+html .zip .hdc p{margin:0;font-size:12.5px;line-height:1.4}
+html .zip .hdc .hdr{margin-top:6px;display:flex;align-items:center;gap:6px;font:600 12px var(--body)}
+html .zip .hdc .hdic{width:13px;height:13px;flex:none}
+html .zip .hdc .hdfaces{display:inline-flex}
+html .zip .hdc .hdfaces .av{width:24px;height:24px;margin-left:-5px;border:2px solid #EAF3FB;font-size:9px}
+html .zip .hdc .hdfaces .av:first-child{margin-left:0}
+html .zip a.hdc:hover{box-shadow:0 2px 10px rgba(4,49,109,.14)}
+html .zip a.hdc-mon{background:linear-gradient(135deg,#0A2A5E,#0079C4);color:#fff}
+html .zip a.hdc-mon .hdd{background:rgba(255,255,255,.16);padding:3px 8px;border-radius:999px}
+html .zip a.hdc-mon .hdd,html .zip a.hdc-mon h3,html .zip a.hdc-mon .hdr{color:#fff!important}html .zip a.hdc-mon p{color:#D6E8F7}
+html .zip a.hdc-wed{background:#EAF3FB;border-color:#CFE3F4}
+html .zip a.hdc-wed .hdd,html .zip a.hdc-wed .hdr{color:#0079C4}html .zip a.hdc-wed h3{color:#04316D}html .zip a.hdc-wed p{color:#33507A}
+html .zip a.hdc-fri{background:#FFF4E0;border-color:#F8DFB0}
+html .zip a.hdc-fri .hdd,html .zip a.hdc-fri .hdr{color:#B26A00}html .zip a.hdc-fri h3{color:#5A3A00}html .zip a.hdc-fri p{color:#6B4A12}
+html .zip .hdlive2{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:8px 10px 8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2,#FAFAF8)}
+html .zip .hdlv{font:800 10.5px var(--display);letter-spacing:.05em;text-transform:uppercase;color:#fff;background:#D92D20;border-radius:999px;padding:3px 9px}
+html .zip .hdlt{display:flex;flex-direction:column;gap:1px;min-width:0}
+html .zip .hdlt b{font:700 13.5px/1.25 var(--display);color:var(--ink)}html .zip .hdlt span{font-size:12px;color:var(--muted)}
+html .zip .hdlive2 .btn{min-height:32px;height:32px;padding:0 14px;font-size:13px;margin:0;white-space:nowrap;align-self:center}
+@media (max-width:560px){html .zip .hdcards{grid-template-columns:1fr}html .zip .hdlive2{grid-template-columns:auto 1fr}html .zip .hdlive2 .btn{grid-column:1/-1;width:100%}}
+html.dark .zip a.hdc-wed{background:#0F2236;border-color:#1E3A57}html.dark .zip a.hdc-wed h3{color:#E6F2FA}html.dark .zip a.hdc-wed p{color:#B7CBE0}
+html.dark .zip a.hdc-fri{background:#2A1F05;border-color:#5C4310}html.dark .zip a.hdc-fri h3{color:#FDE8B8}html.dark .zip a.hdc-fri p{color:#E9D3A0}
 html.dark .zip .hdwh h2{color:#E6F2FA}
