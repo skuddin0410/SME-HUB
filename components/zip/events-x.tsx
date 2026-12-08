@@ -12,7 +12,7 @@ import { EV_PROV, EV_TOPICS, EV_TYPES, evDateBlock, evMonthKey, evWhen, evWhere,
 
 /**
  * Updates 35 and 37: the Events page. Search and filters, events grouped by month (soonest first, "Dates to be
- * announced" last, past events hidden), Save with reminders, Register, a Saved tab and, for SME Advisors only, Hosting.
+ * announced" last, past events hidden), Save with reminders, Register, a Saved tab and, for SMB Circle Advisors only, Hosting.
  */
 export type EvItem = Ev & { host: EvHost; going: number; /** hosted by the signed-in member */ mine: boolean };
 export type EvMine = { saved: string[]; going: string[]; rem: Record<string, { week: boolean; day: boolean; hour: boolean }> };
@@ -279,7 +279,7 @@ export function EventsX({ events, mine, signedIn, canHost, initialTab, now }: { 
               <Sel label="Any type" value={f.type} opts={EV_TYPES.map((t) => [t, t])} onPick={(v) => setF({ ...f, type: v })} />
               <Sel label="Any topic" value={f.topic} opts={EV_TOPICS.map((t) => [t, t])} onPick={(v) => setF({ ...f, topic: v })} />
               <Sel label="Any province" value={f.prov} opts={Object.entries(EV_PROV)} onPick={(v) => setF({ ...f, prov: v })} />
-              <Sel label="Any host" value={f.host === "any" ? "" : f.host} opts={[["csme", "CanadianSME and SMB Circle"], ["members", "Hosted by SME Advisors"]]} onPick={(v) => setF({ ...f, host: (v || "any") as Filters["host"] })} />
+              <Sel label="Any host" value={f.host === "any" ? "" : f.host} opts={[["csme", "CanadianSME and SMB Circle"], ["members", "Hosted by SMB Circle Advisors"]]} onPick={(v) => setF({ ...f, host: (v || "any") as Filters["host"] })} />
               <button type="button" className={`evchip${f.free ? " on" : ""}`} aria-pressed={f.free} onClick={() => setF({ ...f, free: !f.free })}>Free only</button>
               {active > 0 && <button type="button" className="linkbtn evclear" onClick={() => setF(NONE)}>Clear filters ({active})</button>}
             </div>

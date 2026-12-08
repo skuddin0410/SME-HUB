@@ -13,7 +13,7 @@ import { meetingReport, recordingLink } from "@/lib/apps/zoom";
 import { mail, people } from "@/lib/apps/mail";
 import { siteUrl } from "@/lib/courses-mail";
 
-/** Updates 35 and 37: saving, registering, reminders, and hosting (SME Advisors only, checked by the database too). */
+/** Updates 35 and 37: saving, registering, reminders, and hosting (SMB Circle Advisors only, checked by the database too). */
 type Result = { ok: true; url?: string; slug?: string } | { ok: false; error: string };
 const UUID = /^[0-9a-f-]{36}$/i;
 const NOT_READY = "Events are almost ready. Please try again later.";
@@ -129,11 +129,11 @@ export type HostForm = {
   recording?: "no" | "yes" | "promo"; agree?: boolean;
 };
 
-/** Publish an event (SME Advisors only). It goes live straight away on Hub Events. */
+/** Publish an event (SMB Circle Advisors only). It goes live straight away on Hub Events. */
 export async function hostEvent(f: HostForm): Promise<Result> {
   const { supabase, userId } = await requireUser();
   const { data: can } = await supabase.rpc("can_host_events", { uid: userId });
-  if (can !== true) return { ok: false, error: "Hosting events is for SME Advisors." };
+  if (can !== true) return { ok: false, error: "Hosting events is for SMB Circle Advisors." };
   const title = String(f.title ?? "").trim().slice(0, 90);
   const miss: string[] = [];
   if (f.agree !== true) return { ok: false, error: "Please tick the box to agree to the provider terms" };
@@ -162,7 +162,7 @@ export async function hostEvent(f: HostForm): Promise<Result> {
   const row = {
     slug,
     title,
-    description: desc || `Hosted by ${(me as { full_name?: string } | null)?.full_name ?? "an SME Advisor"}.`,
+    description: desc || `Hosted by ${(me as { full_name?: string } | null)?.full_name ?? "an SMB Circle Advisor"}.`,
     host_kind: "member",
     host_id: userId,
     type: (EV_TYPES as readonly string[]).includes(f.type) ? f.type : "Webinar",
@@ -186,7 +186,7 @@ export async function hostEvent(f: HostForm): Promise<Result> {
   let { data, error } = await supabase.from("hub_events").insert({ ...row, recording, terms_at: new Date().toISOString(), terms_version: POL_UPDATED }).select("id, slug").single();
   // before migration 0080 the recording and terms columns don't exist yet
   if (error && /recording|terms_at|terms_version/.test(error.message)) ({ data, error } = await supabase.from("hub_events").insert(row).select("id, slug").single());
-  if (error || !data) return { ok: false, error: error && /row-level|policy/.test(error.message) ? "Hosting events is for SME Advisors." : why(error?.message ?? "") };
+  if (error || !data) return { ok: false, error: error && /row-level|policy/.test(error.message) ? "Hosting events is for SMB Circle Advisors." : why(error?.message ?? "") };
   if (row.fmt === "online" && link && !zoom) await supabase.from("hub_event_private").upsert({ event_id: data.id, meeting_link: link });
   // Update 36: the meeting on the host's Zoom. If Zoom fails, the event is live anyway: "Link pending", Try again, and an email
   if (zoom) await setupEventMeeting(data.id as string);

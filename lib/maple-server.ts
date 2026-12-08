@@ -169,7 +169,7 @@ async function describe(supabase: SupabaseClient, ids: string[]): Promise<MapleP
   });
 }
 
-/** SME Advisors matched to the topic: the ones whose "can help with" and headline share the most words. */
+/** SMB Circle Advisors matched to the topic: the ones whose "can help with" and headline share the most words. */
 async function advisors(supabase: SupabaseClient, userId: string, n: number, kw: string[] = []): Promise<MaplePerson[]> {
   const { data } = await supabase.rpc("search_members", { q: "", p_type: "advisor", p_limit: 60 });
   type A = { id: string; headline: string | null; helps_with: string[] | null };

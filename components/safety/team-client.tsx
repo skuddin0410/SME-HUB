@@ -159,7 +159,7 @@ export function SafetyRules({ cfg: start, words: w0, names: n0 }: { cfg: Cfg; wo
         {num("allMsgs", "Messages a day", [50, 100, 200])}
         {num("posts", "Posts an hour", [3, 5, 10])}
         {num("dupes", "Hold the same text after", [2, 3, 5], "Posts or comments")}
-        {sw("twostep", "Two-step sign-in required", "For SME Advisors and business page owners")}
+        {sw("twostep", "Two-step sign-in required", "For SMB Circle Advisors and business page owners")}
       </section>
       <section>
         <h3 className="sfh3">Links and messages</h3>

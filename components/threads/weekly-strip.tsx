@@ -33,7 +33,7 @@ export async function WeeklyStrip() {
               <span className="ccsub">{t.sub.split(". ")[0].replace(/\.$/, "")}.</span>
               <span className="ccmeta">
                 {faces.length > 0 && <span className="ccfaces">{faces.slice(0, 4).map((f) => <ZipAv key={f.id} name={f.full_name || "M"} src={f.avatar_url} size="s" />)}</span>}
-                <span>{st.n} {st.n === 1 ? "reply" : "replies"}</span>
+                <span>{st.n === 0 ? "Be the first to reply" : `${st.n} ${st.n === 1 ? "reply" : "replies"}`}</span>
               </span>
             </Link>
           );

@@ -91,7 +91,7 @@ export function MapleBubble({ x, compact }: { x: MapleMsg; compact: boolean }) {
         )}
         {!!A.people?.length && (
           <>
-            <p className="mleye">{A.pro ? "SME Advisors who can help" : "People who can help"}</p>
+            <p className="mleye">{A.pro ? "SMB Circle Advisors who can help" : "People who can help"}</p>
             <div className="mlpl">{A.people.map((p) => <Person key={p.id} p={p} q={x.q} rate={!!A.match} />)}</div>
           </>
         )}

@@ -123,7 +123,7 @@ export async function saveConsultSettings(patch: ConsultPatch): Promise<R> {
     if (!data) return { ok: false, error: "Connect Google Calendar first." };
   }
   const { error } = await supabase.from("consult_settings").upsert(row, { onConflict: "advisor_id" });
-  if (error) return { ok: false, error: /row-level|policy/.test(error.message) ? "Free consultations are for SME Advisors." : /consult_settings/.test(error.message) ? NOT_READY : "Could not save that. Try again." };
+  if (error) return { ok: false, error: /row-level|policy/.test(error.message) ? "Free consultations are for SMB Circle Advisors." : /consult_settings/.test(error.message) ? NOT_READY : "Could not save that. Try again." };
   revalidatePath("/settings/consultations");
   revalidatePath(`/members/${userId}`);
   return { ok: true };

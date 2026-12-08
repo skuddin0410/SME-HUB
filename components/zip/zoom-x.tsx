@@ -11,7 +11,7 @@ import { SxRow, SxSec, SxSeg, SxSw } from "@/components/zip/settings-x";
 import { CONSULT_BLOCKS, CONSULT_DAYS, type ConsultHours } from "@/lib/consult";
 import { cancelConsult, disconnectGcal, disconnectZoom, saveConsultSettings, type ConsultPatch } from "@/app/(hub)/consult-actions";
 
-/** Update 36: Zoom for SME Advisors. Connected apps, Free consultations, and the "Link your Zoom" moment. */
+/** Update 36: Zoom for SMB Circle Advisors. Connected apps, Free consultations, and the "Link your Zoom" moment. */
 export const ZoomMark = ({ s = 18 }: { s?: number }) => <img className="zmi" src="/img/zoom.svg" alt="" width={s} height={s} />;
 
 /** "Link your Zoom to SMB Circle": what SMB Circle will and won't do, then Zoom's own sign-in. */
@@ -66,7 +66,7 @@ export function ZoomConnect({ next, onClose }: { next: string; onClose: () => vo
 
 const FLAG: Record<string, string> = {
   connected: "", cancelled: "Zoom wasn’t connected. You can try again any time.", failed: "Zoom didn’t connect. Please try again.",
-  expired: "That took too long. Please try again.", setup: "Connecting Zoom is being set up. Please try again soon.", advisor: "Your own Zoom is for SME Advisors.",
+  expired: "That took too long. Please try again.", setup: "Connecting Zoom is being set up. Please try again soon.", advisor: "Your own Zoom is for SMB Circle Advisors.",
 };
 const GFLAG: Record<string, string> = {
   connected: "Google Calendar connected. Busy times are hidden from your booking calendar.", cancelled: "Google Calendar wasn’t connected.",
@@ -100,7 +100,7 @@ export function AppsSection({ d }: { d: AppsData }) {
   if (!d.advisor) {
     return (
       <SxSec id="apps" title="Connected apps" intro={intro}>
-        <div className="zmup"><ZoomMark /><span><b>Your own Zoom is for SME Advisors</b><small>Advisors connect Zoom for the events they host and the free consultations members book with them.</small></span><Link className="btn sm ghost" href="/membership-plans">See the Advisor plan</Link></div>
+        <div className="zmup"><ZoomMark /><span><b>Your own Zoom is for SMB Circle Advisors</b><small>Advisors connect Zoom for the events they host and the free consultations members book with them.</small></span><Link className="btn sm ghost" href="/membership-plans">See the Advisor plan</Link></div>
       </SxSec>
     );
   }
@@ -152,9 +152,9 @@ export function ConsultSection({ d }: { d: ConsultSettingsData }) {
   useReturnFlags(d.zoom?.email ?? null);
   if (!d.advisor || !s) {
     return (
-      <SxSec id="consult" title="Free consultations" intro="Members book a free call with SME Advisors.">
+      <SxSec id="consult" title="Free consultations" intro="Members book a free call with SMB Circle Advisors.">
         {!d.advisor
-          ? <div className="zmup"><Ic n="cal" s={18} /><span><b>Free consultations are for SME Advisors</b><small>Advisors set their hours once and members book a free call from their profile, with a Zoom link for both.</small></span><Link className="btn sm ghost" href="/membership-plans">See the Advisor plan</Link></div>
+          ? <div className="zmup"><Ic n="cal" s={18} /><span><b>Free consultations are for SMB Circle Advisors</b><small>Advisors set their hours once and members book a free call from their profile, with a Zoom link for both.</small></span><Link className="btn sm ghost" href="/membership-plans">See the Advisor plan</Link></div>
           : <p className="muted">Free consultations are almost ready. Please try again later.</p>}
       </SxSec>
     );

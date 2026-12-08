@@ -19,7 +19,7 @@ export type Viewer = { userId: string | null; profile: Profile | null; isStaff: 
 
 /** Membership badge, as on posts in the design (docs/design/feed.html). */
 export function TierBadge({ type }: { type: Profile["member_type"]; always?: boolean }) {
-  // 2 Dec 2026: only SME Advisor is shown; Business Owner and Plus member tags are off for now
+  // 2 Dec 2026: only SMB Circle Advisor is shown; Business Owner and Plus member tags are off for now
   if (type !== "advisor") return null;
   const tone = {
     owner: "bg-zinc-100 text-zinc-800 border-zinc-200",
@@ -108,10 +108,10 @@ export async function PostCard({ post, viewer, startOpen }: { post: Post; viewer
           </span>
           {/* badges first, then when it was posted (and where). Update 64 (review item 16): the post type is shown too */}
           <span className="row phmeta" style={{ gap: 6, flexWrap: "wrap", marginTop: 3, alignItems: "center" }}>
-            {post.kind in KINDS && <Link href={`/feed?kind=${post.kind}`} className={`tag ptype pt-${post.kind}`}>{KINDS[post.kind as Kind].label === "Intro" ? "Introduction" : KINDS[post.kind as Kind].label}</Link>}
+            {post.kind in KINDS && post.kind !== "update" && <Link href={`/feed?kind=${post.kind}`} className={`tag ptype pt-${post.kind}`}>{KINDS[post.kind as Kind].label === "Intro" ? "Introduction" : KINDS[post.kind as Kind].label}</Link>}
             {anon && <span className="tag ccanontag"><Ic n="lock" s={11} />Anonymous</span>}
             {post.author.member_type === "advisor" && !post.business && <TypeBadge type="advisor" size="sm" />}
-            {!anon && !post.business && <LevelPill level={post.author.level} name={post.author.levelName} />}
+            {!anon && !post.business && (post.author.level ?? 1) > 1 && <LevelPill level={post.author.level} name={post.author.levelName} />}
             {post.author.member_type !== "advisor" && post.author.member_type !== "owner" && !post.business && <TierBadge type={post.author.member_type} always />}
             <Link href={`/posts/${post.id}`} className="small" style={{ color: "#71717A" }}>
               {timeAgo(post.created_at)}
@@ -129,9 +129,8 @@ export async function PostCard({ post, viewer, startOpen }: { post: Post; viewer
         </div>
         <div className="row" style={{ gap: 6, flex: "none" }}>
           {/* Dec 3 (SK): "Connected" stays on the right, as a badge like the post type rather than a button */}
-          {!own && !post.business && !anon && (post.link === "connected"
-            ? <span className="tag pconn" style={{ alignSelf: "center" }}><Ic n="check" s={11} />Connected</span>
-            : <ConnectButton otherId={post.author.id} initial={post.link} signedIn={!!viewer.userId} variant="text" />)}
+          {/* review (8 Dec): "+ Connect" only for people you are not connected to; a "Connected" badge on every post told nothing */}
+          {!own && !post.business && !anon && post.link !== "connected" && <ConnectButton otherId={post.author.id} initial={post.link} signedIn={!!viewer.userId} variant="text" />}
           <PostMenu postId={post.id} canDelete={own || viewer.isStaff} canReport={!own && !!viewer.userId} canEdit={canEditNow && !anon} />
         </div>
       </div>

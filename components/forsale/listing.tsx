@@ -25,7 +25,7 @@ export function Listing({ l, similar }: { l: SaleDetail; similar: SaleCard[] }) 
     fetch("/api/sale-view", { method: "POST", body: JSON.stringify({ id: l.id }), keepalive: true }).catch(() => {});
   }, [l.id, l.mine]);
   const asked = l.enquiry;
-  const plan = l.seller_plan === "advisor" ? "SME Advisor" : l.seller_plan === "plus" ? "Plus member" : "Member";
+  const plan = l.seller_plan === "advisor" ? "SMB Circle Advisor" : l.seller_plan === "plus" ? "Plus member" : "Member";
   const share = () => {
     const u = `${location.origin}/for-sale/${l.slug}`;
     try {

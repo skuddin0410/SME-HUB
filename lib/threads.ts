@@ -165,7 +165,7 @@ export type LibraryItem = {
 const KEY = (q: string) => [...new Set(q.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 3 && !["what", "with", "have", "should", "would", "does", "that", "this", "when", "where", "which", "about", "there", "their", "your"].includes(w)))].slice(0, 5);
 
 /**
- * Questions from past Ask an Advisor threads that an SME Advisor answered, newest first: the Advisor Knowledge Library
+ * Questions from past Ask an Advisor threads that an SMB Circle Advisor answered, newest first: the Advisor Knowledge Library
  * (/thread/library) and the "answered before" suggestions under the question box. Search matches the question's words.
  */
 export async function advisorLibrary(supabase: DB, opts: { q?: string; topic?: string; limit?: number } = {}): Promise<LibraryItem[]> {

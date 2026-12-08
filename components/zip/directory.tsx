@@ -219,7 +219,7 @@ export async function Directory({ searchParams, base }: { searchParams: Record<s
                 <select name="way" className="field" defaultValue={way}><option value="">Anything</option>{WAYS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
               </label>
               <label className="stack small" style={{ gap: 4, fontWeight: 600 }}>Membership
-                <select name="plan" className="field" defaultValue={plan}><option value="">Everyone</option><option value="advisor">SME Advisors</option><option value="plus">Plus members</option><option value="free">Free members</option></select>
+                <select name="plan" className="field" defaultValue={plan}><option value="">Everyone</option><option value="advisor">SMB Circle Advisors</option><option value="plus">Plus members</option><option value="free">Free members</option></select>
               </label>
               <label className="small" style={{ display: "flex", gap: 8, alignItems: "center", cursor: "pointer" }}><input type="checkbox" name="founding" value="1" defaultChecked={founding} />Founding Members only</label>
               <button type="submit" className="btn sm" style={{ alignSelf: "flex-start" }}>Apply</button>

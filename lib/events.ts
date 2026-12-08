@@ -92,7 +92,7 @@ export function evHostOf(e: Pick<Ev, "host_kind" | "host_id">, m?: { full_name?:
   if (e.host_kind === "hub") return { name: "SMB Circle team", sub: "SMB Circle", id: null, avatar: null };
   if (e.host_kind === "csme") return { name: "CanadianSME", sub: "Organizer", id: null, avatar: null };
   const advisor = m?.plan === "advisor" || m?.profile_type === "advisor";
-  return { name: m?.full_name || "SMB Circle member", sub: advisor ? "SME Advisor" : m?.headline ?? "", id: e.host_id, avatar: m?.avatar_url ?? null, role: m?.headline ?? "", city: m?.location ?? "" };
+  return { name: m?.full_name || "SMB Circle member", sub: advisor ? "SMB Circle Advisor" : m?.headline ?? "", id: e.host_id, avatar: m?.avatar_url ?? null, role: m?.headline ?? "", city: m?.location ?? "" };
 }
 
 // ---------- calendars ----------

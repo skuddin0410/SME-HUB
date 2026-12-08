@@ -77,7 +77,7 @@ export async function GET(req: Request) {
     const adv = ps.get(c.advisor_id), mem = ps.get(c.member_id);
     const rel = kind === "hour" ? "Within the hour" : "Tomorrow";
     const common = { when_rel: rel, when_rel_lower: kind === "hour" ? "within the hour" : "tomorrow", call_when: callWhen(c.starts_at), call_span: callSpan(c.starts_at, c.minutes), call_note: c.topic || "Not added" };
-    if (await mail("consult-reminder", mem, { ...common, other_name: adv?.name ?? "your SME Advisor", join_url: c.join_url ?? `${site}/members/${c.advisor_id}#advbook`, button_label: "Join the Zoom meeting" }, { once: `crem:${c.id}:${kind}:m` })) sent++;
+    if (await mail("consult-reminder", mem, { ...common, other_name: adv?.name ?? "your SMB Circle Advisor", join_url: c.join_url ?? `${site}/members/${c.advisor_id}#advbook`, button_label: "Join the Zoom meeting" }, { once: `crem:${c.id}:${kind}:m` })) sent++;
     if (await mail("consult-reminder", adv, { ...common, other_name: mem?.name ?? "a member", join_url: `${site}/consult/${c.id}/start`, button_label: "Start the Zoom meeting" }, { once: `crem:${c.id}:${kind}:a` })) sent++;
   }
 

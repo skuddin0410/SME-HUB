@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { Ic } from "@/components/zip/ic";
 
-/** The scrolling row of the "Talk to an SME Advisor" slider, with previous and next arrows. */
+/** The scrolling row of the "Talk to an SMB Circle Advisor" slider, with previous and next arrows. */
 export function AdvisorTrack({ head, children }: { head: React.ReactNode; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const go = (dir: number) => {
@@ -19,7 +19,7 @@ export function AdvisorTrack({ head, children }: { head: React.ReactNode; childr
         <button type="button" className="arrow" aria-label="Previous advisors" onClick={() => go(-1)}><Ic n="left" s={16} /></button>
         <button type="button" className="arrow" aria-label="Next advisors" onClick={() => go(1)}><Ic n="right" s={16} /></button>
       </div>
-      <div className="advtrack" ref={ref} tabIndex={0} aria-label="SME Advisors, scroll sideways">{children}</div>
+      <div className="advtrack" ref={ref} tabIndex={0} aria-label="SMB Circle Advisors, scroll sideways">{children}</div>
     </>
   );
 }

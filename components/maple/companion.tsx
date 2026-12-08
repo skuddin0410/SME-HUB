@@ -20,7 +20,8 @@ const BRIEF_KEY = "smehub.maple.brief.v1";
 const DAY_KEY = "smehub.maple.mgr.v1";
 const WELCOME_KEY = "smehub.maple.welcome.v1";
 const BRIEF_TTL = 20 * 60_000;
-const QUIET = ["/ask", "/maple", "/auth", "/cms", "/messages"];
+// review (8 Dec): Home already has the profile card and "Your first week", so Maple's pop-up stays off it
+const QUIET = ["/ask", "/maple", "/auth", "/cms", "/messages", "/feed"];
 const SNOOZE_DAYS = 3;
 
 type Day = { day: string; auto: number; seen: Record<string, string>; snooze: Record<string, number> };

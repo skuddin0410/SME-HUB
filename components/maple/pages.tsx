@@ -13,7 +13,7 @@ import { MAPLE_TRY } from "@/supabase/functions/_shared/maple-rules";
 
 const CAN: [string, string, string, string][] = [
   ["help", "Answer business questions", "Plain-language answers with dated Canadian sources.", "How do I register for a GST/HST number?"],
-  ["users", "Find people who can help", "Members, SME Advisors and businesses, with a warm introduction.", "Find a bookkeeper who can help me"],
+  ["users", "Find people who can help", "Members, SMB Circle Advisors and businesses, with a warm introduction.", "Find a bookkeeper who can help me"],
   ["coin", "Grants and loans", "Matches from Grant Finder, with deadlines.", "Are there grants for my business?"],
   ["clock", "Deadlines", "Your GST/HST and other dates, with reminders.", "When is my next GST/HST payment due?"],
   ["calc", "Business tools", "Pricing, cash flow, loans and landed cost.", "How should I price a new service?"],
@@ -76,7 +76,7 @@ export function MapleProfile({ left, history, setup }: { left: MapleLeft | null;
         {m.member && setup && setup.length > 0 && <MapleSetup steps={setup} />}
         <div className="card">
           <h2>About</h2>
-          <p>Hi, I’m Maple. I help SMB Circle members find answers, people and tools without hunting through menus. Ask me something the way you’d ask a friend who runs a business. I’ll give you a straight answer, show where it came from, and point you to members or SME Advisors when a person is the better help.</p>
+          <p>Hi, I’m Maple. I help SMB Circle members find answers, people and tools without hunting through menus. Ask me something the way you’d ask a friend who runs a business. I’ll give you a straight answer, show where it came from, and point you to members or SMB Circle Advisors when a person is the better help.</p>
         </div>
         <div className="card">
           <h2>What I can help with</h2>
@@ -101,8 +101,8 @@ export function MapleProfile({ left, history, setup }: { left: MapleLeft | null;
           <ul className="mlhow">
             <li><Ic n="doc" s={16} /><span><b>With sources.</b> Facts about taxes, grants and rules come with the official page and the date I checked it.</span></li>
             <li><Ic n="info" s={16} /><span><b>Honest when I’m not sure.</b> If I don’t have a solid answer, I say so instead of guessing.</span></li>
-            <li><Ic n="users" s={16} /><span><b>People first.</b> I point you to members and SME Advisors who have done it before.</span></li>
-            <li><Ic n="brief" s={16} /><span><b>Tax and legal: general only.</b> For decisions about your business, I suggest an accountant, lawyer or SME Advisor.</span></li>
+            <li><Ic n="users" s={16} /><span><b>People first.</b> I point you to members and SMB Circle Advisors who have done it before.</span></li>
+            <li><Ic n="brief" s={16} /><span><b>Tax and legal: general only.</b> For decisions about your business, I suggest an accountant, lawyer or SMB Circle Advisor.</span></li>
           </ul>
         </div>
         <div className="card">

@@ -156,7 +156,7 @@ export function buildInsights(f: MgrFacts, c: ManagerCfg): Insight[] {
   return out.sort((a, b) => b.rank - a.rank).slice(0, 3);
 }
 
-export const ROLE_LABEL: Record<MgrRole, string> = { owner: "Business owner", advisor: "SME Advisor", pro: "Working professional" };
+export const ROLE_LABEL: Record<MgrRole, string> = { owner: "Business owner", advisor: "SMB Circle Advisor", pro: "Working professional" };
 
 /** The new member's launch plan. The steps tick themselves from what the member has done. */
 export function launchPlan(f: MgrFacts, role: MgrRole = f.role): LaunchStep[] {

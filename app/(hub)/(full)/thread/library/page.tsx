@@ -8,7 +8,7 @@ import "@/styles/zip.css";
 import "@/styles/zip-extra.css";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Advisor Knowledge Library", description: "Questions Canadian small-business owners asked, answered by Verified SME Advisors.", robots: { index: false } };
+export const metadata = { title: "Advisor Knowledge Library", description: "Questions Canadian small-business owners asked, answered by Verified SMB Circle Advisors.", robots: { index: false } };
 
 /**
  * Update 83 (product feedback round 4): the Advisor Knowledge Library. Every Ask an Advisor question that an SME
@@ -30,7 +30,7 @@ export default async function AdvisorLibrary({ searchParams }: { searchParams: P
           <article className="cchead">
             <p className="cceye"><Ic n="search" s={13} />Ask an Advisor · library</p>
             <h1>Advisor Knowledge Library</h1>
-            <p>Questions members asked on Wednesdays, answered by Verified SME Advisors. Search before you ask: your answer may already be here.</p>
+            <p>Questions members asked on Wednesdays, answered by Verified SMB Circle Advisors. Search before you ask: your answer may already be here.</p>
             <form className="ccsearch" action="/thread/library" role="search">
               {topic && <input type="hidden" name="topic" value={topic} />}
               <label className="sr" htmlFor="libq">Search the library</label>
@@ -58,8 +58,8 @@ export default async function AdvisorLibrary({ searchParams }: { searchParams: P
                   <div className="cclibans">
                     <ZipAv name={x.answer.advisor?.full_name || "Advisor"} src={x.answer.advisor?.avatar_url} size="s" />
                     <div>
-                      {x.answer.advisor ? <Link className="namebtn" href={`/members/${x.answer.advisor.id}`}><b>{x.answer.advisor.full_name}</b></Link> : <b>An SME Advisor</b>}
-                      <em className="ccad ccverified"><Ic n="check" s={10} />Verified SME Advisor</em>
+                      {x.answer.advisor ? <Link className="namebtn" href={`/members/${x.answer.advisor.id}`}><b>{x.answer.advisor.full_name}</b></Link> : <b>An SMB Circle Advisor</b>}
+                      <em className="ccad ccverified"><Ic n="check" s={10} />Verified SMB Circle Advisor</em>
                       {x.answer.field && <small className="ccadinfo">{x.answer.field}</small>}
                       <p>{x.answer.body.length > 420 ? `${x.answer.body.slice(0, 420)}…` : x.answer.body}</p>
                       {x.answer.advisor && <Link className="cclink" href={`/members/${x.answer.advisor.id}#consult`}>Book a consultation</Link>}

@@ -32,9 +32,9 @@ describe("billing emails (Update 60)", () => {
       ["upgrade-receipt", { plan_name: "Plus", plan_period: "Yearly", plan_price: "$240.00", tax: "$31.20", tax_label: "GST/HST", total: "$271.20", invoice_no: "SME-1", card: "Visa ending 4242", paid_date: "November 29, 2026", renew_date: "November 29, 2027", gst_no: "1", invoice_url: "https://x", billing_url: "https://x", digest_url: "https://x", group_url: "https://x", viewers_url: "https://x" }],
       ["renewal-receipt", { plan_name: "Plus", card: "Visa ending 4242", tax_label: "GST/HST", gst_no: "1", invoice_url: "https://x", billing_url: "https://x", month_invoice: "SME-2", month_paid: "November 29, 2026", month_period: "Monthly", month_price: "$25.00", month_tax: "$3.25", month_total: "$28.25", next_charge: "December 29, 2026" }],
       ["team-payment-received", { ...team, month_revenue: "$1.00", paying_members: "3", card: "Visa ending 4242", invoice_no: "SME-1", paid_date: "November 29, 2026", pay_type: "Upgrade", plan_name: "Plus", plan_period: "Yearly", plan_price: "$240.00", tax: "$31.20", tax_label: "GST/HST", total: "$271.20" }],
-      ["team-plan-change", { ...team, change_word: "downgraded", old_plan: "SME Advisor", new_plan: "Plus", change_date: "November 29, 2026", change_reason: "Chose a lower plan in Billing" }],
+      ["team-plan-change", { ...team, change_word: "downgraded", old_plan: "SMB Circle Advisor", new_plan: "Plus", change_date: "November 29, 2026", change_reason: "Chose a lower plan in Billing" }],
       ["team-payment-failed", { ...team, plan_name: "Plus", card: "Visa ending 4242", fail_amount: "$28.25", retry_date: "December 2, 2026" }],
-      ["plan-changed-down", { old_plan: "SME Advisor", new_plan: "Plus", change_date: "December 29, 2026", new_price: "$25.00 a month plus tax", ...keepLose("advisor", "plus"), resume_url: "https://x", billing_url: "https://x" }],
+      ["plan-changed-down", { old_plan: "SMB Circle Advisor", new_plan: "Plus", change_date: "December 29, 2026", new_price: "$25.00 a month plus tax", ...keepLose("advisor", "plus"), resume_url: "https://x", billing_url: "https://x" }],
       ["plan-cancelled", { plan_name: "Plus", cancel_end: "December 29, 2026", resume_url: "https://x" }],
       ["plan-downgraded", { plan_name: "Plus", downgrade_date: "November 29, 2026", resume_url: "https://x" }],
       ["payment-failed", { plan_name: "Plus", card: "Visa ending 4242", fail_amount: "$28.25", retry_date: "December 2, 2026", update_card_url: "https://x" }],
@@ -47,7 +47,7 @@ describe("billing emails (Update 60)", () => {
     }
   });
   it("says what a lower plan keeps and loses", () => {
-    expect(keepLose("advisor", "plus").lose_list).toContain("SME Advisor badge");
+    expect(keepLose("advisor", "plus").lose_list).toContain("SMB Circle Advisor badge");
     expect(keepLose("plus", "free").keep_list).toBeTruthy();
   });
 });

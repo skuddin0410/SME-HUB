@@ -169,6 +169,11 @@ export async function createPost(_prev: FormState, form: FormData): Promise<Form
   const business_id = text(form, "business_id") ? uuid(text(form, "business_id")) : null;
   // Dec 4: @mentions (the database checks the list again and tells each person, migration 0121)
   const mentions = keepMentions(body, parseMentions(form.get("mentions")));
+  // review (8 Dec): the same post sent twice (a double tap, or a second try) is published once
+  if (body.length >= 12) {
+    const { count: same } = await supabase.from("posts").select("id", { count: "exact", head: true }).eq("author_id", userId).eq("body", body).gte("created_at", new Date(Date.now() - 10 * 60_000).toISOString());
+    if ((same ?? 0) > 0) return { error: "You already posted this a moment ago." };
+  }
   const since = new Date(Date.now() - 5_000).toISOString();
   const { data, error } = await supabase
     .from("posts")

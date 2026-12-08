@@ -50,7 +50,7 @@ function icsFor(b: Booking, adv: Person, mem: Person, forMember: boolean, cancel
     id: b.id, seq: b.seq, start: b.starts_at, minutes: b.minutes, cancelled, site,
     summary: forMember ? `Free consultation with ${adv.name}` : `Free consultation: ${mem.name}`,
     description: forMember
-      ? `Free ${b.minutes}-minute consultation on Zoom with ${adv.name}, SME Advisor.${b.join_url ? `\n\nJoin: ${b.join_url}` : ""}\n\n${b.topic ? `Your note: ${b.topic}\n\n` : ""}Reschedule or cancel: ${site}/members/${b.advisor_id}#advbook`
+      ? `Free ${b.minutes}-minute consultation on Zoom with ${adv.name}, SMB Circle Advisor.${b.join_url ? `\n\nJoin: ${b.join_url}` : ""}\n\n${b.topic ? `Your note: ${b.topic}\n\n` : ""}Reschedule or cancel: ${site}/members/${b.advisor_id}#advbook`
       : `Free ${b.minutes}-minute consultation with ${mem.name}${b.biz ? ` (${b.biz})` : ""}.\n\n${b.topic ? `Their question: ${b.topic}\n\n` : ""}Start the Zoom meeting: ${site}/consult/${b.id}/start`,
     location: forMember ? (b.join_url ?? "Zoom") : `${site}/consult/${b.id}/start`,
     organizer: { name: `${adv.name} via SMB Circle`, email: SENDER },
