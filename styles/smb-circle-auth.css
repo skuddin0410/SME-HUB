@@ -2,7 +2,7 @@
 @font-face{font-family:"Hub Jakarta";font-style:normal;font-weight:200 800;font-display:swap;src:url(/fonts/hub-jakarta.woff2) format("woff2")}
 @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/hub-inter.woff2) format("woff2")}
 html .sa{--acc:#0079C4;--acc-text:#0068A8;--acc-d:#04316D;--brand:#04316D;--ink:#1D1F26;--display:"Hub Jakarta","Plus Jakarta Sans",Inter,Arial,sans-serif}
-html .sa .btn,html .sa .sabtn,html .sa button,html .sa .sbtn,html .sa a.sabtn{border-radius:8px!important}
+html .sa .btn,html .sa .sabtn,html .sa button,html .sa .sbtn,html .sa a.sabtn{border-radius:6px!important}
 
 /* small text links: deeper Ocean Blue so they pass 4.5:1 on the warm page background */
 html .sa a:not([class*=btn]):not(.sabtn){color:#0068A8}

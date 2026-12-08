@@ -742,7 +742,7 @@ html.dark .zip .errtxt,.dark .zip .errtxt,[data-theme="dark"] .zip .errtxt{color
 .zip .mega.mega3 .mabout a{color:var(--muted,#5B6270);text-decoration:none}.zip .mega.mega3 .mabout a:hover{color:var(--accent)}
 @media (max-width:760px){.zip .mega.mega3{grid-template-columns:1fr 1fr}.zip .spill .kbhint{display:none}}
 @media (max-width:480px){.zip .mega.mega3{grid-template-columns:1fr}}
-html .zip header.top .tbtn.planchip{background:#EAF3FB;border-color:#B9D8F0;color:#04316D;border-radius:8px}
+html .zip header.top .tbtn.planchip{background:#EAF3FB;border-color:#B9D8F0;color:#04316D;border-radius:6px}
 
 /* Developer report (8 Dec): no sideways scroll from the Ask Maple tab; bigger tap targets and no tiny text on phones */
 @media (max-width:760px){

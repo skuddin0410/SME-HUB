@@ -26,8 +26,8 @@ html.dark .zip,html .dark .zip,html .zip.dark{
 /* headings, names and big numbers in Plus Jakarta Sans */
 html .zip h1,html .zip h2,html .zip h3,html .zip .namebtn,html .zip .pname{font-family:var(--display)}
 
-/* buttons: Ocean Blue buttons with 8px corners; hover Deep Navy; secondary has a 2px Ocean Blue border */
-html .zip .btn{border-radius:8px!important;background:#0079C4;border:2px solid #0079C4;color:#fff;font-family:var(--display);font-weight:600;box-shadow:none}
+/* buttons: Ocean Blue buttons with 6px corners; hover Deep Navy; secondary has a 2px Ocean Blue border */
+html .zip .btn{border-radius:6px!important;background:#0079C4;border:2px solid #0079C4;color:#fff;font-family:var(--display);font-weight:600;box-shadow:none}
 html .zip .btn:hover{background:#04316D;border-color:#04316D;color:#fff}
 html .zip .btn.ghost,html .zip .btn.light,html .zip .btn.white{background:var(--surface);border-color:var(--accent);color:var(--accent)}
 html .zip .btn.ghost:hover,html .zip .btn.light:hover,html .zip .btn.white:hover{background:var(--sky,#E6F2FA);border-color:#04316D;color:#04316D}
@@ -36,9 +36,9 @@ html.dark .zip .btn.ghost:hover,html.dark .zip .btn.white:hover{background:rgba(
 html .zip .btn:disabled,html .zip .btn[aria-disabled=true]{background:#D8E1EC;border-color:#D8E1EC;color:#5B6170;cursor:not-allowed}
 html .zip .btn:focus-visible,html .zip a:focus-visible,html .zip button:focus-visible{outline:3px solid #F5A524;outline-offset:3px}
 /* Upgrade keeps its own look, in brand colours (amber stays a small accent with Charcoal text) */
-html .zip header.top .tbtn.up{background:#FFF6E5;border-color:#F5A524;color:#1D1F26;border-radius:8px}
+html .zip header.top .tbtn.up{background:#FFF6E5;border-color:#F5A524;color:#1D1F26;border-radius:6px}
 
-html .zip header.top .hbtn{border-radius:8px}
+html .zip header.top .hbtn{border-radius:6px}
 
 /* links inside sentences are underlined, so they stand out from the text around them without relying on colour */
 html .zip .polbar span>a,html .zip .poldlg p a,html .polbar span>a{text-decoration:underline;text-underline-offset:2px}

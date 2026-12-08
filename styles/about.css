@@ -95,7 +95,7 @@
 .zip .xmagfoot p{margin:0;color:#C7CDD8;font-size:15.5px}.zip .xmagfoot b{color:#fff;font-weight:600}
 @media (max-width:900px){.zip .xmagtop{grid-template-columns:1fr;gap:28px}.zip .xmagpast ul{grid-template-columns:repeat(3,1fr)}.zip .xmag{padding:28px}}
 @media (max-width:600px){.zip .xmagpast ul{grid-template-columns:repeat(2,1fr);gap:14px}.zip .xmag{padding:20px}}
-.zip .xmag .btn{min-height:44px;padding:0 20px;font-size:15px;border-radius:8px;gap:8px}
+.zip .xmag .btn{min-height:44px;padding:0 20px;font-size:15px;border-radius:6px;gap:8px}
 .zip .xfam{display:flex;flex-direction:column;gap:22px}
 .zip .xfamsub{margin:10px 0 0;color:var(--muted);font-size:15.5px;line-height:1.6;max-width:560px}
 .zip .xfam .xabhead{margin-bottom:0}.zip .xfam .btn.ghost{min-height:40px;padding:0 16px}
