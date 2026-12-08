@@ -16,8 +16,8 @@ export function askAbout(field: string | null | undefined, services: { name: str
 }
 
 /**
- * "Talk to an SME Advisor" (6 Dec, from the version 2 preview): a sideways row of advisors in the feed, after the
- * second post. Members on the SME Advisor plan only. Hidden when there are none.
+ * "Talk to an SMB Circle Advisor" (6 Dec, from the version 2 preview): a sideways row of advisors in the feed, after the
+ * second post. Members on the SMB Circle Advisor plan only. Hidden when there are none.
  */
 export async function AdvisorSlider() {
   const { supabase, userId } = await getViewer();
@@ -35,7 +35,7 @@ export async function AdvisorSlider() {
       <AdvisorTrack
         head={
           <div className="stack grow" style={{ gap: 2, minWidth: 0 }}>
-            <h2 id="advslider-title">Talk to an SME Advisor</h2>
+            <h2 id="advslider-title">Talk to an SMB Circle Advisor</h2>
             <span className="muted small">Accountants, lawyers and consultants who work with Canadian small businesses.</span>
           </div>
         }
@@ -48,7 +48,7 @@ export async function AdvisorSlider() {
               <Link className="namebtn advname" href={`/members/${m.id}`}>{name}</Link>
               {m.headline && <span className="muted small">{m.headline}</span>}
               {m.location && <span className="muted advcity">{m.location}</span>}
-              <div className="chips"><span className="tag">SME Advisor</span></div>
+              <div className="chips"><span className="tag">SMB Circle Advisor</span></div>
               <span className="small advask">{askAbout(m.ap?.field, m.ap?.services)}</span>
               <Link className="btn sm" href={userId ? `/messages?with=${m.id}` : "/auth/sign-up"}>Ask a question</Link>
             </div>
@@ -56,7 +56,7 @@ export async function AdvisorSlider() {
         })}
         <div className="advcard cta">
           <strong className="advname">Are you an expert who serves small businesses?</strong>
-          <span className="muted small">Get the SME Advisor badge and reach owners across Canada.</span>
+          <span className="muted small">Get the SMB Circle Advisor badge and reach owners across Canada.</span>
           <Link className="btn sm ghost" href="/membership-plans">Become an advisor</Link>
         </div>
       </AdvisorTrack>

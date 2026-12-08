@@ -7,7 +7,7 @@ import { Crumbs } from "@/components/zip/crumbs";
 
 export const metadata = {
   title: "Get unstuck",
-  description: "Stuck on something in your business? Ask the SMB Circle forum, talk to an owner who has been there, or book an SME Advisor.",
+  description: "Stuck on something in your business? Ask the SMB Circle forum, talk to an owner who has been there, or book an SMB Circle Advisor.",
 };
 
 /** Update 77: one front door for help. Ask the forum, talk to an owner like you, or book an expert. */
@@ -20,7 +20,7 @@ export default async function UnstuckPage() {
         <div className="pagehead">
           <Crumbs items={[["Get unstuck"]]} />
           <h1>Get unstuck</h1>
-          <p className="muted">Stuck on something in your business? Ask the community, talk to an owner in your industry who has been there, or book a short session with an SME Advisor.</p>
+          <p className="muted">Stuck on something in your business? Ask the community, talk to an owner in your industry who has been there, or book a short session with an SMB Circle Advisor.</p>
         </div>
         <form className="gusearch" action="/unstuck/forum" role="search">
           <label className="sr" htmlFor="guq">What are you stuck on?</label>
@@ -44,8 +44,8 @@ export default async function UnstuckPage() {
           <Link className="gupath" href="/smb-advisor">
             <Ic n="spark" s={26} />
             <h2>Book an expert</h2>
-            <p>A free consultation with a verified SME Advisor for tax, legal, financing and more.</p>
-            <b className="go">See SME Advisors</b>
+            <p>A free consultation with a verified SMB Circle Advisor for tax, legal, financing and more.</p>
+            <b className="go">See SMB Circle Advisors</b>
           </Link>
         </section>
 

@@ -85,7 +85,7 @@ export function Browse({ courses, tabs }: { courses: Course[]; tabs: Tabs }) {
               <GoBtn c={cont.c} cls="btn" start><Ic n="play" s={15} />Continue learning</GoBtn>
             </div>
           ) : x.member ? (
-            <div className="bdlist"><strong>Teach a course</strong><span className="small">SME Advisors can teach courses for members. Tell the CanadianSME team what you want to teach.</span><Link className="btn ghost" style={{ alignSelf: "flex-start" }} href="/smb-advisor">About SME Advisors</Link></div>
+            <div className="bdlist"><strong>Teach a course</strong><span className="small">SMB Circle Advisors can teach courses for members. Tell the CanadianSME team what you want to teach.</span><Link className="btn ghost" style={{ alignSelf: "flex-start" }} href="/smb-advisor">About SMB Circle Advisors</Link></div>
           ) : (
             <div className="bdlist"><strong>Free for members</strong><span className="small">Join free to enrol, save courses and keep your progress on every device.</span><Link className="btn" style={{ alignSelf: "flex-start" }} href="/auth/sign-up">Join free</Link></div>
           )}

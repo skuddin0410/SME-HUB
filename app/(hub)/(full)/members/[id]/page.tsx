@@ -258,7 +258,7 @@ export default async function MemberPage({
   // SMB Advisors get "Book a free call" in the header (handoff: profile header)
   // "active" comes with the advisor booking update (migration 0063); before it, any advisor profile counts
   const advQ = await supabase.from("advisor_profiles").select("user_id").eq("user_id", id).eq("active", true).maybeSingle();
-  // Update 36: SME Advisors (the Advisor plan) are booked through the free consultation calendar
+  // Update 36: SMB Circle Advisors (the Advisor plan) are booked through the free consultation calendar
   const isAdvisor = !isMe && (!!(advQ.error ? (await supabase.from("advisor_profiles").select("user_id").eq("user_id", id).maybeSingle()).data : advQ.data)
     || (member as { plan?: string | null }).plan === "advisor" || (member as { profile_type?: string | null }).profile_type === "advisor");
   const active = activeLabel((activeRow.data as string | null) ?? null);
@@ -328,7 +328,7 @@ export default async function MemberPage({
               <div className="pinfo">
                 <div className="pavrow">
                   <span className="avwrap">
-                    {/* Nov 29: gold or blue ring for SME Advisors and Business owners, beside the same badge */}
+                    {/* Nov 29: gold or blue ring for SMB Circle Advisors and Business owners, beside the same badge */}
                     {(() => {
                       const pic = isMe && !member.avatar_url ? null : photo(member);
                       const plain = pic ? <ZipAv name={member.full_name || "M"} src={pic} size="hero" /> : isMe ? <ReadyAv me={{ name: member.full_name || "M", avatar: null }} size="hero" /> : <ZipAv name={member.full_name || "M"} src={null} size="hero" />;
@@ -348,7 +348,7 @@ export default async function MemberPage({
                       {ps.head.type && <TypeBadge type={member.profile_type} />}
                       {featured && <Link href="/spotlight" className="tag badge" style={{ textDecoration: "none" }}>Featured Member</Link>}
                       {verifiedDomain && <span className="tag vf" title={`Verified work email at ${verifiedDomain}`}><Ic n="check" s={11} />Verified · {verifiedDomain}</span>}
-                      {/* 2 Dec 2026: no plan tags (Free member, Plus member, Business Owner); an Advisor still shows SME Advisor */}
+                      {/* 2 Dec 2026: no plan tags (Free member, Plus member, Business Owner); an Advisor still shows SMB Circle Advisor */}
                       {member.member_type === "advisor" && member.profile_type !== "advisor" && <TypeBadge type="advisor" />}
                       {member.status === "suspended" && <span className="tag" style={{ background: "#B91C1C", color: "#fff" }}>Suspended</span>}
                     </span>
@@ -473,7 +473,7 @@ export default async function MemberPage({
                   <div className="pvstats">
                     <div><span className="n">{pvTotal}</span><span className="muted small">profile views</span></div>
                     <div><span className="n">{pvShown.length}</span><span className="muted small">different members</span></div>
-                    <div><span className="n">{pvShown.filter((v) => pvBy.get(v.viewer_id!)?.profile_type === "advisor").length}</span><span className="muted small">were SME Advisors</span></div>
+                    <div><span className="n">{pvShown.filter((v) => pvBy.get(v.viewer_id!)?.profile_type === "advisor").length}</span><span className="muted small">were SMB Circle Advisors</span></div>
                   </div>
                 </div>
                 <div className="card psec">

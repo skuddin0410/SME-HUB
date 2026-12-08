@@ -48,8 +48,8 @@ function AdvisorLine({ info }: { info?: AdvisorInfo }) {
   return <small className="ccadinfo">{[info.field, info.province].filter(Boolean).join(" · ")}</small>;
 }
 
-/** Update 83 (feedback round 4): Advisors carry a "Verified SME Advisor" badge wherever they answer. */
-const VerifiedBadge = () => <em className="ccad ccverified" title="Checked by the CanadianSME team"><Ic n="check" s={10} />Verified SME Advisor</em>;
+/** Update 83 (feedback round 4): Advisors carry a "Verified SMB Circle Advisor" badge wherever they answer. */
+const VerifiedBadge = () => <em className="ccad ccverified" title="Checked by the CanadianSME team"><Ic n="check" s={10} />Verified SMB Circle Advisor</em>;
 
 /** Waiting (no Advisor answer yet), Answered, or Resolved (the member marked an answer as solved). */
 const qStatus = (r: Reply, solved: Record<string, boolean>) =>

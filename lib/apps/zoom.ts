@@ -3,7 +3,7 @@ import { serviceClient } from "@/lib/supabase/service";
 import { open, seal, secretBoxReady } from "./secret-box";
 
 /**
- * Update 36: an SME Advisor's own Zoom (a user-managed Zoom OAuth app). Server settings, in AWS Amplify only:
+ * Update 36: an SMB Circle Advisor's own Zoom (a user-managed Zoom OAuth app). Server settings, in AWS Amplify only:
  *   ZOOM_CLIENT_ID, ZOOM_CLIENT_SECRET   the OAuth app's credentials
  *   ZOOM_WEBHOOK_SECRET                  the app's event "secret token" (for the deauthorization notice)
  *   TOKEN_ENC_KEY                        encrypts the tokens before they are stored (see secret-box.ts)

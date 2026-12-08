@@ -80,8 +80,8 @@ export function Teaching({ courses, work, stats, tabs, focus }: { courses: Cours
     return (
       <>{head}
         <div className="card crempty"><span className="sq big"><Ic n="cap" s={22} /></span><strong>You don’t teach a course yet</strong>
-          <p className="muted">SME Advisors can teach courses for members. The CanadianSME team sets up the course and adds you as an instructor.</p>
-          <Link className="btn ghost" href="/smb-advisor">About SME Advisors</Link></div>
+          <p className="muted">SMB Circle Advisors can teach courses for members. The CanadianSME team sets up the course and adds you as an instructor.</p>
+          <Link className="btn ghost" href="/smb-advisor">About SMB Circle Advisors</Link></div>
       </>
     );
   }

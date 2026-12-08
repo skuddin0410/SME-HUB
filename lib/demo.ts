@@ -32,4 +32,4 @@ export const KINDS = {
 } as const;
 export type Kind = keyof typeof KINDS;
 
-export const MEMBER_LABEL = { owner: "Business Owner", plus: "Plus member", elite: "Plus member", advisor: "SME Advisor" } as const;
+export const MEMBER_LABEL = { owner: "Business Owner", plus: "Plus member", elite: "Plus member", advisor: "SMB Circle Advisor" } as const;

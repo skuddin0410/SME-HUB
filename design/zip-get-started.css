@@ -24,3 +24,9 @@
 :root.dark .gslist li .muted{color:#B6C3D9}
 :root.dark .gslist li .btn{background:#2563EB;border-color:#2563EB;color:#fff}
 :root.dark .gs4 .gsval{background:#0B1222;border-color:#1C3058}
+
+/* review (8 Dec): the slim "Your first week" bar */
+.gs5bar{display:flex;align-items:center;gap:14px;padding:10px 16px}
+.gs5bar .gsring{width:44px;height:44px;flex:none}
+.gs5bar strong{font-size:14px;line-height:1.3}
+@media(max-width:560px){.gs5bar{flex-wrap:wrap}.gs5bar .grow{flex:1 1 60%}}

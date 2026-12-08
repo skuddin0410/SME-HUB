@@ -12,7 +12,7 @@ import { callSpan, callWhen, dayLabel, minLabel, torontoDayKey, type Slot } from
 import { bookConsult, cancelConsult, consultDays, holdTime, type BookedView } from "@/app/(hub)/consult-actions";
 
 /**
- * Update 36: "Book a free 30-minute consultation" on an SME Advisor's profile (replaces the 15-minute intro call card).
+ * Update 36: "Book a free 30-minute consultation" on an SMB Circle Advisor's profile (replaces the 15-minute intro call card).
  * Pick a day → pick a time → Next (the time is held for 5 minutes) → a short form → Book my free call.
  * Both people get an email with the Zoom link and a calendar invite.
  */
@@ -257,7 +257,7 @@ function Emails({ d, b, onClose }: { d: ConsultBookData; b: BookedView; onClose:
             <div className="zmmb">
               <img className="zmmlogo" src="/img/bc-logo.png" alt="" />
               <h3>Your free consultation is booked</h3>
-              {card("red", `Free consultation · ${b.minutes} min`, `${d.name}, SME Advisor`, [["When", when], ["Where", "Zoom, your link is below"], ["Your note", b.topic || "Not added"]])}
+              {card("red", `Free consultation · ${b.minutes} min`, `${d.name}, SMB Circle Advisor`, [["When", when], ["Where", "Zoom, your link is below"], ["Your note", b.topic || "Not added"]])}
               <span className="btn zmblue wide"><ZoomMark />Join the Zoom meeting</span>
               <div className="zmatt">📎 <i>.ics</i> Calendar invite for Google, Outlook or Apple Calendar</div>
               <div className="zmchips"><span>Reschedule</span><span>Cancel</span><span>Message {d.first}</span></div>

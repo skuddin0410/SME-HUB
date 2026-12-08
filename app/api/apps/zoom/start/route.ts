@@ -5,7 +5,7 @@ import { newState, safeNext, siteOrigin } from "@/lib/apps/oauth";
 
 export const dynamic = "force-dynamic";
 
-/** Update 36: "Continue to Zoom". SME Advisors only. Zoom's own sign-in opens, then comes back to /callback. */
+/** Update 36: "Continue to Zoom". SMB Circle Advisors only. Zoom's own sign-in opens, then comes back to /callback. */
 export async function GET(req: Request) {
   const site = await siteOrigin();
   const next = safeNext(new URL(req.url).searchParams.get("next"), "/settings/apps");

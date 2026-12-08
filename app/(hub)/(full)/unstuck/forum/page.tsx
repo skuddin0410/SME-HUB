@@ -6,7 +6,7 @@ import { ZipAv } from "@/components/zip/bits";
 import { AskBox } from "@/components/unstuck/ask-box";
 import { Crumbs } from "@/components/zip/crumbs";
 
-export const metadata = { title: "Forum · Get unstuck", description: "Questions from Canadian small business owners, answered by owners and SME Advisors." };
+export const metadata = { title: "Forum · Get unstuck", description: "Questions from Canadian small business owners, answered by owners and SMB Circle Advisors." };
 
 const TABS: [QTab, string][] = [["new", "Newest"], ["open", "Waiting for an answer"], ["answered", "Answered"]];
 
@@ -36,7 +36,7 @@ export default async function ForumPage({ searchParams }: { searchParams: Promis
           <div className="stack">
             <Crumbs items={[["Get unstuck", "/unstuck"], ["Forum", topic ? "/unstuck/forum" : undefined], ...(topic ? [[topicLabel(topic)] as [string]] : [])]} />
             <h1>{topic ? topicLabel(topic) : "Forum"}</h1>
-            <p className="muted">Questions from Canadian small business owners, answered by owners and SME Advisors.</p>
+            <p className="muted">Questions from Canadian small business owners, answered by owners and SMB Circle Advisors.</p>
           </div>
           {userId ? <AskBox topic={topic} open={sp.ask === "1"} initial={q} /> : <Link className="btn" href="/auth/login?next=/unstuck/forum">Sign in to ask</Link>}
         </div>
@@ -95,7 +95,7 @@ export default async function ForumPage({ searchParams }: { searchParams: Promis
             <div className="card">
               <h2>Forum rules in one line</h2>
               <p className="small muted">Be kind and specific. No selling in answers. Questions and answers are checked by the same content safety rules as the feed.</p>
-              <Link className="small" href="/smb-advisor">Need professional advice? Book an SME Advisor</Link>
+              <Link className="small" href="/smb-advisor">Need professional advice? Book an SMB Circle Advisor</Link>
             </div>
           </aside>
         </div>

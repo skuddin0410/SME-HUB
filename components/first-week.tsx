@@ -33,6 +33,7 @@ export function FirstWeek({ steps: all, connections = 0, name = "", role = "owne
   const steps = all.filter((s) => !s.soon);
   const copy = WEEK_COPY[role] ?? WEEK_COPY.owner;
   const [hidden, setHidden] = useState(true);
+  const [wide, setWide] = useState(false);
   useEffect(() => {
     try {
       setHidden(localStorage.getItem(KEY) === "1");
@@ -59,6 +60,22 @@ export function FirstWeek({ steps: all, connections = 0, name = "", role = "owne
   const title = (s: WeekStep) => (s.key === "profile" ? copy.profileTitle : s.title);
   const text = (s: WeekStep) => (s.key === "profile" ? copy.profileText : s.key === "meet" ? copy.meetText : s.key === "connect" ? copy.connectText : s.text);
 
+  // review (8 Dec): one slim bar by default, so the community starts higher up; "Show all steps" opens the full card
+  if (!wide) {
+    const left = steps.length - done;
+    return (
+      <section className="card gs5bar" aria-label="Your first week">
+        <Ring done={done} total={steps.length} />
+        <div className="stack grow" style={{ gap: 2, minWidth: 0 }}>
+          <strong>{left === 1 ? "One step left" : `${left} steps left`}: {title(next).replace(/\.$/, "")}</strong>
+          <button type="button" className="linkbtn small muted" style={{ alignSelf: "flex-start" }} onClick={() => setWide(true)}>Show all steps</button>
+        </div>
+        <Link href={next.href} className="btn sm">{next.cta}</Link>
+        <button type="button" className="linkbtn muted small gs5x" onClick={hide} aria-label="Hide this checklist">✕</button>
+      </section>
+    );
+  }
+
   return (
     <section className="card gs5" aria-labelledby="first-week-title">
       <div className="gs5top">
@@ -70,6 +87,7 @@ export function FirstWeek({ steps: all, connections = 0, name = "", role = "owne
         <Ring done={done} total={steps.length} />
         <button type="button" className="linkbtn muted small gs5x" onClick={hide} aria-label="Hide this checklist">✕</button>
       </div>
+      <button type="button" className="linkbtn small muted" onClick={() => setWide(false)}>Show less</button>
 
       <ol className="gs5path" style={{ gridTemplateColumns: `repeat(${steps.length},1fr)` }}>
         {steps.map((s, i) => {

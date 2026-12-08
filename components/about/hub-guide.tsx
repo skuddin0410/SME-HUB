@@ -22,7 +22,7 @@ const GROUPS: [string, string, string, F[]][] = [
     ["/tools", "Business tools", "Calculators for GST/HST, cash flow, loans, landed cost and pricing.", "calc"],
     ["/deadlines", "My deadlines", "Your CRA dates and your own deadlines, with reminders.", "clock"],
     ["/ask", "Ask Maple", "Maple, the AI assistant: answers, people and tools in one place.", "help"],
-    ["/smb-advisor", "SME Advisors", "Accountants, lawyers and consultants who work with small businesses.", "brief"]]],
+    ["/smb-advisor", "SMB Circle Advisors", "Accountants, lawyers and consultants who work with small businesses.", "brief"]]],
   ["Learn", "book", "#7C3AED", [
     ["/guides", "Province guides", "How to start and run a business in each of the 13 provinces and territories.", "pin"],
     ["/resources", "Resource centres", "Support for women, Black, Indigenous, immigrant and 2SLGBTQI+ entrepreneurs.", "hand"],
@@ -72,7 +72,7 @@ export function HubGuide({ member }: { member: boolean }) {
           <div className="xhgplans">
             <div><b>Free</b><p className="xhgamt">$0</p><p>Profile, connections and messages, one directory listing, groups, posting, Grant Finder and 3 people to meet every day.</p></div>
             <div className="hot"><b>Plus</b><p className="xhgamt">$25 <small>a month</small></p><p>Or $240 a year. A featured listing shown first, up to 3 business pages, offers and unlimited job posts, your own private group and more AI help.</p></div>
-            <div><b>Advisor</b><p className="xhgamt">$1,990 <small>a year</small></p><p>For accountants, lawyers, consultants and coaches. An SME Advisor badge, a place on the Advisors page and free intro calls booked by members.</p></div>
+            <div><b>Advisor</b><p className="xhgamt">$1,990 <small>a year</small></p><p>For accountants, lawyers, consultants and coaches. An SMB Circle Advisor badge, a place on the Advisors page and free intro calls booked by members.</p></div>
           </div>
           <Link className="xhgmore" href="/membership-plans">Compare every plan <Ic n="right" s={14} /></Link>
         </section>

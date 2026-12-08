@@ -212,6 +212,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
 
   return (
     <>
+      <h1 className="sr-only">Home feed</h1>
       {/* the getting-started card, then the post box (Dec 7: no Stories row on Home) */}
       {notReady && miss && !saved && !kind && page === 1 && <ReadyCard where="home" miss={miss} />}
       {week && !saved && !kind && page === 1 && <FirstWeek steps={week.steps} connections={week.count} name={week.name} role={week.role} matches={week.matches} picks={week.picks} />}
@@ -281,7 +282,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
       <AnimatedList className="flex flex-col gap-4">
         {posts.flatMap((post, i) => {
           const card = <PostCard key={post.id} post={post} viewer={viewer} />;
-          // 6 Dec: "Talk to an SME Advisor" after the second post on the first page of Everything
+          // 6 Dec: "Talk to an SMB Circle Advisor" after the second post on the first page of Everything
           return i === 1 && showAdvisors ? [card, <Suspense key="advisors" fallback={null}><AdvisorSlider /></Suspense>] : [card];
         })}
       </AnimatedList>

@@ -28,7 +28,7 @@ export default async function UnstuckTeamPage() {
   ] : [];
   return (
     <TeamWrap>
-      <TeamHead title="Get unstuck" text="The forum (members' questions by topic), owner calls between members, and the link to SME Advisor consultations. Questions and answers go through content safety like every post and comment." />
+      <TeamHead title="Get unstuck" text="The forum (members' questions by topic), owner calls between members, and the link to SMB Circle Advisor consultations. Questions and answers go through content safety like every post and comment." />
       {!st ? (
         <div className="card"><p className="small muted">The numbers appear once the database update for Get unstuck (0106) has been run.</p></div>
       ) : (

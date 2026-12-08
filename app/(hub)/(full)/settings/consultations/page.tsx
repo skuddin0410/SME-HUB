@@ -13,7 +13,7 @@ import "@/styles/u31-40.css";
 export const metadata = pageMeta({ title: "Free consultations", description: "Set when members can book a free call with you.", path: "/settings/consultations", index: false });
 export const dynamic = "force-dynamic";
 
-/** Update 36: Settings and privacy → Free consultations (SME Advisors). */
+/** Update 36: Settings and privacy → Free consultations (SMB Circle Advisors). */
 export default async function ConsultationsPage() {
   const { supabase, userId } = await requireUser();
   const [data, apps, me, up] = await Promise.all([

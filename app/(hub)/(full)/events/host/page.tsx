@@ -9,7 +9,7 @@ import "@/styles/u31-40.css";
 export const metadata = { title: "Host an event", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-/** Update 37: Host an event (SME Advisors only; the database checks the plan too). */
+/** Update 37: Host an event (SMB Circle Advisors only; the database checks the plan too). */
 export default async function Page() {
   const { supabase, userId } = await getViewer();
   const can = await canHostEvents(supabase, userId);

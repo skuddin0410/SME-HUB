@@ -40,7 +40,7 @@ export async function similarAnswers(q: string): Promise<{ id: string; thread_id
   if (text.length < 12) return [];
   const v = await getViewer();
   const L = await advisorLibrary(v.supabase, { q: text, limit: 3 }).catch(() => []);
-  return L.map((x) => ({ id: x.id, thread_id: x.thread_id, question: x.question.slice(0, 160), advisor: x.answer.advisor?.full_name ?? "An SME Advisor", field: x.answer.field }));
+  return L.map((x) => ({ id: x.id, thread_id: x.thread_id, question: x.question.slice(0, 160), advisor: x.answer.advisor?.full_name ?? "An SMB Circle Advisor", field: x.answer.field }));
 }
 
 export async function voteReply(replyId: string, on: boolean): Promise<Done & { n?: number }> {

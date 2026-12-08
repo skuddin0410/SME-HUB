@@ -243,7 +243,7 @@ export async function signIn(input: { email: string; password: string; keep: boo
     const { data: u } = await supabase.auth.getUser();
     if (u.user) {
       const { data: sec } = await supabase.from("user_security").select("email_code").eq("user_id", u.user.id).maybeSingle();
-      // Update 41: SME Advisors and business page owners can't turn the code off (when the team's switch is on)
+      // Update 41: SMB Circle Advisors and business page owners can't turn the code off (when the team's switch is on)
       const { data: must } = await supabase.rpc("twostep_required", { p_user: u.user.id });
       const wanted = must === true || (sec as { email_code?: boolean } | null)?.email_code !== false;
       const jar = await cookies();

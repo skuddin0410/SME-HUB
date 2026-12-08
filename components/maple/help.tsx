@@ -170,7 +170,7 @@ function Human({ q, close, swap }: { q: string; close: () => void; swap: () => v
         <MapleLeaf size={40} mood="handoff" />
         <div>
           <h2 id="mlh-t">Get human help</h2>
-          <p className="small muted">Private, one to one. Members and SME Advisors who match your question. Nothing is sent until you check the message.</p>
+          <p className="small muted">Private, one to one. Members and SMB Circle Advisors who match your question. Nothing is sent until you check the message.</p>
         </div>
       </div>
       {!people && !err && <p className="small muted" role="status">Finding the right people…</p>}
@@ -191,7 +191,7 @@ function Human({ q, close, swap }: { q: string; close: () => void; swap: () => v
                   <div className="stack grow" style={{ gap: 2, minWidth: 0 }}>
                     <span className="row" style={{ gap: 6, flexWrap: "wrap" }}>
                       <Link className="namebtn" href={`/members/${p.id}`}><b>{p.name}</b></Link>
-                      {p.advisor && <span className="mltag adv">SME Advisor</span>}
+                      {p.advisor && <span className="mltag adv">SMB Circle Advisor</span>}
                     </span>
                     <small className="muted">{p.sub}</small>
                     {p.why && <small className="mlwhy"><b>Why this person:</b> {p.why}</small>}

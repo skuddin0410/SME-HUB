@@ -24,7 +24,7 @@ export async function AdvisorSections({ memberId, name }: { memberId: string; na
     apRow = base.data ? ({ ...(base.data as Omit<AP, "session_title" | "session_at" | "active">), session_title: "", session_at: null, active: true }) : null;
   }
   const ap = apRow;
-  // Update 36: SME Advisors (the Advisor plan) take free consultations booked from a calendar on their profile
+  // Update 36: SMB Circle Advisors (the Advisor plan) take free consultations booked from a calendar on their profile
   const { data: pl } = await supabase.from("profiles").select("plan, profile_type").eq("id", memberId).maybeSingle();
   const smeAdvisor = (pl as { plan?: string } | null)?.plan === "advisor" || (pl as { profile_type?: string } | null)?.profile_type === "advisor";
   const consult = smeAdvisor ? await consultCard(memberId, name, userId) : null;

@@ -5,7 +5,7 @@ import { newState, siteOrigin } from "@/lib/apps/oauth";
 
 export const dynamic = "force-dynamic";
 
-/** Update 36: "Google Calendar: block my busy times" (free/busy only). SME Advisors only. */
+/** Update 36: "Google Calendar: block my busy times" (free/busy only). SMB Circle Advisors only. */
 export async function GET() {
   const site = await siteOrigin();
   const { supabase, userId } = await getViewer();

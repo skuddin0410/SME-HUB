@@ -12,13 +12,13 @@ import { ZoomConnect, ZoomMark } from "@/components/zip/zoom-x";
 
 const DRAFT = "smehub.hostDraft.v1";
 
-/** Update 37: Host an event, for SME Advisors only. Everyone else sees what hosting needs. */
+/** Update 37: Host an event, for SMB Circle Advisors only. Everyone else sees what hosting needs. */
 export function HostUpsell() {
   return (
     <div className="evup">
       <Ic n="crown" s={22} />
       <div>
-        <b>Hosting events is for SME Advisors</b>
+        <b>Hosting events is for SMB Circle Advisors</b>
         <span>Advisors run webinars, workshops and meetups for owners across Canada on their own Zoom, free or paid, with registrations, reminders and emails handled for them.</span>
       </div>
       <div className="evupb">

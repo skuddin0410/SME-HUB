@@ -26,7 +26,7 @@ import { keepLose } from "@/lib/billing-mail-format";
 
 type Any = Record<string, unknown> & { [k: string]: any }; // eslint-disable-line @typescript-eslint/no-explicit-any
 const RANK: Record<PlanKey, number> = { free: 0, plus: 1, advisor: 2 };
-const NAME: Record<PlanKey, string> = { free: "Free", plus: "Plus", advisor: "SME Advisor" };
+const NAME: Record<PlanKey, string> = { free: "Free", plus: "Plus", advisor: "SMB Circle Advisor" };
 
 const money = (cents: number | null | undefined) => `$${((cents ?? 0) / 100).toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const day = (unix: number | null | undefined) =>

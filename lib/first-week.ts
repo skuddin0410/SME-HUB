@@ -1,7 +1,7 @@
 /**
  * "Your first week" card: who the member is decides how we welcome them (6 Dec, SK).
  * Owners: "Let's find your first customers." Marketing and sales managers, and anyone else who works in a business:
- * "Let's find your next connections." SME Advisors: "Let's find owners you can help."
+ * "Let's find your next connections." SMB Circle Advisors: "Let's find owners you can help."
  */
 export type WeekRole = "owner" | "pro" | "advisor";
 

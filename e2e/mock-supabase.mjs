@@ -159,7 +159,7 @@ http
     {
       const wantsObject = String(req.headers.accept).includes("vnd.pgrst.object");
       const TH = (kind, id, title, sub) => ({ id, kind, group_id: null, title, sub, rules: ["Be kind and specific"], host_id: null, advisors: kind === "wed" ? ["00000000-0000-4000-8000-000000000012"] : [], opens_at: new Date(Date.now() - 3600_000).toISOString(), closes_at: new Date(Date.now() + 5 * 86400_000).toISOString() });
-      const THREADS = [TH("mon", "00000000-0000-4000-8000-000000000a71", "What are you working on this week?", "Share one thing you want to get done this week."), TH("wed", "00000000-0000-4000-8000-000000000a72", "Ask an Advisor", "SME Advisors answer here every Wednesday from 12 to 2."), TH("fri", "00000000-0000-4000-8000-000000000a73", "Wins and promote your business", "The one place on SMB Circle to promote your business.")];
+      const THREADS = [TH("mon", "00000000-0000-4000-8000-000000000a71", "What are you working on this week?", "Share one thing you want to get done this week."), TH("wed", "00000000-0000-4000-8000-000000000a72", "Ask an Advisor", "SMB Circle Advisors answer here every Wednesday from 12 to 2."), TH("fri", "00000000-0000-4000-8000-000000000a73", "Wins and promote your business", "The one place on SMB Circle to promote your business.")];
       const LUC = { id: "00000000-0000-4000-8000-000000000012", full_name: "Luc Bouchard", headline: "CPA, Bouchard Advisory", avatar_url: null, member_type: "advisor" };
       const PR = { id: "00000000-0000-4000-8000-000000000011", full_name: "Priya Raman", headline: "Founder, Maple Bakery", avatar_url: null, member_type: "owner" };
       const ago = (h) => new Date(Date.now() - h * 3600_000).toISOString();

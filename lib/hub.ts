@@ -92,7 +92,7 @@ export const MEMBER_TYPES: Record<Profile["member_type"], string> = {
   owner: "Business Owner",
   plus: "Plus member",
   elite: "Plus member", // Update 63 (review item 18): one name per plan: Free, Plus, Advisor
-  advisor: "SME Advisor",
+  advisor: "SMB Circle Advisor",
 };
 
 export const AUTHOR_FIELDS = "id, full_name, headline, avatar_url, member_type";
