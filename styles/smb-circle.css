@@ -1,13 +1,13 @@
 /* SMB Circle brand (brand guidelines v4, December 2026). Loaded after the other styles so it wins.
    Colours: Ocean Blue #0079C4 (buttons, links, the figure), Deep Navy #04316D (hover, strong sections),
-   Charcoal #1D1F26 (text), Midnight #0A1A33 (dark), Sky #E6F2FA, Cloud #F4F6F9, Spark Amber #F5A524 (max 5%, never text on white).
+   Charcoal #1D1F26 (text), Midnight #0A1A33 (dark), Sky #E6F2FA, Cloud #F4F2EE (cream, 8 Dec), Spark Amber #F5A524 (max 5%, never text on white).
    Small text links use #0068A8, a deeper Ocean Blue: plain #0079C4 is only 4.3:1 on Cloud and Sky, under the 4.5:1 accessibility minimum.
    Buttons, the figure and large shapes keep exact Ocean Blue #0079C4. Type: Plus Jakarta Sans for headings, names, buttons and the logo; Inter for everything else (SK, 7 Dec 2026). Buttons are square. */
 @font-face{font-family:"Hub Jakarta";font-style:normal;font-weight:200 800;font-display:swap;src:url(/fonts/hub-jakarta.woff2) format("woff2")}
 @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/hub-inter.woff2) format("woff2")}
 
 html .zip{
-  --bg:#F4F6F9; --surface:#FFFFFF; --surface-2:#F4F6F9; --ink:#1D1F26; --muted:#4F5563; --line:#DCE3EC;
+  --bg:#F4F2EE; --surface:#FFFFFF; --surface-2:#F4F2EE; --ink:#1D1F26; --muted:#4F5563; --line:#DCE3EC;
   --accent:#0068A8; --accent-ink:#FFFFFF; --link:#0068A8; --ocean:#0079C4;
   --brand:#04316D; --brand-soft:#E6F2FA; --brand-ink:#04316D;
   --invert-bg:#0A1A33; --invert-ink:#FFFFFF; --invert-muted:#C9D6E8;
