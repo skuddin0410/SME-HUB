@@ -9,7 +9,8 @@ import { getViewer } from "@/lib/hub";
  * Business of the Day (Update 72), in the left panel under Entrepreneur of the Day. Built like that card and left-aligned
  * the same way; the business's own cover and logo when it has them.
  */
-export async function BusinessOfTheDay() {
+/** Dec 7 (SK): on Home only one spotlight shows each day; `tomorrow` names the one coming next. */
+export async function BusinessOfTheDay({ tomorrow }: { tomorrow?: string | null } = {}) {
   const [today, { userId }] = await Promise.all([getBusinessOfTheDay(), getViewer()]);
   if (!today) return null;
   const { b, following, mine } = today;
@@ -42,6 +43,7 @@ export async function BusinessOfTheDay() {
           <Link className="btn sm" href={href}>View business</Link>
           {!mine && <BotdFollow id={b.id} initial={following} signedIn={!!userId} />}
         </div>
+        {tomorrow && <p className="small muted hdtom">Tomorrow: {tomorrow}</p>}
         <p className="small muted motd-foot">{date} · <Link href={userId ? "/businesses/mine" : "/businesses/new"}>Want your business featured?</Link></p>
       </div>
     </section>

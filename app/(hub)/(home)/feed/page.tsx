@@ -12,8 +12,7 @@ import { pinnedThenLatest } from "@/lib/feed";
 import { KINDS, type Kind } from "@/lib/demo";
 import { Empty, PostCard } from "@/components/hub";
 import { PostBox } from "@/components/zip/post-box";
-import { WeeklyStrip } from "@/components/threads/weekly-strip";
-import { FeedTools } from "@/components/zip/feed-tools";
+import { HomeWeek, ArticleOfTheDay, CanYouHelp } from "@/components/home/home-cards";
 import { canStartPost, getComposerRules, getHubSettings } from "@/lib/zip/settings-load";
 import { FirstWeek, type WeekPick, type WeekStep } from "@/components/first-week";
 import { weekRole, type WeekRole } from "@/lib/first-week";
@@ -24,7 +23,6 @@ import { pageMeta } from "@/lib/seo";
 import { getMyReady, getSignals } from "@/lib/ready";
 import { missLine } from "@/lib/ready-shared";
 import { ReadyCard } from "@/components/ready/card";
-import { FeedStories } from "@/components/stories/sections";
 
 export const metadata = pageMeta({ title: "Feed", description: "What Canadian small business owners are posting: questions, wins, offers and hiring.", path: "/feed" });
 
@@ -42,7 +40,7 @@ const SAVED_TYPES: { key: string; label: string }[] = [
   { key: "", label: "All saved" },
   { key: "update", label: "Posts" },
   { key: "question", label: "Questions" },
-  { key: "hiring", label: "Jobs" },
+  { key: "hiring", label: "Hiring" },
   { key: "offer", label: "Offers and resources" },
   { key: "win", label: "Wins" },
 ];
@@ -186,10 +184,12 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   // Speed card (2 Dec): the Stories row and "This week on SMB Circle" used to arrive after the feed was on screen and push
   // everything below them down (layout shift 0.18). They now load at the same time as the posts and appear with them.
   // If either can't load, the feed still shows without it.
-  const showStories = !saved && !kind && page === 1 && !before;
+  // Dec 7 (SK): the decluttered Home page. No Stories row; This week is one short card; one magazine article and
+  // "Can you help?" sit at the top of the posts on the first page of Everything.
   const showWeekly = !saved && !kind && !scope && page === 1 && !before;
+  const showExtras = !saved && !kind && !scope && page === 1 && !before && !params.tag;
   const showAdvisors = !saved && !kind && !scope && page === 1 && !before && !params.tag;
-  const [mayPost, followed, fetchedAll, { notReady, miss, week }, groups, businesses, rules, tagIndex, storiesRow, weeklyStrip] = await Promise.all([
+  const [mayPost, followed, fetchedAll, { notReady, miss, week }, groups, businesses, rules, tagIndex, weeklyStrip, helpCard] = await Promise.all([
     canStartPost(viewer.supabase, viewer.userId),
     followedP,
     postsP,
@@ -198,8 +198,8 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
     getPostingBusinesses(viewer.userId),
     getComposerRules(),
     tr.on && tr.auto ? getTagIndex(viewer.supabase) : Promise.resolve([]),
-    showStories ? FeedStories().catch(() => null) : Promise.resolve(null),
-    showWeekly ? WeeklyStrip().catch(() => null) : Promise.resolve(null),
+    showWeekly ? HomeWeek().catch(() => null) : Promise.resolve(null),
+    showExtras ? CanYouHelp().catch(() => null) : Promise.resolve(null),
   ]);
   const fetched = scope === "tags" ? fetchedAll.filter((p) => extractTags(p.body, tr).some((t) => followed.includes(t))) : fetchedAll;
   // Update 50 (SK): members always see the newest posts first; there is no "Most useful" order any more
@@ -212,8 +212,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      {/* the handoff's order: stories, then the getting-started card, then the post box */}
-      {storiesRow}
+      {/* the getting-started card, then the post box (Dec 7: no Stories row on Home) */}
       {notReady && miss && !saved && !kind && page === 1 && <ReadyCard where="home" miss={miss} />}
       {week && !saved && !kind && page === 1 && <FirstWeek steps={week.steps} connections={week.count} name={week.name} role={week.role} matches={week.matches} picks={week.picks} />}
       {mayPost && viewer.profile && (
@@ -231,15 +230,14 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
           staff={viewer.isStaff}
         />
       )}
-      {/* Update 42: this week's Monday, Wednesday and Friday threads */}
+      {/* Update 42 / Dec 7: this week's threads and live session, in one short card */}
       {weeklyStrip}
 
       {saved ? (
         <div className="tools"><h2 style={{ font: "700 15px var(--display)" }}>Saved bookmarks</h2></div>
       ) : (
-        <FeedTools
-          show={scopes.map((f) => ({ value: f.key || "all", label: f.label, href: href({ ...keep, scope: f.key || undefined }), on: (scope ?? "") === f.key }))}
-        />
+        // Dec 7 (SK): one row of filter buttons instead of the Show menu (an address with ?scope= still works)
+        <div className="tools"><h2 style={{ font: "700 15px var(--display)" }}>{scope ? scopes.find((x) => x.key === scope)?.label ?? "Latest from the community" : "Latest from the community"}</h2>{scope && <Link className="small" href={href({ kind })} style={{ fontWeight: 600 }}>Show all posts</Link>}</div>
       )}
       {(fs.topics || saved) && <nav className="chips" aria-label="Filter the feed">
         {saved ? (
@@ -278,6 +276,8 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
           )}
         </Empty>
       )}
+      {showExtras && posts.length > 0 && <ArticleOfTheDay />}
+      {showExtras && posts.length > 0 && helpCard}
       <AnimatedList className="flex flex-col gap-4">
         {posts.flatMap((post, i) => {
           const card = <PostCard key={post.id} post={post} viewer={viewer} />;
