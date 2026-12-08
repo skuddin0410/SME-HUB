@@ -64,10 +64,10 @@ for (const dark of [false, true]) {
   });
 }
 
-test("the Hub team picks each day's member; members see the team gate", async ({ page, context, baseURL }) => {
+test("the SMB Circle team picks each day's member; members see the team gate", async ({ page, context, baseURL }) => {
   await context.addCookies([memberCookie(baseURL!)]);
   await page.goto("/team/member-of-the-day", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("heading", { name: "This page is for the Hub team" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "This page is for the SMB Circle team" })).toBeVisible();
   await context.clearCookies();
   await context.addCookies([memberCookie(baseURL!, true)]);
   await page.goto("/team/member-of-the-day", { waitUntil: "networkidle" });

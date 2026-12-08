@@ -122,7 +122,7 @@ export function PostBox({
       setOpen(true);
       return;
     }
-    task.done(tid, r.held ? "Sent for a quick check by the Hub team" : scheduled ? "Scheduled" : r.anon ? "Posted anonymously" : "Posted");
+    task.done(tid, r.held ? "Sent for a quick check by the SMB Circle team" : scheduled ? "Scheduled" : r.anon ? "Posted anonymously" : "Posted");
     setState(r);
   };
   const [open, setOpen] = useState(!!initialKind || !!initialText);
@@ -207,7 +207,7 @@ export function PostBox({
     setBody(""); setTitle(""); setKind("update"); setAnon(false); setPoll(null); setSched(false); setCover(false); setCloseC(false); setNote("");
     setPhotos([]); setVideo(null); setPdf(null); setAiTags(null);
     setOpen(false);
-    if (state.held) toast("Thanks. Your post is being checked by the Hub team and will appear once it’s approved.");
+    if (state.held) toast("Thanks. Your post is being checked by the SMB Circle team and will appear once it’s approved.");
     router.refresh();
   }, [state.ok, state.held, state.anon, router]);
   // better hashtag suggestions from AI, when the server has it, after a pause in typing

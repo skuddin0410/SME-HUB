@@ -102,7 +102,7 @@ export async function BusinessManager({ by, tab: rawTab, cms = false }: { by: { 
             </span>
             <div className="stack grow" style={{ gap: 2 }}>
               <h1 style={{ font: "800 22px var(--display)" }}>{c.name}</h1>
-              <span className="muted small">{cms ? <>Status: <b>{STATUS_LABEL[c.status] ?? c.status}</b>{owner ? <> · Owner: {owner.full_name}</> : null}</> : <>Your role: {isStaff && !role ? "Hub team" : ROLES[role as keyof typeof ROLES]}</>}</span>
+              <span className="muted small">{cms ? <>Status: <b>{STATUS_LABEL[c.status] ?? c.status}</b>{owner ? <> · Owner: {owner.full_name}</> : null}</> : <>Your role: {isStaff && !role ? "SMB Circle team" : ROLES[role as keyof typeof ROLES]}</>}</span>
             </div>
             {cms ? <a href={`${hub}/businesses/${c.slug}`} target="_blank" rel="noreferrer" className="btn ghost sm">View page</a> : <Link href={`/businesses/${c.slug}`} className="btn ghost sm">View page</Link>}
           </div>

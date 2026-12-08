@@ -149,7 +149,7 @@ export function Reviews({
           )}
         </div>
         {!me && <Link href="/auth/login" className="btn sm" style={{ alignSelf: "flex-start" }}>Join free to write a review</Link>}
-        {mine?.status === "pending" && <p className="small bzpend">Your review is waiting for the Hub team. It does not count toward the rating until it is published.</p>}
+        {mine?.status === "pending" && <p className="small bzpend">Your review is waiting for the SMB Circle team. It does not count toward the rating until it is published.</p>}
         {canReview && me && (
           <div className="stack" style={{ gap: 10, borderTop: "1px solid var(--line)", paddingTop: 12 }}>
             <strong>{mine ? "Your review" : "Worked with this business? Leave a review"}</strong>

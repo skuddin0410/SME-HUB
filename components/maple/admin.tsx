@@ -98,7 +98,7 @@ export function MapleAdmin({ answers: a0, repeated, report, setUp }: { answers: 
     <div className="ma">
       <div className="mahead">
         <div>
-          <p className="eyebrow">Hub team · Maple (AI)</p>
+          <p className="eyebrow">SMB Circle team · Maple (AI)</p>
           <h1>Answer library and token use</h1>
           <p className="muted">Approve an answer once and Maple reuses it for every member who asks, without paying for a new AI answer.</p>
         </div>

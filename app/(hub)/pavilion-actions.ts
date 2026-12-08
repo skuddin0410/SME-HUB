@@ -45,7 +45,7 @@ export async function pavilionAction(listingId: string, action: "approve" | "rem
   if (!isId(listingId)) return { error: "Unknown listing." };
   const v = await getViewer();
   if (!v.userId) return { error: "Sign in first." };
-  if (action !== "remove" && !v.isStaff) return { error: "For the Hub team." };
+  if (action !== "remove" && !v.isStaff) return { error: "For the SMB Circle team." };
   const q = v.supabase.from("pavilion_listings");
   const { error } = action === "resolve"
     ? await v.supabase.from("pavilion_reports").update({ status: "resolved" }).eq("listing_id", listingId).eq("status", "open")

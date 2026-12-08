@@ -67,7 +67,6 @@ footer.big img.lgfull{height:60px;width:auto;display:block;margin-bottom:12px}
 .xcatsubs .chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* Update 20: white-text logo in the header in dark mode */
-:root.dark .logo img{content:url(/brand/sme-hub-logo-header-dark.png)}
 /* ===== How SMB Circle works page (Update 23) ===== */
 .xhg{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:0}
 .xhg .crumbs{margin-bottom:14px}

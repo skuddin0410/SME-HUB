@@ -203,7 +203,7 @@ export function MessagingApp({
         if ("id" in saved) return setMessages((all) => all.map((m) => (m.id === temp.id ? { ...m, id: saved.id, created_at: saved.created_at, ...(att ? { file_name: saved.file_name, file_size: saved.file_size, file_type: saved.file_type } : {}) } : m)));
         // Update 41: a welcome-week or daily limit, or held for the Hub team to check
         setMessages((all) => all.filter((m) => m.id !== temp.id));
-        if ("held" in saved) return setError("Your message is being checked by the Hub team. It’s delivered once it’s approved.");
+        if ("held" in saved) return setError("Your message is being checked by the SMB Circle team. It’s delivered once it’s approved.");
         setDrafts((d) => ({ ...d, [active]: body }));
         if (att) file.restore(att);
         if (!showSafety(saved.error)) setError(safetyPlain(saved.error) ?? "Could not send. Try again.");

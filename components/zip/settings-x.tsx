@@ -549,7 +549,7 @@ export function SettingsX({ data, initial, extra }: { data: SxData; initial: str
           <a className="btn sm dark" href="/settings/export" download><Ic n="dl" s={14} />Download my data</a>
         </Row>
       ) : (
-        <Row title="Download my data" sub="The Hub team sends you a copy on request."><Link className="btn sm ghost" href="/contact">Ask the Hub team</Link></Row>
+        <Row title="Download my data" sub="The SMB Circle team sends you a copy on request."><Link className="btn sm ghost" href="/contact">Ask the SMB Circle team</Link></Row>
       )}
       <Row title="See, fix or delete your information" sub="Ask what we hold about you, how it’s used and who it was shared with. We reply within 30 days.">
         <Link className="btn sm ghost" href="/policies/privacy-policy"><Ic n="lock" s={14} />How to ask</Link>
@@ -619,8 +619,8 @@ export function SettingsX({ data, initial, extra }: { data: SxData; initial: str
             </>
           ) : (
             <>
-              <p className="muted small">{data.closeRule === "free" ? "You are on a paid plan, so the Hub team closes the account for you. We stop your renewals when we close it and confirm the date by email." : "The Hub team closes accounts on request."}</p>
-              <Link className="btn sm ghost sxbtn" href="/contact">Ask the Hub team to close it</Link>
+              <p className="muted small">{data.closeRule === "free" ? "You are on a paid plan, so the SMB Circle team closes the account for you. We stop your renewals when we close it and confirm the date by email." : "The SMB Circle team closes accounts on request."}</p>
+              <Link className="btn sm ghost sxbtn" href="/contact">Ask the SMB Circle team to close it</Link>
             </>
           )}
         </div>

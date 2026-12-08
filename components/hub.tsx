@@ -62,8 +62,8 @@ export async function PostCard({ post, viewer, startOpen }: { post: Post; viewer
   const canEditNow = !anon && own && Date.now() - new Date(post.created_at).getTime() <= rules.editMins * 60_000;
   return (
     <article id={`post-${post.id}`} data-view={viewer.userId && post.author.id !== viewer.userId ? post.id : undefined} className={`card post${post.pinned_at ? " pinnedp" : ""}`}>
-      {post.pinned_at && <p className="eyebrow">📌 Pinned by the Hub team</p>}
-      {post.hidden_at && <p className="phidden"><Ic n="eyeoff" s={14} />Hidden by the Hub team. Only you can see this post.</p>}
+      {post.pinned_at && <p className="eyebrow">📌 Pinned by the SMB Circle team</p>}
+      {post.hidden_at && <p className="phidden"><Ic n="eyeoff" s={14} />Hidden by the SMB Circle team. Only you can see this post.</p>}
       {post.repostedBy && (
         <p className="prepost"><Ic n="repost" s={14} /><Link href={`/members/${post.repostedBy.id}`}>{post.repostedBy.full_name || "A member"}</Link> reposted this</p>
       )}

@@ -72,7 +72,7 @@ function friendly(error: { code?: string; message: string }, k: ContentKind): st
   if (error.code === "23505") return `A ${k.noun} with that web address name already exists.`;
   if (error.code === "23514") return "One of the values isn't allowed here. Check lengths, choices and that end times are after start times.";
   if (error.code === "23503") return `This ${k.noun} is still used elsewhere, so it can't be removed.`;
-  if (error.code === "42501" || /row-level security/i.test(error.message)) return "Only the Hub team can do this.";
+  if (error.code === "42501" || /row-level security/i.test(error.message)) return "Only the SMB Circle team can do this.";
   return "Couldn't save. Try again in a moment.";
 }
 

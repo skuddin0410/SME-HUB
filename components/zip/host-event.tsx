@@ -196,7 +196,7 @@ export function HostEventForm({ zoomAcct }: { zoomAcct: { email: string; type: n
         <ul>
           <li>Events are for small business owners: teach, share or bring people together.</li>
           <li>Sales pitches belong in offers, not events.</li>
-          <li>Members can report an event. The Hub team removes events that break the <Link href="/policies/community-guidelines">community guidelines</Link>.</li>
+          <li>Members can report an event. The SMB Circle team removes events that break the <Link href="/policies/community-guidelines">community guidelines</Link>.</li>
           <li>Say who is running it, the price, and any sponsor or sales pitch.</li>
           <li>Use registration details only to run the event.</li>
           <li>You can cancel at any time. Everyone registered gets an email.</li>

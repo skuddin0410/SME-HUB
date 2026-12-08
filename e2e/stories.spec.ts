@@ -59,7 +59,7 @@ test("reporting a story asks for a reason", async ({ page, context, baseURL }) =
   const dlg = page.getByRole("dialog", { name: "Report this story" });
   await dlg.getByRole("radio", { name: "Spam or selling" }).click();
   await dlg.getByRole("button", { name: "Send report" }).click();
-  await expect(page.locator(".toast")).toHaveText("Thanks. The Hub team will review this story.");
+  await expect(page.locator(".toast")).toHaveText("Thanks. The SMB Circle team will review this story.");
 });
 
 test("the New story window shows the limits from Stories settings and refuses a wrong file", async ({ page, context, baseURL }) => {
@@ -145,8 +145,8 @@ test("a member asks for an introduction and exhibits a product for review", asyn
   await expect(page.locator(".toast")).toHaveText("Please tick the box to confirm your claim");
   await dlg.getByRole("checkbox").check();
   await dlg.getByRole("button", { name: "Send for review" }).click();
-  await expect(page.locator(".toast")).toHaveText("Sent to the Hub team for review");
-  await expect(page.getByText("Your listing · waiting for the Hub team")).toBeVisible();
+  await expect(page.locator(".toast")).toHaveText("Sent to the SMB Circle team for review");
+  await expect(page.getByText("Your listing · waiting for the SMB Circle team")).toBeVisible();
 });
 
 // ===== Ask Maple (Updates 46 to 48; the earlier Ask the Hub engine answers until Maple's Edge Function is deployed) =====
@@ -252,9 +252,9 @@ test("the team manages advisor profiles and call times", async ({ page, context,
 test("members see the team gate on advisor profiles and contact messages", async ({ page, context, baseURL }) => {
   await context.addCookies([memberCookie(baseURL!)]);
   await page.goto("/team/contact", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("heading", { name: "This page is for the Hub team" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "This page is for the SMB Circle team" })).toBeVisible();
   await page.goto("/team/advisors", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("heading", { name: "This page is for the Hub team" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "This page is for the SMB Circle team" })).toBeVisible();
 });
 
 test("the team reads contact messages and marks them handled", async ({ page, context, baseURL, request }) => {
@@ -294,7 +294,7 @@ test("a member reports a business review", async ({ page, context, baseURL }) =>
   const dlg = page.getByRole("dialog", { name: "Report this review" });
   await dlg.getByRole("radio", { name: "Spam" }).click();
   await dlg.getByRole("button", { name: "Send report" }).click();
-  await expect(page.locator(".toast")).toHaveText("Thanks. The Hub team will review it under our community guidelines.");
+  await expect(page.locator(".toast")).toHaveText("Thanks. The SMB Circle team will review it under our community guidelines.");
 });
 
 for (const path of ["/team/advisors", "/team/contact"]) {

@@ -58,7 +58,7 @@ test.describe("saved settings change the live pages", () => {
     await context.addCookies([memberCookie(baseURL!, false, { profiles: { exportData: false, del: "team" } })]);
     await page.goto("/settings", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("link", { name: "Download my data" })).toHaveCount(0);
-    await expect(page.getByText("ask the Hub team")).toBeVisible();
+    await expect(page.getByText("ask the SMB Circle team")).toBeVisible();
   });
 
   test("profile edit: a question the team added shows, a locked one does not", async ({ page, context, baseURL }) => {

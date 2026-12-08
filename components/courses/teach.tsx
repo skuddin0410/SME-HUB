@@ -155,7 +155,7 @@ export function ManageCourses({ courses, stats, tabs }: { courses: Course[]; sta
     <>
       {head}
       <div className="pagehead crph row" style={{ flexWrap: "wrap", alignItems: "flex-end" }}>
-        <div className="stack grow" style={{ gap: 4 }}><Crumbs items={[["Hub team"], ["Manage courses"]]} /><h1>Manage courses</h1><p className="muted">Create courses, choose instructors and publish when they’re ready. Instructors can edit their own courses; only the Hub team can publish.</p></div>
+        <div className="stack grow" style={{ gap: 4 }}><Crumbs items={[["SMB Circle team"], ["Manage courses"]]} /><h1>Manage courses</h1><p className="muted">Create courses, choose instructors and publish when they’re ready. Instructors can edit their own courses; only the SMB Circle team can publish.</p></div>
         <button type="button" className="btn" disabled={x.busy} onClick={() => void x.run(async () => {
           const r = await newCourse();
           if (r?.error) return x.toast(r.error);

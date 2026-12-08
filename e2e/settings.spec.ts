@@ -8,7 +8,7 @@ for (const [path, title] of PAGES) {
   test(`a member sees the team gate on ${path}`, async ({ page, context, baseURL }) => {
     await context.addCookies([memberCookie(baseURL!)]);
     await page.goto(path, { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("heading", { name: "This page is for the Hub team" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "This page is for the SMB Circle team" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Save changes" })).toHaveCount(0);
   });
   test(`the team sees ${title} and can change a choice`, async ({ page, context, baseURL }) => {
@@ -72,7 +72,7 @@ test("automations: workflows point to Admin → Workflows, posts still queue", a
 test("business profiles: gate, queues, settings", async ({ page, context, baseURL }) => {
   await context.addCookies([memberCookie(baseURL!)]);
   await page.goto("/bizadmin", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("heading", { name: "This page is for the Hub team" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "This page is for the SMB Circle team" })).toBeVisible();
   await context.clearCookies();
   await context.addCookies([memberCookie(baseURL!, true)]);
   await page.goto("/bizadmin", { waitUntil: "domcontentloaded" });
@@ -101,7 +101,7 @@ for (const p of ["/automations", "/bizadmin", "/bizadmin?tab=all", "/bizadmin?ta
 test("Help Centre settings: members see the gate, the team edits searches and questions", async ({ page, context, baseURL }) => {
   await context.addCookies([memberCookie(baseURL!)]);
   await page.goto("/helpsettings", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("heading", { name: "This page is for the Hub team" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "This page is for the SMB Circle team" })).toBeVisible();
   await context.clearCookies();
   await context.addCookies([memberCookie(baseURL!, true)]);
   await page.goto("/helpsettings", { waitUntil: "networkidle" });

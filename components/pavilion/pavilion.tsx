@@ -100,7 +100,7 @@ export function Pavilion({ listings, member, staff, meBiz }: { listings: PavList
               <div className="bizfoot"><ZipAv name={l.owner.name} src={l.owner.avatar} size="s" /><span className="small grow"><Link className="namebtn" style={{ fontSize: 12 }} href={`/members/${l.owner.id}`}>{l.owner.name}</Link></span></div>
               <div className="row" style={{ flexWrap: "wrap" }}>
                 {l.mine ? (
-                  <span className="muted small">Your listing{l.status === "pending" ? " · waiting for the Hub team" : ""}</span>
+                  <span className="muted small">Your listing{l.status === "pending" ? " · waiting for the SMB Circle team" : ""}</span>
                 ) : member ? (
                   <Link className="btn sm" href={intro(l)}>Ask for an introduction</Link>
                 ) : (
@@ -170,7 +170,7 @@ export function Pavilion({ listings, member, staff, meBiz }: { listings: PavList
                 </div>
               </>
             )}
-            {modal.type === "form" && <ExhibitForm biz={meBiz} onClose={() => setModal(null)} onDone={() => { setModal(null); setSec("all"); toast("Sent to the Hub team for review"); router.refresh(); }} />}
+            {modal.type === "form" && <ExhibitForm biz={meBiz} onClose={() => setModal(null)} onDone={() => { setModal(null); setSec("all"); toast("Sent to the SMB Circle team for review"); router.refresh(); }} />}
             {modal.type === "report" && <ReportForm listings={pub.filter((l) => !l.mine)} start={modal.l} onClose={() => setModal(null)} />}
           </div>
         </div>
@@ -192,7 +192,7 @@ function ExhibitForm({ biz, onClose, onDone }: { biz: string; onClose: () => voi
       onDone();
     }}>
       <h2 id="mt" style={{ fontSize: 18 }}>Exhibit in the Made in Canada Pavilion</h2>
-      <p className="muted small">Free for members. The Hub team reviews every listing before it appears.</p>
+      <p className="muted small">Free for members. The SMB Circle team reviews every listing before it appears.</p>
       <label htmlFor="pfn">Product or business name<input className="field" id="pfn" name="name" defaultValue={biz} maxLength={80} /></label>
       <label htmlFor="pfw">What you make or do, in one sentence<input className="field" id="pfw" name="what" maxLength={200} placeholder="e.g. Kitchen and bathroom renovations across Peel Region" /></label>
       <label htmlFor="pfs">Section<select className="field" id="pfs" name="sec" defaultValue="serv">{PSEC.slice(1).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
@@ -212,12 +212,12 @@ function ReportForm({ listings, start, onClose }: { listings: PavListing[]; star
   return (
     <>
       <h2 id="mt" style={{ fontSize: 18 }}>Report a label</h2>
-      <p className="muted small">The Hub team checks the claim with the business and removes the label if it cannot be backed up.</p>
+      <p className="muted small">The SMB Circle team checks the claim with the business and removes the label if it cannot be backed up.</p>
       {!start && <label htmlFor="prl">Listing<select className="field" id="prl" value={id} onChange={(e) => { setId(e.target.value); setClaim(listings.find((x) => x.id === e.target.value)?.claims[0] ?? ""); }}>{listings.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>}
       <label htmlFor="prc">Which label looks wrong?<select className="field" id="prc" value={claim} onChange={(e) => setClaim(e.target.value)}>{l.claims.map((c) => <option key={c} value={c}>{CLAIMS[c]?.[0]}</option>)}</select></label>
       <label htmlFor="prn">What makes you think so? <span className="muted small">(optional)</span><textarea className="field" id="prn" rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} /></label>
       <div className="row">
-        <button type="button" className="btn" onClick={async () => { const r = await reportLabel(l.id, claim, note); onClose(); toast(r.error ?? "Thanks. The Hub team will check this label."); }}>Send report</button>
+        <button type="button" className="btn" onClick={async () => { const r = await reportLabel(l.id, claim, note); onClose(); toast(r.error ?? "Thanks. The SMB Circle team will check this label."); }}>Send report</button>
         <button type="button" className="btn ghost" onClick={onClose}>Cancel</button>
       </div>
     </>

@@ -74,7 +74,7 @@ export function Browse({ all, tabs }: { all: SaleCard[]; tabs: { mine: number; u
           <div className="bdstats">
             <span><b>{all.length}</b> businesses for sale</span>
             <span><b>{Object.keys(counts).length}</b> industries</span>
-            <span><b>{all.filter((l) => l.checked).length}</b> checked by the Hub team</span>
+            <span><b>{all.filter((l) => l.checked).length}</b> checked by the SMB Circle team</span>
           </div>
         </div>
         <div className="bdh-side">

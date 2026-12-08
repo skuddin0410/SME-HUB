@@ -40,7 +40,7 @@ export function PrivacyCards({ details, fields }: { details: Details; /** the De
           {fields.filter((f) => f.lock).map((f) => (
             <div className="frow2" key={f.k}>
               <span className="stack grow" style={{ gap: 1 }}><strong>{f.l}</strong><span className="muted small">{f.g}</span></span>
-              <span className="muted small" style={{ display: "flex", gap: 5, alignItems: "center" }}><Ic n="lock" s={12} />{VISIBILITY_LEVELS[f.vis as "public"] ?? VISIBILITY_LEVELS.public} · set by the Hub team</span>
+              <span className="muted small" style={{ display: "flex", gap: 5, alignItems: "center" }}><Ic n="lock" s={12} />{VISIBILITY_LEVELS[f.vis as "public"] ?? VISIBILITY_LEVELS.public} · set by the SMB Circle team</span>
             </div>
           ))}
           {fields.filter((f) => !f.lock).map((f) => (

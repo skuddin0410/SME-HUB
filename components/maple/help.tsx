@@ -119,7 +119,7 @@ function Community({ q, close }: { q: string; close: () => void }) {
       )}
       {step === "done" && res && (
         <>
-          <p>{res.held ? "Thanks. The Hub team checks first posts before they show; we’ll tell you when it’s live." : res.notified ? `We told ${res.notified} member${res.notified === 1 ? "" : "s"} whose expertise matches.` : "Members who follow this topic will see it in the feed."}</p>
+          <p>{res.held ? "Thanks. The SMB Circle team checks first posts before they show; we’ll tell you when it’s live." : res.notified ? `We told ${res.notified} member${res.notified === 1 ? "" : "s"} whose expertise matches.` : "Members who follow this topic will see it in the feed."}</p>
           <div className="row" style={{ gap: 10 }}>
             {res.postId && <Link className="btn" href={`/posts/${res.postId}`} onClick={close}>See your post</Link>}
             <button type="button" className="btn ghost" onClick={close}>Back to Maple</button>

@@ -54,7 +54,7 @@ export function Listing({ l, similar }: { l: SaleDetail; similar: SaleCard[] }) 
           <div className="card fshead">
             <span className="crtopic">{l.industry} · {FS_TYPE[l.type]}</span>
             <h1 className="fsh1">{l.title}</h1>
-            <span className="muted fsloc"><Ic n="pin" s={15} />{where(l)} · {listedAgo(l.created_at)}{l.checked && <> · <span className="fsver"><Ic n="shield" s={14} />Checked by the Hub team</span></>}</span>
+            <span className="muted fsloc"><Ic n="pin" s={15} />{where(l)} · {listedAgo(l.created_at)}{l.checked && <> · <span className="fsver"><Ic n="shield" s={14} />Checked by the SMB Circle team</span></>}</span>
             <div className="fsfacts">
               <Fact ic="tag" k="Asking price" v={priceText(l)} />
               {l.type === "assets" ? (

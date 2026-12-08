@@ -93,7 +93,7 @@ export function MyListings({ listings, enquiries, tabs }: { listings: ListingRow
               {l.status === "paused" && <button type="button" className="btn sm" disabled={x.busy} onClick={() => st(l, "live")}>Show it again</button>}
               {(l.status === "live" || l.status === "offer") && <button type="button" className="btn sm ghost" disabled={x.busy} onClick={() => st(l, "sold")}>Mark as sold</button>}
             </div>
-            {l.status === "hidden" && <p className="small fswarn">The Hub team has hidden this listing while they check it. You’ll get an email from the team.</p>}
+            {l.status === "hidden" && <p className="small fswarn">The SMB Circle team has hidden this listing while they check it. You’ll get an email from the team.</p>}
             <h2 className="fsenqh">Enquiries <span className="muted">{E.length}</span></h2>
             {E.length ? (
               E.map((e) => (

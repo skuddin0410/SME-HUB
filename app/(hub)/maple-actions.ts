@@ -155,7 +155,7 @@ export async function mapleAdmin<T = Record<string, unknown>>(action: "list" | "
   const { supabase, userId } = await getViewer();
   if (!userId) return { error: "Please sign in." } as T & { error?: string };
   const { data: staff } = await supabase.rpc("is_staff");
-  if (staff !== true) return { error: "Hub team only." } as T & { error?: string };
+  if (staff !== true) return { error: "SMB Circle team only." } as T & { error?: string };
   const r = await mapleEdge<T & { error?: string }>(supabase, "maple-admin", { ...payload, action }, 30_000);
   if (!r) return { error: "The Maple service isn’t set up yet." } as T & { error?: string };
   if (r.status !== 200) return { ...r.data, error: r.data.error || "That didn’t work. Please try again." };

@@ -86,7 +86,7 @@ async function checkNewTags(supabase: Awaited<ReturnType<typeof requireUser>>["s
   if (r.create === "paid" && (p?.plan === "plus" || p?.plan === "advisor")) return null;
   const known = new Set((await getTagIndex(supabase, { live: true })).map((t) => t.tag));
   const fresh = all.find((t) => mine.includes(t) && !known.has(t));
-  return fresh ? `#${fresh} is new. ${r.create === "team" ? "Only the Hub team" : "Only Plus members and Advisors"} can start a hashtag. Pick one that exists.` : null;
+  return fresh ? `#${fresh} is new. ${r.create === "team" ? "Only the SMB Circle team" : "Only Plus members and Advisors"} can start a hashtag. Pick one that exists.` : null;
 }
 
 export async function createPost(_prev: FormState, form: FormData): Promise<FormState> {

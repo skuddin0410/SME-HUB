@@ -59,7 +59,7 @@ export function StoryHost({ meId, me, staff, rules, postAs, active, children }: 
   const newDraft = useCallback((): Draft => ({ caption: "", aud: rules.defAud, as: "", items: [] }), [rules.defAud]);
   const newStory = useCallback(() => {
     if (!meId) return router.push("/auth/sign-up");
-    if (!rules.canPost) return toast(rules.publish === "team" ? "Only the Hub team can post stories right now" : "Stories are for Plus members and Advisors right now");
+    if (!rules.canPost) return toast(rules.publish === "team" ? "Only the SMB Circle team can post stories right now" : "Stories are for Plus members and Advisors right now");
     if (!staff && active >= rules.perMember) return setModal({ type: "limit", n: active });
     setDraft((d) => d ?? newDraft());
     setModal({ type: "story" });
@@ -370,7 +370,7 @@ function Composer({ draft, setDraft, rules, postAs, meId, me, staff, onClose, on
           {rules.audiences.map((a) => <option key={a} value={a}>{AUDL[a]}</option>)}
         </select>
       </label>
-      <p className="muted small">{pending ? "The Hub team reviews stories before they appear. " : ""}Stories leave the feed after {durLabel(rules.hours)}. You can save them to a highlight on your profile.</p>
+      <p className="muted small">{pending ? "The SMB Circle team reviews stories before they appear. " : ""}Stories leave the feed after {durLabel(rules.hours)}. You can save them to a highlight on your profile.</p>
       <div className="row" style={{ flexWrap: "wrap" }}>
         <button type="button" className="btn ghost" disabled={!ready || working} aria-disabled={!ready || working} onClick={() => onPreview(previewSteps())}><Ic n="eye" s={15} />Preview</button>
         <span className="grow" />
@@ -387,7 +387,7 @@ function ReportStory({ story, onClose }: { story: Story; onClose: () => void }) 
   return (
     <>
       <h2 id="mt" style={{ fontSize: 18 }}>Report this story</h2>
-      <p className="muted small">Tell the Hub team what is wrong. The member is not told who reported it. Read our <Link href="/policies/community-guidelines" onClick={onClose} style={{ color: "var(--accent)", fontWeight: 600 }}>community guidelines</Link>.</p>
+      <p className="muted small">Tell the SMB Circle team what is wrong. The member is not told who reported it. Read our <Link href="/policies/community-guidelines" onClick={onClose} style={{ color: "var(--accent)", fontWeight: 600 }}>community guidelines</Link>.</p>
       <div className="stack" style={{ gap: 8 }} role="radiogroup" aria-label="Reason">
         {/* the handoff styles the chosen chip by aria-pressed, so it stays alongside aria-checked */}
         {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props */}
@@ -398,7 +398,7 @@ function ReportStory({ story, onClose }: { story: Story; onClose: () => void }) 
           if (!why) return toast("Choose a reason");
           const res = await reportStory(story.id, why);
           onClose();
-          toast(res.error ?? "Thanks. The Hub team will review this story.");
+          toast(res.error ?? "Thanks. The SMB Circle team will review this story.");
         }}>Send report</button>
         <button type="button" className="btn ghost" onClick={onClose}>Cancel</button>
       </div>

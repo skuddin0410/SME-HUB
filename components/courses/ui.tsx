@@ -304,7 +304,7 @@ export function CrBanner({ c }: { c: Course }) {
   }
   if (c.status !== "published" && c.canEdit) {
     return (
-      <div className="crban"><Ic n="lock" s={16} /><span className="grow"><b>{c.sample ? "Sample draft course. " : "Draft. "}</b>Only the Hub team and assigned instructors can see this page. Members can’t find it until it is published.</span>
+      <div className="crban"><Ic n="lock" s={16} /><span className="grow"><b>{c.sample ? "Sample draft course. " : "Draft. "}</b>Only the SMB Circle team and assigned instructors can see this page. Members can’t find it until it is published.</span>
         <Link className="btn sm ghost" href={`/courses/edit/${c.id}`}>Edit course</Link>
         {x.staff && <button type="button" className="btn sm" disabled={x.busy} onClick={() => void x.run(async () => {
           const r = await publishCourse(c.id);
@@ -520,13 +520,13 @@ function ReportForm({ r, c }: { r: Review; c: Course }) {
         {x.cats.map(([n, d]) => <label className="rcat" key={n}><input type="radio" name="rcat" value={n} checked={cat === n} onChange={() => setCat(n)} /><span><b>{n}</b><span>{d}</span></span></label>)}
       </div>
       <label htmlFor="rnote">Anything the team should know? (optional)<textarea className="field" id="rnote" value={note} onChange={(e) => setNote(e.target.value)} /></label>
-      <p className="muted small">Reports are private. The member is not told who reported them. Copyright, privacy or a correction? See <Link href="/policies/content-complaints">how to send a complaint</Link>. If someone on the Hub team is involved, email <a href="mailto:info@canadiansme.ca">info@canadiansme.ca</a>.</p>
+      <p className="muted small">Reports are private. The member is not told who reported them. Copyright, privacy or a correction? See <Link href="/policies/content-complaints">how to send a complaint</Link>. If someone on the SMB Circle team is involved, email <a href="mailto:info@canadiansme.ca">info@canadiansme.ca</a>.</p>
       <div className="row">
         <button type="button" className="btn" disabled={x.busy} onClick={() => void x.run(async () => {
           const res = await reportReview(r.id, cat, note);
           if (res?.error) return x.toast(res.error);
           x.close();
-          x.toast(res.hidden ? "Thanks. This has now been hidden while the team reviews it." : "Thanks. The Hub team will review your report.");
+          x.toast(res.hidden ? "Thanks. This has now been hidden while the team reviews it." : "Thanks. The SMB Circle team will review your report.");
           router.refresh();
         })}>Send report</button>
         <button type="button" className="btn ghost" onClick={x.close}>Cancel</button>

@@ -149,7 +149,7 @@ export function FsCard({ l, prev }: { l: SaleCard; prev?: boolean }) {
           )}
         </div>
         <div className="crfoot">
-          {l.checked ? <span className="small fsver"><Ic n="shield" s={14} />Checked by the Hub team</span> : <span className="small muted">{listedAgo(l.created_at)}</span>}
+          {l.checked ? <span className="small fsver"><Ic n="shield" s={14} />Checked by the SMB Circle team</span> : <span className="small muted">{listedAgo(l.created_at)}</span>}
           <span className="grow" />
           {!prev && <SaveBtn l={l} />}
         </div>
@@ -232,7 +232,7 @@ function LockModal() {
   return (
     <>
       <h2 id="mt" style={{ fontSize: 20 }}>Selling a business is for Plus members and Advisors</h2>
-      <p className="muted">Only paid members can list a business for sale. It keeps listings real, because every seller is a member the Hub team can reach. Browsing and contacting sellers stays free for everyone.</p>
+      <p className="muted">Only paid members can list a business for sale. It keeps listings real, because every seller is a member the SMB Circle team can reach. Browsing and contacting sellers stays free for everyone.</p>
       <div className="pbbox">
         <strong>With Plus you can:</strong>
         <span className="small">✓ List your business for sale, with your name hidden if you like</span>
@@ -253,7 +253,7 @@ function ReportModal({ l }: { l: { id: string; title: string } }) {
     const r = await x.run(() => reportListing(l.id, reason));
     if (!r || r.error) return x.toast(r?.error ?? "Something went wrong. Try again.");
     x.close();
-    x.toast("Thanks. The Hub team will check this listing.");
+    x.toast("Thanks. The SMB Circle team will check this listing.");
   };
   return (
     <>
@@ -262,7 +262,7 @@ function ReportModal({ l }: { l: { id: string; title: string } }) {
       <div className="stack" style={{ gap: 8 }}>
         {FS_REPORT.map((r) => <button key={r} type="button" className="btn ghost fsrep" disabled={x.busy} onClick={() => send(r)}>{r}</button>)}
       </div>
-      <p className="small muted">The Hub team checks every report. The seller won’t see who reported it.</p>
+      <p className="small muted">The SMB Circle team checks every report. The seller won’t see who reported it.</p>
     </>
   );
 }

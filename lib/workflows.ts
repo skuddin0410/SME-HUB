@@ -95,7 +95,7 @@ export const PLACEHOLDERS = ["first_name|there", "full_name", "business_name", "
 export const DOW = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 export const TIMEZONES: [string, string][] = [["America/Vancouver", "Pacific"], ["America/Edmonton", "Mountain"], ["America/Winnipeg", "Central"], ["America/Toronto", "Eastern"], ["America/Halifax", "Atlantic"], ["America/St_Johns", "Newfoundland"]];
 export const PROVINCES = ["AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "QC", "SK", "YT"];
-export const ROLES: [string, string][] = [["owner", "Business owner"], ["advisor", "SME Advisor"], ["maker", "Canadian maker"], ["provider", "Service provider"], ["free", "Free plan"], ["plus", "Plus plan"], ["staff", "Hub team"]];
+export const ROLES: [string, string][] = [["owner", "Business owner"], ["advisor", "SME Advisor"], ["maker", "Canadian maker"], ["provider", "Service provider"], ["free", "Free plan"], ["plus", "Plus plan"], ["staff", "SMB Circle team"]];
 
 const checkText = (test: string, s?: { days?: number; tag?: string }) => {
   const t = CHECKS.find(([k]) => k === test)?.[1] ?? test;

@@ -12,7 +12,7 @@ export default async function CmsSettings() {
   const saved = new Map(((data ?? []) as { key: string; updated_at: string | null }[]).map((r) => [r.key, r.updated_at]));
   return (
     <>
-      <PageHeader title="Settings" description="Everything the Hub team can change. Every save is recorded in the Audit log with who made it and when." />
+      <PageHeader title="Settings" description="Everything the SMB Circle team can change. Every save is recorded in the Audit log with who made it and when." />
       {CMS_SETTINGS.map((g) => (
         <section key={g.title} className="flex flex-col gap-3">
           <h2 className="px-1 text-[0.8125rem] font-semibold uppercase tracking-wider text-zinc-500">{g.title}</h2>

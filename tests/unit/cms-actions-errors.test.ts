@@ -73,7 +73,7 @@ describe("CMS flash messages", () => {
     expect(message(u)!.startsWith("a b z")).toBe(true);
   });
   it("turns database refusals into plain words and hides raw messages", () => {
-    expect(friendlyDbError({ code: "42501", message: "new row violates row-level security policy" })).toBe("Only the Hub team can do this.");
+    expect(friendlyDbError({ code: "42501", message: "new row violates row-level security policy" })).toBe("Only the SMB Circle team can do this.");
     expect(friendlyDbError({ code: "23503", message: "violates foreign key constraint secret_fk" })).not.toMatch(/secret_fk/);
     expect(friendlyDbError({ message: 'relation "x" does not exist' })).toBe("Couldn't save. Try again in a moment.");
   });
@@ -99,7 +99,7 @@ describe("older CMS actions report problems instead of throwing", () => {
   });
   it("a database refusal shows the plain message, not the raw one", async () => {
     st.result = { data: null, error: { code: "42501", message: "new row violates row-level security policy for table posts" } };
-    expect(message(await landing(() => cmsDeletePost(OTHER)))).toBe("Only the Hub team can do this.");
+    expect(message(await landing(() => cmsDeletePost(OTHER)))).toBe("Only the SMB Circle team can do this.");
   });
   it("shows our own messages as written", async () => {
     expect(message(await landing(() => cmsSetMemberStatus(ME, "suspended")))).toBe("You cannot suspend your own account.");

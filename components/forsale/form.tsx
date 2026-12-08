@@ -86,7 +86,7 @@ export function SellForm({ initial, tabs }: { initial: Draft; tabs: { mine: numb
     if (!r) return;
     if (r.err && Object.keys(r.err).length) return setE(r.err);
     if (r.error || !r.slug) return x.toast(r.error ?? "Something went wrong. Try again.");
-    x.toast(editing ? "Changes saved" : "Your listing is live. The Hub team will check it within 2 working days.");
+    x.toast(editing ? "Changes saved" : "Your listing is live. The SMB Circle team will check it within 2 working days.");
     router.push(`/for-sale/${r.slug}`);
     router.refresh();
   };
@@ -98,7 +98,7 @@ export function SellForm({ initial, tabs }: { initial: Draft; tabs: { mine: numb
       <div className="pagehead">
         <Crumbs items={[["Businesses for sale", "/for-sale"], [editing ? "Edit listing" : "Sell your business"]]} />
         <h1>{editing ? "Edit your listing" : "List your business for sale"}</h1>
-        <p className="muted" style={{ maxWidth: 720 }}>Takes about 10 minutes. Your listing goes live straight away, and the Hub team checks every new listing within 2 working days.</p>
+        <p className="muted" style={{ maxWidth: 720 }}>Takes about 10 minutes. Your listing goes live straight away, and the SMB Circle team checks every new listing within 2 working days.</p>
       </div>
       {errs.length > 0 && (
         <div className="card fswarn" role="alert">

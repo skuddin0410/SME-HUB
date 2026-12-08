@@ -123,7 +123,7 @@ export function ProfilesBody({ groups, signedUp }: { groups: [string, string][];
 
       <div className="card"><div className="row"><h2 className="grow">Member invites</h2><span className="pill on">0 sent</span></div>
         <Sw path="invites" label="Show an Invite button in the directory" /><Note>Invitations you send will be listed here.</Note></div>
-      <div className="card"><h2>Closing an account</h2><Radio path="del" label="Closing an account" opts={[["free", "Free members close their own"], ["all", "Every member closes their own"], ["team", "Only the Hub team"]]} />
+      <div className="card"><h2>Closing an account</h2><Radio path="del" label="Closing an account" opts={[["free", "Free members close their own"], ["all", "Every member closes their own"], ["team", "Only the SMB Circle team"]]} />
         <Note>Paid members go through your team so billing stops properly.</Note><Sw path="exportData" label="Members can download their data" />
         <Link className="btn sm ghost" style={{ alignSelf: "flex-start" }} href="/settings">See the member page</Link></div>
     </div>
@@ -137,7 +137,7 @@ export function FeedBody({ types }: { types: [string, string][] }) {
   return (
     <>
       <div className="card" style={{ marginBottom: 20, flexDirection: "row", alignItems: "center", flexWrap: "wrap" }}>
-        <div className="stack grow" style={{ flexBasis: 300, gap: 2 }}><strong>You are signed in as a Hub team member</strong>
+        <div className="stack grow" style={{ flexBasis: 300, gap: 2 }}><strong>You are signed in as a SMB Circle team member</strong>
           <span className="muted small">That already shows the team-only tools on the Home feed: Pin to feed, Schedule, and Turn off commenting on any post.</span></div>
         <Link className="btn sm ghost" href="/feed">Go to the feed</Link></div>
       <div className="setgrid">
@@ -161,7 +161,7 @@ export function FeedBody({ types }: { types: [string, string][] }) {
           <Small>Load this many more each time</Small><Radio path="cload" label="Load more" opts={[["5", "5"], ["10", "10"], ["20", "20"]]} /></div>
         <div className="card"><h2>Who can post</h2><Radio path="access" label="Who can post" opts={[["all", "Every member"], ["paid", "Plus and Advisors only"], ["types", "Chosen profile types"]]} />
           {v.access === "types" && types.map(([k, l]) => <Sw key={k} path={`accessTypes.${k}`} label={l} />)}
-          <Note>Everyone can still react, reply and vote. The Hub team can always post.</Note></div>
+          <Note>Everyone can still react, reply and vote. The SMB Circle team can always post.</Note></div>
         <div className="card"><h2>Posts the Hub writes by itself</h2><Note>Small one-line updates that keep the feed from looking empty.</Note>
           {[["register", "A new member joins the Hub"], ["joinGroup", "A member joins a public group"], ["connect", "Two members become connected"], ["blog", "A new Hub blog post is published"]].map(([k, l]) => <Sw key={k} path={`auto.${k}`} label={l} />)}</div>
         <div className="card"><div className="row"><h2 className="grow">Scheduled posts</h2><span className="pill on">0 waiting</span></div><p className="muted">Nothing is scheduled.</p></div>
@@ -253,7 +253,7 @@ export function HashtagsBody({ tags, mine }: { tags: TagStat[]; mine: number }) 
           <Sw path="auto" label="Suggest hashtags while a member types #" /><Sw path="trend" label="Trending hashtags card on Home" /></div>
         <div className="card"><h2>Following</h2><Sw path="follow" label="Members can follow hashtags" /><Sw path="profile" label="Show followed hashtags on the member's own profile" />
           <Small>Email about new posts in followed hashtags</Small><Radio path="notify" label="Email about followed hashtags" opts={[["off", "Never"], ["weekly", "Weekly summary"], ["each", "Each post"]]} /></div>
-        <div className="card"><h2>Rules</h2><Small>Who can start a new hashtag</Small><Radio path="create" label="Who can start a new hashtag" opts={[["all", "Every member"], ["paid", "Plus and Advisors"], ["team", "Hub team only"]]} />
+        <div className="card"><h2>Rules</h2><Small>Who can start a new hashtag</Small><Radio path="create" label="Who can start a new hashtag" opts={[["all", "Every member"], ["paid", "Plus and Advisors"], ["team", "SMB Circle team only"]]} />
           <Note>Everyone can always use a hashtag that already exists.</Note>
           <Small>Most hashtags in one post</Small><Radio path="per" label="Most hashtags in one post" opts={[["3", "3"], ["5", "5"], ["10", "10"]]} />
           <Small>Shortest hashtag</Small><Radio path="min" label="Shortest hashtag" opts={[["2", "2 letters"], ["3", "3 letters"], ["4", "4 letters"]]} />
@@ -295,7 +295,7 @@ export function StoriesBody({ stats = { live: 0, pending: 0, kept: 0 } }: { stat
         <div><span className="n">{stats.kept}</span><span className="muted small">expired items kept in highlights</span></div>
       </div>
       <div className="setgrid">
-        <div className="card"><h2>Who can post</h2><Radio path="publish" label="Who can post" opts={[["all", "Every member"], ["paid", "Plus and Advisors"], ["team", "Hub team only"]]} />
+        <div className="card"><h2>Who can post</h2><Radio path="publish" label="Who can post" opts={[["all", "Every member"], ["paid", "Plus and Advisors"], ["team", "SMB Circle team only"]]} />
           <H2>Approval</H2><Sw path="approval" label="New stories wait for a moderator" />
           <Note>When this is on, members see “Pending review” after posting, and nobody else can see the story until it is approved.</Note></div>
         <div className="card"><h2>Audiences members can choose</h2><Sw path="aud.public" label="Anyone, including visitors" /><Sw path="aud.members" label="All Hub members" /><Sw path="aud.conn" label="My connections only" />

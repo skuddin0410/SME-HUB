@@ -156,7 +156,7 @@ export function Matches({ me, prefs: p0, hasPrefs, list, booked: b0, round, visi
                   <>
                     <h2 className="mqh">Who would you like to meet?</h2>
                     <div className="mtiles two">{tile("where", "near", "home", "Near me", `Owners in ${provName} first.`)}{tile("where", "any", "grid", "Anywhere in Canada", "The best match, wherever they are.")}</div>
-                    <div className="mtiles two">{tile("format", "one", "users", "One-to-one", "A 20-minute video call with one owner.")}{tile("format", "group", "users", "Small group of 3 or 4", "A 45-minute call hosted by the Hub team.")}</div>
+                    <div className="mtiles two">{tile("format", "one", "users", "One-to-one", "A 20-minute video call with one owner.")}{tile("format", "group", "users", "Small group of 3 or 4", "A 45-minute call hosted by the SMB Circle team.")}</div>
                   </>
                 )}
                 {q === 3 && (
@@ -202,10 +202,10 @@ export function Matches({ me, prefs: p0, hasPrefs, list, booked: b0, round, visi
                   <div className="card match mtop" style={{ flexDirection: "column" }}>
                     <div className="row">
                       <div className="faces">{list.slice(0, 3).map((x) => <ZipAv key={x.id} name={x.name} src={x.avatar} />)}</div>
-                      <div className="stack grow"><strong style={{ font: "800 18px var(--display)" }}>{list.slice(0, 3).map((x) => x.name.split(" ")[0]).join(", ")} and you</strong><span className="muted small">A 45-minute group call, hosted by the Hub team</span></div>
+                      <div className="stack grow"><strong style={{ font: "800 18px var(--display)" }}>{list.slice(0, 3).map((x) => x.name.split(" ")[0]).join(", ")} and you</strong><span className="muted small">A 45-minute group call, hosted by the SMB Circle team</span></div>
                     </div>
                     <ul className="mwhy">{list.slice(0, 3).map((x) => <li key={x.id}><span className="mck">✓</span><span><strong>{x.name}:</strong> {x.why[0].charAt(0).toLowerCase() + x.why[0].slice(1)}</span></li>)}</ul>
-                    <p className="muted small">The Hub team sets up circles at the start of each week and sends everyone the time and link.</p>
+                    <p className="muted small">The SMB Circle team sets up circles at the start of each week and sends everyone the time and link.</p>
                   </div>
                 ) : (
                   <>

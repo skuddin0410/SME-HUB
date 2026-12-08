@@ -61,7 +61,7 @@ test("the window has Post to, title, types, poll and AI; closing keeps the draft
   await expect(dlg.getByLabel("Poll option 3")).toBeVisible();
   await expect(dlg.getByRole("button", { name: "Add a poll" })).toHaveCount(0);
   await dlg.getByRole("button", { name: "Remove poll" }).click();
-  await expect(dlg.getByRole("button", { name: "Schedule" })).toHaveCount(0); // the Hub team only
+  await expect(dlg.getByRole("button", { name: "Schedule" })).toHaveCount(0); // the SMB Circle team only
   await dlg.getByRole("button", { name: "Improve with AI" }).click();
   await expect(dlg.getByText("Write a few words first")).toBeVisible();
   await dlg.getByLabel("Write a post").fill("we fixed our delivery times by batching orders");
@@ -104,7 +104,7 @@ test("posting closes the window and empties the box; a missing post keeps it ope
   expect(made.at(-1)).toMatchObject({ body: "Landed our first wholesale account today", kind: "win", visibility: "public" });
 });
 
-test("the Hub team can schedule from the window", async ({ page, context, baseURL }) => {
+test("the SMB Circle team can schedule from the window", async ({ page, context, baseURL }) => {
   await context.clearCookies();
   await context.addCookies([memberCookie(baseURL!, true)]);
   await page.goto("/feed", { waitUntil: "networkidle" });

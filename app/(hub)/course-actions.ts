@@ -316,7 +316,7 @@ export async function newCourse(): R<{ id: string }> {
   const lid = crypto.randomUUID();
   const slug = `new-course-${cid.slice(0, 6)}`;
   let r = await supabase.from("courses").insert({ id: cid, slug, title: "", topic: CTOPICS[0] });
-  if (r.error) return { error: r.error.code === "42501" ? "Only the Hub team can create courses" : r.error.message };
+  if (r.error) return { error: r.error.code === "42501" ? "Only the SMB Circle team can create courses" : r.error.message };
   r = await supabase.from("course_sections").insert({ id: sid, course_id: cid, title: "Getting started", position: 0 });
   if (!r.error) r = await supabase.from("lessons").insert({ id: lid, course_id: cid, section_id: sid, title: "Welcome", type: "video", minutes: 8, free_preview: true, position: 0 });
   if (!r.error) r = await supabase.from("lesson_content").insert({ lesson_id: lid, course_id: cid });
@@ -372,7 +372,7 @@ export async function saveCourseField(courseId: string, field: string, value: st
   }
   const { data, error } = await supabase.from("courses").update(patch).eq("id", courseId).select("slug").maybeSingle();
   if (error) return msg(error);
-  if (!data) return { error: "Only this course’s instructors and the Hub team can edit it" };
+  if (!data) return { error: "Only this course’s instructors and the SMB Circle team can edit it" };
   refresh();
   return { slug: data.slug as string };
 }
@@ -547,7 +547,7 @@ export async function addInstructor(courseId: string, memberId: string): R {
   const { count } = await supabase.from("course_instructors").select("member_id", { count: "exact", head: true }).eq("course_id", courseId);
   const r = await supabase.from("course_instructors").insert({ course_id: courseId, member_id: memberId, position: count ?? 0 });
   refresh();
-  return r.error ? { error: r.error.code === "42501" ? "Only the Hub team can add or remove instructors." : r.error.message } : {};
+  return r.error ? { error: r.error.code === "42501" ? "Only the SMB Circle team can add or remove instructors." : r.error.message } : {};
 }
 export async function removeInstructor(courseId: string, memberId: string): R {
   id(courseId);
