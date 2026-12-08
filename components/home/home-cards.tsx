@@ -67,14 +67,13 @@ export async function HomeWeek() {
             const now = today(k);
             return (
               <Link key={k} className={`hdc hdc-${k}${now ? " now" : ""}`} href={`/thread/${k}`}>
-                <span className="hdd">{now ? "Today" : THREAD_DAYS[k].day}</span>
+                <span className="hdtop">
+                  <span className="hdd">{now ? "Today" : THREAD_DAYS[k].day}</span>
+                  {k === "wed" && advisors.length > 0 ? <span className="hdfaces">{advisors.slice(0, 4).map((f) => <ZipAv key={f.id} name={f.full_name || "A"} src={f.avatar_url} size="s" />)}</span> : ART[k]}
+                </span>
                 <h3>{t.title}</h3>
                 <p>{WEEK_COPY[k].sub}</p>
-                {ART[k]}
-                <span className="hdr">
-                  {k === "wed" && advisors.length > 0 && <span className="hdfaces">{advisors.slice(0, 4).map((f) => <ZipAv key={f.id} name={f.full_name || "A"} src={f.avatar_url} size="s" />)}</span>}
-                  <span className="hdrt">{CHAT}{n === 0 ? WEEK_COPY[k].empty : `${n} ${n === 1 ? "reply" : "replies"}`}</span>
-                </span>
+                <span className="hdr">{CHAT}{n === 0 ? WEEK_COPY[k].empty : `${n} ${n === 1 ? "reply" : "replies"}`}</span>
               </Link>
             );
           })}
@@ -83,8 +82,7 @@ export async function HomeWeek() {
       {event && (
         <div className="hdlive2">
           <span className="hdlv">Live</span>
-          <b>{event.title}</b>
-          <span className="muted small hdwhen">{event.when_label || evWhen(event as unknown as { starts_at: string | null; ends_at: string | null; tz: string })}</span>
+          <span className="hdlt"><b>{event.title}</b><span>{event.when_label || evWhen(event as unknown as { starts_at: string | null; ends_at: string | null; tz: string })}</span></span>
           <RsvpBtn eventId={event.id} saved={saved} signedIn={!!userId} />
         </div>
       )}
