@@ -138,6 +138,7 @@ export function SettingsX({ data, initial, extra }: { data: SxData; initial: str
 
   const go = (id: string) => {
     if (id === "billing") return router.push("/billing");
+    if (id === "security") return router.push("/settings/security");
     if (extra && id !== extra.id && id !== "apps" && id !== "consult") return router.push(`/settings?s=${id}`);
     if (id === "apps" || id === "consult") return router.push(`/settings/${id === "apps" ? "apps" : "consultations"}`);
     setSec(id as SecId);
@@ -326,6 +327,9 @@ export function SettingsX({ data, initial, extra }: { data: SxData; initial: str
         <Ic n="lock" s={14} />
         <span><b>Always public:</b> {data.fields.filter((f) => f.lock).map((f) => f.l.toLowerCase()).join(", ")}. Customers need these to find your business.</span>
       </div>
+      <Row title="Blocked members" sub="People you have blocked can’t see your profile or message you.">
+        <Link className="btn sm ghost" href="/blocked"><Ic n="ban" s={14} />Manage blocked members</Link>
+      </Row>
       {groups.map(([g, fs]) => (
         <div className="sxsub" key={g}>
           <h3>{g}</h3>
@@ -659,11 +663,11 @@ export function SettingsX({ data, initial, extra }: { data: SxData; initial: str
 
 /** The list of sections (scrolling tabs on phones). Plan and billing and the Advisor pages are their own pages. */
 export function SxNav({ sections, cur, onGo }: { sections: [string, string, string][]; cur: string; onGo?: (id: string) => void }) {
-  const href = (id: string) => (id === "billing" ? "/billing" : id === "apps" ? "/settings/apps" : id === "consult" ? "/settings/consultations" : `/settings?s=${id}`);
+  const href = (id: string) => (id === "billing" ? "/billing" : id === "security" ? "/settings/security" : id === "apps" ? "/settings/apps" : id === "consult" ? "/settings/consultations" : `/settings?s=${id}`);
   return (
     <nav className="sxnav" aria-label="Settings sections">
       {sections.map(([id, label, icon]) =>
-        onGo && !["billing", "apps", "consult"].includes(id) ? (
+        onGo && !["billing", "security", "apps", "consult"].includes(id) ? (
           <button key={id} type="button" className={cur === id ? "on" : ""} aria-current={cur === id ? "true" : undefined} onClick={() => onGo(id)}>
             <Ic n={icon} s={16} /><span>{label}</span>
           </button>

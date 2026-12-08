@@ -4,6 +4,7 @@ export function settingsSections(advisor: boolean): [string, string, string][] {
   const s: [string, string, string][] = [
     ["account", "Account", "user"],
     ["verify", "Verifications", "shield"],
+    ["security", "Security and sign-in", "lock"],
     ["billing", "Plan and billing", "crown"],
     ["privacy", "Profile privacy", "eye"],
     ["contact", "Messages and connections", "msg"],
