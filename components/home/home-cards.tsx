@@ -24,16 +24,16 @@ import "@/styles/home-declutter.css";
  */
 
 /** Copy for each day's card (Dec 9, SK: the three-card "This week on SMB Circle" design). */
-const WEEK_COPY: Record<ThreadKey, { sub: string; empty: string }> = {
+const WEEK_COPY: Record<ThreadKey, { sub: string; empty: string; title?: string }> = {
   mon: { sub: "Share one thing you want to get done this week.", empty: "Be the first to reply" },
-  wed: { sub: "SMB Circle Advisors answer here every Wednesday from 12–2 PM.", empty: "Be the first to ask" },
+  wed: { title: "Ask an SMB Circle Advisor", sub: "Advisors answer here every Wednesday from 12–2 PM.", empty: "Be the first to ask" },
   fri: { sub: "The one place on SMB Circle to promote your business.", empty: "Be the first to reply" },
 };
 
 const CHAT = <svg className="hdic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /></svg>;
 const ART: Record<ThreadKey, React.ReactNode> = {
   mon: <svg className="hdart2" viewBox="0 0 80 80" fill="none" aria-hidden="true"><circle cx="40" cy="40" r="34" stroke="#fff" strokeOpacity=".9" strokeWidth="5" /><circle cx="40" cy="40" r="22" stroke="#F5A524" strokeWidth="5" /><circle cx="40" cy="40" r="9" fill="#F5A524" /><path d="M40 40 68 12" stroke="#fff" strokeWidth="4" strokeLinecap="round" /></svg>,
-  wed: null,
+  wed: <svg className="hdart2" viewBox="0 0 24 24" fill="none" stroke="#0079C4" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7" /></svg>,
   fri: <svg className="hdart2" viewBox="0 0 80 80" fill="none" aria-hidden="true"><path d="M24 14h32v18a16 16 0 0 1-32 0V14Z" fill="#F5A524" /><path d="M24 20H12c0 10 4 16 13 17M56 20h12c0 10-4 16-13 17" stroke="#F5A524" strokeWidth="4" fill="none" /><rect x="35" y="48" width="10" height="12" fill="#D98A00" /><rect x="26" y="60" width="28" height="7" rx="2" fill="#B26A00" /></svg>,
 };
 
@@ -69,11 +69,18 @@ export async function HomeWeek() {
               <Link key={k} className={`hdc hdc-${k}${now ? " now" : ""}`} href={`/thread/${k}`}>
                 <span className="hdtop">
                   <span className="hdd">{now ? "Today" : THREAD_DAYS[k].day}</span>
-                  {k === "wed" && advisors.length > 0 ? <span className="hdfaces">{advisors.slice(0, 4).map((f) => <ZipAv key={f.id} name={f.full_name || "A"} src={f.avatar_url} size="s" />)}</span> : ART[k]}
+                  {ART[k]}
                 </span>
-                <h3>{t.title}</h3>
+                <h3>{WEEK_COPY[k].title ?? t.title}</h3>
                 <p>{WEEK_COPY[k].sub}</p>
-                <span className="hdr">{CHAT}{n === 0 ? WEEK_COPY[k].empty : `${n} ${n === 1 ? "reply" : "replies"}`}</span>
+                {k === "wed" && advisors.length > 0 ? (
+                  <span className="hdr hdfaces" aria-label={`Advisors: ${advisors.slice(0, 4).map((f) => f.full_name).join(", ")}`}>
+                    {advisors.slice(0, 4).map((f) => <ZipAv key={f.id} name={f.full_name || "A"} src={f.avatar_url} size="s" />)}
+                    {n > 0 && <span className="hdrn">{n} {n === 1 ? "reply" : "replies"}</span>}
+                  </span>
+                ) : (
+                  <span className="hdr">{CHAT}{n === 0 ? WEEK_COPY[k].empty : `${n} ${n === 1 ? "reply" : "replies"}`}</span>
+                )}
               </Link>
             );
           })}
@@ -137,16 +144,22 @@ export async function CanYouHelp() {
   if (!open.length) return null;
   return (
     <article className="card post hdhelp">
-      <div className="row"><b className="hdnm grow">Can you help?</b><span className="muted small">Questions from members</span></div>
-      <div className="list">
-        {open.map((q) => (
-          <Link key={q.id} className="stack hdq" style={{ gap: 2 }} href={`/posts/${q.id}`}>
-            <span className="body">“{q.body.length > 110 ? `${q.body.slice(0, 110)}…` : q.body}”</span>
-            <span className="muted small">{q.author?.full_name ?? "A member"} · no answers yet</span>
-          </Link>
-        ))}
+      <div className="hdhh">
+        <span className="hdhi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#B26A00" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.4M12 16h.01" /></svg></span>
+        <span className="hdhx"><h2>Can you help?</h2><span>Members are waiting for an answer</span></span>
+        <Link className="hdhall" href="/feed?kind=question">See all</Link>
       </div>
-      <div className="row" style={{ gap: 8 }}><Link className="btn sm" href="/feed?kind=question">Answer a question</Link></div>
+      {open.map((q) => {
+        const nm = q.author?.full_name ?? "A member";
+        const text = q.body.replace(/\s+/g, " ").trim();
+        return (
+          <Link key={q.id} className="hdq" href={`/posts/${q.id}`}>
+            <span className="hdqa" aria-hidden="true">{(nm.trim()[0] || "M").toUpperCase()}</span>
+            <span className="hdqt"><span className="hdqq">{text.length > 160 ? `${text.slice(0, 160)}…` : text}</span><span className="hdqm">{nm} · no answers yet</span></span>
+            <span className="hdqb">Answer</span>
+          </Link>
+        );
+      })}
     </article>
   );
 }

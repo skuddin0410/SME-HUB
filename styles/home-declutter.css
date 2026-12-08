@@ -16,9 +16,6 @@ html .zip .hdcover .pic img{width:100%;height:220px;object-fit:cover;display:blo
 html .zip .hdct{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:18px 20px;background:linear-gradient(180deg,rgba(4,49,109,.15) 0%,rgba(4,49,109,.92) 75%);color:#fff;line-height:1.25}
 html .zip .hdct small{font:600 11.5px var(--body);letter-spacing:.08em;text-transform:uppercase;opacity:.9;margin-bottom:6px}
 html .zip .hdct b{font:700 19px/1.3 var(--display)}
-html .zip .hdhelp{border-left:4px solid #F5A524}
-html .zip .hdq{text-decoration:none;color:var(--ink)}
-html .zip .hdq:hover .body{text-decoration:underline}
 html .zip .hdbiz h2{font:700 15px var(--display);color:#04316D;margin:0}
 html .zip .hdfb{display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:var(--ink);padding:10px 0;border-top:1px solid var(--line)}
 html .zip .hdbiz h2+.hdfb{border-top:none;padding-top:2px}
@@ -62,3 +59,26 @@ html .zip .hdlive2 .btn{min-height:32px;height:32px;padding:0 14px;font-size:13p
 html.dark .zip a.hdc-wed{background:#0F2236;border-color:#1E3A57}html.dark .zip a.hdc-wed h3{color:#E6F2FA}html.dark .zip a.hdc-wed p{color:#B7CBE0}
 html.dark .zip a.hdc-fri{background:#2A1F05;border-color:#5C4310}html.dark .zip a.hdc-fri h3{color:#FDE8B8}html.dark .zip a.hdc-fri p{color:#E9D3A0}
 html.dark .zip .hdwh h2{color:#E6F2FA}
+
+/* Dec 9 (SK): equal heading/subtext lines, Wednesday advisor faces in the reply row, new Can you help? card. */
+html .zip .hdc h3{min-height:2.4em}
+html .zip .hdc p{min-height:2.8em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html .zip .hdc .hdr.hdfaces{display:flex;align-items:center;min-height:30px;margin-top:0}
+html .zip .hdc .hdr.hdfaces .av{margin-left:-5px}html .zip .hdc .hdr.hdfaces .av:first-child{margin-left:0}
+html .zip .hdc .hdrn{margin-left:8px;font:600 12px var(--body)}
+html .zip .hdhelp{gap:8px;padding:14px 16px;border-radius:12px}
+html .zip .hdhh{display:flex;align-items:center;gap:10px}
+html .zip .hdhi{width:34px;height:34px;border-radius:10px;background:#FFF4E0;display:grid;place-items:center;flex:none}html .zip .hdhi svg{width:18px;height:18px}
+html .zip .hdhx{display:flex;flex-direction:column;flex:1;min-width:0}
+html .zip .hdhx h2{font:800 17px/1.2 var(--display);color:#04316D;margin:0}html .zip .hdhx span{font-size:12.5px;color:var(--muted)}
+html .zip .hdhall{font:600 12.5px var(--body);color:#0079C4;text-decoration:none}
+html .zip a.hdq{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--surface-2,#F8F7F4);border:1px solid transparent;text-decoration:none;color:var(--ink)}
+html .zip a.hdq:hover{border-color:#CFE3F4;background:#F3F8FC}
+html .zip .hdqa{width:32px;height:32px;border-radius:50%;background:var(--surface,#fff);border:1px solid var(--line);color:#04316D;display:grid;place-items:center;font:800 11.5px var(--display)}
+html .zip .hdqt{display:flex;flex-direction:column;gap:2px;min-width:0}
+html .zip .hdqq{font-size:13.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html .zip .hdqm{font-size:12px;color:var(--muted)}
+html .zip .hdqb{font:700 12.5px var(--display);color:#0079C4;background:var(--surface,#fff);border:1.5px solid #0079C4;border-radius:6px;padding:6px 12px;white-space:nowrap}
+html.dark .zip .hdhx h2{color:#E6F2FA}html.dark .zip .hdhi{background:#2A1F05}
+html.dark .zip a.hdq:hover{background:#13202E;border-color:#1E3A57}
+@media (max-width:560px){html .zip a.hdq{grid-template-columns:32px 1fr}html .zip .hdqb{grid-column:1/-1;text-align:center}}
