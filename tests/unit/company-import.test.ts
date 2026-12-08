@@ -202,7 +202,7 @@ describe("checking each row", () => {
     expect(await bad({ website: "not a site" })).toEqual(["Website must be a web address."]);
     expect(await bad({ instagram: "https://facebook.com/maple" })).toEqual(["Instagram must be an instagram.com link."]);
     expect(await bad({ linkedin: "linkedin.com/company/maple" })).toEqual([]);
-    expect(await bad({ category: "Pottery" })).toEqual(["Category must be one of the Hub's categories."]);
+    expect(await bad({ category: "Pottery" })).toEqual(["Category must be one of SMB Circle's categories."]);
     expect(await bad({ sub: "Plumbers" })).toEqual(["Subcategory must be one from the list for Food & Drink."]);
     expect(await bad({ kind: "Shop" })).toEqual(["Business type must be Storefront, Service or Online."]);
     expect(await bad({ showEmail: "maybe" })).toEqual(["Show email on page must be Yes or No."]);

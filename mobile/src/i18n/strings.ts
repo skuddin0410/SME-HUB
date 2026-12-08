@@ -37,7 +37,7 @@ const S = {
   "pr.industry": ["Industry", "Secteur"], "pr.founded": ["Founded", "Fondée en"], "pr.team": ["Team size", "Taille de l’équipe"],
   "pr.since": ["Member since", "Membre depuis"], "pr.website": ["Website", "Site web"], "pr.email": ["Email", "Courriel"], "pr.phone": ["Phone", "Téléphone"],
   "pr.recs": ["Recommendations", "Recommandations"], "pr.groups": ["Groups", "Groupes"], "pr.members": ["{n} members", "{n} membres"],
-  "pr.founding": ["Founding member #{n}", "Membre fondateur no {n}"], "pr.advisor": ["SME Advisor", "Conseiller PME"],
+  "pr.founding": ["Founding member #{n}", "Membre fondateur no {n}"], "pr.advisor": ["SMB Circle Advisor", "Conseiller PME"],
   "pr.edit": ["Edit profile on the website", "Modifier le profil sur le site"], "pr.editShort": ["Edit profile", "Modifier le profil"], "pr.share": ["Share profile", "Partager le profil"],
   "pr.youPrefix": ["You", "Vous"], "pr.connected": ["1st", "1er"],
   // edit profile
@@ -141,7 +141,7 @@ const S = {
   "poll.closed": ["Poll closed", "Sondage terminé"],
   // new post (LinkedIn-style composer)
   "np.post": ["Post", "Publier"], "np.close": ["Close", "Fermer"], "np.placeholder": ["What do you want to talk about?", "De quoi voulez-vous parler?"],
-  "np.placeholderQ": ["Ask the Hub a question…", "Posez une question au Hub…"], "np.title": ["Add a title (optional)", "Ajouter un titre (facultatif)"],
+  "np.placeholderQ": ["Ask SMB Circle a question…", "Posez une question au Hub…"], "np.title": ["Add a title (optional)", "Ajouter un titre (facultatif)"],
   "np.titleReq": ["Add a title", "Ajouter un titre"], "np.kind": ["What kind of post?", "Quel type de publication?"],
   "np.k.update": ["Update", "Nouvelle"], "np.k.question": ["Question", "Question"], "np.k.win": ["Win", "Réussite"], "np.k.offer": ["Offer", "Offre"],
   "np.k.hiring": ["Hiring", "Embauche"], "np.k.intro": ["Intro", "Présentation"], "np.offerLocked": ["Offers are for Plus members and Advisors.", "Les offres sont réservées aux membres Plus et aux conseillers."],
@@ -191,7 +191,7 @@ const S = {
   "finish.missing": ["Fill in your first and last name, business name and province, and tick the agreement.", "Indiquez vos prénom et nom, le nom de l’entreprise et la province, puis cochez l’accord."],
   "finish.failed": ["We couldn’t save that. Try again in a moment.", "Impossible d’enregistrer. Réessayez dans un moment."],
   "finish.signout": ["Use a different account", "Utiliser un autre compte"],
-  "signin.notConfigured": ["This test build isn’t connected to the Hub yet.", "Cette version d’essai n’est pas encore reliée au Hub."],
+  "signin.notConfigured": ["This test build isn’t connected to SMB Circle yet.", "Cette version d’essai n’est pas encore reliée au Hub."],
   // common
   "common.retry": ["Try again", "Réessayer"], "common.loading": ["Loading…", "Chargement…"], "common.cancel": ["Cancel", "Annuler"],
   "common.save": ["Save", "Enregistrer"], "common.send": ["Send", "Envoyer"], "common.done": ["Done", "Terminé"],
@@ -275,7 +275,7 @@ const S = {
   "maple.unlimited": ["Questions are unlimited on your plan", "Questions illimitées avec votre forfait"],
   "maple.try": ["Try asking", "Essayez"], "maple.meet": ["People Maple suggests you meet", "Personnes à rencontrer"],
   "maple.thinking": ["Maple is looking that up…", "Maple cherche…"], "maple.sources": ["Sources", "Sources"],
-  "maple.helpers": ["Members who can help", "Membres qui peuvent aider"], "maple.advisors": ["SME Advisors who can help", "Conseillers SME qui peuvent aider"],
+  "maple.helpers": ["Members who can help", "Membres qui peuvent aider"], "maple.advisors": ["SMB Circle Advisors who can help", "Conseillers SME qui peuvent aider"],
   "maple.approved": ["Approved by the SMB Circle team", "Approuvé par l’équipe SMB Circle"], "maple.helpful": ["Helpful", "Utile"], "maple.notHelpful": ["Not helpful", "Pas utile"],
   "maple.note": ["Maple is AI. It can make mistakes, so check tax, legal and money answers with a professional.", "Maple est une IA. Vérifiez les réponses fiscales, juridiques et financières avec un professionnel."],
   "maple.plans": ["See plans for more questions", "Voir les forfaits"],
@@ -284,7 +284,7 @@ const S = {
   "maple.canHelp": ["What can I help with?", "Comment puis-je vous aider?"], "maple.you": ["You", "Vous"], "maple.newChat": ["New chat", "Nouvelle conversation"],
   "maple.s0": ["Grants for my business", "Subventions pour mon entreprise"], "maple.s0b": ["Funding I may qualify for", "Financement admissible"],
   "maple.s1": ["My next GST/HST date", "Ma prochaine date de TPS/TVH"], "maple.s1b": ["Tax deadlines, explained", "Échéances fiscales expliquées"],
-  "maple.s2": ["Find a bookkeeper", "Trouver un teneur de livres"], "maple.s2b": ["Members and SME Advisors", "Membres et conseillers SME"],
+  "maple.s2": ["Find a bookkeeper", "Trouver un teneur de livres"], "maple.s2b": ["Members and SMB Circle Advisors", "Membres et conseillers SME"],
   "maple.s3": ["Price a new service", "Fixer le prix d’un service"], "maple.s3b": ["A simple pricing method", "Une méthode simple"],
   "maple.meetSub": ["Matched to what you need and where you are", "Selon vos besoins et votre région"],
   // store

@@ -36,7 +36,7 @@ export default async function TeamAdvisorsPage() {
   const candidates = ((candRes.data ?? []) as { id: string; full_name: string | null; headline: string | null }[]).filter((c) => !ids.includes(c.id)).map((c) => ({ id: c.id, name: c.full_name || "Member", headline: c.headline ?? "" }));
   return (
     <TeamWrap>
-      <TeamHead title={isStaff ? "Advisor profiles" : "My advisor profile"} text={isStaff ? "SMB Advisors shown on the Hub: their profile, intro call times and bookings. Advisors can manage their own times here too." : "Your advisor profile and the intro call times members can book. Times are in Toronto time."} />
+      <TeamHead title={isStaff ? "Advisor profiles" : "My advisor profile"} text={isStaff ? "SMB Circle Advisors shown on SMB Circle: their profile, intro call times and bookings. Advisors can manage their own times here too." : "Your advisor profile and the intro call times members can book. Times are in Toronto time."} />
       <div className="stack" style={{ gap: 16 }}>
         {isStaff && <AddAdvisor candidates={candidates} />}
         {advisors.length ? advisors.map((a) => <AdvisorCard key={a.id} a={a} staff={isStaff} />) : <div className="card"><p className="muted">No advisors yet.</p></div>}

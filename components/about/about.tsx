@@ -70,7 +70,7 @@ export function AboutPage({ member }: { member: boolean }) {
         <div className="xmagfoot"><p>Read <b>any past issue</b> of CanadianSME Small Business Magazine online.</p><a className="btn" href={MAG} target="_blank" rel="noopener noreferrer">Browse all issues →</a></div>
       </section>
       <section className="xabsec">
-        <p className="pgkick2">How the Hub helps</p>
+        <p className="pgkick2">How SMB Circle helps</p>
         <h2>One platform, many ways to grow</h2>
         <div className="xabgrid">{HELP.map((h) => <Link key={h[1]} className="xabcard" href={h[3]}><span className="xabico"><Ic n={h[0]} s={20} /></span><h3>{h[1]}</h3><p>{h[2]}</p><span className="xabmore">{h[4]}</span></Link>)}</div>
       </section>
@@ -86,7 +86,7 @@ export function AboutPage({ member }: { member: boolean }) {
       <section className="xabsec">
         <p className="pgkick2">What guides us</p>
         <div className="xabthree">
-          <div><h3>Our approach</h3><p>Everything on the Hub starts with a real owner problem: finding customers, staff, funding and time. If it doesn’t help with one of those, we don’t build it.</p></div>
+          <div><h3>Our approach</h3><p>Everything on SMB Circle starts with a real owner problem: finding customers, staff, funding and time. If it doesn’t help with one of those, we don’t build it.</p></div>
           <div><h3>Our promise</h3><p>Free to join, honest information, and no spam. We never sell your contact details, and we never charge you to get a grant.</p></div>
           <div><h3>Our mission</h3><p>Connect Canada’s small businesses with each other and with the tools, funding and people that help them grow, in every province and territory.</p></div>
         </div>

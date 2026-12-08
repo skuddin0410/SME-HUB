@@ -43,10 +43,10 @@ export default function Plans() {
   return (
     <Screen edges={[]}>
       <Stack.Screen options={{ title: t("store.title") }} />
-      {has ? <Banner kind="ok" text={t("store.already", { plan: me!.plan === "advisor" ? "SME Advisor" : "Plus" })} /> : null}
+      {has ? <Banner kind="ok" text={t("store.already", { plan: me!.plan === "advisor" ? "SMB Circle Advisor" : "Plus" })} /> : null}
       {failed ? <LoadFailed onRetry={load} pad={false} /> : list === null ? <Loading /> : !list.length ? <Empty text={t("common.empty")} /> : !has ? list.filter((p) => p.kind === "plan").map((p) => (
         <Card key={p.id}>
-          <T v="h2">{p.plan === "advisor" ? "SME Advisor" : "Plus"}</T>
+          <T v="h2">{p.plan === "advisor" ? "SMB Circle Advisor" : "Plus"}</T>
           <T v="label">{p.trialDays ? `${t("store.trial", { n: p.trialDays })} ` : ""}{p.price} / {t(p.period === "year" ? "store.year" : "store.month")}</T>
           <T v="small">{t("store.terms", { price: p.price, period: t(p.period === "year" ? "store.year" : "store.month"), store: storeName })}</T>
           <Button title={t("store.buy")} onPress={() => go(p)} busy={busy === p.id} disabled={!!busy} />

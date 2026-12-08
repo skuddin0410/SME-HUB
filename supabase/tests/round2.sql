@@ -70,7 +70,7 @@ set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
 select thread_solve((select id from thread_replies where body like 'Register online%'), true);
 select t.expect('the asker marks the Advisor''s answer Solved', (select solved_at is not null from thread_replies where body like 'Register online%'));
 reset role;
-select t.expect('the asker was told an Advisor answered', exists (select 1 from notifications where user_id = '00000000-0000-0000-0000-0000000000a1' and note like 'An SME Advisor answered%'));
+select t.expect('the asker was told an Advisor answered', exists (select 1 from notifications where user_id = '00000000-0000-0000-0000-0000000000a1' and note like 'An SMB Circle Advisor answered%'));
 
 -- 4. Friday structured promotion
 set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b1';

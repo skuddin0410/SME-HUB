@@ -176,7 +176,7 @@ function ManageList({ all, counts, live, limit }: { all: Story[]; counts: Record
         const it = s.items[0];
         const th = it ? (it.kind === "video" ? (it.poster ? mediaUrl(it.id, true) : "") : mediaUrl(it.id)) : "";
         const pill = s.status === "pending" ? <span className="pill warn">Pending review</span>
-          : s.status === "removed" ? <span className="pill">Removed by the Hub</span>
+          : s.status === "removed" ? <span className="pill">Removed by SMB Circle</span>
           : s.status === "rejected" ? <span className="pill">Not approved</span>
           : s.live ? <span className="pill on">In the feed</span> : <span className="pill">Left the feed</span>;
         return (

@@ -18,7 +18,7 @@ export const FAQ: [string, string][] = [
   ["Who can see my post?", "You choose each time: anyone, members only, your connections, or only you. Posts inside a private group are visible to that group’s members."],
   ["How do connections work?", "Press Connect on a member’s card or profile. They get an alert and can accept or decline."],
   ["How do I report something?", "Use the three dots on any post that is not yours and choose Report. Our team reviews every report."],
-  ["How does the AI assistant work?", "Ask the Hub answers from member posts, advisors and CanadianSME articles, and points you to members who can help. Free members get 10 questions a month."],
+  ["How does the AI assistant work?", "Maple answers from member posts, advisors and CanadianSME articles, and points you to members who can help. Free members get 10 questions a month."],
   ["How do I upgrade my plan?", "See Membership plans for what each plan includes, then contact us and we will set it up."],
 ];
 
@@ -117,7 +117,7 @@ const BEN: [string, string, string, string, string, string][] = [
   ["Funding information", "Clear details on venture capital, angel investors and government grants.", "/ask", "coin", "#4338CA", "Ask about funding"],
   ["Opportunities for visibility", "Get recognised by customers, partners and investors.", "/pavilion", "eye", "#04316D", "Get listed"],
 ];
-const NAV: [string, string][] = [["story", "Our story"], ["what", "What CanadianSME does"], ["hub", "Inside the Hub"], ["year", "A year with us"], ["benefits", "What members get"], ["resources", "Resource centres"]];
+const NAV: [string, string][] = [["story", "Our story"], ["what", "What CanadianSME does"], ["hub", "Inside SMB Circle"], ["year", "A year with us"], ["benefits", "What members get"], ["resources", "Resource centres"]];
 const RES5: [string, string, string][] = [["women", "Women Entrepreneurs Resource Centre", "women-entrepreneurs"], ["lgbtq", "LGBTQ+ Entrepreneurs Resource Centre", "lgbtq"], ["black", "Black Entrepreneurs Resource Centre", "black-entrepreneurs"], ["immigrant", "Immigrant Entrepreneurs Resource Centre", "immigrant-entrepreneurs"], ["indigenous", "Indigenous Entrepreneurs Resource Centre", "indigenous-entrepreneurs"]];
 const RESBLURB: Record<string, string> = {
   women: "A platform committed to uplifting and expanding the presence of women-owned businesses across Canada, supported by CanadianSME Small Business Magazine.",
@@ -179,7 +179,7 @@ export async function ZipAbout() {
         <div><b>2022</b><strong>The idea for a Hub</strong><span>Planning starts for a place where readers can talk to each other, not only read.</span></div>
         <div className="next"><b>2027</b><strong>The new Hub opens</strong><span>A rebuilt Small Business Hub with groups, advisors, matchmaking and AI tools.</span></div>
       </div>
-      <Sec id="what" eyebrow="What CanadianSME does" title="Four ways we back Canadian owners" sub="Everything we publish and host feeds the Hub, so members get it in one place." />
+      <Sec id="what" eyebrow="What CanadianSME does" title="Four ways we back Canadian owners" sub="Everything we publish and host feeds SMB Circle, so members get it in one place." />
       <div className="pillars">
         {pillars.map(([c, ic, t, d, h, l]) => (
           <Link key={t} className="card" href={h}>
@@ -188,10 +188,10 @@ export async function ZipAbout() {
           </Link>
         ))}
       </div>
-      <Sec id="hub" eyebrow="Inside the Hub" title="A community, not just a website" />
+      <Sec id="hub" eyebrow="Inside SMB Circle" title="A community, not just a website" />
       <Split img="advisors" title="Connect with small business advisors" text="The Small Business Hub is a nationwide platform where business owners get expert advice and practical insight from advisors who work with small businesses every day. Book a free intro call or ask a question in the open." href="/smb-advisor" label="Meet the advisors" alt="Two business people shaking hands across a desk" />
       <Split rev img="hero" title="A Canadian small business community" text="A place where entrepreneurs connect, talk openly about their challenges and learn from one another. Twelve focused groups cover money, marketing, hiring, trades, food, retail and more." href="/groups" label="Browse the groups" alt="Two colleagues smiling at a laptop in a bright office" />
-      <Split img="network" title="Network and collaborate" text="We connect entrepreneurs with the advice and the contacts they need to build stronger foundations. Tell the Hub what you need, and AI matchmaking introduces you to a member who can help." href="/matches" label="Try AI matchmaking" alt="A shop owner working on a laptop in her clothing store" />
+      <Split img="network" title="Network and collaborate" text="We connect entrepreneurs with the advice and the contacts they need to build stronger foundations. Tell SMB Circle what you need, and AI matchmaking introduces you to a member who can help." href="/matches" label="Try AI matchmaking" alt="A shop owner working on a laptop in her clothing store" />
       <section className="abwide absec">
         <div className="stack" style={{ gap: 12 }}>
           <p className="eyebrow" style={{ color: "#FCA5A5" }}>Who we are</p>
@@ -204,7 +204,7 @@ export async function ZipAbout() {
       </section>
       <Sec id="year" eyebrow="A year with us" title="There is always something on" />
       <div className="year">
-        <div><span className="when">Every week</span><strong>On the Hub</strong><span className="muted small">Monday question, Wednesday live session with an expert, Friday member wins.</span></div>
+        <div><span className="when">Every week</span><strong>On SMB Circle</strong><span className="muted small">Monday question, Wednesday live session with an expert, Friday member wins.</span></div>
         <div><span className="when">Every month</span><strong>A new magazine edition</strong><span className="muted small">One theme, explored through articles and interviews.</span></div>
         <div><span className="when">May</span><strong>Small Business Show</strong><span className="muted small">Meet suppliers, partners and other owners in person.</span></div>
         <div><span className="when">October</span><strong>Small Business Summit</strong><span className="muted small">Our flagship conference, held during Small Business Month.</span></div>

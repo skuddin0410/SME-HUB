@@ -262,7 +262,7 @@ function Done({ s, onAnother }: { s: Extract<AddState, { done: true }>; onAnothe
         )}
         <div className="flex flex-wrap gap-2">
           {s.companyId && <Link href={`/cms/businesses/${s.companyId}`} className={BTN_PRIMARY}><Pencil className="h-3.5 w-3.5" /> Open the editor</Link>}
-          {s.slug && <a href={`${HUB}/businesses/${s.slug}`} target="_blank" rel="noreferrer" className={BTN_OUTLINE}><ExternalLink className="h-3.5 w-3.5" /> View on the Hub</a>}
+          {s.slug && <a href={`${HUB}/businesses/${s.slug}`} target="_blank" rel="noreferrer" className={BTN_OUTLINE}><ExternalLink className="h-3.5 w-3.5" /> View on SMB Circle</a>}
           <button type="button" className={BTN_OUTLINE} onClick={async () => { if (!s.link || (await askConfirm("Have you copied the set-up link? It can't be shown again.", { ok: "Yes, I copied it" }))) onAnother(); }}><Plus className="h-3.5 w-3.5" /> Add another</button>
         </div>
       </div>

@@ -151,7 +151,7 @@ export function checkRows(rows: RawRow[], lists: ImportLists, opts: { required?:
 
     const typedCat = get("category");
     const category = lists.categories.includes(typedCat) ? typedCat : lists.categories.includes(catMain(typedCat)) ? catMain(typedCat) : "";
-    if (typedCat && !category) err("category", "Category must be one of the Hub's categories.");
+    if (typedCat && !category) err("category", "Category must be one of SMB Circle's categories.");
     const sub = get("sub");
     if (sub && category && !(lists.specialities[category] ?? []).includes(sub)) err("sub", `Subcategory must be one from the list for ${category}.`);
     if (sub.length > 80) err("sub", "Subcategory must be 80 characters or fewer.");

@@ -65,7 +65,7 @@ export const COMPARE: CompareRow[] = [
   ["g", "AI tools"],
   ["People to meet and warm introductions", 1, 1, 1],
   ["Shown more often in daily suggestions", 0, 1, 1],
-  ["Ask the Hub AI", "10 a month", "100 a month", "100 a month"],
+  ["Ask Maple", "10 a month", "100 a month", "100 a month"],
   ["AI Profile Builder rewrites", "5 a day", "Unlimited", "Unlimited"],
   ["Grant application help", 0, 1, 1],
   ["AI leads for your specialty", 0, 0, 1],

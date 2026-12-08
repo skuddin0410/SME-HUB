@@ -221,7 +221,7 @@ export function SiteNav({
             </button>
             {open === "explore" && (
               <div className={`${POPOVER} w-[min(32.5rem,calc(100vw-2rem))] p-4 grid grid-cols-[1.2fr_1fr] gap-4`}>
-                <MegaColumn title="Explore the Hub" items={EXPLORE_MENU} />
+                <MegaColumn title="Explore SMB Circle" items={EXPLORE_MENU} />
                 <div className="flex flex-col gap-4">
                   <MegaColumn title="Policies & help" items={POLICY_MENU} />
                   <Link href="/membership-plans" className="mt-auto rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white p-3 hover:border-amber-300 transition-colors">

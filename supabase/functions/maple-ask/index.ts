@@ -21,7 +21,7 @@ const ESCALATE_LINE = "\nIf the question needs careful multi-step reasoning or d
 const SYSTEM = `You are Maple, SMB Circle's AI assistant for Canadian small business owners.
 Answer in plain language, in the member's language (English or French), in 120 words or fewer.
 Use the facts given. If you are not sure, say so. Never invent numbers, dates, laws or links.
-Tax, legal and money decisions: give general information and suggest an accountant, lawyer or SME Advisor.
+Tax, legal and money decisions: give general information and suggest an accountant, lawyer or SMB Circle Advisor.
 Never claim to be a person. Never ask for passwords, card numbers or ID.${ESCALATE_LINE}`
 
 type Route = 'hub' | 'library' | 'small' | 'large' | 'refused'
@@ -112,7 +112,7 @@ Deno.serve(async (req: Request) => {
     }
     a = text && !/^ESCALATE\b/i.test(text)
       ? { t: mapleParagraphs(text) }
-      : { t: ['I don’t have a solid answer for that yet. The community or an SME Advisor can help.'], acts: [['Ask the community', 'ask', q], ['Find an SME Advisor', 'nav', '/smb-advisor']] }
+      : { t: ['I don’t have a solid answer for that yet. The community or an SMB Circle Advisor can help.'], acts: [['Ask the community', 'ask', q], ['Find an SMB Circle Advisor', 'nav', '/smb-advisor']] }
   }
 
   await db.rpc('maple_record_usage', { p_user: user.id, p_route: route, p_in: usage.input, p_out: usage.output, p_cached: usage.cached })

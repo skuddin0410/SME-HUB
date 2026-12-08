@@ -29,7 +29,7 @@ export async function GoodMorning() {
                     <span className="muted small"><strong>Why:</strong> {m.why.slice(0, 2).join(". ")}.</span>
                   </div>
                 </div>
-                <Link className="btn sm ghost" style={{ alignSelf: "flex-start" }} href={`/messages?with=${m.member_id}&text=${encodeURIComponent(`Hi ${m.full_name.split(" ")[0]}, the Hub suggested we meet. ${m.why[0] ?? ""}. Do you have 20 minutes this week?`)}`}><Ic n="edit" s={13} />Draft a message</Link>
+                <Link className="btn sm ghost" style={{ alignSelf: "flex-start" }} href={`/messages?with=${m.member_id}&text=${encodeURIComponent(`Hi ${m.full_name.split(" ")[0]}, SMB Circle suggested we meet. ${m.why[0] ?? ""}. Do you have 20 minutes this week?`)}`}><Ic n="edit" s={13} />Draft a message</Link>
               </div>
             ))}
           </div>
@@ -37,7 +37,7 @@ export async function GoodMorning() {
         </>
       ) : (
         <>
-          <p className="muted small">Tell the Hub what you need and when you are free, and it picks people worth meeting every morning. Free on every plan.</p>
+          <p className="muted small">Tell SMB Circle what you need and when you are free, and it picks people worth meeting every morning. Free on every plan.</p>
           <Link className="btn sm line" href="/matches" style={{ alignSelf: "flex-start" }}>Say who you want to meet</Link>
           <Link className="btn sm" href="/matches" style={{ alignSelf: "flex-start" }}><Ic n="spark" s={14} />Open AI matchmaking</Link>
         </>

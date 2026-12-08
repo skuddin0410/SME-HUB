@@ -15,7 +15,7 @@ export const AUTPL: { name: string; why: string; trigger: number; aud: number; s
   { name: "Welcome new members", why: "A warm first day sets the tone and gets the first post.", trigger: 2, aud: 1, steps: [["action", 0], ["delay", 1], ["refine", 1], ["action", 2]] },
   { name: "Nudge invited people who never joined", why: "Turns your invite list into real members.", trigger: 0, aud: 0, steps: [["action", 0], ["delay", 2], ["refine", 0], ["action", 1]] },
   { name: "Finish your profile", why: "Complete profiles get better matches and more replies.", trigger: 0, aud: 2, steps: [["action", 2], ["delay", 2], ["refine", 1], ["action", 1]] },
-  { name: "Win back quiet members", why: "Brings people back before they forget the Hub.", trigger: 1, aud: 3, steps: [["action", 3], ["delay", 3], ["refine", 2], ["action", 7]] },
+  { name: "Win back quiet members", why: "Brings people back before they forget SMB Circle.", trigger: 1, aud: 3, steps: [["action", 3], ["delay", 3], ["refine", 2], ["action", 7]] },
   { name: "Rescue unanswered questions", why: "No question should sit without a reply.", trigger: 3, aud: 4, steps: [["action", 6], ["delay", 0], ["refine", 3], ["action", 7]] },
   { name: "Monthly matchmaking invite", why: "Fills each matchmaking round without manual emails.", trigger: 5, aud: 6, steps: [["action", 4], ["delay", 1], ["refine", 5], ["action", 1]] },
   { name: "Upgrade nudge at the free limit", why: "Offers Plus at the moment a member wants more.", trigger: 4, aud: 5, steps: [["action", 5]] },

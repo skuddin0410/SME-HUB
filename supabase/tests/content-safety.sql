@@ -78,7 +78,7 @@ select t.expect('each strike queued a warning email', (select count(*) from cs_j
 select t.as_user('00000000-0000-0000-0000-0000000000b1'); set role authenticated;
 select t.expect('other members no longer see the suspended member''s posts', not exists (select 1 from posts where author_id = '00000000-0000-0000-0000-0000000000a1'));
 select t.expect('a member cannot read someone else''s warnings', not exists (select 1 from cs_violations where user_id = '00000000-0000-0000-0000-0000000000a1'));
-select t.expect('a member cannot undo a strike', t.err($$select cs_reverse((select max(id) from cs_violations), 'please')$$) like '%Only the Hub team%');
+select t.expect('a member cannot undo a strike', t.err($$select cs_reverse((select max(id) from cs_violations), 'please')$$) like '%Only the SMB Circle team%');
 select t.expect('a member cannot read the word lists', not exists (select 1 from cs_rules));
 select t.expect('a member cannot record a strike against someone', t.err($$select cs_record('00000000-0000-0000-0000-0000000000a1', 'post', 'words', 'x', 'x')$$) like '%permission denied%');
 

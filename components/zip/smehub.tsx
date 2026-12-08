@@ -130,7 +130,7 @@ export function ZipGuidePage({ page }: { page: FullPage }) {
         <Faq items={[...page.left, ...page.right]} />
         <div className="row" style={{ flexWrap: "wrap" }}>
           <Link className="btn" href="/members">Find owners in {n}</Link>
-          <Link className="btn ghost" href="/ask" prefetch={false}>Ask the Hub AI</Link>
+          <Link className="btn ghost" href="/ask" prefetch={false}>Ask Maple</Link>
         </div>
         <Orgs page={page} />
       </div>

@@ -36,7 +36,7 @@ export function AdvisorCard({ a, staff }: { a: TeamAdvisor; staff: boolean }) {
       <div className="row" style={{ flexWrap: "wrap" }}>
         <ZipAv name={a.name} src={a.avatar} />
         <div className="stack grow" style={{ gap: 2 }}><Link className="namebtn" href={`/members/${a.id}`}><strong>{a.name}</strong></Link><span className="muted small">{a.headline}</span></div>
-        <span className={`pill ${a.ap.active ? "on" : ""}`}>{a.ap.active ? "Shown on the Hub" : "Hidden"}</span>
+        <span className={`pill ${a.ap.active ? "on" : ""}`}>{a.ap.active ? "Shown on SMB Circle" : "Hidden"}</span>
         <span className="muted small">{open.length} open · {booked.length} booked · {a.seats} seats saved · {a.reviews} reviews</span>
       </div>
       <details>
@@ -64,7 +64,7 @@ export function AdvisorCard({ a, staff }: { a: TeamAdvisor; staff: boolean }) {
             <label>How they can help <span className="muted small">(one per line: Service: what it is)</span><textarea className="field" name="services" rows={4} defaultValue={a.ap.services.map((x) => `${x.name}: ${x.text}`).join("\n")} /></label>
             <label>Next live session<input className="field" name="session_title" defaultValue={a.ap.session_title} maxLength={120} placeholder="Year-end tax checklist for owners" /></label>
             <label>Session time (Toronto time)<input className="field" type="datetime-local" name="session_at" defaultValue={local(a.ap.session_at)} /></label>
-            {staff && <label className="row" style={{ gap: 8 }}><input type="checkbox" name="active" defaultChecked={a.ap.active} />Show this advisor on the Hub</label>}
+            {staff && <label className="row" style={{ gap: 8 }}><input type="checkbox" name="active" defaultChecked={a.ap.active} />Show this advisor on SMB Circle</label>}
             <button type="submit" className="btn sm" disabled={busy} style={{ alignSelf: "flex-start" }}>Save advisor profile</button>
           </div>
         </form>

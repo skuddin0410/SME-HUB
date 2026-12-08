@@ -50,7 +50,7 @@ export default async function CmsBusinesses({ searchParams }: { searchParams: Pr
     <>
       <PageHeader
         title="Business listings"
-        description="Every business page on the Hub. Edit opens the full page editor: everything the owner can change, plus status, owner and delete."
+        description="Every business page on SMB Circle. Edit opens the full page editor: everything the owner can change, plus status, owner and delete."
         actions={canImport ? (
           <span className="flex flex-wrap gap-2">
             <Link href="/cms/businesses/new" className={BTN_OUTLINE}><Plus className="h-4 w-4" /> Add a business</Link>
@@ -129,7 +129,7 @@ export default async function CmsBusinesses({ searchParams }: { searchParams: Pr
                       <td className="sticky right-0 z-[1] bg-white px-3 py-3 align-middle shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.12)] group-hover:bg-zinc-50">
                         <span className="flex items-center justify-end gap-1">
                           <Link href={`/cms/businesses/${c.id}`} className={ACT_EDIT}><Pencil className="h-3.5 w-3.5" /> Edit</Link>
-                          <a href={`${hub}/businesses/${c.slug}`} target="_blank" rel="noreferrer" className={ACT_ICON} aria-label={`View ${c.name} on the Hub`} title="View on the Hub"><ExternalLink className="h-4 w-4" /></a>
+                          <a href={`${hub}/businesses/${c.slug}`} target="_blank" rel="noreferrer" className={ACT_ICON} aria-label={`View ${c.name} on SMB Circle`} title="View on SMB Circle"><ExternalLink className="h-4 w-4" /></a>
                           {st.canPublish ? (
                             <form action={cmsPublishCompany.bind(null, c.id)}>
                               <ConfirmSubmit className={`${ACT_ICON} text-emerald-700 hover:bg-emerald-50`} label={`Publish ${c.name}`} confirm={`Publish ${c.name}? It will show in the business directory for everyone.`}><CheckCircle2 className="h-4 w-4" /></ConfirmSubmit>

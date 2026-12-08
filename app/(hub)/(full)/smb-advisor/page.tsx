@@ -104,7 +104,7 @@ export default async function SmbAdvisorPage({ searchParams }: { searchParams: P
           <p className="lead">For experts who serve small businesses. The plan includes an SMB Circle Advisor badge on your profile and posts, and:</p>
           <div className="feat">
             <div><strong>A national network</strong><span className="muted small">Reach owners across Canada and build a client base.</span></div>
-            <div><strong>Host events and courses</strong><span className="muted small">Run sessions for members and sell your courses on the Hub.</span></div>
+            <div><strong>Host events and courses</strong><span className="muted small">Run sessions for members and sell your courses on SMB Circle.</span></div>
             <div><strong>Podcast and advertorial</strong><span className="muted small">An interview on the Small Business Podcast and a CanadianSME feature.</span></div>
             <div><strong>AI leads</strong><span className="muted small">See members who ask about your specialty.</span></div>
           </div>

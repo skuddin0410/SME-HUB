@@ -160,7 +160,7 @@ async function demoAsk(question: string): Promise<L.MapleMsg> {
     const hits = pool.filter((p) => kw.split(/\W+/).some((w) => w.length > 4 && !["helps", "find", "could"].includes(w) && (p.headline ?? "").toLowerCase().includes(w.slice(0, 6))));
     pool = (hits.length ? hits : pool).slice(0, need.advisors?.n || need.members?.n || 3);
     a.people = pool.map((p) => ({ id: p.id, name: p.full_name, avatar: p.avatar_url, sub: p.headline ?? "", advisor: Boolean(need.advisors) }));
-    if (!a.t?.length || a.kind === "people") a.t = [`I found ${a.people.length} ${need.advisors ? "SME Advisor" : "member"}${a.people.length === 1 ? "" : "s"} who can help with that.`, ...(a.t ?? [])].slice(0, 3);
+    if (!a.t?.length || a.kind === "people") a.t = [`I found ${a.people.length} ${need.advisors ? "SMB Circle Advisor" : "member"}${a.people.length === 1 ? "" : "s"} who can help with that.`, ...(a.t ?? [])].slice(0, 3);
   }
   delete a.need;
   return { id: `d${Date.now()}`, by: "maple", t: a.t.join(" "), a, at: new Date().toISOString() };

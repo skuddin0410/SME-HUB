@@ -161,7 +161,7 @@ export function HostEventForm({ zoomAcct }: { zoomAcct: { email: string; type: n
         {f.paid && (
           <>
             {input("price", "Price per person, before HST ($)", "number", "25", { min: 1 })}
-            <p className="small muted">People pay by card when they register. Before tickets go on sale, you and the Hub agree in writing on who sells them, fees, payouts, taxes and refunds.</p>
+            <p className="small muted">People pay by card when they register. Before tickets go on sale, you and SMB Circle agree in writing on who sells them, fees, payouts, taxes and refunds.</p>
           </>
         )}
         {input("cap", "Spots available (leave empty for no limit)", "number", "50", { min: 1 })}

@@ -101,7 +101,7 @@ export function SafetyHost({ leave, member }: { leave: boolean; member: boolean 
                 : d <= 1
                   ? "It all unlocks tomorrow."
                   : `It all unlocks in ${d} days, or after ${week.fast} days if you add a photo and make a connection.`}{" "}
-              Spammers usually give up long before then, which keeps the Hub useful for you.
+              Spammers usually give up long before then, which keeps SMB Circle useful for you.
             </p>
           </>
         )}

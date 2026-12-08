@@ -41,7 +41,7 @@ export default async function CmsAudit({ searchParams }: { searchParams: Promise
     <>
       <PageHeader
         title="Audit log"
-        description="Every change a team member made: in the CMS, on the hub's team pages, and to the Hub's settings. Date and time are Toronto time. Entries cannot be edited or deleted."
+        description="Every change a team member made: in the CMS, on the hub's team pages, and to SMB Circle's settings. Date and time are Toronto time. Entries cannot be edited or deleted."
         actions={
           <Link href={withParams("/cms/audit/export", params)} className={BTN_OUTLINE} prefetch={false}>
             <Download className="h-4 w-4" /> Download CSV
