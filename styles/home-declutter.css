@@ -35,7 +35,7 @@ html .zip a.hdc{display:flex;flex-direction:column;gap:3px;min-width:0;padding:1
 html .zip .hdc .hdtop{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px}
 html .zip .hdc .hdd{font:700 10.5px var(--display);letter-spacing:.06em;text-transform:uppercase}
 html .zip .hdc .hdart2{width:24px;height:24px;flex:none}
-html .zip .hdc h3{margin:0;font:800 15px/1.2 var(--display)}
+html .zip .hdc h3{margin:0;font:700 15px/1.2 var(--display)}
 html .zip .hdc p{margin:0;font-size:12.5px;line-height:1.4}
 html .zip .hdc .hdr{margin-top:6px;display:flex;align-items:center;gap:6px;font:600 12px var(--body)}
 html .zip .hdc .hdic{width:13px;height:13px;flex:none}
