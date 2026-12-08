@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getViewer } from "@/lib/hub";
 import { getGrant, getGrantMe } from "@/lib/grants-server";
+import { INDUSTRIES, TEAM_SIZES } from "@/lib/profile-extra";
 import { ASK_CHIPS, PROV_NAMES, READY_ITEMS, STAGES, deadlineDays, type AiLeft, type Grant, type Stage } from "@/lib/grants";
 
 type R = { ok?: boolean; error?: string; signin?: boolean };
@@ -187,6 +188,21 @@ export async function startGrantChecklist(id: string): Promise<R> {
     const { error } = await m.supabase.from("grant_saves").upsert({ user_id: m.userId, program_id: id, stage: "Preparing" }, { onConflict: "user_id,program_id" });
     if (error) return { error: "Could not start the checklist. Try again." };
   }
+  fresh();
+  return { ok: true };
+}
+
+/** Review (8 Dec): industry and team size are asked once, here, and kept in the member's profile Details. */
+export async function setGrantProfile(industry: string, team: string): Promise<R> {
+  const m = await me();
+  if (!m) return SIGNIN;
+  const ind = (INDUSTRIES as readonly string[]).includes(industry) ? industry : "";
+  const size = (TEAM_SIZES as readonly string[]).includes(team) ? team : "";
+  if (!ind && !size) return { error: "Choose an industry or a team size." };
+  const { data } = await m.supabase.from("profile_details").select("core").eq("user_id", m.userId).maybeSingle();
+  const core = { ...(((data as { core?: Record<string, unknown> } | null)?.core) ?? {}), ...(ind ? { industry: ind } : {}), ...(size ? { team: size } : {}) };
+  const { error } = await m.supabase.from("profile_details").upsert({ user_id: m.userId, core }, { onConflict: "user_id" });
+  if (error) return { error: "Could not save. Try again." };
   fresh();
   return { ok: true };
 }

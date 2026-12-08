@@ -71,12 +71,14 @@ const Sel = ({ id, label, v, set, opts }: { id: string; label: string; v: string
 );
 
 /** Find funding: the hero with search and filters, the matches (passed in), then every program, checked ones first. */
-export function FindFunding({ all, prov, children }: { all: Grant[]; prov: string | null; children: React.ReactNode }) {
+export function FindFunding({ all, prov, shown = [], children }: { all: Grant[]; prov: string | null; shown?: string[]; children: React.ReactNode }) {
   const g = useGf();
   const [q, setQ] = useState("");
   const [pv, setPv] = useState(prov ?? "all");
   const [type, setType] = useState("all");
-  const R = filterGrants(all, q, pv, type);
+  const browsing = !q.trim() && type === "all";
+  // review (8 Dec): programs already shown under "Your matches" are not listed a second time until the member searches or filters
+  const R = filterGrants(all, q, pv, type).filter((p) => !(browsing && shown.includes(p.id)));
   const provOpts: [string, string][] = [["all", "All of Canada"], ...Object.entries(PROV_NAMES).filter(([k]) => k !== "CA").sort((a, b) => a[1].localeCompare(b[1]))];
   return (
     <>
@@ -92,7 +94,7 @@ export function FindFunding({ all, prov, children }: { all: Grant[]; prov: strin
       </section>
       {children}
       <section>
-        <div className="gfrh"><h2>{R.length} {R.length === 1 ? "program" : "programs"} found</h2><p className="small muted">Programs our team has checked are listed first.</p></div>
+        <div className="gfrh"><h2>{R.length} {browsing && shown.length > 0 ? "more " : ""}{R.length === 1 ? "program" : "programs"} {browsing && shown.length > 0 ? "to browse" : "found"}</h2><p className="small muted">Programs our team has checked are listed first.</p></div>
         <ul className="gflist">{R.map((p) => <GfCard key={p.id} p={p} />)}</ul>
         <div className="card gfnet">
           <h3>Not finding what you need?</h3>

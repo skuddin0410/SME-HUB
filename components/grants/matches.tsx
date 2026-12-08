@@ -8,7 +8,8 @@ import { GfTag } from "@/components/grants/bits";
 import { SaveBtn } from "@/components/grants/client";
 import { useMaple } from "@/components/maple/provider";
 import { toast } from "@/components/toast";
-import { addGrantDeadline, hideGrant, setGrantAlerts, startGrantChecklist } from "@/app/(hub)/grant-actions";
+import { addGrantDeadline, hideGrant, setGrantAlerts, setGrantProfile, startGrantChecklist } from "@/app/(hub)/grant-actions";
+import { INDUSTRIES, TEAM_SIZES } from "@/lib/profile-extra";
 import { GFT, PROV_NAMES, rankMatches, type FitMe, type Grant, type GrantFit } from "@/lib/grants";
 
 /**
@@ -48,6 +49,7 @@ export function GfMatches({ all, me, hidden: hid0, alerts: al0, based }: { all: 
       {soon.length > 0 && (
         <p className="gfsoon" role="note"><Ic n="cal2" s={15} /><span><b>{soon.length === 1 ? "1 match closes" : `${soon.length} matches close`} within 2 weeks:</b> {soon.slice(0, 3).map((x) => x.p.name).join(", ")}{soon.length > 3 ? "…" : ""}</span></p>
       )}
+      {(!me.industry || !me.team) && <Sharper me={me} />}
       <ol className="gfmx">
         {L.map(({ p, f }) => <MatchRow key={p.id} p={p} f={f} picked={cmp.includes(p.id)} pick={(on) => pick(p.id, on)} hide={() => hide(p.id)} />)}
       </ol>
@@ -100,10 +102,9 @@ function MatchRow({ p, f, picked, pick, hide }: { p: Grant; f: GrantFit; picked:
         <div><dt>Deadline</dt><dd><span className={`gfurg ${f.urgency.level}`}>{f.urgency.label}</span></dd></div>
         <div><dt>Effort</dt><dd><span className={`gfeff ${f.effort.toLowerCase()}`}>{f.effort}</span></dd></div>
       </dl>
-      {(f.eligible.length > 0 || f.missing.length > 0) && (
+      {f.eligible.length > 0 && (
         <div className="gfelig">
-          {f.eligible.length > 0 && <ul className="gfok">{f.eligible.map((t) => <li key={t}><Ic n="check" s={13} />{t}</li>)}</ul>}
-          {f.missing.length > 0 && <p className="gfmiss"><Ic n="info" s={13} /><span>To check this match we still need: {f.missing.join(", ").toLowerCase()}. <Link href="/profilesettings">Add it</Link></span></p>}
+          <ul className="gfok">{f.eligible.map((t) => <li key={t}><Ic n="check" s={13} />{t}</li>)}</ul>
         </div>
       )}
       <div className="gfacts">
@@ -157,5 +158,37 @@ function Alerts({ init }: { init: { new_matches: boolean; closing_soon: boolean 
       <label><input type="checkbox" checked={a.new_matches} onChange={(e) => set("new_matches", e.target.checked)} /> Tell me about new matching programs</label>
       <label><input type="checkbox" checked={a.closing_soon} onChange={(e) => set("closing_soon", e.target.checked)} /> Remind me when a saved program closes soon</label>
     </fieldset>
+  );
+}
+
+/** One bar instead of the same request on every card. */
+function Sharper({ me }: { me: FitMe }) {
+  const router = useRouter();
+  const [ind, setInd] = useState(me.industry);
+  const [team, setTeam] = useState(me.team);
+  const [busy, start] = useTransition();
+  const save = () => start(async () => {
+    const r = await setGrantProfile(ind, team);
+    if (r.error) { toast(r.error, "error"); return; }
+    toast("Saved. Your matches are updated.", "ok");
+    router.refresh();
+  });
+  return (
+    <div className="gfsharp" role="group" aria-label="Get sharper matches">
+      <b><Ic n="spark" s={15} />Get sharper matches in 20 seconds</b>
+      <label>Industry
+        <select className="field" value={ind} onChange={(e) => setInd(e.target.value)}>
+          <option value="">Choose…</option>
+          {INDUSTRIES.map((x) => <option key={x} value={x}>{x}</option>)}
+        </select>
+      </label>
+      <label>Team size
+        <select className="field" value={team} onChange={(e) => setTeam(e.target.value)}>
+          <option value="">Choose…</option>
+          {TEAM_SIZES.map((x) => <option key={x} value={x}>{x}</option>)}
+        </select>
+      </label>
+      <button type="button" className="btn sm" disabled={busy || (!ind && !team)} onClick={save}>Save</button>
+    </div>
   );
 }

@@ -98,7 +98,7 @@ export function fitOf(p: Grant, me: FitMe, now = new Date()): GrantFit {
   const eligible: string[] = [];
   const missing: string[] = [];
   if (p.prov === "CA") { score += 1; eligible.push("Open to businesses across Canada"); }
-  else if (me.prov && p.prov === me.prov) { score += 2; why.push(`for ${PROV_NAMES[p.prov]} businesses`); eligible.push(`Your business is in ${PROV_NAMES[p.prov]}`); }
+  else if (me.prov && p.prov === me.prov) { score += 2; why.push(`it is open to businesses in ${PROV_NAMES[p.prov]}`); eligible.push(`Your business is in ${PROV_NAMES[p.prov]}`); }
   if (!me.prov) missing.push("Your city and province");
   const text = `${p.name} ${p.use_for} ${p.fit} ${p.who.join(" ")}`.toLowerCase();
   if (me.industry) {
