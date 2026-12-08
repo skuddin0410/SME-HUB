@@ -14,6 +14,7 @@ import { VenturesEditor } from "@/components/ventures-editor";
 import { VENTURE_FIELDS, type Venture } from "@/lib/ventures";
 import { MatchingForm, RequestsEditor } from "@/components/matching-editor";
 import { EMPTY_MATCHING, type Matching, type MemberRequest } from "@/lib/matching";
+export const metadata = { title: "Edit profile", robots: { index: false } };
 
 export default async function EditProfilePage() {
   const { profile, supabase, userId } = await requireUser();

@@ -61,7 +61,7 @@ export const dynamic = "force-dynamic";
 const FOOTER_HUB = [
   ["Home", "/feed"],
   ["About us", "/about"],
-  ["How SMB Circle works", "/how-sme-hub-works"],
+  ["How SMB Circle works", "/how-smb-circle-works"],
   ["Members", "/members"],
   ["Groups", "/groups"],
   ["Membership plans", "/membership-plans"],

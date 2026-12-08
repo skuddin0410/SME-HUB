@@ -184,7 +184,7 @@ export function HostEventForm({ zoomAcct }: { zoomAcct: { email: string; type: n
         <label className={`polcb ev${f.agree ? " on" : ""}`}>
           <input type="checkbox" className="sr-only" checked={!!f.agree} onChange={(e) => setF({ ...f, agree: e.target.checked })} />
           <i aria-hidden="true"><Ic n="check" s={12} /></i>
-          <span>I agree to the <Link href="/policies/provider-terms" target="_blank">Advisor, course and event provider terms</Link> and the <Link href="/policies/community-guidelines" target="_blank">Community guidelines</Link>.</span>
+          <span>I agree to the <Link href="/policies/provider-terms" target="_blank" rel="noopener noreferrer">Advisor, course and event provider terms</Link> and the <Link href="/policies/community-guidelines" target="_blank" rel="noopener noreferrer">Community guidelines</Link>.</span>
         </label>
         <div className="evfbtns">
           <button type="button" className="btn dark" onClick={publish} disabled={busy}>{busy ? "Publishing…" : "Publish event"}</button>

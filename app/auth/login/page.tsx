@@ -15,6 +15,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
   if ((await getViewer()).userId) redirect(to);
   return (
     <AuthFrame map enter right={<><span>New to SMB Circle?</span> <Link href="/auth/sign-up">Join free</Link></>}>
+      <h1 className="sr-only">Log in</h1>
       <LoginForm next={to} notice={notice} email={notice === "setup-done" ? String(email ?? "").slice(0, 254) : ""} human={await humanCheckOn()} />
     </AuthFrame>
   );

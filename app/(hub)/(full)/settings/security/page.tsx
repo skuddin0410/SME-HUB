@@ -15,6 +15,8 @@ export default async function Page() {
   ]);
   const identities = (auth.user?.identities ?? []).map((i) => ({ provider: i.provider, email: (i.identity_data?.email as string | undefined) ?? "" }));
   return (
+    <>
+    <h1 className="sr-only">Security and sign-in</h1>
     <SecurityPanel
       email={auth.user?.email ?? ""}
       sessions={sessions}
@@ -22,5 +24,6 @@ export default async function Page() {
       emailCode={(sec as { email_code?: boolean } | null)?.email_code !== false}
       codeLive={gateReady()}
     />
+    </>
   );
 }

@@ -14,6 +14,7 @@ export default async function Page() {
   const proof = await loadProof();
   return (
     <AuthFrame enter right={<><span>Already a member?</span> <Link href="/auth/login">Log in</Link></>}>
+      <h1 className="sr-only">Join SMB Circle</h1>
       <SignUpForm proof={proof} human={await humanCheckOn()} />
     </AuthFrame>
   );

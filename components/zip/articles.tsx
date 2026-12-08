@@ -135,7 +135,6 @@ export async function ZipStoryPage({ section, slug }: { section: SectionKey; slu
   ]);
   const n = (k: string) => Number(((counts.data ?? []) as { kind: string; n: number }[]).find((c) => c.kind === k)?.n ?? 0);
   const mark = new Set(((mine.data ?? []) as { kind: string }[]).map((r) => r.kind));
-  const secs = pod ? ["About this episode", "What you will hear", "Guest and links"] : ["The background", "What changed", "What it means for your business"];
   const others = s.items.map((x, n2) => ({ x, n2 })).filter((r) => r.n2 !== i);
   const sameCat = others.filter((r) => pieceMeta(section, r.n2).cat === m.cat);
   const rel = [...sameCat, ...others.filter((r) => !sameCat.includes(r))].slice(0, 3);
@@ -158,32 +157,11 @@ export async function ZipStoryPage({ section, slug }: { section: SectionKey; slu
               <ShareLink />
             </div>
             <div className="heroimg"><img src={m.img} alt="" /></div>
-            {pod && (
-              <div className="player">
-                <span className="pb" aria-hidden="true">▶</span>
-                <span className="stack grow" style={{ gap: 8 }}><strong style={{ fontSize: 14 }}>Play episode</strong><span className="bar"><i /></span></span>
-                <span className="small" style={{ opacity: 0.7 }}>{18 + (item.title.length % 25)}:00</span>
-              </div>
-            )}
-            <div className="takeaways">
-              <div className="row"><strong className="grow" style={{ font: "700 15px var(--display)" }}>Key takeaways</strong><span className="tag ai">AI summary</span></div>
-              <ul>
-                <li>The main point of the {L.one}, in one sentence.</li>
-                <li>The most useful fact or number for an owner.</li>
-                <li>One thing a reader can do this week.</li>
-              </ul>
-              <span className="muted small">Sample text. On the live site the Hub AI writes these three points from the real {L.one}.</span>
-            </div>
-            <div className="prose">
-              <p className="ph">Sample layout. The full {pod ? "show notes" : "article"} from CanadianSME appears here on the live site. This preview shows how the page reads: a wide column, large text and clear headings.</p>
-              {secs.map((t, k) => (
-                <div key={t}>
-                  <h2 id={`asec${k}`}>{t}</h2>
-                  <p className="ph">Body text for this section goes here. Paragraphs are kept short so they are easy to read on a phone, with one idea in each.</p>
-                  {k === 1 && <blockquote>A pull quote from the {pod ? "guest" : "article"} sits here, in large type, to break up the page.</blockquote>}
-                  <p className="ph">A second paragraph follows, with room for links, lists and pictures where the story needs them.</p>
-                </div>
-              ))}
+            {/* review (8 Dec): no sample text on a live page; the full story is read at its source until it is brought across */}
+            <div className="card">
+              <h2>{pod ? "Listen to the full episode" : `Read the full ${L.one.toLowerCase()}`}</h2>
+              <p className="muted">{pod ? "The full episode and its show notes are on the Small Business Podcast site." : "The full story is on CanadianSME Small Business Magazine."}</p>
+              <a className="btn" style={{ alignSelf: "flex-start" }} href={pod ? "https://smbpodcast.ca" : "https://canadiansme.ca"} target="_blank" rel="noopener noreferrer">{pod ? "Open smbpodcast.ca" : "Open canadiansme.ca"}</a>
             </div>
             <div className="byline" style={{ marginTop: 36 }}>
               <span className="grow small"><strong>Was this useful?</strong></span>
@@ -197,10 +175,6 @@ export async function ZipStoryPage({ section, slug }: { section: SectionKey; slu
             </div>
           </article>
           <aside className="artside" aria-label="More">
-            <div className="card">
-              <h2>In this {L.one}</h2>
-              <div className="toc">{secs.map((t, k) => <a key={t} href={`#asec${k}`}>{t}</a>)}</div>
-            </div>
             <div className="card">
               <h2>Related</h2>
               <div>
