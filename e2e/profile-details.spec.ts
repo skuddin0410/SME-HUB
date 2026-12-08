@@ -66,5 +66,5 @@ test("members fill in Details when editing their profile, and choose who sees ea
   for (const l of ["Nickname", "Year founded", "Team size", "Email", "Phone", "Website", "Past businesses and roles"]) await expect(page.getByLabel(`Who can see ${l}`)).toBeVisible();
   await expect(page.getByLabel("Who can see Email")).toHaveValue("conn");
   await expect(page.getByLabel("Who can see Nickname")).toHaveValue("members");
-  await expect(page.locator(".frow2", { hasText: "First name" })).toContainText("set by the Hub team");
+  await expect(page.locator(".frow2", { hasText: "First name" })).toContainText("set by the SMB Circle team");
 });

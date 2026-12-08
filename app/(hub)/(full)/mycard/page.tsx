@@ -35,7 +35,7 @@ export default async function Page() {
       <div className="zip"><div className="wrap" style={{ paddingTop: 16, paddingBottom: 40 }}>
         <div className="card bcgone">
           <h1>{!handle ? "Add your name to make your card" : "We couldn’t open your card"}</h1>
-          <p className="muted" style={{ margin: 0 }}>{!handle ? "Your card’s link is made from your name. Add it in Edit profile, then come back." : "Please refresh the page. If it keeps happening, contact the Hub team."}</p>
+          <p className="muted" style={{ margin: 0 }}>{!handle ? "Your card’s link is made from your name. Add it in Edit profile, then come back." : "Please refresh the page. If it keeps happening, contact the SMB Circle team."}</p>
           <Link className="btn sm dark" style={{ alignSelf: "center", marginTop: 10 }} href={!handle ? "/profile/edit" : "/mycard"}>{!handle ? "Edit profile" : "Try again"}</Link>
         </div>
       </div></div>

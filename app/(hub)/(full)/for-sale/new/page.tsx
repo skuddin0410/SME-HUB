@@ -18,7 +18,7 @@ export default async function NewListing() {
         <div className="card crempty">
           <span className="sq big"><Ic n="lock" s={22} /></span>
           <strong>Selling a business is for Plus members and Advisors</strong>
-          <p className="muted" style={{ maxWidth: 520 }}>This keeps listings real: every seller is a paying member the Hub team can reach. Browsing and contacting sellers stays free.</p>
+          <p className="muted" style={{ maxWidth: 520 }}>This keeps listings real: every seller is a paying member the SMB Circle team can reach. Browsing and contacting sellers stays free.</p>
           <div className="row" style={{ justifyContent: "center", flexWrap: "wrap" }}><Link className="btn" href="/membership-plans">See membership plans</Link></div>
         </div>
       </FsFrame>

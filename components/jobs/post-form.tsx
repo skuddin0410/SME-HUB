@@ -51,7 +51,7 @@ export function PostJobForm({ businesses, paid, featuredLeft }: { businesses: Jo
       }).catch(() => ({ error: "Your job didn’t post. Try again." }) as { error?: string; safety?: string; held?: boolean; id?: string });
       if ("safety" in r && r.safety) { showSafety(r.safety); return; }
       if (r.error) return setErr(r.error);
-      toast(r.held ? "Thanks. Your first job is checked by the Hub team before it shows, usually within a day." : "Your job is live on Jobs, your business page and in Hiring & People.");
+      toast(r.held ? "Thanks. Your first job is checked by the SMB Circle team before it shows, usually within a day." : "Your job is live on Jobs, your business page and in Hiring & People.");
       router.push(`/jobs/${r.id}`);
     });
   };

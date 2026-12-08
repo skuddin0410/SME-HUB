@@ -54,7 +54,7 @@ export function StartGroup({ s, canPrivate, signedIn, className = "btn", label =
                 <p className="muted small">There are two kinds of group. Choose the one that fits.</p>
                 <div className="pbbox">
                   <strong style={{ font: "700 15px var(--display)" }}>Ask for a public group</strong>
-                  <span className="small muted">A topic, industry or regional group in the main directory, open to everyone. The Hub team reviews each request so groups stay active and do not overlap. Free for every member.</span>
+                  <span className="small muted">A topic, industry or regional group in the main directory, open to everyone. The SMB Circle team reviews each request so groups stay active and do not overlap. Free for every member.</span>
                   {s.create_public !== "off" ? <button type="button" className="btn sm" style={{ alignSelf: "flex-start" }} onClick={() => setKind("pub")}>Request a public group</button> : <span className="small muted">Paused for now.</span>}
                 </div>
                 <div className="pbbox">
@@ -70,7 +70,7 @@ export function StartGroup({ s, canPrivate, signedIn, className = "btn", label =
             {kind !== "" && (
               <form action={action} className="stack" style={{ gap: 14 }}>
                 <h2 id="mt" style={{ fontSize: 18 }}>{kind === "pub" ? "Request a public group" : "Create a private group"}</h2>
-                {kind === "pub" && <p className="muted small">Tell us what the group is for. The Hub team reviews it before it goes live.</p>}
+                {kind === "pub" && <p className="muted small">Tell us what the group is for. The SMB Circle team reviews it before it goes live.</p>}
                 {kind === "priv" && <input type="hidden" name="is_private" value="on" />}
                 <label htmlFor="gn">Group name<input className="field" id="gn" name="name" required minLength={3} maxLength={80} placeholder={kind === "pub" ? "e.g. Peel Region Contractors" : "e.g. Morgan Renovations Client Circle"} /></label>
                 <label htmlFor="gd">{kind === "pub" ? "Who is it for, and what will members talk about?" : "What is it for?"}<textarea className="field" id="gd" name="description" rows={3} maxLength={500} /></label>

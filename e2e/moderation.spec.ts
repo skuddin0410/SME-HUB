@@ -4,7 +4,7 @@ import { memberCookie } from "./personas";
 test("a member sees the team gate, not the moderation tools", async ({ page, context, baseURL }) => {
   await context.addCookies([memberCookie(baseURL!)]);
   await page.goto("/moderation", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("heading", { name: "This page is for the Hub team" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "This page is for the SMB Circle team" })).toBeVisible();
   await expect(page.getByText("Reported content")).toHaveCount(0);
 });
 

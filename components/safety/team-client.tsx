@@ -166,7 +166,7 @@ export function SafetyRules({ cfg: start, words: w0, names: n0 }: { cfg: Cfg; wo
         {sw("webrisk", "Check links with Google Web Risk", "Blocks known phishing and malware sites")}
         {sw("leave", "Warn before leaving SMB Circle", "Shows the real address before members go to another site")}
         {list("words", "Scam words", "Messages with these get a warning, and new members’ posts with them are held.")}
-        {list("names", "Protected names", "Members can’t use these in their name, so nobody can pretend to be the Hub team.")}
+        {list("names", "Protected names", "Members can’t use these in their name, so nobody can pretend to be the SMB Circle team.")}
       </section>
     </div>
   );

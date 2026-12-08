@@ -167,8 +167,8 @@ export function handleCourses(req, res, url, { member, staff, sub }) {
     },
     quiz_answer: (a) => { const at = S.quiz_attempts.find((x) => x.id === a.p_attempt && x.member_id === me); if (!at || at.submitted_at) throw new Error("This attempt is closed"); at.answers[a.p_q] = a.p_option; return null; },
     quiz_submit: (a) => { const at = S.quiz_attempts.find((x) => x.id === a.p_attempt && x.member_id === me); if (!at) throw new Error("Unknown attempt"); score(at, false); const c = checkComplete(at.course_id); return { score: at.score, total: at.total, passed: at.passed, wrong: at.wrong, timed_out: at.timed_out, completed: c }; },
-    publish_course: (a) => { if (!staff) throw new Error("Only the Hub team can publish courses"); const c = S.courses.find((x) => x.id === a.cid); c.status = "published"; return null; },
-    unpublish_course: (a) => { if (!staff) throw new Error("Only the Hub team can unpublish courses"); S.courses.find((x) => x.id === a.cid).status = "draft"; return null; },
+    publish_course: (a) => { if (!staff) throw new Error("Only the SMB Circle team can publish courses"); const c = S.courses.find((x) => x.id === a.cid); c.status = "published"; return null; },
+    unpublish_course: (a) => { if (!staff) throw new Error("Only the SMB Circle team can unpublish courses"); S.courses.find((x) => x.id === a.cid).status = "draft"; return null; },
     ask_publish_course: (a) => { if (!canEdit(a.cid)) throw new Error("Only this course’s instructors can ask"); S.courses.find((x) => x.id === a.cid).publish_asked_at = new Date().toISOString(); return null; },
     lesson_download_ok: (a) => { const L = lesson(a.p_lesson); return !!L && (canEdit(L.course_id) || (!!enrol(L.course_id) && openOk(a.p_lesson))); },
   };

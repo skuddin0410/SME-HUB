@@ -89,7 +89,7 @@ test.describe("members", () => {
     await page.goto(CATERING);
     await page.getByRole("button", { name: "Report this listing" }).click();
     await page.getByRole("button", { name: "I think it’s a scam" }).click();
-    await expect(page.getByText("Thanks. The Hub team will check this listing.")).toBeVisible();
+    await expect(page.getByText("Thanks. The SMB Circle team will check this listing.")).toBeVisible();
   });
 
   test("an under-offer listing can't be contacted", async ({ page }) => {
@@ -169,7 +169,7 @@ test.describe("sellers", () => {
   });
 });
 
-test.describe("the Hub team", () => {
+test.describe("the SMB Circle team", () => {
   test("checks and hides listings; hidden listings leave browse at once", async ({ page, context, baseURL }) => {
     await context.addCookies([memberCookie(baseURL!, true)]);
     await page.goto("/team/for-sale");
@@ -181,14 +181,14 @@ test.describe("the Hub team", () => {
     await row.getByRole("button", { name: "Mark as checked" }).click();
     await expect(page.getByText("Marked as checked. Buyers see the shield.")).toBeVisible();
     await row.getByRole("button", { name: "Hide" }).click();
-    await expect(row).toContainText("Hidden by the Hub team");
+    await expect(row).toContainText("Hidden by the SMB Circle team");
     await page.goto("/for-sale");
     await expect(page.getByRole("heading", { name: "7 businesses for sale" })).toBeVisible();
   });
   test("members don't get the team page", async ({ page, context, baseURL }) => {
     await context.addCookies([memberCookie(baseURL!)]);
     await page.goto("/team/for-sale");
-    await expect(page.getByText("This page is for the Hub team")).toBeVisible();
+    await expect(page.getByText("This page is for the SMB Circle team")).toBeVisible();
   });
 });
 

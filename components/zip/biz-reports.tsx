@@ -41,7 +41,7 @@ export function ReportBizButton({ companyId, reviewAuthorId, label = "Report", c
         <div className="overlay" onClick={() => setOpen(false)}>
           <div className="modal" role="dialog" aria-modal="true" aria-labelledby="bzrt" onClick={(e) => e.stopPropagation()}>
             <h2 id="bzrt" style={{ fontSize: 18 }}>{review ? "Report this review" : "Report this business page"}</h2>
-            <p className="muted small">Tell the Hub team what breaks our <Link href="/policies/community-guidelines" style={{ color: "var(--link)", fontWeight: 600 }}>community guidelines</Link>. {review ? "The reviewer" : "The business"} is not told who reported it.</p>
+            <p className="muted small">Tell the SMB Circle team what breaks our <Link href="/policies/community-guidelines" style={{ color: "var(--link)", fontWeight: 600 }}>community guidelines</Link>. {review ? "The reviewer" : "The business"} is not told who reported it.</p>
             <div className="stack" style={{ gap: 8 }} role="radiogroup" aria-label="Reason">
               {/* the handoff styles the chosen chip by aria-pressed */}
               {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props */}
@@ -54,7 +54,7 @@ export function ReportBizButton({ companyId, reviewAuthorId, label = "Report", c
                 if (!why) return toast("Choose a reason");
                 const r = await reportBusiness(companyId, reviewAuthorId ?? null, why, note);
                 setOpen(false);
-                toast(r.error ?? "Thanks. The Hub team will review it under our community guidelines.");
+                toast(r.error ?? "Thanks. The SMB Circle team will review it under our community guidelines.");
               }}>Send report</button>
               <button type="button" className="btn ghost" onClick={() => setOpen(false)}>Cancel</button>
             </div>

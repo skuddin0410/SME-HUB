@@ -221,7 +221,7 @@ export async function unblockMember(otherId: string) {
 export async function deleteAccount(_prev: NetState, form: FormData): Promise<NetState> {
   const { supabase, userId } = await requireUser();
   const { data: me } = await supabase.from("profiles").select("plan").eq("id", userId).maybeSingle();
-  if (!mayCloseAccount(await getHubSettings("profiles"), (me as { plan?: string } | null)?.plan)) return { error: "Please ask the Hub team to close your account." };
+  if (!mayCloseAccount(await getHubSettings("profiles"), (me as { plan?: string } | null)?.plan)) return { error: "Please ask the SMB Circle team to close your account." };
   if (text(form, "confirm") !== "DELETE") return { error: "Type DELETE to confirm." };
   const { error } = await supabase.rpc("delete_my_account");
   if (error) return { error: error.message };

@@ -202,7 +202,7 @@ export default async function BusinessPage({ params, searchParams }: { params: P
         {!published && onTeam && (
           <div className="bzbanner" role="status" style={{ maxWidth: 920, margin: "0 auto 14px" }}>
             <Ic n="eyeoff" s={16} />
-            <span className="grow"><strong>{STATUS_LABEL[company.status] ?? company.status}.</strong> Only this business&rsquo;s team and the Hub team can see this page. It is hidden from search engines.</span>
+            <span className="grow"><strong>{STATUS_LABEL[company.status] ?? company.status}.</strong> Only this business&rsquo;s team and the SMB Circle team can see this page. It is hidden from search engines.</span>
             <Link href={`/businesses/mine/${slug}`} className="btn sm">Manage page</Link>
           </div>
         )}

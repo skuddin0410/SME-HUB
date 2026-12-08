@@ -30,7 +30,7 @@ async function writeVisibility(next: Record<string, string>): Promise<Result> {
     if (!(v in VISIBILITY_LEVELS)) return { ok: false, error: "Choose who can see it." };
     const f = fields.find((x) => x.k === k);
     if (f) {
-      if (f.lock) continue; // the Hub team set this one
+      if (f.lock) continue; // the SMB Circle team set this one
       if (v === f.vis) delete vis[k];
       else vis[k] = v;
     } else if (VISIBILITY_FIELDS.some(([x]) => x === k)) {
@@ -114,7 +114,7 @@ export async function changeSignInEmail(next: string): Promise<Result> {
 export async function closeAccount(): Promise<{ ok: true; on: string } | { ok: false; error: string }> {
   const { supabase, userId } = await requireUser();
   const { data: me } = await supabase.from("profiles").select("plan").eq("id", userId).maybeSingle();
-  if (!mayCloseAccount(await getHubSettings("profiles"), (me as { plan?: string } | null)?.plan)) return { ok: false, error: "Please ask the Hub team to close your account." };
+  if (!mayCloseAccount(await getHubSettings("profiles"), (me as { plan?: string } | null)?.plan)) return { ok: false, error: "Please ask the SMB Circle team to close your account." };
   const { data, error } = await supabase.rpc("close_my_account");
   if (error) return { ok: false, error: /last admin/.test(error.message) ? "The last admin can’t close their account." : /close_my_account/.test(error.message) ? NOT_READY : FAIL };
   revalidatePath("/settings");

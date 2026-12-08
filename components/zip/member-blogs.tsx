@@ -165,8 +165,8 @@ export async function MemberBlogPage({ id }: { id: string }) {
   const rel = ((relData ?? []) as unknown as MemberBlog[]).sort((x, y) => Number(y.cat === p.cat) - Number(x.cat === p.cat)).slice(0, 3);
   const style = String(rules.imgStyle);
   const nets = Object.entries(rules.share as Record<string, boolean>).filter(([, on]) => on).map(([k]) => k);
-  const notice = p.status === "review" ? "Your blog post is under review. It will be published once the Hub team approves it."
-    : p.status === "sent_back" ? "The Hub team sent this post back. Edit it and submit it again."
+  const notice = p.status === "review" ? "Your blog post is under review. It will be published once the SMB Circle team approves it."
+    : p.status === "sent_back" ? "The SMB Circle team sent this post back. Edit it and submit it again."
     : p.status === "scheduled" && p.scheduled_at && p.scheduled_at > new Date().toISOString() ? `Scheduled. This post will publish on ${when(p.scheduled_at)}.`
     : p.status === "draft" ? "Draft. Only you can see this." : "";
   const byline = (

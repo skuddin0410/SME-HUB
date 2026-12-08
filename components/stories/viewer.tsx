@@ -271,7 +271,7 @@ export function StoryViewer(p: ViewerProps) {
                   {viewers.list.map((w) => <div key={w.id} className="row"><ZipAv name={w.name} src={w.avatar} size="s" /><span className="grow small">{w.name}</span>{w.liked ? <span>♥</span> : null}</div>)}
                 </div>
               ) : <span className="small">No views yet.</span>
-            ) : <span className="small">The Hub team has turned off viewer names. You can see the count only.</span>}
+            ) : <span className="small">The SMB Circle team has turned off viewer names. You can see the count only.</span>}
             <button type="button" className="btn sm ghost" onClick={() => setPanel("")}>Close</button>
           </div>
         )}

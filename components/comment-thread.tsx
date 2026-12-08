@@ -114,7 +114,7 @@ export function CommentThread({
     try {
       await reportComment(id, reason);
       setReported((s) => new Set(s).add(id));
-      toast("Thanks. The Hub team will review it.");
+      toast("Thanks. The SMB Circle team will review it.");
     } catch {
       toast("Could not send the report. Try again.");
     }
@@ -145,7 +145,7 @@ export function CommentThread({
         // Update 41: stopped by a welcome-week limit, or held for the Hub team to check
         setList((l) => (l ?? []).filter((c) => c.id !== tmp.id));
         onCount(-1);
-        if ("held" in r) return onNote("Thanks. Your comment is being checked by the Hub team and will appear once it’s approved.");
+        if ("held" in r) return onNote("Thanks. Your comment is being checked by the SMB Circle team and will appear once it’s approved.");
         setDraft(body);
         if (!showSafety(r.error)) onNote(safetyPlain(r.error) ?? "Could not post your reply. Try again.");
       })

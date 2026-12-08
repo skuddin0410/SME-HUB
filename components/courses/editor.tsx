@@ -56,7 +56,7 @@ export function Editor({ course, groups, members, initialTab }: { course: EdCour
     return <div className="card crempty" style={{ maxWidth: 560, margin: "40px auto" }}><span className="sq big"><Ic n="cap" s={22} /></span><strong>This course isn’t available</strong><p className="muted">It may be a draft or it may have been removed.</p><Link className="btn" href="/courses">Browse courses</Link></div>;
   }
   if (!x.member || !c.canEdit) {
-    return <div className="card crempty" style={{ maxWidth: 560, margin: "40px auto" }}><span className="sq big"><Ic n="lock" s={22} /></span><strong>Only this course’s instructors and the Hub team can edit it</strong><Link className="btn" href="/courses">Browse courses</Link></div>;
+    return <div className="card crempty" style={{ maxWidth: 560, margin: "40px auto" }}><span className="sq big"><Ic n="lock" s={22} /></span><strong>Only this course’s instructors and the SMB Circle team can edit it</strong><Link className="btn" href="/courses">Browse courses</Link></div>;
   }
   const lessons = c.sectionsEd.flatMap((s) => s.lessons);
   const ck = publishCheck({ ...c, instructors: c.instructors }, lessons);
@@ -281,7 +281,7 @@ export function Editor({ course, groups, members, initialTab }: { course: EdCour
                   {members.filter((m) => !c.instructors.some((i) => i.id === m.id)).map((m) => <option key={m.id} value={m.id}>{m.name} · {m.role}</option>)}
                 </select>
               </label>
-            ) : <p className="small muted">Only the Hub team can add or remove instructors.</p>}
+            ) : <p className="small muted">Only the SMB Circle team can add or remove instructors.</p>}
           </>
         )}
         {tab === "publish" && (
@@ -310,11 +310,11 @@ export function Editor({ course, groups, members, initialTab }: { course: EdCour
               </>
             ) : (
               <>
-                <p className="small">When you’re happy with it, ask the Hub team to publish it.</p>
+                <p className="small">When you’re happy with it, ask the SMB Circle team to publish it.</p>
                 <button type="button" className="btn" style={{ alignSelf: "flex-start" }} aria-disabled={!ok} onClick={() => {
                   if (!ok) return x.toast("Fix the items marked with a cross first");
-                  void structural(async () => { const r = await askPublish(c.id); if (!r?.error) x.toast("Sent to the Hub team"); return r; });
-                }}>Ask the Hub team to publish</button>
+                  void structural(async () => { const r = await askPublish(c.id); if (!r?.error) x.toast("Sent to the SMB Circle team"); return r; });
+                }}>Ask the SMB Circle team to publish</button>
                 {c.askPub && <p className="small muted">Sent {agoShort(c.askPub)}. The team will publish it or reply with changes.</p>}
               </>
             )}

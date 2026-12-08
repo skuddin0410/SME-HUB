@@ -683,7 +683,7 @@ export const POLICIES_V2: Policy[] = [
    ],
    [
     "p",
-    "The Hub team considers the content in context, the seriousness of the conduct, harm to members and any pattern of earlier violations. We may ask for clarification, request a correction, remove a post or listing, restrict participation, remove someone from an event, or suspend or close an account. A credible threat, fraud or exposure of sensitive information may require immediate action without a warning. Do not evade a restriction through another account or by asking someone else to post for you."
+    "The SMB Circle team considers the content in context, the seriousness of the conduct, harm to members and any pattern of earlier violations. We may ask for clarification, request a correction, remove a post or listing, restrict participation, remove someone from an event, or suspend or close an account. A credible threat, fraud or exposure of sensitive information may require immediate action without a warning. Do not evade a restriction through another account or by asking someone else to post for you."
    ],
    [
     "p",

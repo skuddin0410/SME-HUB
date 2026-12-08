@@ -159,7 +159,7 @@ export async function LinksPanel({ supabase }: { supabase: DB }) {
           <div className="sftr sf5" role="row" key={x.domain}>
             <span role="cell"><b>{x.domain}</b></span>
             <span role="cell">{x.why}</span>
-            <span role="cell">{x.adder ? "Hub team" : "Automatic"} · {day(x.created_at)}</span>
+            <span role="cell">{x.adder ? "SMB Circle team" : "Automatic"} · {day(x.created_at)}</span>
             <span role="cell">{x.seen}</span>
             <span role="cell"><UnblockSite domain={x.domain} /></span>
           </div>

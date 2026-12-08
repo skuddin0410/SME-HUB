@@ -87,7 +87,7 @@ export function BlogWriter({ initial, cats, memberTags, reqImg, needsApproval }:
                 <label className="grow small" htmlFor="edtm">Time<input id="edtm" name="time" className="field" type="time" defaultValue="09:00" /></label>
               </div>
             )}
-            {needsApproval && <p className="muted small">On your plan, the Hub team reviews posts before they go live. Most are approved within one business day.</p>}
+            {needsApproval && <p className="muted small">On your plan, the SMB Circle team reviews posts before they go live. Most are approved within one business day.</p>}
             {state.error && <p role="alert" className="small errtxt">{state.error}</p>}
             <div className="row" style={{ flexWrap: "wrap" }}>
               <button type="submit" name="mode" value="publish" className="btn" disabled={pending || feat.busy}>{submitLabel}</button>

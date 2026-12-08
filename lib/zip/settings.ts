@@ -7,7 +7,7 @@ export const STTYPES: [string, string][] = [["jpg", "JPG"], ["png", "PNG"], ["we
 export const AUOPT = {
   trigger: ["Every day at 9:00 am ET", "Every Monday at 9:00 am ET", "When a member joins", "When a question gets no reply for 24 hours", "When a member reaches a free plan limit", "On the 1st of each month"],
   aud: ["Unactivated users|Invited exactly 30 days ago and never activated their account", "New members|Joined in the last 24 hours", "Incomplete profiles|Joined 3 or more days ago with no introduction", "Quiet members|No visit in the last 30 days", "Members who can help|Skills match the unanswered question", "Free members at a limit|Used all free AI questions or introductions", "All active members|Visited in the last 60 days"],
-  action: ["Email: Welcome to the community", "Email: Friendly reminder", "Email: Finish your profile with AI", "Email: Here is what you missed", "Email: Your matchmaking round is open", "Email: See what Plus includes", "Notification: A member needs your help", "Notify the Hub team"],
+  action: ["Email: Welcome to the community", "Email: Friendly reminder", "Email: Finish your profile with AI", "Email: Here is what you missed", "Email: Your matchmaking round is open", "Email: See what Plus includes", "Notification: A member needs your help", "Notify the SMB Circle team"],
   delay: ["Wait 1 day", "Wait 3 days", "Wait 7 days", "Wait 14 days", "Wait 30 days"],
   refine: ["If user is still unactivated", "If profile is still incomplete", "If still no visit", "If no reply yet", "If on the Free plan", "If not opted in yet"],
 } as Record<string, string[]>;
@@ -41,7 +41,7 @@ export const DEFAULTS = {
     connect: true, follow: true, autoFollow: true, gate: false, actions: [["connect", true], ["message", true], ["follow", true]] as [string, boolean][],
     invites: true, del: "free", exportData: true,
     nets: { linkedin: true, facebook: true, instagram: true, x: true, youtube: true, tiktok: true, whatsapp: true, pinterest: false, threads: false, reddit: false, medium: false, telegram: false, snapchat: false } as Record<string, boolean>,
-    types: [["owner", "Business owner", "#F4F4F5", "#27272A"], ["advisor", "SME Advisor", "#DBEAFE", "#1D4ED8"], ["maker", "Canadian maker", "#FEE2E2", "#B91C1C"], ["provider", "Service provider", "#DCFCE7", "#15803D"], ["team", "Hub team", "#EDE9FE", "#6D28D9"]] as [string, string, string, string][],
+    types: [["owner", "Business owner", "#F4F4F5", "#27272A"], ["advisor", "SME Advisor", "#DBEAFE", "#1D4ED8"], ["maker", "Canadian maker", "#FEE2E2", "#B91C1C"], ["provider", "Service provider", "#DCFCE7", "#15803D"], ["team", "SMB Circle team", "#EDE9FE", "#6D28D9"]] as [string, string, string, string][],
     access: { owner: null, advisor: null, maker: null, provider: ["advisor", "maker", "provider", "team"], team: null } as Record<string, string[] | null>,
     auto: { owner: ["funding"], advisor: ["funding"], maker: ["trade"], provider: ["ai"], team: [] } as Record<string, string[]>,
     fields: [

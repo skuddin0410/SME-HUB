@@ -43,7 +43,7 @@ export async function saveAdvisorProfile(memberId: string, f: FormData): Promise
 export async function addAdvisor(memberId: string): Promise<TeamResult> {
   if (!isId(memberId)) return { error: "Choose a member." };
   const v = await getViewer();
-  if (!v.isStaff) return { error: "For the Hub team." };
+  if (!v.isStaff) return { error: "For the SMB Circle team." };
   const { error } = await v.supabase.from("advisor_profiles").insert({ user_id: memberId });
   if (error) return { error: /duplicate/.test(error.message) ? "That member is already an advisor." : "Could not add the advisor." };
   revalidatePath("/team/advisors");
@@ -54,7 +54,7 @@ export async function addAdvisor(memberId: string): Promise<TeamResult> {
 export async function setContactHandled(id: string, handled: boolean): Promise<TeamResult> {
   if (!isId(id)) return { error: "Unknown message." };
   const v = await getViewer();
-  if (!v.isStaff) return { error: "For the Hub team." };
+  if (!v.isStaff) return { error: "For the SMB Circle team." };
   const { error } = await v.supabase.from("contact_messages").update({ handled_at: handled ? new Date().toISOString() : null }).eq("id", id);
   if (error) return { error: "That didn’t save." };
   revalidatePath("/team/contact");
@@ -64,7 +64,7 @@ export async function setContactHandled(id: string, handled: boolean): Promise<T
 export async function saveContactNote(id: string, note: string): Promise<TeamResult> {
   if (!isId(id)) return { error: "Unknown message." };
   const v = await getViewer();
-  if (!v.isStaff) return { error: "For the Hub team." };
+  if (!v.isStaff) return { error: "For the SMB Circle team." };
   const { error } = await v.supabase.from("contact_messages").update({ team_note: String(note ?? "").slice(0, 1000) }).eq("id", id);
   if (error) return { error: "That didn’t save." };
   revalidatePath("/team/contact");

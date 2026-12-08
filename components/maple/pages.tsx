@@ -116,7 +116,7 @@ export function MapleProfile({ left, history, setup }: { left: MapleLeft | null;
           <div className="card">
             <h2>Your questions</h2>
             {lim === null ? (
-              <p className="small muted">The Hub team has no monthly limit.</p>
+              <p className="small muted">The SMB Circle team has no monthly limit.</p>
             ) : (
               <>
                 <div className="meter"><div className="bar" role="img" aria-label={`${rem} of ${lim} left`}><i style={{ width: `${Math.round(((rem ?? 0) / Math.max(1, lim)) * 100)}%` }} /></div></div>

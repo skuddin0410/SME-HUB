@@ -71,7 +71,7 @@ export function ScamWarning({ body, words, from }: { body: string; words: string
           const r = await reportScamMessage(from, body);
           if (r.error) return toast(r.error);
           setDone("reported");
-          toast("Thanks. You reported it, and the Hub team will look at it today.");
+          toast("Thanks. You reported it, and the SMB Circle team will look at it today.");
         }}>{done === "reported" ? "Reported" : "Report"}</button>
         <button type="button" className="btn sm ghost" disabled={done === "blocked"} onClick={async () => {
           const r = await blockSender(from);

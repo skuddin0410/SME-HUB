@@ -24,7 +24,7 @@ export function flashUrl(referer: string | null | undefined, host: string | null
 
 /** A database refusal, in words the team can act on. */
 export function friendlyDbError(error: { code?: string; message: string }): string {
-  if (error.code === "42501" || /row-level security|permission denied/i.test(error.message)) return "Only the Hub team can do this.";
+  if (error.code === "42501" || /row-level security|permission denied/i.test(error.message)) return "Only the SMB Circle team can do this.";
   if (error.code === "23503") return "This is still used elsewhere, so it can't be removed.";
   if (error.code === "23505") return "That already exists.";
   if (error.code === "23514") return "One of the values isn't allowed here. Check the lengths and choices.";

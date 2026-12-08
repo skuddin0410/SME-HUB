@@ -136,7 +136,7 @@ export function ThreadView({ threadId, title, kind, replies, me, open, promoted,
       }
       after();
       setFollow(true);
-      if ("held" in r && r.held) return toast("Thanks. Your reply is being checked by the Hub team and will appear once it’s approved.");
+      if ("held" in r && r.held) return toast("Thanks. Your reply is being checked by the SMB Circle team and will appear once it’s approved.");
       if (fri && !parent) {
         setDone(true);
         toast("Posted. Members see it in this week’s Friday thread.");

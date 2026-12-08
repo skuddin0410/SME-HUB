@@ -23,7 +23,7 @@ test("settings shows privacy choices, data download and a guarded close-account"
   await expect(page.getByRole("heading", { name: "Privacy and account", level: 1 })).toBeVisible();
   await expect(page.getByLabel("Who can see Helps with")).toHaveValue("public");
   await expect(page.getByLabel("Who can see Helps with").locator("option")).toHaveText(["Public", "All members", "My connections", "Only me"]);
-  await expect(page.getByText("set by the Hub team").first()).toBeVisible();
+  await expect(page.getByText("set by the SMB Circle team").first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Download my data" })).toHaveAttribute("href", "/settings/export");
   await expect(page.getByRole("button", { name: "Close my account" })).toBeDisabled();
   await page.getByRole("switch", { name: "I understand the consequences" }).click();

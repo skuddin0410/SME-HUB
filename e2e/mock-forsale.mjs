@@ -116,13 +116,13 @@ export function handleForsale(req, res, url, { member, staff, sub, claims }) {
         case "sale_unread_enquiries":
           return res.end(String(S.enquiries.filter((e) => !e.read_at && S.listings.find((l) => l.id === e.listing_id)?.seller_id === me).length));
         case "sale_set_checked": {
-          if (!staff) return err("Only the Hub team can check listings.");
+          if (!staff) return err("Only the SMB Circle team can check listings.");
           const l = S.listings.find((x) => x.id === a.p_id);
           if (l) l.checked_at = a.p_on ? new Date().toISOString() : null;
           return res.end("null");
         }
         case "sale_set_hidden": {
-          if (!staff) return err("Only the Hub team can hide listings.");
+          if (!staff) return err("Only the SMB Circle team can hide listings.");
           const l = S.listings.find((x) => x.id === a.p_id);
           if (l && (a.p_hide || l.status === "hidden")) l.status = a.p_hide ? "hidden" : "live";
           return res.end(JSON.stringify(l?.seller_id ?? null));

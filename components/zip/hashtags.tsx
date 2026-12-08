@@ -50,7 +50,7 @@ export async function HashtagsDirectory({ q = "" }: { q?: string }) {
   if (!r.on) {
     return (
       <div className="zip"><div className="wrap" style={{ paddingTop: 20, paddingBottom: 40 }}>
-        <div className="card" style={{ maxWidth: 560, margin: "40px auto" }}><h1 style={{ font: "800 20px var(--display)" }}>Hashtags are turned off</h1><p className="muted">The Hub team has switched hashtags off.</p></div>
+        <div className="card" style={{ maxWidth: 560, margin: "40px auto" }}><h1 style={{ font: "800 20px var(--display)" }}>Hashtags are turned off</h1><p className="muted">The SMB Circle team has switched hashtags off.</p></div>
       </div></div>
     );
   }

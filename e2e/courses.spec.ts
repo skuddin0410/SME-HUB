@@ -89,13 +89,13 @@ test.describe("members", () => {
     await page.goto("/courses/my-learning");
     await expect(page.getByRole("switch", { name: "Show me as a classmate" })).toHaveAttribute("aria-checked", "true");
     await page.goto("/courses/manage");
-    await expect(page.getByText("This page is for the Hub team")).toBeVisible();
+    await expect(page.getByText("This page is for the SMB Circle team")).toBeVisible();
     await page.goto(`/courses/edit/${CASHFLOW}`);
     await expect(page.getByText("This course isn’t available")).toBeVisible();
   });
 });
 
-test.describe("the Hub team", () => {
+test.describe("the SMB Circle team", () => {
   test.beforeEach(async ({ context, baseURL }) => { await context.addCookies([memberCookie(baseURL!, true)]); });
   test("manages courses, edits a draft and previews it as a learner", async ({ page }) => {
     await page.goto("/courses/manage");

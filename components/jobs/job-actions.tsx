@@ -168,7 +168,7 @@ export function ReportJob({ id, signedIn }: { id: string; signedIn: boolean }) {
       const r = await reportJob(id, "Asks for money or banking details");
       if (r.error) return toast(r.error);
       setSent(true);
-      toast("Thanks for reporting this job. The Hub team looks at every reported job today.");
+      toast("Thanks for reporting this job. The SMB Circle team looks at every reported job today.");
     }}>{sent ? "reported" : "report this job"}</button>
   );
 }

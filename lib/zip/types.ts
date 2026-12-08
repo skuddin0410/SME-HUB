@@ -4,5 +4,5 @@ export const TYPES: Record<string, [string, string, string]> = {
   advisor: ["SME Advisor", "#DBEAFE", "#1D4ED8"],
   maker: ["Canadian maker", "#FEE2E2", "#B91C1C"],
   provider: ["Service provider", "#DCFCE7", "#15803D"],
-  team: ["Hub team", "#EDE9FE", "#6D28D9"],
+  team: ["SMB Circle team", "#EDE9FE", "#6D28D9"],
 };

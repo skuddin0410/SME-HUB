@@ -191,7 +191,7 @@ export function MapleComposer({ id, compact }: { id: string; compact: boolean })
         </button>
       </div>
       <p className="mlleft">
-        {rem === undefined ? " " : rem === null ? "Hub team: no monthly limit" : rem ? `${rem} of ${m.left!.limit} questions left this month` : "No questions left this month"}
+        {rem === undefined ? " " : rem === null ? "SMB Circle team: no monthly limit" : rem ? `${rem} of ${m.left!.limit} questions left this month` : "No questions left this month"}
         {rem !== undefined && rem !== null && m.plan === "free" && <> · <Link href="/membership-plans">Plus gets 100</Link></>}
       </p>
     </>

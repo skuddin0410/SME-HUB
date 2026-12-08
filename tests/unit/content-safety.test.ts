@@ -11,6 +11,6 @@ describe("content safety wording", () => {
   it("names the reason in plain words", () => {
     expect(whyText("insult", "you moron")).toBe("abusive language aimed at someone");
     expect(whyText("words", "fuck")).toBe("offensive language");
-    expect(whyText("team", "shut up")).toBe("content the Hub team removed (“shut up”)");
+    expect(whyText("team", "shut up")).toBe("content the SMB Circle team removed (“shut up”)");
   });
 });

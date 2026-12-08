@@ -155,7 +155,7 @@ test.describe("a member with a ready profile", () => {
   });
 });
 
-test.describe("the Hub team", () => {
+test.describe("the SMB Circle team", () => {
   test("Profile follow-up shows the numbers, the list, the filters and the other tabs", async ({ context, baseURL, page }) => {
     await context.addCookies([memberCookie(baseURL!, true)]);
     await page.goto("/profilefollow", { waitUntil: "domcontentloaded" });
@@ -181,7 +181,7 @@ test.describe("the Hub team", () => {
   test("a member sees the team-only page, not the list", async ({ context, baseURL, page }) => {
     await context.addCookies([memberCookie(baseURL!)]);
     await page.goto("/profilefollow", { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("heading", { name: "This page is for the Hub team" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "This page is for the SMB Circle team" })).toBeVisible();
     await expect(page.getByText("Nadia Rahman")).toHaveCount(0);
   });
 });

@@ -6,7 +6,7 @@
 /** What the member is told the item broke, by how it was found. */
 export function whyText(source: string, hit: string): string {
   if (source === "insult") return "abusive language aimed at someone";
-  if (source === "team") return `content the Hub team removed${hit ? ` (“${hit}”)` : ""}`;
+  if (source === "team") return `content the SMB Circle team removed${hit ? ` (“${hit}”)` : ""}`;
   return "offensive language";
 }
 

@@ -18,7 +18,7 @@ export async function toggleTagFollow(tag: string): Promise<{ error?: string; fo
     revalidatePath("/hashtags");
     return { following: false };
   }
-  if (!r.follow) return { error: "The Hub team has turned off following hashtags." };
+  if (!r.follow) return { error: "The SMB Circle team has turned off following hashtags." };
   const { error } = await supabase.from("hashtag_follows").insert({ user_id: userId, tag: t });
   if (error) return { error: error.message };
   revalidatePath("/hashtags");

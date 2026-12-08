@@ -100,7 +100,7 @@ export function AskBox({ topic, open: startOpen = false, initial = "" }: { topic
             </label>
             <label style={{ flexDirection: "row", alignItems: "flex-start", gap: 10, fontWeight: 500 }}>
               <input type="checkbox" checked={anon} onChange={(e) => setAnon(e.target.checked)} style={{ width: 18, height: 18, marginTop: 2 }} />
-              <span>Post without my name<br /><span className="small muted">Shows your province only. The Hub team can still see who asked. Up to 3 a week.</span></span>
+              <span>Post without my name<br /><span className="small muted">Shows your province only. The SMB Circle team can still see who asked. Up to 3 a week.</span></span>
             </label>
             {err && <p role="alert" className="small" style={{ color: "#B3191B" }}>{err}</p>}
             <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>

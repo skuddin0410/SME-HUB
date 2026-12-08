@@ -412,7 +412,7 @@ export function Composer({
     if (state.error) showSafety(state.error);
   }, [state]);
   useEffect(() => {
-    if (state.ok && state.held) toast("Thanks. Your post is being checked by the Hub team and will appear once it’s approved.");
+    if (state.ok && state.held) toast("Thanks. Your post is being checked by the SMB Circle team and will appear once it’s approved.");
   }, [state.ok, state.held]);
   useEffect(() => {
     if (state.ok) {
