@@ -10,6 +10,7 @@ export default function AskPage() {
   return (
     <div className="zip">
       <div className="wrap" style={{ paddingTop: 20, paddingBottom: 40 }}>
+        <h1 className="sr-only">Ask Maple</h1>
         <MapleChatPage />
       </div>
     </div>

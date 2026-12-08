@@ -28,7 +28,7 @@ export function UnlockedCard({ userId }: { userId: string }) {
       </div>
       <div className="unlkbody">
         <p>Post links, join groups, share offers and message any member.</p>
-        <Link className="unlkgo" href="/how-sme-hub-works" onClick={close}>Explore SMB Circle</Link>
+        <Link className="unlkgo" href="/how-smb-circle-works" onClick={close}>Explore SMB Circle</Link>
         <Link className="unlklim" href="/help/new-member-limits">See the new-member limits</Link>
       </div>
     </div>

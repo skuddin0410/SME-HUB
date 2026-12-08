@@ -19,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     supabase.rpc("sale_browse"),
   ]);
 
-  const fixed = ["/feed", "/members", "/businesses", "/groups", "/about", "/membership-plans", "/help", "/contact", "/how-sme-hub-works", "/pavilion", /* "/courses", "/for-sale": paused (lib/paused.ts) */ "/guides", "/resources"];
+  const fixed = ["/feed", "/members", "/businesses", "/groups", "/about", "/membership-plans", "/help", "/contact", "/how-smb-circle-works", "/pavilion", /* "/courses", "/for-sale": paused (lib/paused.ts) */ "/guides", "/resources"];
   const stories = Object.values(SECTIONS).flatMap((s) => [s.path, ...s.items.map((i) => `${s.path}/${i.slug}`)]);
   const reference = [...GUIDES.map((g) => `/guides/${g.slug}`), ...RESOURCE_PAGES.map((r) => `/resources/${r.slug}`), "/policies", ...POLICIES_V2.map((p) => `/policies/${p.slug}`)];
 

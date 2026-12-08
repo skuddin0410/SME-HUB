@@ -43,7 +43,7 @@ test("privacy policy and terms render in the policy frame", async ({ page }) => 
 
 test("how SMB Circle works replaces the magazine page (Update 23)", async ({ page }) => {
   await page.goto("/magazine", { waitUntil: "domcontentloaded" });
-  await expect(page).toHaveURL(/\/how-sme-hub-works$/);
+  await expect(page).toHaveURL(/\/how-smb-circle-works$/);
   await expect(page.getByRole("heading", { name: "How SMB Circle works", level: 1 })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Up and running in four steps" })).toBeVisible();
   await expect(page.getByRole("link", { name: /Contact us/ }).last()).toHaveAttribute("href", "/contact");

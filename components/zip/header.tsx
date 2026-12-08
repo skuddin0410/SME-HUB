@@ -35,7 +35,7 @@ const TOOLS_MENU: NavItem[] = [
 ];
 const ABOUT_LINKS: NavItem[] = [
   { label: "About SMB Circle", href: "/about" },
-  { label: "How SMB Circle works", href: "/how-sme-hub-works" },
+  { label: "How SMB Circle works", href: "/how-smb-circle-works" },
   { label: "Membership plans", href: "/membership-plans" },
   { label: "Contact", href: "/contact" },
 ];
@@ -135,17 +135,19 @@ export function ZipHeader({
   }, []);
 
   const toggle = (k: NonNullable<typeof open>) => setOpen((o) => (o === k ? null : k));
+  // review (8 Dec): match the whole path segment, so /membership-plans does not light up Network
+  const seg = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
   const links = me
     ? [
         { href: "/feed", label: "Home", icon: "home", on: pathname === "/feed" },
-        { href: "/network", label: "Network", icon: "users", on: pathname.startsWith("/network") || pathname.startsWith("/members") },
-        { href: "/businesses", label: "Directory", icon: "building", on: pathname.startsWith("/businesses") },
-        { href: "/messages", label: "Messages", icon: "msg", on: pathname.startsWith("/messages") },
+        { href: "/network", label: "Network", icon: "users", on: seg("/network") || seg("/members") },
+        { href: "/businesses", label: "Directory", icon: "building", on: seg("/businesses") },
+        { href: "/messages", label: "Messages", icon: "msg", on: seg("/messages") },
       ]
     : [
         { href: "/", label: "Home", icon: "home", on: pathname === "/" || pathname === "/feed" },
-        { href: "/members", label: "People", icon: "users", on: pathname.startsWith("/members") },
-        { href: "/businesses", label: "Directory", icon: "building", on: pathname.startsWith("/businesses") },
+        { href: "/members", label: "People", icon: "users", on: seg("/members") },
+        { href: "/businesses", label: "Directory", icon: "building", on: seg("/businesses") },
       ];
   // Motion plan, phase 3: the dark highlight slides to the chosen main tab (no slide on the first paint)
   const pills = useRef<HTMLElement>(null);

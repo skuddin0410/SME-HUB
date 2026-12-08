@@ -83,7 +83,7 @@ export function AskBox({ topic, open: startOpen = false, initial = "" }: { topic
               <div className="card" style={{ background: "var(--surface-2)" }} aria-live="polite">
                 <p className="small"><b>Before you post: these look close</b></p>
                 {similar.map((s) => (
-                  <Link key={s.id} href={`/posts/${s.id}`} className="small" target="_blank">
+                  <Link key={s.id} href={`/posts/${s.id}`} className="small" target="_blank" rel="noopener noreferrer">
                     {s.title} {s.answered ? <span className="guok">Answered</span> : <span className="muted">· {s.answers === 1 ? "1 answer" : `${s.answers} answers`}</span>}
                   </Link>
                 ))}

@@ -38,6 +38,7 @@ export default async function WritePage({ searchParams }: { searchParams: Promis
         <div className="row" style={{ flexWrap: "wrap", marginBottom: 16 }}>
           <Link className="small backlink" href="/member-blogs">← Member blogs</Link>
         </div>
+        <h1 className="sr-only">Write a member blog post</h1>
         <BlogWriter
           initial={{ id: post?.id ?? null, title: post?.title ?? "", cat: post?.cat ?? "", tags: post?.tags.join(", ") ?? "", image: post?.image_url ?? null, blocks: post?.blocks ?? [] }}
           cats={rules.cats as string[]}

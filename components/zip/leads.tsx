@@ -187,7 +187,7 @@ export function LeadsView({ initial, me, now }: { initial: Lead[]; me: { first: 
       </header>
 
       <div className="tdstats">
-        <div className="tdst"><span className="tdsi p"><Ic n="users" s={18} /></span><b>{thisMonth}</b><span>leads from SMB Circle this month</span></div>
+        <div className="tdst"><span className="tdsi p"><Ic n="users" s={18} /></span><b>{thisMonth}</b><span>{thisMonth === 1 ? "lead" : "leads"} from SMB Circle this month</span></div>
         <button type="button" className={`tdst${waiting ? " hot" : ""}`} onClick={() => pickFilter("new")}><span className="tdsi"><Ic n="msg" s={18} /></span><b>{waiting}</b><span>waiting for your reply</span></button>
         <button type="button" className="tdst" onClick={() => pickFilter("quoted")}><span className="tdsi a"><Ic n="doc" s={18} /></span><b>{counts.quoted}</b><span>quoted, waiting to hear back</span></button>
         <button type="button" className="tdst" onClick={() => pickFilter("won")}><span className="tdsi g"><Ic n="trophy" s={18} /></span><b>{counts.won} won</b><span>jobs you won from SMB Circle leads</span></button>

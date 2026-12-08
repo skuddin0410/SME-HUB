@@ -453,7 +453,7 @@ html.dark .zip .errtxt,.dark .zip .errtxt,[data-theme="dark"] .zip .errtxt{color
 /* Update 63 (review item 8): the left column scrolls on its own, with a visible scrollbar and a "Scroll for more" cue */
 @media (min-width:1024px){
   /* 30 Nov: no visible scrollbar (SK); it still scrolls by wheel, touch and keys, and "Scroll for more" shows the way */
- .zip .cols>.rail.lrail{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+ .zip .cols>.rail.lrail{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
  .zip .lrail::-webkit-scrollbar{display:none;width:0;height:0}
  .zip .lrcue{position:sticky;bottom:0;z-index:2;flex-shrink:0;margin-top:-64px;padding:44px 0 6px;display:flex;justify-content:center;background:linear-gradient(rgba(244,243,239,0),var(--bg) 70%);pointer-events:none}
  .zip .lrmore{pointer-events:auto;display:inline-flex;gap:4px;align-items:center;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 12.5px var(--body);box-shadow:0 4px 12px rgba(0,0,0,.12);cursor:pointer}
@@ -743,3 +743,12 @@ html.dark .zip .errtxt,.dark .zip .errtxt,[data-theme="dark"] .zip .errtxt{color
 @media (max-width:760px){.zip .mega.mega3{grid-template-columns:1fr 1fr}.zip .spill .kbhint{display:none}}
 @media (max-width:480px){.zip .mega.mega3{grid-template-columns:1fr}}
 html .zip header.top .tbtn.planchip{background:#EAF3FB;border-color:#B9D8F0;color:#04316D;border-radius:8px}
+
+/* Developer report (8 Dec): no sideways scroll from the Ask Maple tab; bigger tap targets and no tiny text on phones */
+@media (max-width:760px){
+  html,body{overflow-x:clip}
+  .zip .mltab{max-width:100vw}
+  .zip .gfpage .btn.sm,.zip .gfpage .chip,.zip .gfpage .linkbtn,.zip .gfpage select,.zip .gfpage .gfcmpck,
+  .zip .netpage .btn.sm,.zip .netpage .chip,.zip .netpage .linkbtn{min-height:44px}
+  .zip .gfpage .small,.zip .gfpage small,.zip .gfpage .gfwho,.zip .gfpage .gfbadge{font-size:12px}
+}

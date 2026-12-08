@@ -35,6 +35,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
 
   return (
     <>
+      <h1 className="sr-only">Post</h1>
       <Link href="/feed" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground">
         <ArrowLeft className="h-4 w-4" /> Back to feed
       </Link>

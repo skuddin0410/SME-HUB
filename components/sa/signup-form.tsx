@@ -177,7 +177,7 @@ export function SignUpForm({ proof, human = false }: { proof: Proof; human?: boo
           <p className="sub">It takes about two minutes. No credit card.</p>
           <Sso onNote={setNote} />
           <p className="hint" style={{ margin: "10px 0 0" }}>
-            By continuing with Google or LinkedIn, you agree to the <Link href="/policies/terms" target="_blank">Terms</Link> and <Link href="/policies/community-guidelines" target="_blank">Community guidelines</Link>, and confirm you’ve reached the age of majority where you live.
+            By continuing with Google or LinkedIn, you agree to the <Link href="/policies/terms" target="_blank" rel="noopener noreferrer">Terms</Link> and <Link href="/policies/community-guidelines" target="_blank" rel="noopener noreferrer">Community guidelines</Link>, and confirm you’ve reached the age of majority where you live.
           </p>
           <div className="or">or sign up with email</div>
           <form ref={form} onSubmit={submit} noValidate>
@@ -237,7 +237,7 @@ export function SignUpForm({ proof, human = false }: { proof: Proof; human?: boo
             <label className="cb">
               <input type="checkbox" id="tm" checked={v.tm} onChange={(e) => set("tm", e.target.checked)} aria-describedby="tm-err" />
               <span>
-                I agree to the <Link href="/policies/terms" target="_blank">Terms</Link> and <Link href="/policies/community-guidelines" target="_blank">Community guidelines</Link>, and I’ve reached the age of majority where I live.
+                I agree to the <Link href="/policies/terms" target="_blank" rel="noopener noreferrer">Terms</Link> and <Link href="/policies/community-guidelines" target="_blank" rel="noopener noreferrer">Community guidelines</Link>, and I’ve reached the age of majority where I live.
               </span>
             </label>
             <div className="er" id="tm-err" style={{ margin: "-8px 0 12px" }}>{errs.tm}</div>

@@ -64,7 +64,7 @@ export function SetupForm({ token, first, email, needsProvince = false }: { toke
           <label className="cb">
             <input type="checkbox" id="tm" checked={terms} onChange={(e) => { setTerms(e.target.checked); setErrs((x) => ({ ...x, terms: "" })); }} aria-describedby="tm-err" />
             <span>
-              I agree to the <Link href="/policies/terms" target="_blank">Terms</Link> and <Link href="/policies/community-guidelines" target="_blank">Community guidelines</Link>, and I’ve reached the age of majority where I live.
+              I agree to the <Link href="/policies/terms" target="_blank" rel="noopener noreferrer">Terms</Link> and <Link href="/policies/community-guidelines" target="_blank" rel="noopener noreferrer">Community guidelines</Link>, and I’ve reached the age of majority where I live.
             </span>
           </label>
           <div className="er" id="tm-err" style={{ margin: "-8px 0 12px" }}>{errs.terms}</div>
