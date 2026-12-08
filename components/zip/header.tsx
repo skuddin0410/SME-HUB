@@ -9,44 +9,35 @@ import { CommandPalette, PALETTE_EVENT, type NavNote } from "@/components/site-n
 import { ZipAv } from "@/components/zip/bits";
 import { SignOutButton } from "@/components/hub-client";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { RESOURCES_MENU, type NavItem } from "@/lib/site";
+import type { NavItem } from "@/lib/site";
 
 type Me = { id: string; full_name: string; avatar_url: string | null; headline?: string | null; plan?: string | null } | null;
 
-/** Update 66 (review item 17): Explore is for discovery only; personal tools moved to Me, resources to Resources. */
-const DISCOVER_MENU: NavItem[] = [
-  { label: "Members", href: "/members" },
+/** Phase 2 (review, 8 Dec): Explore is about 12 links under 3 headings. Members, Business Directory and the left-menu tools are not repeated here. */
+const COMMUNITY_MENU: NavItem[] = [
   { label: "Groups", href: "/groups" },
-  { label: "Hashtags", href: "/hashtags" },
   { label: "Your network, live", href: "/network/live" },
-  { label: "Business Directory", href: "/businesses" },
-  // { label: "Businesses for Sale", href: "/for-sale" }, // Dec 3 (SK): paused for a few months (lib/paused.ts); bring back with the section.
-  { label: "SME Advisors", href: "/smb-advisor" },
-  { label: "Get unstuck", href: "/unstuck" },
   { label: "Member Spotlight", href: "/spotlight" },
+  { label: "Get unstuck", href: "/unstuck" },
+  { label: "SMB Circle Advisors", href: "/smb-advisor" },
 ];
-const HAPPENING_MENU: NavItem[] = [
+const LEARN_MENU: NavItem[] = [
   { label: "Events", href: "/events" },
-  // { label: "Jobs", href: "/jobs" }, // Dec 3 (SK): paused for a few months (lib/paused.ts); bring back with the section.
-  // { label: "Courses", href: "/courses" }, // Dec 3 (SK): paused for a few months (lib/paused.ts); bring back with the section.
-  { label: "Member blogs", href: "/member-blogs" },
   { label: "News", href: "/news" },
   { label: "Small Business Podcast", href: "/podcast" },
+  { label: "Business guides", href: "/guides" },
+  { label: "Province guides and all resources", href: "/resources" },
+];
+const TOOLS_MENU: NavItem[] = [
   { label: "Ask Maple (AI)", href: "/ask" },
+  { label: "Grant Finder", href: "/grants" },
+  { label: "Business tools", href: "/tools" },
 ];
 const ABOUT_LINKS: NavItem[] = [
   { label: "About SMB Circle", href: "/about" },
   { label: "How SMB Circle works", href: "/how-sme-hub-works" },
-  { label: "The CanadianSME family", href: "/about#family" },
-  { label: "The Foundation", href: "/about#foundation" },
   { label: "Membership plans", href: "/membership-plans" },
   { label: "Contact", href: "/contact" },
-];
-const TOOLS_MENU: NavItem[] = [
-  { label: "Business guides", href: "/guides" },
-  { label: "Grant Finder", href: "/grants" },
-  { label: "Business tools", href: "/tools" },
-  { label: "All resources", href: "/resources" },
 ];
 
 const TEAM_MENU: [string, NavItem[]][] = [
@@ -112,6 +103,8 @@ export function ZipHeader({
   const pathname = pending ?? current;
   const [open, setOpen] = useState<null | "explore" | "team" | "notes" | "me">(null);
   const [palette, setPalette] = useState(false);
+  const [mac, setMac] = useState(false);
+  useEffect(() => setMac(/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)), []);
   const [unreadNow, setUnreadNow] = useState(unread);
   const bar = useRef<HTMLDivElement>(null);
   useEffect(() => setUnreadNow(unread), [unread]);
@@ -188,7 +181,7 @@ export function ZipHeader({
           <button type="button" className="spill" onClick={() => setPalette(true)} aria-label="Search SMB Circle">
             <Ic n="search" />
             <span style={{ flex: "1 1 auto", textAlign: "left", fontSize: 13 }}>Search</span>
-            <kbd aria-hidden="true">⌘K</kbd>
+            <kbd aria-hidden="true" className="kbhint">{mac ? "⌘K" : "Ctrl K"}</kbd>
           </button>
         </div>
 
@@ -280,10 +273,17 @@ export function ZipHeader({
                   </div>
                 )}
               </div>
-              <Link className="tbtn up" href="/membership-plans">
-                <Ic n="crown" />
-                Upgrade<span className="upx"> plan</span>
-              </Link>
+              {me.plan === "advisor" ? (
+                <Link className="tbtn planchip" href="/billing">
+                  <Ic n="crown" />
+                  Plan: Advisor
+                </Link>
+              ) : (
+                <Link className="tbtn up" href="/membership-plans">
+                  <Ic n="crown" />
+                  Upgrade<span className="upx"> plan</span>
+                </Link>
+              )}
             </>
           ) : (
             <>
@@ -299,26 +299,16 @@ export function ZipHeader({
         </div>
 
         {open === "explore" && (
-          // 6 Dec (SK): one Explore menu holds what used to be About, Explore and Resources
-          <div className="mega mega4">
-            <Col title="Discover" items={DISCOVER_MENU} />
-            <Col title="What’s on" items={HAPPENING_MENU} />
-            <div className="col">
-              <h3>Tools and resources</h3>
-              {[...TOOLS_MENU.filter((l) => l.href !== "/resources"), ...RESOURCES_MENU].map((l) => (
-                <Link key={l.href} href={l.href} className="mlink">{l.label}</Link>
+          // Phase 2: three headings, about 12 links
+          <div className="mega mega3">
+            <Col title="Community" items={COMMUNITY_MENU} />
+            <Col title="Learn" items={LEARN_MENU} />
+            <Col title="Tools" items={TOOLS_MENU} />
+            <p className="mabout">
+              {ABOUT_LINKS.map((l) => (
+                <Link key={l.href} href={l.href}>{l.label}</Link>
               ))}
-              <Link href="/resources" className="mlink" style={{ fontWeight: 700 }}>Province guides and all resources →</Link>
-            </div>
-            <div className="col">
-              <h3>About SMB Circle</h3>
-              {ABOUT_LINKS.filter((l) => l.href !== "/membership-plans").map((l) => (
-                <Link key={l.href} href={l.href} className="mlink">{l.label}</Link>
-              ))}
-              <Link href="/membership-plans" className="promo">
-                <b>Membership plans</b>More connections, company pages and featured offers.
-              </Link>
-            </div>
+            </p>
           </div>
         )}
         {open === "team" && (
