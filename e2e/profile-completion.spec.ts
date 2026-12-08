@@ -17,11 +17,11 @@ test.describe("a member with 2 of 5 done", () => {
   test("Home shows the card with the missing steps, and the right rail says Profile ready 2 of 5", async ({ page }) => {
     await page.goto("/feed", { waitUntil: "domcontentloaded" });
     const card = page.locator("#pccard");
-    await expect(card.getByRole("heading", { name: "Your profile is 2 of 5 ready" })).toBeVisible();
-    await expect(card.getByText("3 steps left")).toBeVisible();
-    for (const t of ["Add a profile photo", "Add your headline", "Add your city", "Say what you can help with", "Add your business page"]) await expect(card.getByText(t, { exact: true })).toBeVisible();
-    await expect(card.getByText("Done")).toHaveCount(2);
-    await expect(card.getByText("Let AI set it up from your website")).toBeVisible();
+    await expect(card.getByRole("heading", { name: "Nice work. 3 steps to a ready profile." })).toBeVisible();
+    await expect(card.getByText(/3 steps left/)).toBeVisible();
+    for (const t of ["Photo", "Headline", "City", "Can help with", "Business page"]) await expect(card.locator(".gs5t", { hasText: t })).toBeVisible();
+    await expect(card.locator("li.done")).toHaveCount(2);
+    await expect(card.getByText("Fastest way: let AI set it up from your website")).toBeVisible();
     await expect(page.getByText("Profile ready", { exact: true })).toBeVisible();
     await expect(page.getByText("2 of 5", { exact: true }).first()).toBeVisible();
     await expect(page.getByText("Next: add your city")).toBeVisible();
@@ -44,7 +44,7 @@ test.describe("a member with 2 of 5 done", () => {
 
   test("Add city opens a small window and Save asks for a value", async ({ page }) => {
     await page.goto("/feed", { waitUntil: "domcontentloaded" });
-    await page.locator("#pccard").getByRole("button", { name: "Add" }).first().click();
+    await page.locator("#pccard .gs5go").click();
     const dlg = page.getByRole("dialog");
     await expect(dlg.getByRole("heading", { name: "Your city" })).toBeVisible();
     await dlg.getByRole("button", { name: "Save" }).click();
@@ -55,7 +55,7 @@ test.describe("a member with 2 of 5 done", () => {
 
   test("Can help with: pick up to 5", async ({ page }) => {
     await page.goto("/feed", { waitUntil: "domcontentloaded" });
-    await page.locator("#pccard").getByRole("button", { name: "Add" }).nth(1).click();
+    await page.locator("#pccard").getByRole("button", { name: /^Step 4/ }).click();
     const dlg = page.getByRole("dialog");
     await expect(dlg.getByRole("heading", { name: "What can you help with?" })).toBeVisible();
     for (const t of ["Bookkeeping", "Local marketing", "Hiring", "Websites", "Catering"]) await dlg.getByRole("button", { name: t, exact: true }).click();

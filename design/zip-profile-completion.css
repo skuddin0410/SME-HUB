@@ -56,3 +56,18 @@ select.field.sm{min-height:34px;padding:4px 8px;font-size:13px}
 
 .gsgrid.pcone{grid-template-columns:1fr}
 .pccard .gslist .btn{white-space:nowrap}
+
+/* ===== Profile ready card, same look as Your first week (8 Dec, SK) ===== */
+.zip .gs5ai{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid #DCE5F3}
+.zip .gs5aic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#EAF2FF;color:#0068A8;flex:none}
+.zip .gs5ai strong{font-size:13.5px;line-height:1.3;color:#0F172A}
+.zip .gs5ai .small{color:#64748B;font-size:12px;line-height:1.35}
+.zip .gs5ai .btn{white-space:nowrap;flex:none}
+.zip button.gs5step,.zip label.gs5step{background:none;border:0;font:inherit;cursor:pointer}
+.zip label.gs5step:focus-within{outline:2px solid #0079C4;outline-offset:3px}
+.zip .gs5stat.locked{cursor:default}
+@media(max-width:640px){.zip .gs5ai{flex-wrap:wrap}.zip .gs5ai .btn{width:100%;justify-content:center}}
+.dark .zip .gs5ai{background:#0B1222;border-color:#1C3058}
+.dark .zip .gs5ai strong{color:#F1F5F9}
+.dark .zip .gs5ai .small{color:#B6C3D9}
+.dark .zip .gs5aic{background:#1C3058;color:#93C5FD}
