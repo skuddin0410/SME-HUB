@@ -735,3 +735,11 @@ html.dark .zip .errtxt,.dark .zip .errtxt,[data-theme="dark"] .zip .errtxt{color
   .zip .cols.feedcols{grid-template-columns:minmax(220px,1fr) minmax(0,642px) minmax(220px,1fr)}
   .zip .cols.feedcols>.rail,.zip .cols.feedcols>.mid{grid-column:auto}
 }
+
+/* Phase 2 (review, 8 Dec): Explore has three headings; keyboard hint hidden on phones; plan chip for the Advisor plan */
+.zip .mega.mega3{left:auto;right:32px;display:grid;grid-template-columns:repeat(3,minmax(170px,1fr));gap:28px;max-width:min(720px,calc(100vw - 32px))}
+.zip .mega.mega3 .mabout{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px}
+.zip .mega.mega3 .mabout a{color:var(--muted,#5B6270);text-decoration:none}.zip .mega.mega3 .mabout a:hover{color:var(--accent)}
+@media (max-width:760px){.zip .mega.mega3{grid-template-columns:1fr 1fr}.zip .spill .kbhint{display:none}}
+@media (max-width:480px){.zip .mega.mega3{grid-template-columns:1fr}}
+html .zip header.top .tbtn.planchip{background:#EAF3FB;border-color:#B9D8F0;color:#04316D;border-radius:8px}

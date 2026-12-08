@@ -477,9 +477,9 @@ function MenuColumn({ title, items }: { title: string; items: NavItem[] }) {
   );
 }
 
-type Command = { type: string; label: string; run: () => void };
+type Command = { type: string; label: string; keys?: string; run: () => void };
 
-/** ⌘K: search everything, or jump straight to a page or an action. */
+/** Ctrl K or ⌘K: search everything, or jump straight to a page or an action. */
 export function CommandPalette({ onClose, signedIn }: { onClose: () => void; signedIn: boolean }) {
   const router = useRouter();
   const [q, setQ] = useState("");
@@ -507,6 +507,13 @@ export function CommandPalette({ onClose, signedIn }: { onClose: () => void; sig
           },
         ]
       : []),
+    { type: "Tool", label: "Grant Finder: funding programs that match your business", keys: "grant grants funding loan subsidy money", run: go("/grants") },
+    { type: "Tool", label: "Women Entrepreneurship Loan Fund", keys: "grant loan women funding welf", run: go("/grants/welf") },
+    { type: "Tool", label: "Business guides and funding guides", keys: "guide guides funding start grant province", run: go("/guides") },
+    { type: "Tool", label: "Business tools and calculators", keys: "tools calculator tax payroll", run: go("/tools") },
+    { type: "Tool", label: "Ask Maple (AI)", keys: "maple ai help question", run: go("/ask") },
+    { type: "Page", label: "Events", keys: "events summit show", run: go("/events") },
+    { type: "Page", label: "Help Centre", keys: "help support", run: go("/help") },
     { type: "Page", label: "People: find members and SMB advisors", run: go("/members") },
     { type: "Page", label: "Groups: topic circles for Canadian owners", run: go("/groups") },
     { type: "Page", label: "Business listings", run: go("/businesses") },
@@ -519,14 +526,17 @@ export function CommandPalette({ onClose, signedIn }: { onClose: () => void; sig
         ]
       : []),
   ];
+  const hits = term ? all.filter((c) => `${c.type} ${c.label} ${c.keys ?? ""}`.toLowerCase().includes(term.toLowerCase())) : all;
+  // tools first, so typing "grant" offers Grant Finder before posts and people
   const shown = [
+    ...hits.filter((c) => c.type === "Tool"),
     ...(term ? [{ type: "Search", label: `Search posts, people and businesses for "${term}"`, run: go(`/search?q=${encodeURIComponent(term)}`) }] : []),
-    ...(term ? all.filter((c) => `${c.type} ${c.label}`.toLowerCase().includes(term.toLowerCase())) : all),
+    ...hits.filter((c) => c.type !== "Tool"),
   ];
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-zinc-950/40 flex items-start justify-center pt-20 px-4"
+      className="fixed inset-0 z-50 bg-zinc-950/55 backdrop-blur-[2px] flex items-start justify-center pt-20 px-4"
       onClick={(e) => e.target === e.currentTarget && onClose()}
       role="dialog"
       aria-modal="true"
