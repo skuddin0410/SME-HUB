@@ -13,7 +13,7 @@ for (const k of ["blog", "news", "podcast"] as const) {
     const it = SECTIONS[k].items[0];
     await page.goto(`${SECTIONS[k].path}/${it.slug}`, { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: it.title, level: 1 })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Open canadiansme.ca/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Open (canadiansme\.ca|smbpodcast\.ca)/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Related" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Find an advisor" })).toBeVisible();
   });
