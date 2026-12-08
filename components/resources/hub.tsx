@@ -19,7 +19,7 @@ const ITEMS: Item[] = [
   ...PROVINCE_MENU.map((p) => ({ label: p.label, href: p.href, kind: "province" as const, text: `Registering, taxes, funding and support in ${p.label}.` })),
   ...RESOURCES_MENU.map((r) => ({ label: r.label, href: r.href, kind: "audience" as const, text: "Funding, programs, step-by-step guides and community." })),
 ];
-const KINDS: [Item["kind"] | "", string][] = [["", "Everything"], ["tools", "Tools and funding"], ["guides", "Guides and courses"], ["province", "Province and territory"], ["audience", "Resources for…"]];
+const KINDS: [Item["kind"] | "", string][] = [["", "Everything"], ["tools", "Tools and funding"], ["guides", "Guides"], ["province", "Province and territory"], ["audience", "Resources for…"]];
 
 export function ResourcesHub() {
   const [q, setQ] = useState("");

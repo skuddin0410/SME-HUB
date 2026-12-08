@@ -83,7 +83,8 @@ export default async function BusinessPage({ params, searchParams }: { params: P
   const { supabase, userId, profile, isStaff } = await getViewer();
   const settings = await getBusinessSettings();
   // photos, shop, events and jobs only show when staff keep that tab switched on
-  const TABS = ALL_TABS.filter((t) => !(t in settings.tabs) || settings.tabs[t as keyof typeof settings.tabs]);
+  // Dec 7 (SK): Jobs is removed, so the Jobs tab is hidden on every business page
+  const TABS = ALL_TABS.filter((t) => !(t === "jobs" && PAUSED.jobs) && (!(t in settings.tabs) || settings.tabs[t as keyof typeof settings.tabs]));
   const tab: Tab = (TABS as readonly string[]).includes(rawTab ?? "") ? (rawTab as Tab) : "feed";
 
   const { data } = await supabase.from("companies").select("*").eq("slug", slug).maybeSingle();

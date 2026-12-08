@@ -7,6 +7,7 @@ import { CONTACT, EVENTS } from "@/lib/site";
 import { ZipHeader } from "@/components/zip/header";
 import { NavPending } from "@/components/nav-pending";
 import { ToastHost } from "@/components/toast";
+import { RemovedNote } from "@/components/removed-note";
 import { StaleActionWatch } from "@/components/stale-action-watch";
 import { SafetyHost } from "@/components/safety/host";
 import { CookieButton, CookieHost } from "@/components/policies/client";
@@ -182,6 +183,7 @@ export default async function HubShell({ children }: { children: React.ReactNode
         {children}
       </NavPending>
       <ToastHost />
+      <RemovedNote />
       <TaskToastHost />
       <SelectEnhancer />
       <ViewTracker />

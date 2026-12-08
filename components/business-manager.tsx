@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PAUSED } from "@/lib/paused";
 import { notFound } from "next/navigation";
 import { BTN_DANGER } from "@/components/cms/ui";
 import { ConfirmSubmit } from "@/components/cms/client";
@@ -55,7 +56,7 @@ export async function BusinessManager({ by, tab: rawTab, cms = false }: { by: { 
           .then((r) => (r.error ? supabase.from("business_photos").select("id, url, caption").eq("company_id", c.id).order("position").order("created_at") : r))
       : { data: [] },
     settings.tabs.shop ? supabase.from("business_products").select("id, name, price, available").eq("company_id", c.id).order("position").order("created_at") : { data: [] },
-    settings.tabs.jobs ? supabase.from("business_jobs").select("id, title, job_type, open").eq("company_id", c.id).order("created_at", { ascending: false }) : { data: [] },
+    (settings.tabs.jobs && !PAUSED.jobs) ? supabase.from("business_jobs").select("id, title, job_type, open").eq("company_id", c.id).order("created_at", { ascending: false }) : { data: [] },
     settings.tabs.events ? supabase.from("business_events").select("id, title, starts_at").eq("company_id", c.id).order("starts_at") : { data: [] },
   ]);
   const Row = ({ label, remove }: { label: React.ReactNode; remove: () => Promise<void> }) => (
@@ -86,7 +87,7 @@ export async function BusinessManager({ by, tab: rawTab, cms = false }: { by: { 
     // the business's own inbox stays private to its team (not shown in the CMS)
     ...(cms ? [] : [{ key: "inbox", label: `Inbox${unread ? ` (${unread})` : ""}`, href: `/businesses/mine/${c.slug}/inbox` }]),
     { key: "team", label: "Team" },
-    ...(settings.tabs.shop || settings.tabs.jobs || settings.tabs.events ? [{ key: "modules", label: "Shop, events and jobs" }] : []),
+    ...(settings.tabs.shop || (settings.tabs.jobs && !PAUSED.jobs) || settings.tabs.events ? [{ key: "modules", label: PAUSED.jobs ? "Shop and events" : "Shop, events and jobs" }] : []),
     { key: "publish", label: cms ? "Status and owner" : "Publish and share" },
   ];
   const tab = TABS.some((t) => t.key === rawTab && !("href" in t)) ? rawTab! : "details";
@@ -171,7 +172,7 @@ export async function BusinessManager({ by, tab: rawTab, cms = false }: { by: { 
         </div>
       )}
 
-      {settings.tabs.jobs && (
+      {(settings.tabs.jobs && !PAUSED.jobs) && (
         <div className="card">
           <h2>Jobs</h2>
           <ul className="mb-4 divide-y">
