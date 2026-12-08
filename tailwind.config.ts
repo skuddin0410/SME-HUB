@@ -27,8 +27,8 @@ export default {
       // sign-in and join screens (design: docs/design/auth.html)
       fontFamily: {
         inter: ["Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
-        jakarta: ["\"Red Hat Display\"", "Inter", "sans-serif"],
-        display: ["\"Red Hat Display\"", "Inter", "sans-serif"],
+        jakarta: ["\"Plus Jakarta Sans\"", "Inter", "sans-serif"],
+        display: ["\"Plus Jakarta Sans\"", "Inter", "sans-serif"],
       },
       boxShadow: {
         subtle: "0 1px 2px 0 rgba(15, 23, 42, 0.04)",
