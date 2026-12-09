@@ -16,7 +16,8 @@ export type Field = {
   required?: boolean;
   hint?: string;
 };
-export type Col = { key: string; label: string; kind?: "datetime" | "date" | "bool" | "money" | "status" | "checked" | "grant" };
+/** `labels` turns a stored value into words for a column no form field describes (Dec 9, SK). */
+export type Col = { key: string; label: string; kind?: "datetime" | "date" | "bool" | "money" | "status" | "checked" | "grant"; labels?: [string, string][] };
 export type ContentKind = {
   slug: string;
   title: string;
@@ -50,7 +51,7 @@ export const CONTENT: ContentKind[] = [
   {
     slug: "events", title: "Events", noun: "event", text: "Hub, CanadianSME and member events.",
     table: "hub_events", idCol: "id", select: "id, slug, title, type, status, starts_at, host_kind, host_id, city, fmt, flagship, cancelled_at",
-    cols: [{ key: "title", label: "Event" }, { key: "type", label: "Type" }, { key: "starts_at", label: "Starts", kind: "datetime" }, { key: "host_kind", label: "Host" }, { key: "status", label: "Status", kind: "status" }],
+    cols: [{ key: "title", label: "Event" }, { key: "type", label: "Type" }, { key: "starts_at", label: "Starts", kind: "datetime" }, { key: "host_kind", label: "Host", labels: [["csme", "CanadianSME"], ["hub", "SMB Circle"], ["member", "A member"]] }, { key: "status", label: "Status", kind: "status" }],
     search: ["title", "city"], status: { key: "status", options: ["draft", "published"] }, order: { key: "starts_at", ascending: false },
     fields: [
       { key: "title", label: "Title", kind: "text", max: 200, required: true },
@@ -169,7 +170,7 @@ export const CONTENT: ContentKind[] = [
   {
     slug: "threads", title: "Weekly threads", noun: "weekly thread", text: "Monday, Wednesday and Friday threads.",
     table: "weekly_threads", idCol: "id", select: "id, kind, title, week_start, opens_at, closes_at",
-    cols: [{ key: "title", label: "Thread" }, { key: "kind", label: "Day" }, { key: "week_start", label: "Week of", kind: "date" }, { key: "closes_at", label: "Closes", kind: "datetime" }],
+    cols: [{ key: "title", label: "Thread" }, { key: "kind", label: "Day", labels: [["mon", "Monday"], ["wed", "Wednesday"], ["fri", "Friday"], ["group", "Group thread"]] }, { key: "week_start", label: "Week of", kind: "date" }, { key: "closes_at", label: "Closes", kind: "datetime" }],
     search: ["title"], order: { key: "week_start", ascending: false },
     fields: [
       { key: "title", label: "Title", kind: "text", max: 160, required: true },

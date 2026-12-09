@@ -6,7 +6,7 @@ import { headers } from "next/headers";
 import { requireCms, isUuid, cleanSearch } from "@/lib/cms";
 import { BULK_FROM, bulkIds } from "@/lib/cms-business-status";
 import { slugify } from "@/lib/hub";
-import { flashUrl, friendlyDbError } from "@/lib/cms-flash";
+import { flashPath, flashUrl, friendlyDbError, UNDO_PARAM } from "@/lib/cms-flash";
 import { isBulkMemberAction, SUSPEND_REASONS, suspendText } from "@/lib/cms-members";
 import { mail, people } from "@/lib/apps/mail";
 import { siteUrl } from "@/lib/courses-mail";
@@ -299,19 +299,108 @@ export async function cmsHidePost(postId: string, hide: boolean) {
 export async function cmsDeletePost(postId: string, back?: string) {
   return run(async () => {
     id(postId);
-    const { supabase } = await requireCms();
-    await must(supabase.from("posts").delete().eq("id", postId).select("id"), "This post");
-    await done(supabase, "post.delete", "posts", postId);
-    if (back) redirect(back);
+    await trashAndOffer("post", [postId], "Post deleted.", back);
   });
 }
 
 export async function cmsDeleteComment(commentId: string) {
   return run(async () => {
     id(commentId);
+    await trashAndOffer("comment", [commentId], "Comment deleted.");
+  });
+}
+
+/** Dec 9 (SK): hide or show one comment (the author still sees a hidden one, as with posts). */
+export async function cmsHideComment(commentId: string, hide: boolean) {
+  return run(async () => {
+    id(commentId);
     const { supabase } = await requireCms();
-    await must(supabase.from("comments").delete().eq("id", commentId).select("id"), "This comment");
-    await done(supabase, "comment.delete", "comments", commentId);
+    const { data, error } = await supabase.rpc("cms_hide_comments", { p_ids: [commentId], p_hide: hide });
+    fail(error);
+    if (!data) throw new CmsError("Nothing changed. The comment may already be gone.");
+    await done(supabase, hide ? "comment.hide" : "comment.unhide", "comments", commentId);
+  });
+}
+
+/** Dec 9 (SK): turn comments off (or on) for one post. */
+export async function cmsSetPostComments(postId: string, open: boolean) {
+  return run(async () => {
+    id(postId);
+    const { supabase } = await requireCms();
+    await must(supabase.from("posts").update({ comments_closed: !open }).eq("id", postId).select("id"), "This post");
+    await done(supabase, open ? "post.comments_on" : "post.comments_off", "posts", postId);
+  });
+}
+
+/** Dec 9 (SK): the Posts list's bulk bar: Hide, Show, Turn comments off or on, Delete (with Undo). */
+export async function cmsBulkPosts(form: FormData) {
+  return run(async () => {
+    const ids = bulkIds(form.getAll("ids"));
+    if (!ids.length) throw new CmsError("Tick at least one post first.");
+    const act = String(form.get("act") ?? "");
+    if (act === "delete") return trashAndOffer("post", ids, `${ids.length} ${ids.length === 1 ? "post" : "posts"} deleted.`);
+    const { supabase } = await requireCms();
+    const now = new Date().toISOString();
+    const update: Record<string, unknown> | null =
+      act === "hide" ? { hidden_at: now } : act === "show" ? { hidden_at: null } : act === "comments_off" ? { comments_closed: true } : act === "comments_on" ? { comments_closed: false } : null;
+    if (!update) throw new CmsError("Choose what to do with the ticked posts.");
+    const { data, error } = await supabase.from("posts").update(update).in("id", ids).select("id");
+    fail(error);
+    for (const r of data ?? []) await supabase.rpc("cms_log", { p_action: `post.${act}`, p_entity: "posts", p_entity_id: r.id, p_data: {} });
+    revalidatePath("/", "layout");
+    const n = data?.length ?? 0;
+    const what = { hide: "hidden", show: "shown again", comments_off: "closed to new comments", comments_on: "open to comments again" }[act as "hide"];
+    const h = await headers();
+    redirect(flashUrl(h.get("referer"), h.get("host"), `${n} ${n === 1 ? "post" : "posts"} ${what}.`, "ok"));
+  });
+}
+
+/** Dec 9 (SK): the Comments list's bulk bar: Hide, Show, Delete (with Undo). */
+export async function cmsBulkComments(form: FormData) {
+  return run(async () => {
+    const ids = bulkIds(form.getAll("ids"));
+    if (!ids.length) throw new CmsError("Tick at least one comment first.");
+    const act = String(form.get("act") ?? "");
+    if (act === "delete") return trashAndOffer("comment", ids, `${ids.length} ${ids.length === 1 ? "comment" : "comments"} deleted.`);
+    if (act !== "hide" && act !== "show") throw new CmsError("Choose what to do with the ticked comments.");
+    const { supabase } = await requireCms();
+    const { data, error } = await supabase.rpc("cms_hide_comments", { p_ids: ids, p_hide: act === "hide" });
+    fail(error);
+    for (const c of ids) await supabase.rpc("cms_log", { p_action: act === "hide" ? "comment.hide" : "comment.unhide", p_entity: "comments", p_entity_id: c, p_data: {} });
+    revalidatePath("/", "layout");
+    const n = Number(data ?? 0);
+    const h = await headers();
+    redirect(flashUrl(h.get("referer"), h.get("host"), `${n} ${n === 1 ? "comment" : "comments"} ${act === "hide" ? "hidden" : "shown again"}.`, "ok"));
+  });
+}
+
+/**
+ * Dec 9 (SK): every CMS delete of a post, comment, business page or review goes to the trash first, and the page
+ * shows "Deleted. Undo" for 10 seconds. The trash is emptied after 30 days.
+ */
+async function trashAndOffer(entity: "post" | "comment" | "company" | "review", ids: string[], message: string, back?: string) {
+  const { supabase } = await requireCms();
+  const { data: batch, error } = await supabase.rpc("cms_trash_items", { p_entity: entity, p_ids: ids });
+  fail(error);
+  const table = { post: "posts", comment: "comments", company: "companies", review: "company_reviews" }[entity];
+  for (const x of ids) await supabase.rpc("cms_log", { p_action: `${entity === "company" ? "business" : entity}.delete`, p_entity: table, p_entity_id: x, p_data: { undo: batch } });
+  revalidatePath("/", "layout");
+  const h = await headers();
+  const url = back ? flashPath(back, message) : flashUrl(h.get("referer"), h.get("host"), message, "ok");
+  redirect(`${url}&${UNDO_PARAM}=${encodeURIComponent(String(batch))}`);
+}
+
+/** "Undo" after a delete: everything deleted in that go comes back as it was. */
+export async function cmsUndoDelete(batch: string) {
+  return run(async () => {
+    id(batch);
+    const { supabase } = await requireCms();
+    const { data, error } = await supabase.rpc("cms_restore_batch", { p_batch: batch });
+    fail(error);
+    await supabase.rpc("cms_log", { p_action: "trash.restore", p_entity: "cms_trash", p_entity_id: batch, p_data: { count: data } });
+    revalidatePath("/", "layout");
+    const h = await headers();
+    redirect(flashUrl(h.get("referer"), h.get("host"), Number(data) ? "Restored. Everything is back as it was." : "Nothing to restore: it was already put back.", "ok"));
   });
 }
 
@@ -460,17 +549,15 @@ export async function cmsPublishAllDrafts(q: string) {
 export async function cmsDeleteCompany(companyId: string) {
   return run(async () => {
     id(companyId);
-    const { supabase } = await requireCms();
-    await must(supabase.from("companies").delete().eq("id", companyId).select("id"), "This business");
-    await done(supabase, "business.delete", "companies", companyId);
+    await trashAndOffer("company", [companyId], "Business page deleted.");
   });
 }
 
 /** Deleted from its own CMS edit page: back to the list afterwards. */
 export async function cmsDeleteCompanyAndLeave(companyId: string) {
   return run(async () => {
-    await cmsDeleteCompany(companyId);
-    redirect("/cms/businesses");
+    id(companyId);
+    await trashAndOffer("company", [companyId], "Business page deleted.", "/cms/businesses");
   });
 }
 
@@ -496,9 +583,7 @@ export async function cmsDeleteReview(companyId: string, authorId: string) {
   return run(async () => {
     id(companyId);
     id(authorId);
-    const { supabase } = await requireCms();
-    await must(supabase.from("company_reviews").delete().eq("company_id", companyId).eq("author_id", authorId).select("company_id"), "This review");
-    await done(supabase, "review.delete", "company_reviews", `${companyId}:${authorId}`);
+    await trashAndOffer("review", [`${companyId}:${authorId}`], "Review deleted.");
   });
 }
 

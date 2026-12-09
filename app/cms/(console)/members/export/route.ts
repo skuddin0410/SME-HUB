@@ -1,7 +1,7 @@
 import { requireCms, type CmsUser } from "@/lib/cms";
 import { bulkIds } from "@/lib/cms-business-status";
 import { toCsv } from "@/lib/cms-members";
-import { MEMBER_TYPES } from "@/lib/hub";
+import { planLabel } from "@/lib/cms-words";
 
 /** Dec 9 (SK): "Export CSV" on the Members list: the ticked members as a spreadsheet. Admins only. */
 export async function POST(req: Request) {
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
       m.email,
       m.headline,
       m.location,
-      MEMBER_TYPES[m.member_type] ?? m.member_type,
+      planLabel(m.member_type),
       m.status === "suspended" ? "Suspended" : "Active",
       m.role === "admin" ? "Admin" : "Member",
       m.is_sample ? "Yes" : "No",

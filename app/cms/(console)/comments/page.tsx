@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { requireCms, pageOf, rangeOf, cleanSearch, fmtDate, CMS_PAGE } from "@/lib/cms";
-import { ConfirmSubmit } from "@/components/cms/client";
-import { BTN_DANGER, Card, Empty, Filters, INPUT, PageHeader, Pager, Person, TABLE, TD, TH, TH_ACT, TD_ACT, TR } from "@/components/cms/ui";
-import { cmsDeleteComment } from "@/app/cms/actions";
+import { Badge, Card, Empty, Filters, INPUT, PageHeader, Pager, Person, TABLE, TD, TH, TR } from "@/components/cms/ui";
+import { cmsBulkComments, cmsDeleteComment, cmsHideComment } from "@/app/cms/actions";
+import { AllCheck, BulkBar, MenuAction, MenuLink, RowCheck, RowMenu } from "@/components/cms/list-kit";
+import { plural } from "@/lib/cms-words";
 
 export const metadata = { title: "Comments" };
+const FORM = "comment-bulk";
 type Who = { id: string; full_name: string; avatar_url: string | null };
-type Row = { id: string; body: string; created_at: string; post_id: string; author: Who | null; post: { id: string; body: string } | null };
+type Row = { id: string; body: string; created_at: string; post_id: string; hidden_at: string | null; author: Who | null; post: { id: string; body: string } | null };
 
 export default async function CmsComments({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
   const sp = await searchParams;
@@ -15,7 +17,7 @@ export default async function CmsComments({ searchParams }: { searchParams: Prom
   const { supabase } = await requireCms();
   let query = supabase
     .from("comments")
-    .select("id, body, created_at, post_id, author:profiles!comments_author_id_fkey(id, full_name, avatar_url), post:posts!comments_post_id_fkey(id, body)", { count: "exact" })
+    .select("id, body, created_at, post_id, hidden_at, author:profiles!comments_author_id_fkey(id, full_name, avatar_url), post:posts!comments_post_id_fkey(id, body)", { count: "exact" })
     .order("created_at", { ascending: false })
     .range(...rangeOf(page));
   if (q) query = query.ilike("body", `%${q}%`);
@@ -25,44 +27,59 @@ export default async function CmsComments({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <PageHeader title="Comments" description="Replies on every post, newest first." />
+      <PageHeader title="Comments" description={`${plural(count ?? 0, "comment")} on posts, newest first.`} />
       <Filters reset="/cms/comments">
         <input name="q" defaultValue={q} placeholder="Words in the comment" aria-label="Search comments" className={`${INPUT} min-w-[15rem] flex-1`} />
       </Filters>
+      <BulkBar
+        formId={FORM}
+        action={cmsBulkComments}
+        hint="Tick comments to act on many at once"
+        acts={[
+          { act: "hide", label: "Hide", ask: (n) => `Hide ${n === 1 ? "this comment" : `${n} comments`}? Members won’t see ${n === 1 ? "it" : "them"}; the authors still do.` },
+          { act: "show", label: "Show" },
+          { act: "delete", label: "Delete…", danger: true, ask: (n) => `Delete ${n === 1 ? "this comment" : `${n} comments`}? You can undo this for 10 seconds.` },
+        ]}
+      />
       <Card flush>
         {rows.length === 0 ? (
           <Empty>No comments match.</Empty>
         ) : (
-          <div className="overflow-x-auto">
-            <table className={TABLE}>
-              <thead>
-                <tr>
-                  <th className={TH}>Comment</th>
-                  <th className={TH}>Author</th>
-                  <th className={TH}>On post</th>
-                  <th className={TH}>When</th>
-                  <th className={TH_ACT}>Actions</th>
+          <table className={TABLE}>
+            <thead>
+              <tr>
+                <th className={`${TH} w-10`}><AllCheck formId={FORM} /></th>
+                <th className={TH}>Comment</th>
+                <th className={TH}>Author</th>
+                <th className={TH}>Posted</th>
+                <th className={TH}>Status</th>
+                <th className={`${TH} w-12`}><span className="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((c) => (
+                <tr key={c.id} className={`${TR} has-[:checked]:bg-[#EAF3FB] ${c.hidden_at ? "text-zinc-400" : ""}`}>
+                  <td className={TD}><RowCheck formId={FORM} id={c.id} label={c.body.slice(0, 40)} /></td>
+                  <td className={`${TD} max-w-[30rem]`}>
+                    <span className={`line-clamp-1 font-semibold ${c.hidden_at ? "text-zinc-500" : "text-zinc-900"}`}>{c.body}</span>
+                    <Link href={`/cms/posts/${c.post_id}`} className="line-clamp-1 text-[0.8125rem] text-zinc-500 hover:underline">On: {c.post?.body || "a post"}</Link>
+                  </td>
+                  <td className={`${TD} max-w-[12rem]`}><Person person={c.author} size={28} /></td>
+                  <td className={`${TD} whitespace-nowrap text-zinc-600`}>{fmtDate(c.created_at, true)}</td>
+                  <td className={TD}>{c.hidden_at ? <Badge tone="zinc">Hidden</Badge> : <Badge tone="green">Shown</Badge>}</td>
+                  <td className={`${TD} text-right`}>
+                    <RowMenu label={c.body.slice(0, 40)}>
+                      <MenuLink href={`/cms/posts/${c.post_id}`}>Open the post</MenuLink>
+                      <MenuAction action={cmsHideComment.bind(null, c.id, !c.hidden_at)} confirm={c.hidden_at ? undefined : "Hide this comment? Members won’t see it; the author still does. You can show it again any time."}>
+                        {c.hidden_at ? "Show" : "Hide"}
+                      </MenuAction>
+                      <MenuAction danger action={cmsDeleteComment.bind(null, c.id)} confirm="Delete this comment? You can undo this for 10 seconds.">Delete…</MenuAction>
+                    </RowMenu>
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {rows.map((c) => (
-                  <tr key={c.id} className={TR}>
-                    <td className={`${TD} min-w-[16rem] max-w-[28rem]`}><span className="line-clamp-2 text-zinc-900">{c.body}</span></td>
-                    <td className={`${TD} max-w-[12.5rem]`}><Person person={c.author} size={28} /></td>
-                    <td className={`${TD} max-w-[16.25rem]`}>
-                      <Link href={`/cms/posts/${c.post_id}`} className="line-clamp-1 text-zinc-600 hover:underline">{c.post?.body ?? "Post"}</Link>
-                    </td>
-                    <td className={`${TD} whitespace-nowrap text-zinc-600`}>{fmtDate(c.created_at, true)}</td>
-                    <td className={TD_ACT}>
-                      <form action={cmsDeleteComment.bind(null, c.id)}>
-                        <ConfirmSubmit className={`${BTN_DANGER} h-8 px-2.5`} confirm="Delete this comment?">Delete</ConfirmSubmit>
-                      </form>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
         )}
       </Card>
       <Pager page={page} size={CMS_PAGE} shown={rows.length} total={count} path="/cms/comments" params={{ q }} />

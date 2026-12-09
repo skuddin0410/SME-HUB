@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CheckCircle2, CircleDashed } from "lucide-react";
 import { requireCms, pageOf, cleanSearch, fmtDate, timeAgo, CMS_PAGE, type CmsUser } from "@/lib/cms";
-import { MEMBER_TYPES } from "@/lib/hub";
+import { CMS_PLANS, planLabel } from "@/lib/cms-words";
 import { Badge, BTN_OUTLINE, Card, Empty, Filters, INPUT, PageHeader, Pager, Person, PLAN_TONE, SELECT, TABLE, TD, TH } from "@/components/cms/ui";
 import { ConfirmSubmit } from "@/components/cms/client";
 import { AllBox, MemberBulkBar, RowBox } from "@/components/cms/members-client";
@@ -23,7 +23,7 @@ export default async function CmsMembers({ searchParams }: { searchParams: Promi
     q: cleanSearch(sp.q),
     status: pick(sp.status, ["active", "suspended"]),
     role: pick(sp.role, ["member", "admin"]),
-    plan: pick(sp.plan, Object.keys(MEMBER_TYPES)),
+    plan: pick(sp.plan, Object.keys(CMS_PLANS)),
     confirmed: pick(sp.confirmed, ["yes", "no"]),
     demo: demoFilter(sp.demo),
   };
@@ -76,7 +76,7 @@ export default async function CmsMembers({ searchParams }: { searchParams: Promi
         <input id="m-q" name="q" defaultValue={params.q} placeholder="Name, email, headline or city" className={`${INPUT} min-w-[13.75rem] flex-1`} />
         <select name="plan" defaultValue={params.plan} aria-label="Plan" className={SELECT}>
           <option value="">Any plan</option>
-          {Object.entries(MEMBER_TYPES).map(([v, l]) => (
+          {Object.entries(CMS_PLANS).map(([v, l]) => (
             <option key={v} value={v}>{l}</option>
           ))}
         </select>
@@ -102,7 +102,7 @@ export default async function CmsMembers({ searchParams }: { searchParams: Promi
         </select>
       </Filters>
 
-      <MemberBulkBar formId={FORM} bulk={cmsBulkMembers} suspend={cmsSuspendMembers} exportTo="/cms/members/export" demoView={params.demo === "only"} plans={MEMBER_TYPES} />
+      <MemberBulkBar formId={FORM} bulk={cmsBulkMembers} suspend={cmsSuspendMembers} exportTo="/cms/members/export" demoView={params.demo === "only"} plans={CMS_PLANS} />
 
       <Card flush>
         {rows.length === 0 ? (
@@ -146,7 +146,7 @@ export default async function CmsMembers({ searchParams }: { searchParams: Promi
                       {m.provider !== "email" && <span className="text-[0.7812rem] capitalize text-zinc-500">via {m.provider}</span>}
                     </td>
                     <td className={TD}>
-                      <Badge tone={PLAN_TONE[m.member_type]}>{MEMBER_TYPES[m.member_type]}</Badge>
+                      <Badge tone={PLAN_TONE[m.member_type]}>{planLabel(m.member_type)}</Badge>
                     </td>
                     <td className={TD}>
                       <span className="flex flex-wrap gap-1">

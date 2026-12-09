@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { requireCms, fmtDate, timeAgo, isUuid, type CmsEvent, type CmsUser } from "@/lib/cms";
-import { MEMBER_TYPES } from "@/lib/hub";
+import { CMS_PLANS, planLabel } from "@/lib/cms-words";
 import { AvatarImg } from "@/components/hub-client";
 import { ConfirmSubmit } from "@/components/cms/client";
 import { ActivityList, peopleFor } from "@/components/cms/activity";
@@ -57,7 +57,7 @@ export default async function CmsMember({ params }: { params: Promise<{ id: stri
           <h1 className="font-jakarta text-[1.4688rem] font-extrabold tracking-tight text-zinc-950">{m.full_name || "Member"}</h1>
           <p className="text-[0.875rem] text-zinc-600">{m.headline || "No headline"}</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
-            <Badge tone={PLAN_TONE[m.member_type]}>{MEMBER_TYPES[m.member_type]}</Badge>
+            <Badge tone={PLAN_TONE[m.member_type]}>{planLabel(m.member_type)}</Badge>
             {m.status === "suspended" ? <Badge tone="rose">Suspended</Badge> : <Badge tone="green">Active</Badge>}
             {m.role === "admin" && <Badge tone="violet">Admin</Badge>}
             {!m.email_confirmed_at && <Badge tone="amber">Email not confirmed</Badge>}
@@ -136,8 +136,8 @@ export default async function CmsMember({ params }: { params: Promise<{ id: stri
               </label>
               <label className="grid gap-1 text-[0.8438rem] font-medium text-zinc-700">
                 Plan
-                <select name="member_type" defaultValue={m.member_type} className={SELECT}>
-                  {Object.entries(MEMBER_TYPES).map(([v, l]) => (
+                <select name="member_type" defaultValue={m.member_type === "elite" ? "plus" : m.member_type} className={SELECT}>
+                  {Object.entries(CMS_PLANS).map(([v, l]) => (
                     <option key={v} value={v}>{l}</option>
                   ))}
                 </select>

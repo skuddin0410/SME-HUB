@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireCms, fmtDate, type CmsEvent } from "@/lib/cms";
-import { MEMBER_TYPES } from "@/lib/hub";
+import { CMS_PLANS, planLabel, plural } from "@/lib/cms-words";
 import { Badge, Card, PageHeader, Person, PLAN_TONE, Stat } from "@/components/cms/ui";
 import { ActivityList, peopleFor } from "@/components/cms/activity";
 import { businessQueue, contactQueue, heldQueue, unansweredQuestions } from "@/lib/cms-inbox";
@@ -101,12 +101,12 @@ export default async function CmsDashboard() {
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-6">
         <Stat label="Members" value={o.members} hint={`${o.signed_in_7d} signed in this week`} href="/cms/members" />
-        <Stat label="Posts" value={o.posts} hint={`${o.comments} comments`} href="/cms/posts" />
+        <Stat label="Posts" value={o.posts} hint={plural(o.comments, "comment")} href="/cms/posts" />
         <Stat label="Reactions" value={o.reactions} hint={`${o.reposts} reposts · ${o.saves} saves`} />
         <Stat label="Connections" value={o.connections} hint={`${o.pending_connections} pending`} href="/cms/connections" />
         <Stat label="Groups" value={o.groups} hint={`${o.group_members} memberships`} href="/cms/groups" />
         <Stat label="Open reports" value={o.open_reports} tone={o.open_reports ? "rose" : "zinc"} hint="Need a decision" href="/cms/reports" />
-        <Stat label="Business listings" value={o.companies} hint={`${o.reviews} reviews`} href="/cms/businesses" />
+        <Stat label="Business listings" value={o.companies} hint={plural(o.reviews, "review")} href="/cms/businesses" />
         <Stat label="Messages" value={o.messages} hint="Content stays private" href="/cms/messages" />
         <Stat label="Suspended" value={o.suspended} tone={o.suspended ? "amber" : "zinc"} href="/cms/members?status=suspended" />
         <Stat label="Unconfirmed emails" value={o.unconfirmed} hint="Signed up, link not clicked" href="/cms/members?confirmed=no" />
@@ -169,7 +169,7 @@ export default async function CmsDashboard() {
                   <div className="min-w-0 flex-1">
                     <Person person={m} sub={m.headline || `Joined ${fmtDate(m.created_at)}`} />
                   </div>
-                  <Badge tone={PLAN_TONE[m.member_type]}>{MEMBER_TYPES[m.member_type as keyof typeof MEMBER_TYPES]}</Badge>
+                  <Badge tone={PLAN_TONE[m.member_type]}>{planLabel(m.member_type)}</Badge>
                 </li>
               ))}
             </ul>
@@ -177,8 +177,8 @@ export default async function CmsDashboard() {
 
           <Card title="Members by plan">
             <ul className="grid gap-2 text-[0.875rem]">
-              {Object.entries(MEMBER_TYPES).map(([k, label]) => {
-                const n = o.plans[k] ?? 0;
+              {Object.entries(CMS_PLANS).map(([k, label]) => {
+                const n = (o.plans[k] ?? 0) + (k === "plus" ? (o.plans.elite ?? 0) : 0); // the old elite plan is Plus
                 return (
                   <li key={k} className="grid grid-cols-[6.875rem_1fr_2.5rem] items-center gap-3">
                     <span className="text-zinc-700">{label}</span>
