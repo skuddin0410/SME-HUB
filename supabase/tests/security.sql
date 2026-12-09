@@ -2123,3 +2123,31 @@ select cms_restore_post_version('6d000000-0000-4000-8000-0000000000e1');
 reset role;
 select t.expect('history: the team restores an earlier version', (select body = 'the first words' from posts where id = '6d000000-0000-4000-8000-0000000000a1'));
 select t.expect('history: the restore is kept in the history', (select count(*) = 2 and bool_or(old_body = 'from the second page') from post_edits where post_id = '6d000000-0000-4000-8000-0000000000a1'));
+
+-- ===== CMS Phase 6e: scheduling and automated emails (0137) =====
+reset role; set request.jwt.claim.sub = ''; select set_config('app.now', '', false);
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+insert into posts (id, author_id, body, scheduled_at) values ('6e000000-0000-4000-8000-0000000000a1', '00000000-0000-0000-0000-00000000000b', 'goes out tomorrow', now() + interval '1 day');
+select t.expect('schedule: the team schedules a post', (select status = 'scheduled' from posts where id = '6e000000-0000-4000-8000-0000000000a1'));
+select t.expect_denied('schedule: a time in the past is refused', $$insert into posts (author_id, body, scheduled_at) values ('00000000-0000-0000-0000-00000000000b', 'too late', now() - interval '1 hour')$$);
+reset role; select set_config('app.now', (now() + interval '2 days')::text, false);
+select publish_due_posts();
+select t.expect('schedule: the job publishes it, dated when it went out', (select status = 'published' and created_at > now() + interval '1 day' from posts where id = '6e000000-0000-4000-8000-0000000000a1'));
+select set_config('app.now', '', false);
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+insert into posts (id, author_id, body, scheduled_at) values ('6e000000-0000-4000-8000-0000000000a2', '00000000-0000-0000-0000-00000000000b', 'publish now', now() + interval '3 days');
+update posts set status = 'published' where id = '6e000000-0000-4000-8000-0000000000a2';
+reset role;
+select t.expect('schedule: Publish now dates the post now', (select status = 'published' and created_at > now() - interval '1 minute' from posts where id = '6e000000-0000-4000-8000-0000000000a2'));
+
+insert into cron_targets (url, secret) values ('https://test.example.ca/api/cron/events', 'abcdefghijklmnopqrstu') on conflict do nothing;
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select t.expect_denied('emails: moderators cannot change the scheduled jobs', $$select cms_fix_email_job()$$);
+select t.expect('emails: the team sees the setup steps', (select cms_email_setup() ? 'email_on'));
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+select t.expect('emails: an admin adds the email job, with the same address and secret', (select cms_fix_email_job()));
+select t.expect('emails: the checklist sees the job', (select (cms_email_setup()->>'job')::boolean));
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select t.expect('emails: members see nothing', (select cms_email_setup() is null));
+reset role;
+select t.expect('emails: the job uses the same secret as the others', (select secret = 'abcdefghijklmnopqrstu' from cron_targets where url = 'https://test.example.ca/api/cron/workflows'));

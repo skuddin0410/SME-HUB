@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireCms, pageOf, rangeOf, cleanSearch, fmtDate, isUuid, CMS_PAGE } from "@/lib/cms";
-import { Badge, Card, Empty, Filters, INPUT, PageHeader, Pager, Person, SELECT, TABLE, TD, TH, TR } from "@/components/cms/ui";
+import { Badge, BTN_OUTLINE, BTN_PRIMARY, Card, Empty, Filters, INPUT, PageHeader, Pager, Person, SELECT, TABLE, TD, TH, TR } from "@/components/cms/ui";
 import { cmsBulkPosts, cmsDeletePost, cmsHidePost, cmsPinPost, cmsSetPostComments } from "@/app/cms/actions";
 import { AllCheck, BulkBar, MenuAction, MenuLink, RowCheck, RowMenu } from "@/components/cms/list-kit";
 import { plural, POST_KINDS, VISIBILITY } from "@/lib/cms-words";
@@ -48,6 +48,7 @@ export default async function CmsPosts({ searchParams }: { searchParams: Promise
       "id, body, kind, visibility, image_url, created_at, pinned_at, hidden_at, comments_closed, author:profiles!posts_author_id_fkey(id, full_name, avatar_url), group:groups!posts_group_id_fkey(id, name)",
       { count: "exact" },
     )
+    .neq("status", "scheduled") // CMS Phase 6e: scheduled posts have their own page
     .order("created_at", { ascending: false })
     .range(...rangeOf(page));
   if (params.q) query = query.ilike("body", `%${params.q}%`);
@@ -58,7 +59,7 @@ export default async function CmsPosts({ searchParams }: { searchParams: Promise
   if (params.hidden === "yes") query = query.not("hidden_at", "is", null);
   if (params.hidden === "no") query = query.is("hidden_at", null);
   if (unanswered) query = query.in("id", unanswered.length ? unanswered : ["00000000-0000-0000-0000-000000000000"]);
-  const { data, count, error } = await query;
+  const [{ data, count, error }, { count: waiting }] = await Promise.all([query, supabase.from("posts").select("id", { count: "exact", head: true }).eq("status", "scheduled")]);
   if (error) throw new Error(error.message);
   const rows = (data ?? []) as unknown as Row[];
   const { data: st } = rows.length ? await supabase.rpc("cms_post_stats", { p_ids: rows.map((r) => r.id) }) : { data: [] };
@@ -67,7 +68,14 @@ export default async function CmsPosts({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <PageHeader title="Posts" description={`${plural(count ?? 0, "post")} on SMB Circle, including private and group posts.`} />
+      <PageHeader
+        title="Posts"
+        description={`${plural(count ?? 0, "post")} on SMB Circle, including private and group posts.`}
+        actions={<>
+          <Link href="/cms/posts/scheduled" className={BTN_OUTLINE}>Scheduled ({waiting ?? 0})</Link>
+          <Link href="/cms/posts/scheduled" className={BTN_PRIMARY}>Schedule a post</Link>
+        </>}
+      />
       <Filters reset="/cms/posts">
         <input name="q" defaultValue={params.q} placeholder="Words in the post" aria-label="Search posts" className={`${INPUT} min-w-[13.75rem] flex-1`} />
         <select name="kind" defaultValue={params.kind} aria-label="Type" className={SELECT}>

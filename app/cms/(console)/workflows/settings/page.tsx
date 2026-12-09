@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireCms } from "@/lib/cms";
 import { BTN_OUTLINE, Card, PageHeader } from "@/components/cms/ui";
 import { WfSettingsForm } from "@/components/cms/workflow-bits";
+import { EmailChecklist } from "@/components/cms/email-checklist";
 
 export const metadata = { title: "Workflow settings" };
 
@@ -17,6 +18,7 @@ export default async function WorkflowSettings() {
   return (
     <>
       <PageHeader title="Workflow settings" description="Where prepared messages come from and which channels workflows may use." actions={<Link href="/cms/workflows" className={BTN_OUTLINE}>All workflows</Link>} />
+      <EmailChecklist />
       <Card>
         <WfSettingsForm senderEmail={email} emailOn={!!s?.email_on} pushOn={s?.push_on !== false} />
         <p className="mt-4 text-[0.8125rem] leading-relaxed text-zinc-500">
