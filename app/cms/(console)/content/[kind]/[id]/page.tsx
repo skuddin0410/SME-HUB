@@ -6,6 +6,8 @@ import { contentKind } from "@/lib/cms-content";
 import { Card, PageHeader } from "@/components/cms/ui";
 import { ContentForm, DeleteContent, StatusButtons } from "@/components/cms/content-form";
 import { loadOptions } from "@/lib/cms-content-server";
+import { HelpArticleEditor } from "@/components/cms/help-editor";
+import { Badge } from "@/components/cms/ui";
 
 export async function generateMetadata({ params }: { params: Promise<{ kind: string }> }) {
   const k = contentKind((await params).kind);
@@ -25,6 +27,25 @@ export default async function CmsContentEdit({ params }: { params: Promise<{ kin
   const r = row as unknown as Record<string, unknown>;
   const title = String(r[k.cols[0].key] ?? r[k.idCol]);
   const view = k.view ? k.view.replace("{slug}", encodeURIComponent(String(r.slug ?? ""))).replace("{id}", encodeURIComponent(id)) : null;
+  // Dec 9 (SK): help articles get their own editor (buttons instead of HTML, live preview, one Save bar)
+  if (k.slug === "help-articles") {
+    const draft = r.status === "draft";
+    return (
+      <>
+        <Link href={`/cms/content/${k.slug}`} className="flex items-center gap-1 text-[0.8438rem] text-zinc-500 hover:text-zinc-900"><ChevronLeft className="h-4 w-4" /> {k.title}</Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="font-jakarta text-[1.4688rem] font-extrabold tracking-tight text-zinc-950">{title}</h1>
+          {draft ? <Badge tone="amber">Draft</Badge> : <Badge tone="green">Published</Badge>}
+          <span className="flex-1" />
+          {view && !draft && <a href={view} target="_blank" rel="noreferrer" className="flex items-center gap-1 rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-[0.875rem] font-semibold text-zinc-800 hover:bg-zinc-50">View on hub <ExternalLink className="h-3.5 w-3.5" /></a>}
+        </div>
+        <HelpArticleEditor id={id} row={r} topics={options.topic ?? []} />
+        <Card title="Danger zone">
+          <DeleteContent slug={k.slug} id={id} noun={k.noun} />
+        </Card>
+      </>
+    );
+  }
   return (
     <>
       <Link href={`/cms/content/${k.slug}`} className="flex items-center gap-1 text-[0.8438rem] text-zinc-500 hover:text-zinc-900"><ChevronLeft className="h-4 w-4" /> {k.title}</Link>

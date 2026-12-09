@@ -1839,3 +1839,30 @@ set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-000
 select cms_reactivate('00000000-0000-0000-0000-00000000000b');
 reset role;
 select t.expect('suspend: reactivating clears the reason', (select status = 'active' and suspend_reason is null and suspend_note is null from profiles where id = '00000000-0000-0000-0000-00000000000b'));
+
+-- ===== CMS Phase 3: help article drafts and new addresses (0129) =====
+reset role;
+insert into help_topics (id, title, description, icon, position) values ('t-test', 'Test topic', 'x', 'spark', 99) on conflict (id) do nothing;
+insert into help_articles (id, topic, title, summary, tags, popular, html, position, updated_on, status)
+values ('draft-one', 't-test', 'Draft', 's', '', false, '<p>d</p>', 1, current_date, 'draft'),
+       ('live-one', 't-test', 'Live', 's', '', false, '<p>See <a href="#/a/draft-one">it</a></p>', 2, current_date, 'published'),
+       ('old-name', 't-test', 'Old', 's', '', false, '<p>o</p>', 3, current_date, 'published');
+set role anon; set request.jwt.claim.sub = '';
+select t.expect('help: visitors do not see draft articles', (select count(*) = 0 from help_articles where id = 'draft-one'));
+select t.expect('help: visitors see published articles', (select count(*) = 1 from help_articles where id = 'live-one'));
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000e2';
+select t.expect('help: members do not see draft articles', (select count(*) = 0 from help_articles where id = 'draft-one'));
+select t.expect_denied('help: members cannot change an address', $$select cms_rename_help_article('old-name', 'new-name')$$);
+select t.expect_denied('help: members cannot add redirects', $$insert into help_redirects (old_id, new_id) values ('x', 'live-one')$$);
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+select t.expect('help: the team sees drafts', (select count(*) = 1 from help_articles where id = 'draft-one'));
+select cms_rename_help_article('old-name', 'new-name');
+select t.expect('help: the article moves to the new address', (select count(*) = 1 from help_articles where id = 'new-name') and (select count(*) = 0 from help_articles where id = 'old-name'));
+select t.expect_denied('help: an address in use is refused', $$select cms_rename_help_article('new-name', 'live-one')$$);
+select t.expect_denied('help: a badly written address is refused', $$select cms_rename_help_article('new-name', 'Bad Name!')$$);
+select cms_rename_help_article('draft-one', 'draft-two');
+select t.expect('help: links in other articles follow the new address', (select html like '%#/a/draft-two"%' from help_articles where id = 'live-one'));
+select cms_rename_help_article('new-name', 'newer-name');
+set role anon; set request.jwt.claim.sub = '';
+select t.expect('help: anyone can read where an old address went', (select new_id = 'newer-name' from help_redirects where old_id = 'old-name') and (select new_id = 'newer-name' from help_redirects where old_id = 'new-name'));
+reset role;

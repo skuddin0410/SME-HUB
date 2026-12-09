@@ -22,11 +22,18 @@ const REMOVED_ARTICLES = new Set<string>([
 /** Everything in the Help Centre (82 short articles), read once per request. No videos (Update 7). */
 export const loadHelp = cache(async (): Promise<HelpKb> => {
   const s = db();
-  const [t, a] = await Promise.all([s.from("help_topics").select("*").order("position"), s.from("help_articles").select("*").order("position")]);
+  const [t, a] = await Promise.all([s.from("help_topics").select("*").order("position"), s.from("help_articles").select("*").eq("status", "published").order("position")]);
   const topics = ((t.data ?? []) as HelpTopic[]).filter((x) => !REMOVED_TOPICS.has(x.id));
   const articles = ((a.data ?? []) as HelpArticle[]).filter((x) => !REMOVED_TOPICS.has(x.topic) && !REMOVED_ARTICLES.has(x.id));
   return { topics, articles };
 });
+
+/** Dec 9 (SK): where an article lives now if its address was changed in the CMS. */
+export async function helpRedirect(id: string): Promise<string | null> {
+  if (!/^[a-z0-9-]{1,80}$/.test(id)) return null;
+  const { data } = await db().from("help_redirects").select("new_id").eq("old_id", id).maybeSingle();
+  return (data as { new_id: string } | null)?.new_id ?? null;
+}
 
 /** Article text keeps its original links (#/a/<id>, #/c/<id>) and picture paths (media/<file>); point them at the real pages. */
 export function articleHtml(html: string) {
