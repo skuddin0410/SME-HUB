@@ -56,6 +56,10 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
   const startBiz = bizParam && biz.some((b) => b.id === bizParam) ? bizParam : null;
   const messages: Msg[] = rows.map(({ id, sender_id, recipient_id, body, created_at, read_at, file_path, file_name, file_size, file_type }) => ({ id, sender_id, recipient_id, body, created_at, read_at, file_path, file_name, file_size, file_type }));
   const startWith = withParam && people.has(withParam) ? withParam : null;
+  // CMS Phase 6b: which of these people are on the SMB Circle team (checked here, on the server)
+  const others = [...people.keys()];
+  const { data: teamRows } = others.length ? await supabase.rpc("team_ids", { p_ids: others.slice(0, 500) }) : { data: [] };
+  const teamIds = ((teamRows ?? []) as (string | { team_ids: string })[]).map((x) => (typeof x === "string" ? x : x.team_ids));
   const me: Author = {
     id: userId,
     full_name: profile?.full_name ?? "You",
@@ -71,7 +75,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
           <h1>Messages</h1>
           <p className="muted">Private conversations with your connections, and messages to and from businesses.</p>
         </div>
-        <MessagingApp me={me} people={[...people.values()]} initialMessages={messages} startWith={startBiz ? `b:${startBiz}` : startWith} prefill={text} initialBiz={biz} startFilter={show === "business" ? "business" : undefined} scamWords={((safety.data as { words?: string[] } | null)?.words) ?? []} />
+        <MessagingApp me={me} people={[...people.values()]} initialMessages={messages} startWith={startBiz ? `b:${startBiz}` : startWith} prefill={text} initialBiz={biz} startFilter={show === "business" ? "business" : undefined} teamIds={teamIds} scamWords={((safety.data as { words?: string[] } | null)?.words) ?? []} />
       </div>
     </div>
   );

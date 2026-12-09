@@ -77,6 +77,7 @@ export function MessagingApp({
   startWith,
   prefill,
   scamWords = [],
+  teamIds = [],
   initialBiz = [],
   startFilter,
 }: {
@@ -87,6 +88,8 @@ export function MessagingApp({
   prefill: string;
   /** Update 41: the team's scam word list, for the "Be careful with this message" warning */
   scamWords?: string[];
+  /** CMS Phase 6b: senders on the SMB Circle team (their messages get a team note, not the scam warning) */
+  teamIds?: string[];
   initialBiz?: BizThread[];
   startFilter?: Filter;
 }) {
@@ -364,7 +367,7 @@ export function MessagingApp({
                 return (
                   <div key={m.id} className="stack" style={{ gap: 8 }}>
                     {newDay && <span className="muted small" style={{ textAlign: "center" }}>{dayLabel(m.created_at)}</span>}
-                    {m.sender_id !== me.id && <ScamWarning body={m.body} words={scamWords} from={m.sender_id} />}
+                    {m.sender_id !== me.id && <ScamWarning body={m.body} words={scamWords} from={m.sender_id} team={teamIds.includes(m.sender_id)} />}
                     <div className={cx("bubble", m.sender_id === me.id && "mine", m.file_name && "hasfile")} style={m.id.startsWith("tmp-") ? { opacity: 0.6 } : undefined} title={clock(m.created_at)}>
                       {m.file_name && <FileInMessage id={m.id} file={m as MessageFile} pending={m.id.startsWith("tmp-")} />}
                       {m.body && <LinkedText text={m.body} />}
