@@ -4,10 +4,12 @@
  * page they were on with the message in `?cmserr=`, and a banner at the top of the CMS shows it.
  */
 export const FLASH_PARAM = "cmserr";
+/** Dec 9 (SK): a done message ("3 members suspended.") goes in ?cmsok= and shows in green. */
+export const FLASH_OK_PARAM = "cmsok";
 export const FLASH_MAX = 240;
 
 /** The page to go back to, with the message added: only the path and query of the referer, and only if it is on this host. */
-export function flashUrl(referer: string | null | undefined, host: string | null | undefined, message: string): string {
+export function flashUrl(referer: string | null | undefined, host: string | null | undefined, message: string, tone: "error" | "ok" = "error"): string {
   let path = "/cms";
   try {
     if (referer) {
@@ -18,7 +20,9 @@ export function flashUrl(referer: string | null | undefined, host: string | null
     /* no usable referer: go to the CMS home */
   }
   const u = new URL(path, "http://cms.local");
-  u.searchParams.set(FLASH_PARAM, message.replace(/\s+/g, " ").trim().slice(0, FLASH_MAX));
+  u.searchParams.delete(FLASH_PARAM);
+  u.searchParams.delete(FLASH_OK_PARAM);
+  u.searchParams.set(tone === "ok" ? FLASH_OK_PARAM : FLASH_PARAM, message.replace(/\s+/g, " ").trim().slice(0, FLASH_MAX));
   return u.pathname + u.search;
 }
 

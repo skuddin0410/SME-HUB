@@ -16,7 +16,7 @@ export type Field = {
   required?: boolean;
   hint?: string;
 };
-export type Col = { key: string; label: string; kind?: "datetime" | "date" | "bool" | "money" | "status" };
+export type Col = { key: string; label: string; kind?: "datetime" | "date" | "bool" | "money" | "status" | "checked" | "grant" };
 export type ContentKind = {
   slug: string;
   title: string;
@@ -101,8 +101,9 @@ export const CONTENT: ContentKind[] = [
   },
   {
     slug: "grants", title: "Grants", noun: "grant program", text: "The Grant Finder's programs.",
-    table: "grant_programs", idCol: "id", select: "id, name, by_org, type, prov, deadline, active, sort, updated_at",
-    cols: [{ key: "name", label: "Program" }, { key: "by_org", label: "From" }, { key: "type", label: "Type" }, { key: "prov", label: "Where" }, { key: "active", label: "Shown", kind: "bool" }],
+    table: "grant_programs", idCol: "id", select: "id, name, by_org, type, prov, deadline, checked, closes_on, active, sort, updated_at",
+    // Dec 9 (SK): deadline and last checked in the list; red after 90 days; closed programs hide by themselves
+    cols: [{ key: "name", label: "Program" }, { key: "deadline", label: "Deadline" }, { key: "closes_on", label: "Closes on", kind: "date" }, { key: "checked", label: "Last checked", kind: "checked" }, { key: "active", label: "Status", kind: "grant" }],
     search: ["name", "by_org"], order: { key: "sort", ascending: true },
     fields: [
       { key: "id", label: "Web address name", kind: "id", max: 40, required: true, hint: "Lowercase letters, numbers and dashes, e.g. canada-digital-adoption. It can't be changed later." },
@@ -112,8 +113,9 @@ export const CONTENT: ContentKind[] = [
       { key: "prov", label: "Where", kind: "select", options: [["CA", "All of Canada"], ...PROV], required: true },
       { key: "amount", label: "Amount", kind: "text", max: 160, required: true },
       { key: "use_for", label: "Use it for", kind: "text", max: 200, required: true },
-      { key: "deadline", label: "Deadline", kind: "text", max: 160, required: true },
-      { key: "checked", label: "Last checked", kind: "text", max: 40, required: true },
+      { key: "deadline", label: "Deadline", kind: "text", max: 160, required: true, hint: "As members read it, e.g. Ongoing or Opens in spring." },
+      { key: "closes_on", label: "Closes on (optional)", kind: "date", hint: "The program hides from members by itself after this day. Leave empty for ongoing programs." },
+      { key: "checked", label: "Last checked", kind: "text", max: 40, required: true, hint: "Month and year, e.g. Dec 2026. Turns red in the list after 90 days." },
       { key: "fit", label: "Best fit", kind: "text", max: 200, required: true },
       { key: "who", label: "Who can apply (one per line)", kind: "lines", max: 12 },
       { key: "how", label: "How to apply (one step per line)", kind: "lines", max: 12 },

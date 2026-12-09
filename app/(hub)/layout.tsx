@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { suspendText } from "@/lib/cms-members";
 import { ViewTracker } from "@/components/zip/view-tracker";
 import { SelectEnhancer } from "@/components/zip/select-enhancer";
 import { TaskToastHost } from "@/components/task-toast";
@@ -174,6 +175,12 @@ export default async function HubShell({ children }: { children: React.ReactNode
       {profile?.status === "suspended" && (
         <p className="bg-rose-600 px-3 py-2 text-center text-sm text-white">
           Your account is suspended. You can browse, but you cannot post or comment.
+          {/* Dec 9 (SK): the reason and note the team chose in the CMS */}
+          {suspendText((profile as { suspend_reason?: string | null }).suspend_reason, (profile as { suspend_note?: string | null }).suspend_note) && (
+            <span className="block pt-0.5 opacity-95">
+              Reason: {suspendText((profile as { suspend_reason?: string | null }).suspend_reason, (profile as { suspend_note?: string | null }).suspend_note)}
+            </span>
+          )}
         </p>
       )}
 

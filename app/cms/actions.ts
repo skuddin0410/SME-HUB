@@ -7,6 +7,9 @@ import { requireCms, isUuid, cleanSearch } from "@/lib/cms";
 import { BULK_FROM, bulkIds } from "@/lib/cms-business-status";
 import { slugify } from "@/lib/hub";
 import { flashUrl, friendlyDbError } from "@/lib/cms-flash";
+import { isBulkMemberAction, SUSPEND_REASONS, suspendText } from "@/lib/cms-members";
+import { mail, people } from "@/lib/apps/mail";
+import { siteUrl } from "@/lib/courses-mail";
 
 // Every CMS change goes through the admin's own session, so the database's security rules apply,
 // and each one is written to the activity log (cms_log) with the admin as the actor.
@@ -104,8 +107,118 @@ export async function cmsSetMemberStatus(memberId: string, status: "active" | "s
     id(memberId);
     const { supabase, profile } = await requireCms();
     if (memberId === profile.id) throw new CmsError("You cannot suspend your own account.");
-    await must(supabase.from("profiles").update({ status }).eq("id", memberId).select("id"), "This member");
-    await done(supabase, status === "suspended" ? "member.suspend" : "member.reactivate", "profiles", memberId);
+    if (status === "active") {
+      fail((await supabase.rpc("cms_reactivate", { p_id: memberId })).error);
+      await done(supabase, "member.reactivate", "profiles", memberId);
+      return;
+    }
+    fail((await supabase.rpc("cms_suspend", { p_ids: [memberId], p_reason: "", p_note: "" })).error);
+    await done(supabase, "member.suspend", "profiles", memberId);
+  });
+}
+
+/**
+ * Dec 9 (SK): suspend one member or many, with a reason and an optional note. The member sees both on their
+ * "account suspended" bar and, unless the box is unticked, in the account-suspended email.
+ */
+export async function cmsSuspendMembers(form: FormData) {
+  return run(async () => {
+    const ids = bulkIds(form.getAll("ids"));
+    if (!ids.length) throw new CmsError("Tick at least one member first.");
+    const { supabase, profile } = await requireCms();
+    if (ids.includes(profile.id)) throw new CmsError("You cannot suspend your own account.");
+    const reason = SUSPEND_REASONS.find((r) => r === text(form, "reason", 120)) ?? "";
+    const note = text(form, "note", 600);
+    const { data, error } = await supabase.rpc("cms_suspend", { p_ids: ids, p_reason: reason, p_note: note });
+    fail(error);
+    if (form.get("email") === "on") {
+      const who = await people(ids);
+      const site = siteUrl();
+      const why = suspendText(reason, note) || "The SMB Circle team suspended your account.";
+      await Promise.all(
+        ids.map((m) =>
+          mail(
+            "account-suspended",
+            who.get(m),
+            { suspend_until: "the team reactivates it", suspend_reason: why, guidelines_url: `${site}/policies/community-guidelines`, appeal_url: "mailto:support@smehub.ca?subject=Please%20review%20my%20account" },
+            { once: `cms-suspended-${m}-${new Date().toISOString().slice(0, 16)}` },
+          ),
+        ),
+      );
+    }
+    for (const m of ids) await supabase.rpc("cms_log", { p_action: "member.suspend", p_entity: "profiles", p_entity_id: m, p_data: { reason, note } });
+    revalidatePath("/", "layout");
+    redirect(flashUrl((await headers()).get("referer"), (await headers()).get("host"), `${data ?? 0} ${data === 1 ? "member" : "members"} suspended.`, "ok"));
+  });
+}
+
+/** Dec 9 (SK): the Members list's bulk bar: change plan, mark or unmark as demo, delete. */
+export async function cmsBulkMembers(form: FormData) {
+  return run(async () => {
+    const act = form.get("act");
+    if (!isBulkMemberAction(act) || act === "suspend" || act === "export") throw new CmsError("Choose what to do with the ticked members.");
+    const ids = bulkIds(form.getAll("ids"));
+    if (!ids.length) throw new CmsError("Tick at least one member first.");
+    const { supabase, profile } = await requireCms();
+    let n = 0;
+    let msg = "";
+    if (act === "plan") {
+      const plan = text(form, "plan");
+      if (!PLANS.includes(plan)) throw new CmsError("Choose a plan first.");
+      const { data, error } = await supabase.from("profiles").update({ member_type: plan }).in("id", ids).select("id");
+      fail(error);
+      n = data?.length ?? 0;
+      msg = `Plan changed for ${n} ${n === 1 ? "member" : "members"}.`;
+      for (const m of data ?? []) await supabase.rpc("cms_log", { p_action: "member.update", p_entity: "profiles", p_entity_id: m.id, p_data: { fields: ["member_type"], member_type: plan } });
+    } else if (act === "demo" || act === "undemo") {
+      const { data, error } = await supabase.rpc("cms_set_demo", { p_ids: ids, p_demo: act === "demo" });
+      fail(error);
+      n = Number(data ?? 0);
+      msg = act === "demo" ? `${n} marked as demo.` : `${n} marked as real members.`;
+      for (const m of ids) await supabase.rpc("cms_log", { p_action: act === "demo" ? "member.demo" : "member.undemo", p_entity: "profiles", p_entity_id: m, p_data: {} });
+    } else if (act === "delete") {
+      const skip = ids.filter((m) => m === profile.id);
+      for (const m of ids.filter((x) => !skip.includes(x))) {
+        const { error } = await supabase.rpc("cms_delete_account", { p_user: m });
+        if (!error) n++;
+      }
+      msg = `${n} ${n === 1 ? "account" : "accounts"} deleted.${skip.length ? " Your own account was skipped." : ""}${n + skip.length < ids.length ? " Some could not be deleted (admins can't be deleted here)." : ""}`;
+    }
+    revalidatePath("/", "layout");
+    const h = await headers();
+    redirect(flashUrl(h.get("referer"), h.get("host"), msg, "ok"));
+  });
+}
+
+/** Dec 9 (SK): the one switch that shows or hides every demo account and its content on the site. */
+export async function cmsSetDemoOnSite(show: boolean) {
+  return run(async () => {
+    const { supabase } = await requireCms();
+    fail((await supabase.rpc("cms_set_demo_on_site", { p_show: show })).error);
+    await done(supabase, show ? "settings.demo_shown" : "settings.demo_hidden", "hub_settings", "00000000-0000-0000-0000-000000000000", { show });
+  });
+}
+
+/**
+ * Dec 9 (SK): "Send set-up link" for a member who has never signed in (and wasn't added by an import, which has its own
+ * link). They get the normal choose-a-password email; at most 3 an hour per member.
+ */
+export async function cmsSendSetupEmail(memberId: string) {
+  return run(async () => {
+    id(memberId);
+    const { supabase } = await requireCms();
+    const { data: rows, error } = await supabase.rpc("cms_users", { p_id: memberId, p_limit: 1 });
+    fail(error);
+    const m = ((rows ?? []) as { email: string; last_sign_in_at: string | null }[])[0];
+    if (!m) throw new CmsError("This member couldn't be found.");
+    if (m.last_sign_in_at) throw new CmsError("This member has signed in before. They can use “Forgot password” themselves.");
+    const { data: ok } = await supabase.rpc("rate_hit", { p_key: `cms-setup:${memberId}`, p_max: 3, p_window: "1 hour" });
+    if (ok === false) throw new CmsError("A set-up link was sent 3 times in the last hour. Try again later.");
+    const { error: e2 } = await supabase.auth.resetPasswordForEmail(m.email, { redirectTo: `${siteUrl()}/auth/confirm?next=/auth/update-password` });
+    if (e2) throw new CmsError("The email couldn't be sent. Try again in a few minutes.");
+    await supabase.rpc("cms_log", { p_action: "member.setup_link", p_entity: "profiles", p_entity_id: memberId, p_data: { by: "email" } });
+    const h = await headers();
+    redirect(flashUrl(h.get("referer"), h.get("host"), `Set-up link sent to ${m.email}.`, "ok"));
   });
 }
 

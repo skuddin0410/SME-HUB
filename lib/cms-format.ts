@@ -214,6 +214,8 @@ export type CmsUser = {
   provider: string;
   posts: number;
   connections: number;
+  /** a demo account (Dec 9, SK) */
+  is_sample: boolean;
   total: number;
 };
 

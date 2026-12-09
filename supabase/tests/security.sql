@@ -1796,3 +1796,46 @@ select t.expect('reports: removing takes the page down, closes the report and is
 select mod_restore((select id from mod_log where kind = 'business' and action = 'remove' limit 1));
 select t.expect('reports: the page can be restored from the log', (select status = 'published' from companies where slug = 'report-me'));
 reset role;
+
+-- ===== CMS Phase 2: demo accounts and suspensions (0128) =====
+-- e2 is a plain member here (b has a team role by now)
+reset role;
+update profiles set status = 'active' where id = '00000000-0000-0000-0000-00000000000a';
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000e2';
+select t.expect_denied('demo: members cannot mark accounts as demo', $$select cms_set_demo(array['00000000-0000-0000-0000-00000000000a']::uuid[], true)$$);
+select t.expect_denied('demo: members cannot switch demo accounts off', $$select cms_set_demo_on_site(false)$$);
+select t.expect_denied('suspend: members cannot suspend', $$select cms_suspend(array['00000000-0000-0000-0000-00000000000a']::uuid[], 'Other', '')$$);
+update profiles set is_sample = true where id = auth.uid();
+reset role;
+select t.expect('demo: a member cannot mark themselves as demo', (select not is_sample from profiles where id = '00000000-0000-0000-0000-0000000000e2'));
+
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+select t.expect('demo: the team marks an account as demo', (select cms_set_demo(array['00000000-0000-0000-0000-00000000000a']::uuid[], true) = 1));
+select t.expect_denied('demo: an admin account cannot be marked as demo', $$select cms_set_demo(array['00000000-0000-0000-0000-00000000000d']::uuid[], true)$$);
+select t.expect('demo: the Members list leaves demo accounts out by default', (select count(*) = 0 from cms_users(p_limit => 50) where id = '00000000-0000-0000-0000-00000000000a'));
+select t.expect('demo: "demo only" shows just demo accounts', (select count(*) >= 1 and bool_and(is_sample) from cms_users(p_demo => 'only', p_limit => 50)));
+select t.expect('demo: the overview counts demo accounts apart', (select (cms_overview() ->> 'demo')::int >= 1));
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000e2';
+select t.expect('demo: while shown, a member sees the demo account', (select count(*) = 1 from profiles where id = '00000000-0000-0000-0000-00000000000a'));
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+select cms_set_demo_on_site(false);
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000e2';
+select t.expect('demo: switched off, members do not see demo accounts', (select count(*) = 0 from profiles where id = '00000000-0000-0000-0000-00000000000a'));
+select t.expect('demo: switched off, members do not see their posts', (select count(*) = 0 from posts where author_id = '00000000-0000-0000-0000-00000000000a'));
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select t.expect('demo: a demo account still sees itself', (select count(*) = 1 from profiles where id = auth.uid()));
+set role anon; set request.jwt.claim.sub = '';
+select t.expect('demo: switched off, visitors do not see demo accounts', (select count(*) = 0 from profiles where id = '00000000-0000-0000-0000-00000000000a'));
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+select t.expect('demo: the team still sees demo accounts', (select count(*) = 1 from profiles where id = '00000000-0000-0000-0000-00000000000a'));
+select cms_set_demo_on_site(true);
+select t.expect('demo: the team can mark it real again', (select cms_set_demo(array['00000000-0000-0000-0000-00000000000a']::uuid[], false) = 1));
+
+select t.expect('suspend: the team suspends with a reason and a note', (select cms_suspend(array['00000000-0000-0000-0000-00000000000b']::uuid[], 'Spam or fake account', 'Reply if wrong.') = 1));
+select t.expect_denied('suspend: the team cannot suspend itself', $$select cms_suspend(array['00000000-0000-0000-0000-00000000000d']::uuid[], 'Other', '')$$);
+reset role;
+select t.expect('suspend: the reason, note, time and who are kept', (select status = 'suspended' and suspend_reason = 'Spam or fake account' and suspend_note = 'Reply if wrong.' and suspended_at is not null and suspended_by = '00000000-0000-0000-0000-00000000000d' from profiles where id = '00000000-0000-0000-0000-00000000000b'));
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+select cms_reactivate('00000000-0000-0000-0000-00000000000b');
+reset role;
+select t.expect('suspend: reactivating clears the reason', (select status = 'active' and suspend_reason is null and suspend_note is null from profiles where id = '00000000-0000-0000-0000-00000000000b'));

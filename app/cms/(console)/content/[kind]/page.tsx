@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ExternalLink, Plus } from "lucide-react";
 import { requireCms, pageOf, rangeOf, cleanSearch, fmtDate, CMS_PAGE } from "@/lib/cms";
 import { contentKind, type Col, type ContentKind } from "@/lib/cms-content";
+import { checkedStale, grantState } from "@/lib/grants-admin";
 import { Badge, BTN_OUTLINE, BTN_PRIMARY, Card, Empty, Filters, INPUT, PageHeader, Pager, Person, SELECT, TABLE, TD, TH, type Tone, TH_ACT, TD_ACT, TR } from "@/components/cms/ui";
 
 type Sp = { q?: string; status?: string; page?: string; saved?: string; deleted?: string };
@@ -13,7 +14,18 @@ export async function generateMetadata({ params }: { params: Promise<{ kind: str
 }
 
 /** A value in a list cell. */
-function cell(c: Col, v: unknown) {
+function cell(c: Col, v: unknown, row: Record<string, unknown>) {
+  if (c.kind === "grant") {
+    const st = grantState(!!v, row.closes_on as string | null);
+    return st === "shown" ? <Badge tone="green">Shown</Badge> : st === "closed" ? <Badge tone="zinc">Hidden · closed</Badge> : <Badge tone="zinc">Hidden</Badge>;
+  }
+  if (c.kind === "checked") {
+    return checkedStale(v as string | null) ? (
+      <span className="font-semibold text-rose-700">● {String(v || "Never")} · re-check</span>
+    ) : (
+      <span className="text-emerald-700">{String(v)}</span>
+    );
+  }
   if (v === null || v === undefined || v === "") return <span className="text-zinc-400">—</span>;
   if (c.kind === "datetime") return fmtDate(String(v), true);
   if (c.kind === "date") return fmtDate(String(v));
@@ -94,7 +106,7 @@ export default async function CmsContentList({ params, searchParams }: { params:
                     <tr key={id} className={TR}>
                       {k.cols.map((c, i) => (
                         <td key={c.key} className={`${TD} ${i === 0 ? "max-w-[22rem] font-medium text-zinc-900" : "text-zinc-600"}`}>
-                          {i === 0 ? <Link href={`/cms/content/${k.slug}/${encodeURIComponent(id)}`} className="block truncate hover:underline">{String(r[c.key] ?? "Untitled")}</Link> : cell(c, r[c.key])}
+                          {i === 0 ? <Link href={`/cms/content/${k.slug}/${encodeURIComponent(id)}`} className="block truncate hover:underline">{String(r[c.key] ?? "Untitled")}</Link> : cell(c, r[c.key], r)}
                         </td>
                       ))}
                       {k.owner && <td className={`${TD} max-w-[12rem]`}><Person person={who.get(String(r[k.owner]))} size={24} /></td>}
