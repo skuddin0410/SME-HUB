@@ -2007,3 +2007,52 @@ select t.expect('inbox: members cannot read message history', (select count(*) =
 select t.expect('inbox: members can ask which senders are on the team', (select count(*) = 1 from team_ids(array['00000000-0000-0000-0000-00000000000d']::uuid[])));
 reset role;
 delete from team_roles where user_id = '00000000-0000-0000-0000-0000000000e2';
+
+
+-- ===== CMS Phase 6c: group tools (0135) =====
+reset role; set request.jwt.claim.sub = '';
+insert into groups (id, slug, name, created_by, category) values
+  ('6c000000-0000-4000-8000-000000000001', 'tools-one', 'Tools One', '00000000-0000-0000-0000-00000000000a', 'Topic'),
+  ('6c000000-0000-4000-8000-000000000002', 'tools-two', 'Tools Two', '00000000-0000-0000-0000-00000000000a', 'Topic');
+insert into posts (id, author_id, body, group_id) values ('6c000000-0000-4000-8000-0000000000a1', '00000000-0000-0000-0000-00000000000a', 'move me', '6c000000-0000-4000-8000-000000000001');
+select t.expect_denied('groups: a cover photo must be one of our uploads', $$update groups set cover_url = 'https://evil.example/x.jpg' where id = '6c000000-0000-4000-8000-000000000001'$$);
+
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select t.expect('groups: a moderator on the team adds a member straight away', (select cms_add_group_member('6c000000-0000-4000-8000-000000000001', '00000000-0000-0000-0000-0000000000e2')));
+select t.expect('groups: adding them twice changes nothing', (select not cms_add_group_member('6c000000-0000-4000-8000-000000000001', '00000000-0000-0000-0000-0000000000e2')));
+select t.expect('groups: the added member gets a notification', (select count(*) = 1 from notifications where user_id = '00000000-0000-0000-0000-0000000000e2' and type = 'group' and href = '/groups/tools-one'));
+select t.expect('groups: invitations by email split members from new people',
+  (select r->>'already' = '1' and r->'emailed' = '["new.owner@shop.ca"]'::jsonb
+   from (select cms_group_invite_emails('6c000000-0000-4000-8000-000000000001', array['late@x.ca', ' New.Owner@Shop.ca ', 'not-an-email']) r) x));
+select t.expect('groups: a second invitation to the same address is not kept twice',
+  (select r->'pending' = '["new.owner@shop.ca"]'::jsonb from (select cms_group_invite_emails('6c000000-0000-4000-8000-000000000001', array['new.owner@shop.ca']) r) x));
+select t.expect('groups: the team sees email invitations', (select count(*) = 1 from group_email_invites where group_id = '6c000000-0000-4000-8000-000000000001'));
+select t.expect('groups: the team moves posts to another group', (select cms_move_posts(array['6c000000-0000-4000-8000-0000000000a1']::uuid[], '6c000000-0000-4000-8000-000000000002') = 1));
+reset role;
+select t.expect('groups: the moved post is in the new group', (select group_id = '6c000000-0000-4000-8000-000000000002' from posts where id = '6c000000-0000-4000-8000-0000000000a1'));
+set role authenticated;
+select t.expect('groups: the author hears where their post went', (select count(*) = 1 from notifications where user_id = '00000000-0000-0000-0000-00000000000a' and type = 'group' and href = '/groups/tools-two'));
+update posts set group_id = '6c000000-0000-4000-8000-000000000001' where id = '6c000000-0000-4000-8000-0000000000a1';
+reset role;
+select t.expect('groups: a plain edit still never moves a post', (select group_id = '6c000000-0000-4000-8000-000000000002' from posts where id = '6c000000-0000-4000-8000-0000000000a1'));
+set role authenticated;
+select t.expect_denied('groups: moderators cannot transfer ownership', $$select cms_transfer_group('6c000000-0000-4000-8000-000000000001', '00000000-0000-0000-0000-0000000000e2')$$);
+
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select t.expect_denied('groups: members cannot add people', $$select cms_add_group_member('6c000000-0000-4000-8000-000000000002', '00000000-0000-0000-0000-0000000000e2')$$);
+select t.expect_denied('groups: members cannot invite by email', $$select cms_group_invite_emails('6c000000-0000-4000-8000-000000000001', array['x@y.ca'])$$);
+select t.expect_denied('groups: members cannot move posts', $$select cms_move_posts(array['6c000000-0000-4000-8000-0000000000a1']::uuid[], '6c000000-0000-4000-8000-000000000001')$$);
+select t.expect('groups: members cannot read email invitations', (select count(*) = 0 from group_email_invites));
+select t.expect_denied('groups: members cannot send group notifications', $$select group_notify('00000000-0000-0000-0000-0000000000e2', auth.uid(), 'spam', 'tools-one')$$);
+
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+select t.expect_denied('groups: the new owner must be in the group', $$select cms_transfer_group('6c000000-0000-4000-8000-000000000002', '00000000-0000-0000-0000-0000000000e2')$$);
+select cms_transfer_group('6c000000-0000-4000-8000-000000000001', '00000000-0000-0000-0000-0000000000e2');
+select t.expect('groups: an admin transfers ownership', (select created_by = '00000000-0000-0000-0000-0000000000e2' from groups where id = '6c000000-0000-4000-8000-000000000001'));
+select t.expect('groups: the new owner is the group admin and the old one a moderator',
+  (select bool_and(case user_id when '00000000-0000-0000-0000-0000000000e2' then role = 'admin' else role = 'moderator' end) from group_members where group_id = '6c000000-0000-4000-8000-000000000001'));
+
+reset role; set request.jwt.claim.sub = '';
+insert into auth.users (id, email) values ('6c000000-0000-4000-8000-0000000000f1', 'New.Owner@shop.ca');
+select t.expect('groups: signing up with an invited address joins the group', (select count(*) = 1 from group_members where group_id = '6c000000-0000-4000-8000-000000000001' and user_id = '6c000000-0000-4000-8000-0000000000f1'));
+select t.expect('groups: the email invitation is used up', (select count(*) = 0 from group_email_invites where email = 'new.owner@shop.ca'));

@@ -4,7 +4,7 @@ import { getViewer } from "@/lib/hub";
 import { getGroupSettings } from "@/lib/groups-server";
 import { pageMeta } from "@/lib/seo";
 import { Ic } from "@/components/zip/ic";
-import { Scene } from "@/components/zip/scene";
+import { GroupArt, Scene } from "@/components/zip/scene";
 import { ZipAv } from "@/components/zip/bits";
 import { LiveForm } from "@/components/zip/live-form";
 import { JoinBtn, StartGroup } from "@/components/zip/groups-client";
@@ -15,7 +15,7 @@ import "@/styles/zip-extra.css";
 export const metadata = pageMeta({ title: "Groups", description: "Join groups on SMB Circle to talk with other Canadian business owners about your industry, city or topic.", path: "/groups" });
 
 type Group = {
-  id: string; slug: string; name: string; description: string; is_private: boolean; category: string; cover: string; join_mode: string;
+  id: string; slug: string; name: string; description: string; is_private: boolean; category: string; cover: string; cover_url?: string; join_mode: string;
   status: string; created_by: string; created_at: string; group_members: { count: number }[]; host: { full_name: string | null } | null;
 };
 type Extra = { group_id: string; posts_week: number; faces: { id: string; name: string; avatar: string | null }[] };
@@ -34,7 +34,7 @@ export default async function GroupsPage({ searchParams }: { searchParams: Promi
 
   const { data } = await supabase
     .from("groups")
-    .select("id, slug, name, description, is_private, category, cover, join_mode, status, created_by, created_at, group_members(count), host:profiles!groups_created_by_fkey(full_name)")
+    .select("id, slug, name, description, is_private, category, cover, cover_url, join_mode, status, created_by, created_at, group_members(count), host:profiles!groups_created_by_fkey(full_name)")
     .in("status", ["active", "pending"]);
   const all = (data ?? []) as unknown as Group[];
   const pending = all.filter((g) => g.status === "pending" && g.created_by === userId);
@@ -113,7 +113,7 @@ export default async function GroupsPage({ searchParams }: { searchParams: Promi
             <h2 style={{ font: "700 15px var(--display)" }}>Your groups</h2>
             <div className="mygroups">
               {mine.map((g) => (
-                <Link key={g.id} href={`/groups/${g.slug}`} className="mygroup"><span className="gthumb"><Scene n={g.cover} h={80} /></span>{g.name}{g.is_private && <Ic n="lock" s={12} />}</Link>
+                <Link key={g.id} href={`/groups/${g.slug}`} className="mygroup"><span className="gthumb"><GroupArt cover={g.cover} url={g.cover_url} h={80} /></span>{g.name}{g.is_private && <Ic n="lock" s={12} />}</Link>
               ))}
             </div>
           </div>
@@ -149,7 +149,7 @@ export default async function GroupsPage({ searchParams }: { searchParams: Promi
           <div className="card" style={{ gap: 0 }}>
             {list.map((g) => (
               <div key={g.id} className="mbrow">
-                <span className="th"><Scene n={g.cover} h={300} /></span>
+                <span className="th"><GroupArt cover={g.cover} url={g.cover_url} h={300} /></span>
                 <div className="stack grow" style={{ gap: 4, minWidth: 0 }}>
                   <span className="row" style={{ gap: 8, flexWrap: "wrap" }}>{s.card.cat && <span className="acat">{g.category}</span>}{g.is_private && <span className="tag" style={{ display: "inline-flex", gap: 4, alignItems: "center" }}><Ic n="lock" s={11} />Private</span>}</span>
                   <Link href={`/groups/${g.slug}`} className="atitle" style={{ font: "700 16px/1.3 var(--display)" }}>{g.name}</Link>
@@ -167,7 +167,7 @@ export default async function GroupsPage({ searchParams }: { searchParams: Promi
               return (
                 <div key={g.id} className="card grpcard">
                   <div className="cover">
-                    <Scene n={g.cover} h={150} />
+                    <GroupArt cover={g.cover} url={g.cover_url} h={150} />
                     {s.card.cat && <span className="gcat">{g.category}</span>}
                     {g.is_private && <span className="gcat" style={{ left: "auto", right: 10, display: "flex", gap: 4, alignItems: "center" }}><Ic n="lock" s={11} />Private</span>}
                   </div>

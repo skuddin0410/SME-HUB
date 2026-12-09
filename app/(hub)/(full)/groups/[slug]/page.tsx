@@ -5,7 +5,7 @@ import { getGroupSettings } from "@/lib/groups-server";
 import { JOIN_MODES } from "@/lib/groups";
 import { ManageGroupForm, MessageAllForm, RequestJoinForm } from "@/components/group-client";
 import { Ic } from "@/components/zip/ic";
-import { Scene } from "@/components/zip/scene";
+import { GroupArt, Scene } from "@/components/zip/scene";
 import { ZipAv } from "@/components/zip/bits";
 import { JoinBtn } from "@/components/zip/groups-client";
 import "@/styles/zip.css";
@@ -55,7 +55,7 @@ export default async function GroupPage({
 
   const { data: group } = await supabase
     .from("groups")
-    .select("id, name, description, is_private, created_by, category, cover, rules, join_mode, status, group_members(count)")
+    .select("id, name, description, is_private, created_by, category, cover, cover_url, rules, join_mode, status, group_members(count)")
     .eq("slug", slug)
     .maybeSingle();
   if (!group) notFound();
@@ -110,11 +110,11 @@ export default async function GroupPage({
     supabase.from("profiles").select("id, full_name, headline, avatar_url").eq("id", hostId).maybeSingle(),
     canSee ? supabase.from("group_members").select("user_id, profile:profiles!group_members_user_id_fkey(id, full_name, location, avatar_url)").eq("group_id", group.id).order("created_at").limit(5) : Promise.resolve({ data: [] }),
     supabase.rpc("group_card_extras", { p_ids: [group.id] }),
-    supabase.from("groups").select("id, slug, name, cover, is_private, join_mode, created_by").eq("status", "active").eq("category", group.category).eq("is_private", false).neq("id", group.id).limit(3),
+    supabase.from("groups").select("id, slug, name, cover, cover_url, is_private, join_mode, created_by").eq("status", "active").eq("category", group.category).eq("is_private", false).neq("id", group.id).limit(3),
   ]);
   const postsWeek = ((extra ?? []) as { posts_week: number }[])[0]?.posts_week ?? 0;
   const faces = ((preview ?? []) as unknown as { user_id: string; profile: { id: string; full_name: string | null; location: string | null; avatar_url: string | null } }[]).map((m) => m.profile).filter(Boolean);
-  const relList = (related ?? []) as { id: string; slug: string; name: string; cover: string; is_private: boolean; join_mode: string; created_by: string }[];
+  const relList = (related ?? []) as { id: string; slug: string; name: string; cover: string; cover_url?: string; is_private: boolean; join_mode: string; created_by: string }[];
   const relMine = userId && relList.length ? new Set(((await supabase.from("group_members").select("group_id").eq("user_id", userId).in("group_id", relList.map((r) => r.id))).data ?? []).map((m) => m.group_id as string)) : new Set<string>();
 
   const posts = canSee && tab === "posts" ? await fetchPosts(supabase, userId, { groupId: group.id, page }) : [];
@@ -168,7 +168,7 @@ export default async function GroupPage({
       <div className="wrap" style={{ paddingTop: 20, paddingBottom: 40 }}>
         <p style={{ marginBottom: 12 }}><Link href="/groups" className="btn sm ghost">← All groups</Link></p>
         <div className={`card ghero ${headerClass}`}>
-          <div className="gcover"><Scene n={group.cover} h={180} /></div>
+          <div className="gcover"><GroupArt cover={group.cover} url={group.cover_url} h={180} /></div>
           <div className="ginfo">
             <div className="stack grow" style={{ flexBasis: 340, gap: 6 }}>
               <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
@@ -366,7 +366,7 @@ export default async function GroupPage({
                   <div className="list">
                     {relList.map((x) => (
                       <div key={x.id} className="row">
-                        <span className="gthumb"><Scene n={x.cover} h={80} /></span>
+                        <span className="gthumb"><GroupArt cover={x.cover} url={x.cover_url} h={80} /></span>
                         <Link href={`/groups/${x.slug}`} className="namebtn grow">{x.name}</Link>
                         <JoinBtn groupId={x.id} slug={x.slug} mode={x.join_mode} priv={x.is_private} joined={relMine.has(x.id)} host={x.created_by === userId} requested={false} signedIn={!!userId} />
                       </div>
