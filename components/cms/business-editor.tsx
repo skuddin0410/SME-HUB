@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { saveBusinessAll } from "@/app/(hub)/business-actions";
 import type { BizState } from "@/app/(hub)/business-actions";
 import { SaveBar } from "@/components/cms/editor-kit";
+import { FieldChecks } from "@/components/cms/merge-kit";
 
 /**
  * CMS Phase 4b (Dec 9, SK): the business Details tab in the CMS as ONE form with ONE Save bar. The sections are the
@@ -16,6 +17,7 @@ export function CmsBusinessDetails({ id, back, children }: { id: string; back: s
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="back" value={back} />
       {children}
+      <FieldChecks />
       {state.error && <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-[0.875rem] text-rose-700">{state.error}</p>}
       <SaveBar label="Save" pending={pending} />
     </form>

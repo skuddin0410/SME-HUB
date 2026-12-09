@@ -2,6 +2,7 @@ import { Crumbs } from "@/components/zip/crumbs";
 /* eslint-disable @next/next/no-img-element */
 import { PAUSED } from "@/lib/paused";
 import Link from "next/link";
+import { OfficialMark } from "@/components/zip/official";
 import { ftsQuery, getViewer } from "@/lib/hub";
 import { Stars } from "@/components/business-client";
 import { Ic } from "@/components/zip/ic";
@@ -34,6 +35,7 @@ const hsh = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>
 type Row = {
   id: string; slug: string; name: string; category: string; sub?: string; description: string; logo_url: string | null; cover_url: string | null;
   city: string; province: string; kind: string; rating: number | null; reviews: number; followers: number; is_open: boolean; claimable: boolean;
+  official?: boolean;
 };
 type Facets = { total: number; open_now: number; categories: { category: string; n: number }[]; provinces: string[]; cities: { city: string; province: string; n?: number }[] };
 
@@ -74,6 +76,7 @@ function Card({ b }: { b: Row }) {
         <span className="bzr4n">
           <strong className="bzname">{b.name}</strong>
           {b.claimable && <span className="muted small">· Unclaimed</span>}
+          {b.official && <OfficialMark small />}
         </span>
         <span className="muted small">{b.category} · {place}</span>
         <span className="small bzr4d">{b.description}</span>
@@ -142,6 +145,12 @@ export async function DirectoryPage({ sp, land }: { sp: Record<string, string | 
     if (sort === "name") rows.sort((x, y) => x.name.localeCompare(y.name));
     else if (sort === "rating") rows.sort((x, y) => (Number(y.rating) || 0) * y.reviews - (Number(x.rating) || 0) * x.reviews || x.name.localeCompare(y.name));
     rows = rows.slice((page - 1) * SIZE, page * SIZE);
+  }
+  // CMS Phase 6d: the official mark (one small query for the rows shown)
+  if (rows.length) {
+    const { data: off } = await supabase.from("companies").select("id").in("id", rows.map((r) => r.id)).eq("official", true);
+    const set = new Set(((off ?? []) as { id: string }[]).map((o) => o.id));
+    rows = rows.map((r) => (set.has(r.id) ? { ...r, official: true } : r));
   }
   const forSale = ((saleRes.data ?? []) as { status: string }[]).filter((l) => l.status === "live").length;
   const facets = (facetRes.data ?? { total: 0, open_now: 0, categories: [], provinces: [], cities: [] }) as Facets;

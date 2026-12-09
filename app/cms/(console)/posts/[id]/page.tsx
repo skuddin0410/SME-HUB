@@ -15,6 +15,7 @@ import { cmsDeleteComment, cmsDeletePost, cmsHideComment, cmsHidePost, cmsPinPos
 import { MenuAction, RowMenu } from "@/components/cms/list-kit";
 import { SaveBar } from "@/components/cms/editor-kit";
 import { plural } from "@/lib/cms-words";
+import { PostHistory } from "@/components/cms/post-history";
 
 export const metadata = { title: "Post" };
 
@@ -27,7 +28,7 @@ export default async function CmsPost({ params }: { params: Promise<{ id: string
   const [{ data: post }, { data: comments }, { data: reactions }, { data: st }, { data: reports }] = await Promise.all([
     supabase
       .from("posts")
-      .select("id, body, kind, visibility, image_url, created_at, pinned_at, hidden_at, comments_closed, author:profiles!posts_author_id_fkey(id, full_name, avatar_url, headline), group:groups!posts_group_id_fkey(id, name)")
+      .select("id, title, body, kind, visibility, image_url, created_at, pinned_at, hidden_at, comments_closed, author:profiles!posts_author_id_fkey(id, full_name, avatar_url, headline), group:groups!posts_group_id_fkey(id, name)")
       .eq("id", id)
       .maybeSingle(),
     supabase.from("comments").select("id, body, created_at, hidden_at, author:profiles!comments_author_id_fkey(id, full_name, avatar_url)").eq("post_id", id).order("created_at"),
@@ -96,6 +97,8 @@ export default async function CmsPost({ params }: { params: Promise<{ id: string
               <SaveBar />
             </form>
           </Card>
+
+          <PostHistory postId={post.id} now={{ title: (post as { title?: string | null }).title ?? null, body: post.body }} />
 
           <Card
             flush

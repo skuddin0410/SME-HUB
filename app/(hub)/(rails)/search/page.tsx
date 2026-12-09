@@ -19,13 +19,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     ? await Promise.all([
         supabase.rpc("search_profiles", { q: fts }).select(AUTHOR_FIELDS).limit(8),
         supabase.from("groups").select("slug, name, is_private, group_members(count)").textSearch("fts", fts, { config: "english" }).limit(6),
-        supabase.from("companies").select("slug, name, category").textSearch("fts", fts, { config: "english" }).limit(6),
+        supabase.from("companies").select("slug, name, category, official").textSearch("fts", fts, { config: "english" }).limit(6),
         fetchPosts(supabase, userId, { search: term, limit: 10 }),
       ])
     : [{ data: [] }, { data: [] }, { data: [] }, []];
   const members = (people.data ?? []) as Author[];
   const groupRows = (groups.data ?? []) as unknown as GroupRow[];
-  const companies = (businesses.data ?? []) as { slug: string; name: string; category: string }[];
+  const companies = (businesses.data ?? []) as { slug: string; name: string; category: string; official?: boolean }[];
   const degrees = await getDegrees(supabase, userId, members.map((m) => m.id));
   const nothing = term && members.length + groupRows.length + companies.length + posts.length === 0;
 
@@ -60,7 +60,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                 <Link href={`/businesses/${c.slug}`} className="block truncate text-sm font-semibold hover:text-primary hover:underline">
                   {c.name}
                 </Link>
-                <p className="truncate text-xs text-muted-foreground">{c.category || "Business"}</p>
+                <p className="truncate text-xs text-muted-foreground">{c.official ? "Official CanadianSME page · " : ""}{c.category || "Business"}</p>
               </li>
             ))}
           </ul>

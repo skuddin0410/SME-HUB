@@ -24,25 +24,37 @@ type Row = {
   created_at: string;
   owner: { id: string; full_name: string; avatar_url: string | null } | null;
   company_reviews: { rating: number }[];
+  official: boolean;
 };
+type Check = { id: string; issues: string[]; dup_key: string | null; dup_count: number };
 
-export default async function CmsBusinesses({ searchParams }: { searchParams: Promise<{ q?: string; page?: string; status?: string }> }) {
+export default async function CmsBusinesses({ searchParams }: { searchParams: Promise<{ q?: string; page?: string; status?: string; check?: string }> }) {
   const sp = await searchParams;
   const page = pageOf(sp.page);
   const q = cleanSearch(sp.q);
   const status = statusFilter(sp.status);
+  const check = sp.check === "fix" || sp.check === "dupes" ? sp.check : "";
   const { supabase } = await requireCms("business");
+  // CMS Phase 6d: what needs fixing on each page, and pages that may be the same business
+  const { data: checkRows } = await supabase.rpc("cms_business_checks");
+  const checks = new Map(((checkRows ?? []) as Check[]).map((c) => [c.id, c]));
+  const fixCount = [...checks.values()].filter((c) => c.issues.length).length;
+  const dupeIds = [...checks.values()].filter((c) => c.dup_count > 1).sort((x, y) => (x.dup_key ?? "").localeCompare(y.dup_key ?? "")).map((c) => c.id);
   let query = supabase
     .from("companies")
-    .select("id, slug, name, category, sub, city, province, logo_url, status, created_at, owner:profiles!companies_owner_id_fkey(id, full_name, avatar_url), company_reviews(rating)", { count: "exact" })
+    .select("id, slug, name, category, sub, city, province, logo_url, status, created_at, official, owner:profiles!companies_owner_id_fkey(id, full_name, avatar_url), company_reviews(rating)", { count: "exact" })
     .order("created_at", { ascending: false })
     .range(...rangeOf(page));
   if (status) query = query.eq("status", status);
   else query = query.neq("status", "deleted"); // Dec 9 (SK): deleted pages sit in the trash (Undo), not in the list
+  if (check === "fix") query = query.in("id", [...checks.values()].filter((c) => c.issues.length).map((c) => c.id).concat("00000000-0000-0000-0000-000000000000"));
+  if (check === "dupes") query = query.in("id", dupeIds.concat("00000000-0000-0000-0000-000000000000"));
   if (q) query = query.or(`name.ilike.%${q}%,category.ilike.%${q}%,description.ilike.%${q}%`);
   const [{ data, count, error }, canImport] = await Promise.all([query, isImportAdmin(supabase)]);
   if (error) throw new Error(error.message);
   const rows = (data ?? []) as unknown as Row[];
+  if (check === "dupes") rows.sort((x, y) => dupeIds.indexOf(x.id) - dupeIds.indexOf(y.id));
+  const otherInGroup = (id: string) => { const k = checks.get(id)?.dup_key; return dupeIds.find((d) => d !== id && checks.get(d)?.dup_key === k); };
   const hub = process.env.NEXT_PUBLIC_SITE_URL || "";
 
   return (
@@ -62,6 +74,11 @@ export default async function CmsBusinesses({ searchParams }: { searchParams: Pr
         <select name="status" defaultValue={status} aria-label="Status" className={SELECT}>
           <option value="">All pages</option>
           {BIZ_STATUSES.map((s) => <option key={s.value} value={s.value}>{s.value === "draft" ? "Drafts" : s.label}</option>)}
+        </select>
+        <select name="check" defaultValue={check} aria-label="Checks" className={SELECT}>
+          <option value="">Any</option>
+          <option value="fix">Needs fixing ({fixCount})</option>
+          <option value="dupes">Possible duplicates ({dupeIds.length})</option>
         </select>
       </Filters>
       {/* bulk status changes: the rows' checkboxes belong to this form (form="bulk-biz") */}
@@ -116,12 +133,17 @@ export default async function CmsBusinesses({ searchParams }: { searchParams: Pr
                           )}
                           <span className="min-w-0">
                             <span className="block max-w-[16rem] truncate font-semibold text-zinc-950 hover:underline">{c.name}</span>
+                            {c.official && <span className="mt-0.5 inline-block rounded-full bg-blue-50 px-2 text-[0.6875rem] font-bold text-blue-900 ring-1 ring-blue-200">Official CanadianSME page</span>}
                             <span className="block max-w-[16rem] truncate text-[0.75rem] text-zinc-500">/businesses/{c.slug}</span>
                           </span>
                         </Link>
                       </td>
                       <td className="px-3 py-3 align-middle text-zinc-700">{c.category || "—"}{c.sub ? <span className="block text-[0.75rem] text-zinc-500">{c.sub}</span> : null}</td>
-                      <td className="px-3 py-3 align-middle whitespace-nowrap text-zinc-700">{[c.city, c.province].filter(Boolean).join(", ") || "—"}</td>
+                      <td className="px-3 py-3 align-middle text-zinc-700">
+                        <span className="whitespace-nowrap">{[c.city, c.province].filter(Boolean).join(", ") || "—"}</span>
+                        {(checks.get(c.id)?.issues ?? []).map((i) => <span key={i} className="mt-1 block w-fit rounded-md bg-amber-50 px-1.5 text-[0.75rem] text-amber-800">{i}</span>)}
+                        {(checks.get(c.id)?.dup_count ?? 0) > 1 && <span className="mt-1 block w-fit rounded-md bg-amber-50 px-1.5 text-[0.75rem] text-amber-800">Possible duplicate ({(checks.get(c.id)?.dup_count ?? 1) - 1} more)</span>}
+                      </td>
                       <td className="px-3 py-3 align-middle"><Person person={c.owner} size={24} /></td>
                       <td className="px-3 py-3 align-middle"><Badge tone={st.tone}>{st.label}</Badge></td>
                       <td className="px-3 py-3 align-middle whitespace-nowrap text-zinc-600">{fmtDate(c.created_at)}{avg ? <span className="block text-[0.75rem] text-zinc-500">{avg}★ ({ratings.length} {ratings.length === 1 ? "review" : "reviews"})</span> : null}</td>
@@ -129,6 +151,7 @@ export default async function CmsBusinesses({ searchParams }: { searchParams: Pr
                         <RowMenu label={c.name}>
                           <MenuLink href={`/cms/businesses/${c.id}`}>Open</MenuLink>
                           <MenuLink href={`${hub}/businesses/${c.slug}`} external>View on hub ↗</MenuLink>
+                          {otherInGroup(c.id) && <MenuLink href={`/cms/businesses/merge?a=${c.id}&b=${otherInGroup(c.id)}`}>Compare and merge</MenuLink>}
                           {st.canPublish && (
                             <MenuAction action={cmsPublishCompany.bind(null, c.id)} confirm={`Publish ${c.name}? It will show in the business directory for everyone.`}>Publish</MenuAction>
                           )}
@@ -143,7 +166,7 @@ export default async function CmsBusinesses({ searchParams }: { searchParams: Pr
           </div>
         </Card>
       )}
-      <Pager page={page} size={CMS_PAGE} shown={rows.length} total={count} path="/cms/businesses" params={{ q, status }} />
+      <Pager page={page} size={CMS_PAGE} shown={rows.length} total={count} path="/cms/businesses" params={{ q, status, check }} />
     </>
   );
 }
