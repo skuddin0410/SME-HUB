@@ -92,6 +92,16 @@ function contactVisibility(form: FormData) {
   return out;
 }
 
+/**
+ * CMS Phase 4b (Dec 9, SK): the CMS editor saves the whole Details tab with one button. Hours, contacts and links
+ * first, then the basics, which go back to the CMS page (saveBusiness redirects to "back").
+ */
+export async function saveBusinessAll(prev: BizState, form: FormData): Promise<BizState> {
+  const details = await saveBusinessDetails(prev, form);
+  if (details.error) return details;
+  return saveBusiness(prev, form);
+}
+
 export async function saveBusinessDetails(_prev: BizState, form: FormData): Promise<BizState> {
   const { supabase } = await requireUser();
   const id = uuid(text(form, "id"));

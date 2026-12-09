@@ -6,9 +6,10 @@ import { CMS_PLANS, planLabel } from "@/lib/cms-words";
 import { AvatarImg } from "@/components/hub-client";
 import { ConfirmSubmit } from "@/components/cms/client";
 import { ActivityList, peopleFor } from "@/components/cms/activity";
-import { Badge, BTN_DANGER, BTN_OUTLINE, BTN_PRIMARY, Card, Empty, Facts, INPUT, PLAN_TONE, SELECT } from "@/components/cms/ui";
+import { Badge, BTN_OUTLINE, BTN_PRIMARY, Card, Empty, Facts, INPUT, PLAN_TONE, SELECT } from "@/components/cms/ui";
 import { cmsBulkMembers, cmsDeleteMember, cmsRemoveAvatar, cmsSendSetupEmail, cmsSetMemberStatus, cmsSuspendMembers, cmsUpdateMember } from "@/app/cms/actions";
 import { SuspendOne } from "@/components/cms/members-client";
+import { SaveBar, TypedDelete } from "@/components/cms/editor-kit";
 import { NewSetupLink } from "@/components/cms/import-client";
 
 export const metadata = { title: "Member" };
@@ -149,10 +150,8 @@ export default async function CmsMember({ params }: { params: Promise<{ id: stri
                   <option value="admin">Admin (CMS access)</option>
                 </select>
               </label>
-              <div className="flex items-center gap-2 sm:col-span-2">
-                <ConfirmSubmit className={BTN_PRIMARY}>Save changes</ConfirmSubmit>
-                {self && <span className="text-[0.8125rem] text-zinc-500">You cannot change your own role.</span>}
-              </div>
+              {self && <p className="text-[0.8125rem] text-zinc-500 sm:col-span-2">You cannot change your own role.</p>}
+              <div className="sm:col-span-2"><SaveBar /></div>
             </form>
           </Card>
 
@@ -260,14 +259,7 @@ export default async function CmsMember({ params }: { params: Promise<{ id: stri
               ) : m.role === "admin" ? (
                 <p className="text-[0.8438rem] text-zinc-500">Change their role to Member before deleting this account.</p>
               ) : (
-                <form action={cmsDeleteMember.bind(null, m.id)}>
-                  <ConfirmSubmit
-                    className={BTN_DANGER}
-                    confirm={`Delete ${m.full_name || "this member"} for good? Their login, profile, posts, comments, messages, groups they created and business listings are all removed. This cannot be undone.`}
-                  >
-                    Delete account permanently
-                  </ConfirmSubmit>
-                </form>
+                <TypedDelete action={cmsDeleteMember.bind(null, m.id)} name={m.email} what="member's email" button="Delete account permanently" />
               )}
             </div>
           </Card>

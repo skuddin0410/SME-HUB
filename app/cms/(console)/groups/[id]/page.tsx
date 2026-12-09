@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { requireCms, fmtDate, isUuid } from "@/lib/cms";
 import { ConfirmSubmit } from "@/components/cms/client";
-import { Badge, BTN_DANGER, BTN_OUTLINE, BTN_PRIMARY, Card, Empty, Facts, INPUT, Person, TABLE, TD, TH, TH_ACT, TD_ACT, TR } from "@/components/cms/ui";
-import { cmsCancelInvite, cmsDeleteGroup, cmsRemoveFromGroup, cmsSetGroupRole, cmsUpdateGroup } from "@/app/cms/actions";
+import { Badge, BTN_DANGER, BTN_OUTLINE, Card, Empty, Facts, INPUT, Person, TABLE, TD, TH, TH_ACT, TD_ACT, TR } from "@/components/cms/ui";
+import { cmsArchiveGroup, cmsCancelInvite, cmsDeleteGroup, cmsRemoveFromGroup, cmsSetGroupRole, cmsUpdateGroup } from "@/app/cms/actions";
+import { SaveBar, TypedDelete } from "@/components/cms/editor-kit";
 
 export const metadata = { title: "Group" };
 type Who = { id: string; full_name: string; avatar_url: string | null; headline?: string };
@@ -15,7 +16,7 @@ export default async function CmsGroup({ params }: { params: Promise<{ id: strin
   if (!isUuid(id)) notFound();
   const { supabase } = await requireCms();
   const [{ data: g }, { data: members }, { data: invites }, { count: posts }] = await Promise.all([
-    supabase.from("groups").select("id, name, slug, description, is_private, created_at, creator:profiles!groups_created_by_fkey(id, full_name, avatar_url)").eq("id", id).maybeSingle(),
+    supabase.from("groups").select("id, name, slug, description, is_private, status, created_at, creator:profiles!groups_created_by_fkey(id, full_name, avatar_url)").eq("id", id).maybeSingle(),
     supabase.from("group_members").select("role, created_at, user:profiles!group_members_user_id_fkey(id, full_name, avatar_url, headline)").eq("group_id", id).order("created_at"),
     supabase.from("group_invites").select("created_at, user:profiles!group_invites_user_id_fkey(id, full_name, avatar_url), by:profiles!group_invites_invited_by_fkey(id, full_name, avatar_url)").eq("group_id", id),
     supabase.from("posts").select("id", { count: "exact", head: true }).eq("group_id", id),
@@ -114,13 +115,27 @@ export default async function CmsGroup({ params }: { params: Promise<{ id: strin
               <label className="flex items-center gap-2 text-[0.875rem] text-zinc-700">
                 <input type="checkbox" name="is_private" defaultChecked={g.is_private} className="h-4 w-4 rounded border-zinc-300" /> Private (invite only)
               </label>
-              <ConfirmSubmit className={BTN_PRIMARY}>Save changes</ConfirmSubmit>
+              <SaveBar />
             </form>
           </Card>
           <Card title="Danger zone">
-            <form action={cmsDeleteGroup.bind(null, g.id)}>
-              <ConfirmSubmit className={BTN_DANGER} confirm={`Delete ${g.name} with all its posts and memberships? This cannot be undone.`}>Delete group</ConfirmSubmit>
-            </form>
+            <div className="grid gap-4">
+              <div className="grid gap-2">
+                <p className="text-[0.8438rem] text-zinc-600">
+                  <b>{g.status === "archived" ? "Archived." : "Archive"}</b>{" "}
+                  {g.status === "archived" ? "The group and its posts stay readable, but it takes no new posts." : "keeps the group and its posts readable but closes it to new posts. You can open it again any time."}
+                </p>
+                <form action={cmsArchiveGroup.bind(null, g.id, g.status !== "archived")}>
+                  <ConfirmSubmit className={BTN_OUTLINE} confirm={g.status === "archived" ? undefined : `Archive ${g.name}? Members can still read it, but nobody can post in it.`}>
+                    {g.status === "archived" ? "Open the group again" : "Archive group"}
+                  </ConfirmSubmit>
+                </form>
+              </div>
+              <div className="grid gap-2 border-t border-zinc-100 pt-4">
+                <p className="text-[0.8438rem] text-zinc-600"><b>Delete</b> removes the group, all its posts and memberships for good. This cannot be undone.</p>
+                <TypedDelete action={cmsDeleteGroup.bind(null, g.id)} name={g.name} what="group name" button="Delete group" />
+              </div>
+            </div>
           </Card>
         </div>
       </div>

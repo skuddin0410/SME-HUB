@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { PAUSED } from "@/lib/paused";
 import { notFound } from "next/navigation";
-import { BTN_DANGER } from "@/components/cms/ui";
-import { ConfirmSubmit } from "@/components/cms/client";
+import { SaveBar, TypedDelete } from "@/components/cms/editor-kit";
+import { CmsBusinessDetails, EditorSection } from "@/components/cms/business-editor";
 import { cmsDeleteCompanyAndLeave, cmsSetCompanyStatus } from "@/app/cms/actions";
 import { requireUser } from "@/lib/hub";
 import { Ic } from "@/components/zip/ic";
@@ -104,7 +104,7 @@ export async function BusinessManager({ by, tab: rawTab, cms = false }: { by: { 
               <h1 style={{ font: "800 22px var(--display)" }}>{c.name}</h1>
               <span className="muted small">{cms ? <>Status: <b>{STATUS_LABEL[c.status] ?? c.status}</b>{owner ? <> · Owner: {owner.full_name}</> : null}</> : <>Your role: {isStaff && !role ? "SMB Circle team" : ROLES[role as keyof typeof ROLES]}</>}</span>
             </div>
-            {cms ? <a href={`${hub}/businesses/${c.slug}`} target="_blank" rel="noreferrer" className="btn ghost sm">View page</a> : <Link href={`/businesses/${c.slug}`} className="btn ghost sm">View page</Link>}
+            {cms ? <a href={`${hub}/businesses/${c.slug}`} target="_blank" rel="noreferrer" className="btn ghost sm">View on hub</a> : <Link href={`/businesses/${c.slug}`} className="btn ghost sm">View page</Link>}
           </div>
           <nav className="bztabs" aria-label="Manage sections">
             {TABS.map((t) => (
@@ -114,7 +114,17 @@ export async function BusinessManager({ by, tab: rawTab, cms = false }: { by: { 
         </div>
 
         <div className="bzmbody">
-{tab === "details" && (
+{tab === "details" && cms && (
+      <CmsBusinessDetails key={c.updated_at} id={c.id} back={base}>
+        <EditorSection title="Basics" hint="Name, category, location, website, logo and cover.">
+          <BusinessForm bare categories={settings.categories} specs={Object.fromEntries((await getTaxo()).map((t) => [t[0], t[2]]))} values={{ id: c.id, name: c.name, kind: c.kind, category: c.category, sub: c.sub, city: c.city, province: c.province, description: c.description, website: c.website, logo_url: c.logo_url, cover_url: c.cover_url, cover_fade: (c as { cover_fade?: string | null }).cover_fade ?? "medium" }} />
+        </EditorSection>
+        <EditorSection title="Contact and opening hours" hint="About, hours, contact details and who sees each, the main button and links.">
+          <DetailsForm bare v={details} />
+        </EditorSection>
+      </CmsBusinessDetails>
+)}
+{tab === "details" && !cms && (
 <>
       <>
         <h2 style={{ font: "700 16px var(--display)" }}>Basics</h2>
@@ -125,7 +135,6 @@ export async function BusinessManager({ by, tab: rawTab, cms = false }: { by: { 
         <h2>Hours, contacts and buttons</h2>
         <DetailsForm key={c.updated_at} v={details} />
       </div>
-
 </>
 )}
 {tab === "services" && (
@@ -216,7 +225,7 @@ export async function BusinessManager({ by, tab: rawTab, cms = false }: { by: { 
             <option value="rejected">Not approved</option>
           </select>
           <input name="note" maxLength={300} className="field grow" placeholder="Note for the log (optional)" aria-label="Note for the log" />
-          <ZipSubmit className="btn sm">Save status</ZipSubmit>
+          <div style={{ flexBasis: "100%" }}><SaveBar label="Save status" /></div>
         </form>
       </div>
       <div className="card">
@@ -226,12 +235,10 @@ export async function BusinessManager({ by, tab: rawTab, cms = false }: { by: { 
         ) : <p className="muted small">The owner&apos;s account was not found.</p>}
         <p className="muted small">Page address: <strong>/businesses/{c.slug}</strong></p>
       </div>
-      <div className="card">
-        <h2>Delete this page</h2>
-        <p className="muted small">The page, its updates and its inquiries are removed from SMB Circle. This can&apos;t be undone.</p>
-        <form action={cmsDeleteCompanyAndLeave.bind(null, c.id)}>
-          <ConfirmSubmit className={BTN_DANGER} confirm={`Delete ${c.name}? This can't be undone.`}>Delete this page</ConfirmSubmit>
-        </form>
+      <div className="card" style={{ borderColor: "#FECDD3" }}>
+        <h2 style={{ color: "#BE123C" }}>Danger zone</h2>
+        <p className="muted small">Deleting removes the page, its updates and its inquiries from SMB Circle. Right after deleting you get 10 seconds to undo it.</p>
+        <TypedDelete action={cmsDeleteCompanyAndLeave.bind(null, c.id)} name={c.name} what="business name" button="Delete this page" />
       </div>
 </>
 )}

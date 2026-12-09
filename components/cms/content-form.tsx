@@ -4,8 +4,9 @@ import { askConfirm } from "@/components/cms/confirm";
 import { useActionState, useState, useTransition } from "react";
 import { Loader2 } from "lucide-react";
 import { cmsContentStatus, cmsDeleteContent, cmsSaveContent, type RowState } from "@/app/cms/content-actions";
+import { SaveBar } from "@/components/cms/editor-kit";
 import { isoToTorontoLocal, type Field } from "@/lib/cms-content";
-import { BTN_DANGER, BTN_OUTLINE, BTN_PRIMARY, INPUT, SELECT } from "@/components/cms/ui";
+import { BTN_DANGER, BTN_OUTLINE, INPUT, SELECT } from "@/components/cms/ui";
 
 const AREA = "min-h-24 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-[0.875rem] text-zinc-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15";
 
@@ -71,12 +72,7 @@ export function ContentForm({ slug, id, fields, row, options }: { slug: string; 
           </div>
         );
       })}
-      <div className="flex gap-2">
-        <button type="submit" className={BTN_PRIMARY} disabled={pending}>
-          {pending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          {id === null ? "Add" : "Save changes"}
-        </button>
-      </div>
+      <SaveBar label={id === null ? "Add" : "Save"} pending={pending} />
     </form>
   );
 }

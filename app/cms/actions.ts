@@ -441,6 +441,16 @@ export async function cmsUpdateGroup(groupId: string, form: FormData) {
   });
 }
 
+/** Dec 9 (SK): archive a group (readable, closed to new posts) or open it again. The gentle choice before Delete. */
+export async function cmsArchiveGroup(groupId: string, archive: boolean) {
+  return run(async () => {
+    id(groupId);
+    const { supabase } = await requireCms();
+    await must(supabase.from("groups").update({ status: archive ? "archived" : "active" }).eq("id", groupId).select("id"), "This group");
+    await done(supabase, archive ? "group.archive" : "group.unarchive", "groups", groupId);
+  });
+}
+
 export async function cmsDeleteGroup(groupId: string) {
   return run(async () => {
     id(groupId);
