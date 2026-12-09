@@ -62,6 +62,9 @@ describe("CMS flash messages", () => {
   it("replaces an older message instead of stacking them", () => {
     expect(flashUrl("https://cms.smehub.ca/cms/posts?cmserr=Old", "cms.smehub.ca", "New")).toBe("/cms/posts?cmserr=New");
   });
+  it("puts a done message in cmsok and drops an older error", () => {
+    expect(flashUrl("https://cms.smehub.ca/cms/members?cmserr=Old", "cms.smehub.ca", "3 members suspended.", "ok")).toBe("/cms/members?cmsok=3+members+suspended.");
+  });
   it("never sends the admin to another site", () => {
     expect(flashUrl("https://evil.example/steal", "cms.smehub.ca", "x")).toBe("/cms?cmserr=x");
     expect(flashUrl(null, "cms.smehub.ca", "x")).toBe("/cms?cmserr=x");

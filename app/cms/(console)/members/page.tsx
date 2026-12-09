@@ -2,12 +2,17 @@ import Link from "next/link";
 import { CheckCircle2, CircleDashed } from "lucide-react";
 import { requireCms, pageOf, cleanSearch, fmtDate, timeAgo, CMS_PAGE, type CmsUser } from "@/lib/cms";
 import { MEMBER_TYPES } from "@/lib/hub";
-import { Badge, Card, Empty, Filters, INPUT, PageHeader, Pager, Person, PLAN_TONE, SELECT, TABLE, TD, TH } from "@/components/cms/ui";
+import { Badge, BTN_OUTLINE, Card, Empty, Filters, INPUT, PageHeader, Pager, Person, PLAN_TONE, SELECT, TABLE, TD, TH } from "@/components/cms/ui";
+import { ConfirmSubmit } from "@/components/cms/client";
+import { AllBox, MemberBulkBar, RowBox } from "@/components/cms/members-client";
+import { cmsBulkMembers, cmsSetDemoOnSite, cmsSuspendMembers } from "@/app/cms/actions";
+import { demoFilter } from "@/lib/cms-members";
 
 export const metadata = { title: "Members" };
 
 
-type Params = { q?: string; status?: string; role?: string; plan?: string; confirmed?: string; page?: string; deleted?: string };
+type Params = { q?: string; status?: string; role?: string; plan?: string; confirmed?: string; demo?: string; page?: string; deleted?: string };
+const FORM = "member-bulk";
 
 export default async function CmsMembers({ searchParams }: { searchParams: Promise<Params> }) {
   const sp = await searchParams;
@@ -20,6 +25,7 @@ export default async function CmsMembers({ searchParams }: { searchParams: Promi
     role: pick(sp.role, ["member", "admin"]),
     plan: pick(sp.plan, Object.keys(MEMBER_TYPES)),
     confirmed: pick(sp.confirmed, ["yes", "no"]),
+    demo: demoFilter(sp.demo),
   };
   const { data, error } = await supabase.rpc("cms_users", {
     p_search: params.q,
@@ -27,16 +33,43 @@ export default async function CmsMembers({ searchParams }: { searchParams: Promi
     p_role: params.role,
     p_plan: params.plan,
     p_confirmed: params.confirmed,
+    p_demo: params.demo,
     p_limit: CMS_PAGE,
     p_offset: (page - 1) * CMS_PAGE,
   });
   if (error) throw new Error(error.message);
   const rows = (data ?? []) as CmsUser[];
   const total = rows[0]?.total ?? 0;
+  // Dec 9 (SK): real members and demo accounts are counted apart; one switch shows or hides demo accounts on the site
+  const [{ count: real }, { count: demo }, { data: demoSetting }] = await Promise.all([
+    supabase.from("profiles").select("id", { count: "exact", head: true }).eq("is_sample", false),
+    supabase.from("profiles").select("id", { count: "exact", head: true }).eq("is_sample", true),
+    supabase.from("hub_settings").select("value").eq("key", "demo").maybeSingle(),
+  ]);
+  const demoOnSite = (demoSetting?.value as { show?: boolean } | null)?.show !== false;
 
   return (
     <>
-      <PageHeader title="Members" description="Every account on the hub, with its email, plan, status and activity." />
+      <PageHeader
+        title="Members"
+        description={`${(real ?? 0).toLocaleString("en-CA")} real ${real === 1 ? "member" : "members"} · ${(demo ?? 0).toLocaleString("en-CA")} demo ${demo === 1 ? "account" : "accounts"}${params.demo ? "" : " hidden from this list"}`}
+      />
+      <div className={`flex flex-wrap items-center gap-3 rounded-2xl border px-4 py-3 text-[0.875rem] ${demoOnSite ? "border-amber-200 bg-amber-50 text-amber-900" : "border-zinc-200 bg-white text-zinc-700"}`}>
+        <p className="min-w-0 flex-1">
+          <b>Demo accounts on the site: {demoOnSite ? "shown" : "hidden"}.</b>{" "}
+          {demoOnSite
+            ? "Members see the demo accounts and everything they posted. Hide them when SMB Circle launches."
+            : "Members don’t see demo accounts or anything they posted. The team still sees them here."}
+        </p>
+        <form action={cmsSetDemoOnSite.bind(null, !demoOnSite)}>
+          <ConfirmSubmit
+            className={BTN_OUTLINE}
+            confirm={demoOnSite ? `Hide all ${demo ?? 0} demo accounts from the site? Their profiles, posts, comments, groups and businesses disappear for members straight away. You can show them again.` : `Show the ${demo ?? 0} demo accounts on the site again?`}
+          >
+            {demoOnSite ? "Hide demo accounts" : "Show demo accounts"}
+          </ConfirmSubmit>
+        </form>
+      </div>
       {sp.deleted && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-[0.875rem] text-emerald-800">The account was deleted.</p>}
       <Filters reset="/cms/members">
         <label className="sr-only" htmlFor="m-q">Search</label>
@@ -62,7 +95,14 @@ export default async function CmsMembers({ searchParams }: { searchParams: Promi
           <option value="yes">Confirmed</option>
           <option value="no">Not confirmed</option>
         </select>
+        <select name="demo" defaultValue={params.demo} aria-label="Demo accounts" className={SELECT}>
+          <option value="">Demo: hidden</option>
+          <option value="all">Demo: show all</option>
+          <option value="only">Demo accounts only</option>
+        </select>
       </Filters>
+
+      <MemberBulkBar formId={FORM} bulk={cmsBulkMembers} suspend={cmsSuspendMembers} exportTo="/cms/members/export" demoView={params.demo === "only"} plans={MEMBER_TYPES} />
 
       <Card flush>
         {rows.length === 0 ? (
@@ -72,6 +112,9 @@ export default async function CmsMembers({ searchParams }: { searchParams: Promi
             <table className={TABLE}>
               <thead>
                 <tr>
+                  <th className={`${TH} w-10`}>
+                    <AllBox formId={FORM} />
+                  </th>
                   <th className={TH}>Member</th>
                   <th className={TH}>Email</th>
                   <th className={TH}>Plan</th>
@@ -84,7 +127,10 @@ export default async function CmsMembers({ searchParams }: { searchParams: Promi
               </thead>
               <tbody>
                 {rows.map((m) => (
-                  <tr key={m.id} className="hover:bg-zinc-50/70">
+                  <tr key={m.id} className={`hover:bg-zinc-50/70 has-[:checked]:bg-[#EAF3FB] ${m.is_sample ? "text-zinc-400" : ""}`}>
+                    <td className={TD}>
+                      <RowBox formId={FORM} id={m.id} label={m.full_name || m.email} />
+                    </td>
                     <td className={`${TD} max-w-[17.5rem]`}>
                       <Person person={m} sub={m.headline || m.location || undefined} />
                     </td>
@@ -105,6 +151,7 @@ export default async function CmsMembers({ searchParams }: { searchParams: Promi
                     <td className={TD}>
                       <span className="flex flex-wrap gap-1">
                         {m.status === "suspended" ? <Badge tone="rose">Suspended</Badge> : <Badge tone="green">Active</Badge>}
+                        {m.is_sample && <Badge tone="blue">Demo</Badge>}
                         {m.role === "admin" && <Badge tone="violet">Admin</Badge>}
                       </span>
                     </td>
@@ -121,7 +168,7 @@ export default async function CmsMembers({ searchParams }: { searchParams: Promi
       </Card>
       <Pager page={page} size={CMS_PAGE} shown={rows.length} total={total} path="/cms/members" params={params} />
       <p className="text-[0.8125rem] text-zinc-500">
-        Tip: open a member to edit their profile, change plan or status, or delete the account. <Link href="/cms/staff" className="font-semibold text-blue-600 hover:underline">Manage admins</Link>
+        Tip: tick members to act on many at once, or open one to edit their profile, send a set-up link or suspend with a reason. <Link href="/cms/staff" className="font-semibold text-blue-600 hover:underline">Manage admins</Link>
       </p>
     </>
   );

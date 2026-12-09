@@ -7,7 +7,8 @@ import { AvatarImg } from "@/components/hub-client";
 import { ConfirmSubmit } from "@/components/cms/client";
 import { ActivityList, peopleFor } from "@/components/cms/activity";
 import { Badge, BTN_DANGER, BTN_OUTLINE, BTN_PRIMARY, Card, Empty, Facts, INPUT, PLAN_TONE, SELECT } from "@/components/cms/ui";
-import { cmsDeleteMember, cmsRemoveAvatar, cmsSetMemberStatus, cmsUpdateMember } from "@/app/cms/actions";
+import { cmsBulkMembers, cmsDeleteMember, cmsRemoveAvatar, cmsSendSetupEmail, cmsSetMemberStatus, cmsSuspendMembers, cmsUpdateMember } from "@/app/cms/actions";
+import { SuspendOne } from "@/components/cms/members-client";
 import { NewSetupLink } from "@/components/cms/import-client";
 
 export const metadata = { title: "Member" };
@@ -27,7 +28,7 @@ export default async function CmsMember({ params }: { params: Promise<{ id: stri
       supabase.from("connections").select("status").or(`requester_id.eq.${id},addressee_id.eq.${id}`),
       supabase.rpc("cms_conversations", { p_member: id, p_limit: 200 }),
       supabase.from("cms_events").select("*").or(`actor_id.eq.${id},entity_id.eq.${id}`).order("at", { ascending: false }).limit(20),
-      supabase.from("profiles").select("bio, website").eq("id", id).maybeSingle(),
+      supabase.from("profiles").select("bio, website, suspend_reason, suspend_note, suspended_at, suspended_by").eq("id", id).maybeSingle(),
     ]);
   const m = ((rows ?? []) as CmsUser[])[0];
   if (!m) notFound();
@@ -40,6 +41,9 @@ export default async function CmsMember({ params }: { params: Promise<{ id: stri
   const pending = (conns ?? []).length - accepted;
   const self = m.id === me.id;
   const hub = process.env.NEXT_PUBLIC_SITE_URL || "";
+  // Dec 9 (SK): who suspended them, when and why
+  const sus = bio as { suspend_reason: string | null; suspend_note: string | null; suspended_at: string | null; suspended_by: string | null } | null;
+  const { data: byRow } = sus?.suspended_by ? await supabase.from("profiles").select("full_name").eq("id", sus.suspended_by).maybeSingle() : { data: null };
 
   return (
     <>
@@ -57,23 +61,53 @@ export default async function CmsMember({ params }: { params: Promise<{ id: stri
             {m.status === "suspended" ? <Badge tone="rose">Suspended</Badge> : <Badge tone="green">Active</Badge>}
             {m.role === "admin" && <Badge tone="violet">Admin</Badge>}
             {!m.email_confirmed_at && <Badge tone="amber">Email not confirmed</Badge>}
+            {!m.last_sign_in_at && <Badge tone="amber">Never signed in</Badge>}
+            {m.is_sample && <Badge tone="blue">Demo</Badge>}
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
           <a href={`${hub}/members/${m.id}`} target="_blank" rel="noreferrer" className={BTN_OUTLINE}>
             <ExternalLink className="h-3.5 w-3.5" /> View on hub
           </a>
-          {!self && (
-            <form action={cmsSetMemberStatus.bind(null, m.id, m.status === "suspended" ? "active" : "suspended")}>
-              <ConfirmSubmit
-                className={m.status === "suspended" ? BTN_OUTLINE : BTN_DANGER}
-                confirm={m.status === "suspended" ? undefined : `Suspend ${m.full_name}? They will not be able to post, comment or message until reactivated.`}
-              >
-                {m.status === "suspended" ? "Reactivate" : "Suspend"}
+          {/* Dec 9 (SK): a set-up email for anyone who hasn't signed in; imported owners keep their own link below */}
+          {!m.last_sign_in_at && !setup && (
+            <form action={cmsSendSetupEmail.bind(null, m.id)}>
+              <ConfirmSubmit className={BTN_PRIMARY} confirm={`Send a set-up link to ${m.email}? They get an email to choose a password and sign in.`}>
+                Send set-up link
               </ConfirmSubmit>
             </form>
           )}
+          {!self && m.role !== "admin" && (
+            <form action={cmsBulkMembers}>
+              <input type="hidden" name="ids" value={m.id} />
+              <ConfirmSubmit
+                className={BTN_OUTLINE}
+                name="act"
+                value={m.is_sample ? "undemo" : "demo"}
+                confirm={m.is_sample ? `Mark ${m.full_name || "this account"} as a real member?` : `Mark ${m.full_name || "this account"} as demo? They leave the member counts, and hide from the site when demo accounts are switched off.`}
+              >
+                {m.is_sample ? "Mark as real" : "Mark as demo"}
+              </ConfirmSubmit>
+            </form>
+          )}
+          {!self &&
+            (m.status === "suspended" ? (
+              <form action={cmsSetMemberStatus.bind(null, m.id, "active")}>
+                <ConfirmSubmit className={BTN_OUTLINE} confirm={`Reactivate ${m.full_name || "this member"}? They can post, comment and message again.`}>
+                  Reactivate
+                </ConfirmSubmit>
+              </form>
+            ) : (
+              m.role !== "admin" && <SuspendOne id={m.id} name={m.full_name} action={cmsSuspendMembers} />
+            ))}
         </div>
+        {m.status === "suspended" && (
+          <div className="basis-full rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-[0.8438rem] text-rose-900">
+            <b>Suspended{sus?.suspended_at ? ` ${fmtDate(sus.suspended_at)}` : ""}{byRow?.full_name ? ` by ${byRow.full_name}` : ""}</b>
+            {sus?.suspend_reason ? ` · ${sus.suspend_reason}` : ""}
+            {sus?.suspend_note ? <span className="block pt-1 text-rose-800">The member sees: “{sus.suspend_note}”</span> : !sus?.suspend_reason && <span> · No reason recorded.</span>}
+          </div>
+        )}
       </section>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_23.75rem]">

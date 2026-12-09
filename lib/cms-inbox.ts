@@ -50,13 +50,15 @@ export async function unansweredQuestions(db: DB): Promise<Queue & { ids: string
   const before = new Date(Date.now() - 2 * DAY).toISOString();
   const { data: qs } = await db
     .from("posts")
-    .select("id, author_id, created_at")
+    .select("id, author_id, created_at, author:profiles!posts_author_id_fkey(is_sample)")
     .eq("kind", "question")
+    .eq("is_sample", false)
     .is("hidden_at", null)
     .lt("created_at", before)
     .order("created_at")
     .limit(500);
-  const posts = (qs ?? []) as { id: string; author_id: string; created_at: string }[];
+  // demo questions (from demo accounts) don't wait for anyone (Dec 9, SK)
+  const posts = ((qs ?? []) as unknown as { id: string; author_id: string; created_at: string; author: { is_sample: boolean } | null }[]).filter((p) => !p.author?.is_sample);
   if (!posts.length) return { n: 0, oldest: null, ids: [] };
   const { data: cs } = await db.from("comments").select("post_id, author_id").in("post_id", posts.map((p) => p.id)).limit(5000);
   const answered = new Set<string>();
