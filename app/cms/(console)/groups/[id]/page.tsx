@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { plural } from "@/lib/cms-words";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { requireCms, fmtDate, isUuid } from "@/lib/cms";
@@ -30,7 +31,7 @@ export default async function CmsGroup({ params }: { params: Promise<{ id: strin
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-jakarta text-[1.4688rem] font-extrabold tracking-tight text-zinc-950">{g.name}</h1>
         <span className="flex gap-2">
-          <Link href={`/cms/posts?group=${g.id}`} className={BTN_OUTLINE}>{posts ?? 0} posts</Link>
+          <Link href={`/cms/posts?group=${g.id}`} className={BTN_OUTLINE}>{plural(posts ?? 0, "post")}</Link>
           <a href={`${hub}/groups/${g.slug}`} target="_blank" rel="noreferrer" className={BTN_OUTLINE}><ExternalLink className="h-3.5 w-3.5" /> View on hub</a>
         </span>
       </div>

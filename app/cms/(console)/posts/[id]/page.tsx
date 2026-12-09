@@ -11,7 +11,9 @@ const REACTIONS = [
 ] as const;
 import { ConfirmSubmit } from "@/components/cms/client";
 import { Badge, BTN_DANGER, BTN_OUTLINE, BTN_PRIMARY, Card, Empty, Facts, INPUT, Person, SELECT } from "@/components/cms/ui";
-import { cmsDeleteComment, cmsDeletePost, cmsHidePost, cmsPinPost, cmsUpdatePost } from "@/app/cms/actions";
+import { cmsDeleteComment, cmsDeletePost, cmsHideComment, cmsHidePost, cmsPinPost, cmsSetPostComments, cmsUpdatePost } from "@/app/cms/actions";
+import { MenuAction, RowMenu } from "@/components/cms/list-kit";
+import { plural } from "@/lib/cms-words";
 
 export const metadata = { title: "Post" };
 
@@ -24,10 +26,10 @@ export default async function CmsPost({ params }: { params: Promise<{ id: string
   const [{ data: post }, { data: comments }, { data: reactions }, { data: st }, { data: reports }] = await Promise.all([
     supabase
       .from("posts")
-      .select("id, body, kind, visibility, image_url, created_at, pinned_at, hidden_at, author:profiles!posts_author_id_fkey(id, full_name, avatar_url, headline), group:groups!posts_group_id_fkey(id, name)")
+      .select("id, body, kind, visibility, image_url, created_at, pinned_at, hidden_at, comments_closed, author:profiles!posts_author_id_fkey(id, full_name, avatar_url, headline), group:groups!posts_group_id_fkey(id, name)")
       .eq("id", id)
       .maybeSingle(),
-    supabase.from("comments").select("id, body, created_at, author:profiles!comments_author_id_fkey(id, full_name, avatar_url)").eq("post_id", id).order("created_at"),
+    supabase.from("comments").select("id, body, created_at, hidden_at, author:profiles!comments_author_id_fkey(id, full_name, avatar_url)").eq("post_id", id).order("created_at"),
     supabase.from("reactions").select("kind, created_at, user:profiles!reactions_user_id_fkey(id, full_name, avatar_url)").eq("post_id", id).order("created_at", { ascending: false }),
     supabase.rpc("cms_post_stats", { p_ids: [id] }),
     supabase.from("reports").select("id, reason, status, created_at, reporter:profiles!reports_reporter_id_fkey(id, full_name, avatar_url)").eq("post_id", id),
@@ -94,20 +96,36 @@ export default async function CmsPost({ params }: { params: Promise<{ id: string
             </form>
           </Card>
 
-          <Card flush title={`Comments (${(comments ?? []).length})`}>
+          <Card
+            flush
+            title={`Comments (${(comments ?? []).length})`}
+            actions={
+              <form action={cmsSetPostComments.bind(null, post.id, !!post.comments_closed)} className="flex items-center gap-2">
+                {post.comments_closed && <Badge tone="amber">Turned off</Badge>}
+                <ConfirmSubmit className={`${BTN_OUTLINE} h-8 px-2.5`} confirm={post.comments_closed ? undefined : "Turn off comments on this post? Nobody can add new comments; the ones there stay."}>
+                  {post.comments_closed ? "Turn on comments" : "Turn off comments"}
+                </ConfirmSubmit>
+              </form>
+            }
+          >
             {(comments ?? []).length === 0 ? (
               <Empty>No comments.</Empty>
             ) : (
               <ul className="divide-y divide-zinc-100">
                 {(comments ?? []).map((c) => (
-                  <li key={c.id} className="flex items-start gap-3 px-4 py-3">
+                  <li key={c.id} className={`flex items-start gap-3 px-4 py-3 ${c.hidden_at ? "opacity-60" : ""}`}>
                     <div className="min-w-0 flex-1">
                       <Person person={c.author as unknown as Who} sub={fmtDate(c.created_at, true)} size={28} />
-                      <p className="mt-1.5 whitespace-pre-wrap pl-[2.375rem] text-[0.875rem] text-zinc-800">{c.body}</p>
+                      <p className="mt-1.5 whitespace-pre-wrap pl-[2.375rem] text-[0.875rem] text-zinc-800">
+                        {c.body} {c.hidden_at && <Badge tone="zinc">Hidden</Badge>}
+                      </p>
                     </div>
-                    <form action={cmsDeleteComment.bind(null, c.id)}>
-                      <ConfirmSubmit className={`${BTN_DANGER} h-8 px-2.5`} confirm="Delete this comment?">Delete</ConfirmSubmit>
-                    </form>
+                    <RowMenu label={c.body.slice(0, 40)}>
+                      <MenuAction action={cmsHideComment.bind(null, c.id, !c.hidden_at)} confirm={c.hidden_at ? undefined : "Hide this comment? Members won’t see it; the author still does."}>
+                        {c.hidden_at ? "Show" : "Hide"}
+                      </MenuAction>
+                      <MenuAction danger action={cmsDeleteComment.bind(null, c.id)} confirm="Delete this comment? You can undo this for 10 seconds.">Delete…</MenuAction>
+                    </RowMenu>
                   </li>
                 ))}
               </ul>
@@ -132,7 +150,7 @@ export default async function CmsPost({ params }: { params: Promise<{ id: string
                 </ConfirmSubmit>
               </form>
               <form action={cmsDeletePost.bind(null, post.id, "/cms/posts")}>
-                <ConfirmSubmit className={BTN_DANGER} confirm="Delete this post with its comments and reactions? This cannot be undone.">
+                <ConfirmSubmit className={BTN_DANGER} confirm="Delete this post? You can undo this for 10 seconds; after 30 days it is removed for good with its comments and reactions.">
                   Delete post
                 </ConfirmSubmit>
               </form>
@@ -145,7 +163,7 @@ export default async function CmsPost({ params }: { params: Promise<{ id: string
                 ...byKind.map((r) => [`${r.emoji} ${r.label}`, r.n] as [string, React.ReactNode]),
                 ["Comments", s?.comments ?? 0],
                 ["Reposts", s?.reposts ?? 0],
-                ["Saved by", `${s?.saves ?? 0} members`],
+                ["Saved by", plural(s?.saves ?? 0, "member")],
                 ["Posted in", group ? <Link key="g" href={`/cms/groups/${group.id}`} className="text-blue-600 hover:underline">{group.name}</Link> : "Main feed"],
               ]}
             />

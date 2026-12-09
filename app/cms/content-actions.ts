@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireCms } from "@/lib/cms";
 import { contentKind, torontoLocalToIso, type ContentKind, type Field } from "@/lib/cms-content";
 import { cleanHelpHtml } from "@/lib/safe-html";
+import { aAn } from "@/lib/cms-words";
 
 /**
  * Add, edit and delete for the CMS content screens. Only the fields listed for that kind of content are read, each
@@ -69,7 +70,7 @@ function read(f: Field, form: FormData): [unknown, string | null] {
 
 /** A database refusal, in words the team can act on. */
 function friendly(error: { code?: string; message: string }, k: ContentKind): string {
-  if (error.code === "23505") return `A ${k.noun} with that web address name already exists.`;
+  if (error.code === "23505") { const a = aAn(k.noun); return `${a[0].toUpperCase()}${a.slice(1)} with that web address name already exists.`; }
   if (error.code === "23514") return "One of the values isn't allowed here. Check lengths, choices and that end times are after start times.";
   if (error.code === "23503") return `This ${k.noun} is still used elsewhere, so it can't be removed.`;
   if (error.code === "42501" || /row-level security/i.test(error.message)) return "Only the SMB Circle team can do this.";

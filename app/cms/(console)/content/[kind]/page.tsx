@@ -4,6 +4,8 @@ import { ExternalLink, Plus } from "lucide-react";
 import { requireCms, pageOf, rangeOf, cleanSearch, fmtDate, CMS_PAGE } from "@/lib/cms";
 import { contentKind, type Col, type ContentKind } from "@/lib/cms-content";
 import { checkedStale, grantState } from "@/lib/grants-admin";
+import { optionLabel } from "@/lib/cms-words";
+import { loadOptions } from "@/lib/cms-content-server";
 import { Badge, BTN_OUTLINE, BTN_PRIMARY, Card, Empty, Filters, INPUT, PageHeader, Pager, Person, SELECT, TABLE, TD, TH, type Tone, TH_ACT, TD_ACT, TR } from "@/components/cms/ui";
 
 type Sp = { q?: string; status?: string; page?: string; saved?: string; deleted?: string };
@@ -14,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ kind: str
 }
 
 /** A value in a list cell. */
-function cell(c: Col, v: unknown, row: Record<string, unknown>) {
+function cell(c: Col, v: unknown, row: Record<string, unknown>, labels?: [string, string][]) {
   if (c.kind === "grant") {
     const st = grantState(!!v, row.closes_on as string | null);
     return st === "shown" ? <Badge tone="green">Shown</Badge> : st === "closed" ? <Badge tone="zinc">Hidden · closed</Badge> : <Badge tone="zinc">Hidden</Badge>;
@@ -31,8 +33,13 @@ function cell(c: Col, v: unknown, row: Record<string, unknown>) {
   if (c.kind === "date") return fmtDate(String(v));
   if (c.kind === "bool") return v ? <Badge tone="green">Yes</Badge> : <span className="text-zinc-400">No</span>;
   if (c.kind === "money") return Number(v) ? `$${Number(v).toLocaleString("en-CA")}` : "Free";
-  if (c.kind === "status") return <Badge tone={TONE[String(v)] ?? "zinc"}>{String(v).replace(/_/g, " ")}</Badge>;
-  return String(v);
+  // Dec 9 (SK): words, not raw values ("Getting started", not "start"), from the form's own option labels
+  const word = optionLabel(v, labels);
+  if (c.kind === "status") {
+    const t = word ?? String(v).replace(/_/g, " ");
+    return <Badge tone={TONE[String(v)] ?? "zinc"}>{t[0].toUpperCase() + t.slice(1)}</Badge>;
+  }
+  return word ?? String(v);
 }
 
 const viewHref = (k: ContentKind, row: Record<string, unknown>) =>
@@ -53,6 +60,8 @@ export default async function CmsContentList({ params, searchParams }: { params:
   const { data, error, count } = await query;
   if (error) throw new Error(error.message);
   const rows = (data ?? []) as unknown as Record<string, unknown>[];
+  const loaded = await loadOptions(supabase, k);
+  const labels: Record<string, [string, string][]> = Object.fromEntries(k.fields.map((f) => [f.key, f.options ?? loaded[f.key] ?? []]));
 
   const ownerIds = k.owner ? [...new Set(rows.map((r) => r[k.owner!]).filter((v): v is string => typeof v === "string"))] : [];
   const { data: people } = ownerIds.length ? await supabase.from("profiles").select("id, full_name, avatar_url").in("id", ownerIds) : { data: [] };
@@ -106,7 +115,7 @@ export default async function CmsContentList({ params, searchParams }: { params:
                     <tr key={id} className={TR}>
                       {k.cols.map((c, i) => (
                         <td key={c.key} className={`${TD} ${i === 0 ? "max-w-[22rem] font-medium text-zinc-900" : "text-zinc-600"}`}>
-                          {i === 0 ? <Link href={`/cms/content/${k.slug}/${encodeURIComponent(id)}`} className="block truncate hover:underline">{String(r[c.key] ?? "Untitled")}</Link> : cell(c, r[c.key], r)}
+                          {i === 0 ? <Link href={`/cms/content/${k.slug}/${encodeURIComponent(id)}`} className="block truncate hover:underline">{String(r[c.key] ?? "Untitled")}</Link> : cell(c, r[c.key], r, c.labels ?? labels[c.key])}
                         </td>
                       ))}
                       {k.owner && <td className={`${TD} max-w-[12rem]`}><Person person={who.get(String(r[k.owner]))} size={24} /></td>}

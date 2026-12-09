@@ -7,6 +7,7 @@ import { Card, PageHeader } from "@/components/cms/ui";
 import { ContentForm, DeleteContent, StatusButtons } from "@/components/cms/content-form";
 import { loadOptions } from "@/lib/cms-content-server";
 import { HelpArticleEditor } from "@/components/cms/help-editor";
+import { aAn } from "@/lib/cms-words";
 import { Badge } from "@/components/cms/ui";
 
 export async function generateMetadata({ params }: { params: Promise<{ kind: string }> }) {
@@ -49,7 +50,7 @@ export default async function CmsContentEdit({ params }: { params: Promise<{ kin
   return (
     <>
       <Link href={`/cms/content/${k.slug}`} className="flex items-center gap-1 text-[0.8438rem] text-zinc-500 hover:text-zinc-900"><ChevronLeft className="h-4 w-4" /> {k.title}</Link>
-      <PageHeader title={title} description={`Editing a ${k.noun}. Changes are recorded in the Audit log.`}
+      <PageHeader title={title} description={`Editing ${aAn(k.noun)}. Changes are recorded in the Audit log.`}
         actions={view ? <a href={view} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-[0.875rem] text-zinc-600 hover:text-zinc-900">View on the hub <ExternalLink className="h-3.5 w-3.5" /></a> : undefined} />
       {k.rpcStatus && (
         <Card title="Status">
