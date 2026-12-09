@@ -8,7 +8,7 @@ const toronto = (iso: string | null) => (iso ? new Date(iso).toLocaleString("en-
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!isUuid(id)) return new Response("That course could not be found.", { status: 404 });
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const [{ data: c }, { count: total }, { data, error }] = await Promise.all([
     supabase.from("courses").select("slug").eq("id", id).maybeSingle(),
     supabase.from("lessons").select("id", { count: "exact", head: true }).eq("course_id", id),

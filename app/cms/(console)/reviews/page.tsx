@@ -12,7 +12,7 @@ export default async function CmsReviews({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const page = pageOf(sp.page);
   const rating = ["1", "2", "3", "4", "5"].includes(sp.rating ?? "") ? sp.rating! : "";
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("posts");
   let query = supabase
     .from("company_reviews")
     .select("company_id, author_id, rating, body, created_at, author:profiles!company_reviews_author_id_fkey(id, full_name, avatar_url), company:companies!company_reviews_company_id_fkey(name)", { count: "exact" })

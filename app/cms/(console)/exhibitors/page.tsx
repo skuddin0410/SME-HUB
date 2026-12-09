@@ -11,7 +11,7 @@ type Row = { company_id: string; status: string; booth: string; confirmed_at: st
 /** The events team confirms exhibitors for a show here. Confirming starts the exhibitor workflows. */
 export default async function Exhibitors({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
   const { show } = await searchParams;
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const [{ data: evs }, { data: groups }] = await Promise.all([
     supabase.from("hub_events").select("id, title, starts_at, exhibitor_group_id, type, flagship").order("starts_at", { ascending: false, nullsFirst: false }).limit(200),
     supabase.from("groups").select("id, name").order("name").limit(300),

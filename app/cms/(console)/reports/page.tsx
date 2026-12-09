@@ -22,7 +22,7 @@ export default async function CmsReports({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const page = pageOf(sp.page);
   const status = sp.status === "resolved" || sp.status === "all" ? sp.status : "open";
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("inbox");
   let query = supabase
     .from("reports")
     .select(

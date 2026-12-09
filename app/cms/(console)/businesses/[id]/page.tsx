@@ -17,7 +17,7 @@ export default async function CmsBusinessEditPage({ params, searchParams }: { pa
   const { id } = await params;
   const { tab, saved } = await searchParams;
   if (!isUuid(id)) notFound();
-  await requireCms();
+  await requireCms("business");
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">

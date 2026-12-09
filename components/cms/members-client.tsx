@@ -50,7 +50,7 @@ const boxes = (formId: string) => [...document.querySelectorAll<HTMLInputElement
  * CMS Phase 2 (Dec 9, SK): tick members, then Suspend, Change plan, Mark as demo, Export CSV or Delete in one go.
  * The bar turns dark once something is ticked. Suspend opens a window for the reason and the note the member sees.
  */
-export function MemberBulkBar({ formId, bulk, suspend, exportTo, demoView, plans }: { formId: string; bulk: (f: FormData) => void; suspend: (f: FormData) => void; exportTo: string; demoView: boolean; plans: Record<string, string> }) {
+export function MemberBulkBar({ formId, bulk, suspend, exportTo, demoView, plans, admin = true }: { formId: string; bulk: (f: FormData) => void; suspend: (f: FormData) => void; exportTo: string; demoView: boolean; plans: Record<string, string> ; /** CMS Phase 6a: Moderators only get Suspend */ admin?: boolean}) {
   const [n, setN] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -69,7 +69,7 @@ export function MemberBulkBar({ formId, bulk, suspend, exportTo, demoView, plans
       <button type="button" className={BAR_BTN} disabled={!n} onClick={() => dialog.current?.showModal()}>
         Suspend…
       </button>
-      <span className="flex items-center gap-1">
+      {admin && <><span className="flex items-center gap-1">
         <label htmlFor={`${formId}-plan`} className="sr-only">New plan</label>
         <select id={`${formId}-plan`} name="plan" defaultValue="" disabled={!n} className="h-8 rounded-md border border-zinc-600 bg-zinc-800 px-2 text-[0.8125rem] text-white disabled:opacity-40">
           <option value="">Change plan…</option>
@@ -88,6 +88,7 @@ export function MemberBulkBar({ formId, bulk, suspend, exportTo, demoView, plans
         Export CSV
       </button>
       <Act name="delete" className={BAR_RED} n={n} ask={(k) => `Delete ${who(k)} for good? Their profiles, posts and messages are removed. This cannot be undone.`} label="Delete…" />
+      </>}
 
       <dialog ref={dialog} aria-labelledby={`${formId}-st`} className="w-[28rem] max-w-[calc(100vw-2rem)] rounded-2xl border border-zinc-200 p-0 text-zinc-900 shadow-2xl backdrop:bg-zinc-950/40">
         <SuspendFields titleId={`${formId}-st`} title={`Suspend ${who(n)}?`} onCancel={() => dialog.current?.close()} action={suspend} />

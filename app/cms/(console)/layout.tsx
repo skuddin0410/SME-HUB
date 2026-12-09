@@ -38,6 +38,7 @@ import { AvatarImg, SignOutButton } from "@/components/hub-client";
 import { CmsLight, CmsNav, LiveSync, type NavGroup } from "@/components/cms/client";
 import { businessQueue, contactQueue, heldQueue, reportsQueue } from "@/lib/cms-inbox";
 import { CmsFlash } from "@/components/cms/flash";
+import { canUse, pathArea, ROLE_LABEL, isTeamRole } from "@/lib/cms-roles";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: { default: "CMS", template: "%s · SMB Circle CMS" }, robots: { index: false, follow: false } };
@@ -45,7 +46,7 @@ export const metadata: Metadata = { title: { default: "CMS", template: "%s · SM
 const ic = "h-4 w-4";
 
 export default async function CmsLayout({ children }: { children: React.ReactNode }) {
-  const { supabase, profile } = await requireCms();
+  const { supabase, profile, role } = await requireCms("any");
   // Dec 9 (SK): the inboxes live in their own group with counts, not inside Settings
   const [held, contact, business, reports] = await Promise.all([heldQueue(supabase), contactQueue(supabase), businessQueue(supabase), reportsQueue(supabase)]);
 
@@ -75,7 +76,7 @@ export default async function CmsLayout({ children }: { children: React.ReactNod
         { href: "/cms/connections", label: "Connections", icon: <Handshake className={ic} /> },
         { href: "/cms/messages", label: "Messages", icon: <MessagesSquare className={ic} /> },
         { href: "/cms/blocks", label: "Blocks", icon: <Ban className={ic} /> },
-        { href: "/cms/staff", label: "Admins", icon: <ShieldCheck className={ic} /> },
+        { href: "/cms/staff", label: "Team", icon: <ShieldCheck className={ic} /> },
       ],
     },
     {
@@ -118,6 +119,10 @@ export default async function CmsLayout({ children }: { children: React.ReactNod
     },
   ];
 
+  // CMS Phase 6a: each person sees only the parts of the CMS their role includes
+  const shown = groups.map((g) => ({ ...g, items: g.items.filter((i) => canUse(role, pathArea(i.href))) })).filter((g) => g.items.length);
+  const canSearch = canUse(role, "members");
+
   return (
     <div className="min-h-screen bg-zinc-50 font-inter text-zinc-900 lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]">
       <aside className="flex flex-col gap-4 border-b border-zinc-200 bg-white p-4 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-b-0 lg:border-r">
@@ -126,12 +131,12 @@ export default async function CmsLayout({ children }: { children: React.ReactNod
           <img src="/brand/smb-circle-logo.png" alt="SMB Circle" width={1200} height={294} className="h-7 w-auto" />
           <span className="rounded-md bg-zinc-900 px-1.5 py-0.5 text-[0.6875rem] font-bold uppercase tracking-wider text-white">CMS</span>
         </Link>
-        <CmsNav groups={groups} />
+        <CmsNav groups={shown} />
       </aside>
 
       <div className="flex min-w-0 flex-col">
         <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-zinc-200 bg-white/95 px-5 backdrop-blur lg:px-8">
-          <form action="/cms/members" className="relative max-w-md flex-1">
+          {canSearch ? <form action="/cms/members" className="relative max-w-md flex-1">
             <label htmlFor="cms-search" className="sr-only">
               Search members
             </label>
@@ -142,7 +147,7 @@ export default async function CmsLayout({ children }: { children: React.ReactNod
               placeholder="Search members by name, email or city"
               className="h-9 w-full rounded-lg border border-zinc-200 bg-zinc-50 pl-9 pr-3 text-[0.875rem] placeholder:text-zinc-400 focus:border-blue-600 focus:bg-white focus:outline-none"
             />
-          </form>
+          </form> : <span className="text-[0.8438rem] text-zinc-500">Signed in as {isTeamRole(role) ? ROLE_LABEL[role] : "team"}</span>}
           <span className="flex-1" />
           <LiveSync />
           <CmsLight />
@@ -153,7 +158,7 @@ export default async function CmsLayout({ children }: { children: React.ReactNod
           <div className="flex items-center gap-2 border-l border-zinc-200 pl-3">
             <AvatarImg person={profile} size={28} />
             <div className="hidden min-w-0 text-[0.8125rem] leading-tight sm:block">
-              <p className="max-w-[9rem] truncate font-semibold text-zinc-900">{profile.full_name || "Admin"}</p>
+              <p className="max-w-[9rem] truncate font-semibold text-zinc-900">{profile.full_name || "Admin"}{isTeamRole(role) && role !== "admin" ? <span className="font-normal text-zinc-500"> · {ROLE_LABEL[role]}</span> : null}</p>
               <SignOutButton to="/cms/login" className="text-zinc-500 hover:text-zinc-900" />
             </div>
           </div>

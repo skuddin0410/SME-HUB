@@ -8,7 +8,7 @@ const toronto = (iso: string | null) => (iso ? new Date(iso).toLocaleString("en-
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!isUuid(id)) return new Response("That event could not be found.", { status: 404 });
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const [{ data: ev }, { data, error }] = await Promise.all([
     supabase.from("hub_events").select("slug").eq("id", id).maybeSingle(),
     supabase.rpc("cms_event_registrations", { p_event: id }),

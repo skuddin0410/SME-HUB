@@ -52,7 +52,7 @@ export default async function CmsContentList({ params, searchParams }: { params:
   const page = pageOf(sp.page);
   const q = cleanSearch(sp.q);
   const status = k.status?.options.includes(sp.status ?? "") ? sp.status! : "";
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
 
   let query = supabase.from(k.table).select(k.select, { count: "exact" }).order(k.order.key, { ascending: k.order.ascending, nullsFirst: false }).range(...rangeOf(page, CMS_PAGE));
   if (q) query = query.or(k.search.map((c) => `${c}.ilike.*${q}*`).join(","));

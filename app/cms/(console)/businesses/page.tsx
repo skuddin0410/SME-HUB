@@ -31,7 +31,7 @@ export default async function CmsBusinesses({ searchParams }: { searchParams: Pr
   const page = pageOf(sp.page);
   const q = cleanSearch(sp.q);
   const status = statusFilter(sp.status);
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("business");
   let query = supabase
     .from("companies")
     .select("id, slug, name, category, sub, city, province, logo_url, status, created_at, owner:profiles!companies_owner_id_fkey(id, full_name, avatar_url), company_reviews(rating)", { count: "exact" })

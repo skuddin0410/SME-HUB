@@ -22,7 +22,7 @@ export default async function CmsGroups({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const page = pageOf(sp.page);
   const q = cleanSearch(sp.q);
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("posts");
   let query = supabase
     .from("groups")
     .select("id, name, slug, description, is_private, created_at, creator:profiles!groups_created_by_fkey(id, full_name, avatar_url), group_members(count), posts(count)", { count: "exact" })

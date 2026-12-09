@@ -41,7 +41,7 @@ export function NewEventPage() {
 /** CMS Phase 5a (Dec 9, SK): one event, with Details, Registrations and check-in, and Status tabs. */
 export async function EventAdminPage({ id, tab: rawTab }: { id: string; tab?: string }) {
   const tab: Tab = TABS.some(([k]) => k === rawTab) ? (rawTab as Tab) : "details";
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const [{ data: row }, { data: priv }, { data: sp }, regsRes] = await Promise.all([
     supabase.from("hub_events").select("*").eq("id", id).maybeSingle(),
     supabase.from("hub_event_private").select("meeting_link").eq("event_id", id).maybeSingle(),

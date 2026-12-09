@@ -84,7 +84,7 @@ export async function wfRetry(runId: string): Promise<R<null>> {
 
 /** People search for "Test with…" and the sender account. */
 export async function wfFindMembers(q: string): Promise<{ id: string; name: string; email: string }[]> {
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const { data } = await supabase.rpc("cms_users", { p_search: q.trim().slice(0, 80), p_limit: 8 });
   return ((data ?? []) as { id: string; full_name: string; email: string }[]).map((u) => ({ id: u.id, name: u.full_name || "Member", email: u.email }));
 }
@@ -108,7 +108,7 @@ export async function wfSaveSettings(form: { senderEmail: string; email_on: bool
 // ---------- the events team: exhibitors and attendance ----------
 export async function wfConfirmExhibitor(eventId: string, companyId: string, contactEmail: string): Promise<R<null>> {
   if (!isUuid(eventId) || !isUuid(companyId)) return { ok: false, error: "Choose a show and a business." };
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   let contact: string | null = null;
   if (contactEmail.trim()) {
     const people = await wfFindMembers(contactEmail);
@@ -125,7 +125,7 @@ export async function wfConfirmExhibitor(eventId: string, companyId: string, con
 
 export async function wfSetExhibitorStatus(eventId: string, companyId: string, status: "pending" | "cancelled"): Promise<R<null>> {
   if (!isUuid(eventId) || !isUuid(companyId)) return { ok: false, error: "Not found." };
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const { error } = await supabase.from("show_exhibitors").update({ status }).eq("event_id", eventId).eq("company_id", companyId).select("company_id").single();
   if (error) return fail(error);
   await log(`exhibitor.${status}`, companyId, { event: eventId });
@@ -135,7 +135,7 @@ export async function wfSetExhibitorStatus(eventId: string, companyId: string, s
 
 export async function wfReplayExhibitor(eventId: string, companyId: string): Promise<R<string>> {
   if (!isUuid(eventId) || !isUuid(companyId)) return { ok: false, error: "Not found." };
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const { data, error } = await supabase.rpc("wf_replay_exhibitor", { p_event: eventId, p_company: companyId });
   if (error) return fail(error);
   revalidatePath("/cms/exhibitors");
@@ -144,7 +144,7 @@ export async function wfReplayExhibitor(eventId: string, companyId: string): Pro
 
 export async function wfSetShowGroup(eventId: string, groupId: string | null): Promise<R<null>> {
   if (!isUuid(eventId) || (groupId && !isUuid(groupId))) return { ok: false, error: "Not found." };
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const { error } = await supabase.from("hub_events").update({ exhibitor_group_id: groupId }).eq("id", eventId).select("id").single();
   if (error) return fail(error);
   await log("exhibitor.group", eventId, { group: groupId });
@@ -153,7 +153,7 @@ export async function wfSetShowGroup(eventId: string, groupId: string | null): P
 }
 
 export async function wfFindBusinesses(q: string): Promise<{ id: string; name: string; owner: string | null }[]> {
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const term = q.trim().replace(/[%_,()]/g, " ").slice(0, 60);
   if (term.length < 2) return [];
   const { data } = await supabase.from("companies").select("id, name, owner:profiles!companies_owner_id_fkey(full_name)").ilike("name", `%${term}%`).limit(8);
@@ -162,7 +162,7 @@ export async function wfFindBusinesses(q: string): Promise<{ id: string; name: s
 
 export async function wfSetAttendance(eventId: string, userId: string, attended: boolean): Promise<R<null>> {
   if (!isUuid(eventId) || !isUuid(userId)) return { ok: false, error: "Not found." };
-  const { supabase, userId: me } = await requireCms();
+  const { supabase, userId: me } = await requireCms("content");
   const { error } = attended
     ? await supabase.from("event_attendance").upsert({ event_id: eventId, user_id: userId, confirmed_by: me }, { onConflict: "event_id,user_id", ignoreDuplicates: true })
     : await supabase.from("event_attendance").delete().eq("event_id", eventId).eq("user_id", userId);
