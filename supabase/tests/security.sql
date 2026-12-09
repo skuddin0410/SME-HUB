@@ -1942,3 +1942,20 @@ select t.expect('events: the team lists registrations', (select count(*) = 1 fro
 set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000e2';
 select t.expect_denied('events: members cannot list registrations', $$select * from cms_event_registrations((select id from hub_events where slug = 'cms-ev-abcde'))$$);
 reset role;
+
+-- ===== CMS Phase 5b: courses in the CMS (0132) =====
+reset role;
+insert into courses (id, slug, title, status) values ('5b000000-0000-4000-8000-000000000001', 'cms-course-5b', 'CMS course', 'draft');
+insert into course_instructors (course_id, member_id, position) values
+  ('5b000000-0000-4000-8000-000000000001', '00000000-0000-0000-0000-00000000000a', 0),
+  ('5b000000-0000-4000-8000-000000000001', '00000000-0000-0000-0000-0000000000e2', 1);
+insert into enrolments (member_id, course_id) values ('00000000-0000-0000-0000-0000000000e2', '5b000000-0000-4000-8000-000000000001');
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+update course_instructors set position = case member_id when '00000000-0000-0000-0000-0000000000e2' then 0 else 1 end where course_id = '5b000000-0000-4000-8000-000000000001';
+select t.expect('courses: the team puts instructors in order', (select member_id = '00000000-0000-0000-0000-0000000000e2' from course_instructors where course_id = '5b000000-0000-4000-8000-000000000001' order by position limit 1));
+select t.expect('courses: the team lists enrolments', (select count(*) = 1 from cms_course_enrolments('5b000000-0000-4000-8000-000000000001')));
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000e2';
+select t.expect_denied('courses: members cannot list enrolments', $$select * from cms_course_enrolments('5b000000-0000-4000-8000-000000000001')$$);
+update course_instructors set position = 9 where course_id = '5b000000-0000-4000-8000-000000000001';
+reset role;
+select t.expect('courses: instructors cannot reorder the instructor list', (select max(position) = 1 from course_instructors where course_id = '5b000000-0000-4000-8000-000000000001'));

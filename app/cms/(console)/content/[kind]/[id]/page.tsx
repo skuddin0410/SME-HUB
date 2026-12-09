@@ -10,6 +10,7 @@ import { HelpArticleEditor } from "@/components/cms/help-editor";
 import { aAn } from "@/lib/cms-words";
 import { Badge } from "@/components/cms/ui";
 import { EventAdminPage } from "@/components/cms/event-admin";
+import { CourseAdminPage } from "@/components/cms/course-admin";
 import { isUuid } from "@/lib/cms";
 
 export async function generateMetadata({ params }: { params: Promise<{ kind: string }> }) {
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ kind: str
   return { title: k ? `Edit ${k.noun}` : "Content" };
 }
 
-export default async function CmsContentEdit({ params, searchParams }: { params: Promise<{ kind: string; id: string }>; searchParams: Promise<{ tab?: string }> }) {
+export default async function CmsContentEdit({ params, searchParams }: { params: Promise<{ kind: string; id: string }>; searchParams: Promise<{ tab?: string; lesson?: string }> }) {
   const p = await params;
   const k = contentKind(p.kind);
   if (!k) notFound();
@@ -26,6 +27,12 @@ export default async function CmsContentEdit({ params, searchParams }: { params:
   if (k.slug === "events") {
     if (!isUuid(id)) notFound();
     return <EventAdminPage id={id} tab={(await searchParams).tab} />;
+  }
+  // CMS Phase 5b (Dec 9, SK): and so do courses (details, lessons, instructors, enrolments, status)
+  if (k.slug === "courses") {
+    if (!isUuid(id)) notFound();
+    const sp = await searchParams;
+    return <CourseAdminPage id={id} tab={sp.tab} lesson={isUuid(sp.lesson) ? sp.lesson : undefined} />;
   }
   if (!/^[a-z0-9-]{1,80}$/i.test(id)) notFound();
   const { supabase } = await requireCms();

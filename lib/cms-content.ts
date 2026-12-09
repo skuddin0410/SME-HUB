@@ -98,8 +98,9 @@ export const CONTENT: ContentKind[] = [
       { key: "access", label: "Access", kind: "select", options: [["free", "Free"], ["paid", "Paid"]], required: true },
       { key: "price", label: "Price (CAD)", kind: "number", min: 0, max: 10000 },
     ],
-    create: "/courses/manage", remove: true, view: "/courses/{slug}",
-    note: "Lessons, quizzes and instructors are edited in the course editor on the hub. Only drafts with nobody enrolled can be deleted.",
+    // CMS Phase 5b: courses are made and run in the CMS (components/cms/course-admin.tsx)
+    create: true, remove: true, view: "/courses/{slug}",
+    note: "Open a course to edit its details, lessons, quizzes and instructors, and to see who enrolled. Only drafts with nobody enrolled can be deleted.",
   },
   {
     slug: "grants", title: "Grants", noun: "grant program", text: "The Grant Finder's programs.",
