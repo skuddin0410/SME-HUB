@@ -182,8 +182,9 @@ export const CONTENT: ContentKind[] = [
   },
   {
     slug: "help-articles", title: "Help articles", noun: "help article", text: "Articles in the Help Centre.",
-    table: "help_articles", idCol: "id", select: "id, topic, title, popular, position, updated_on",
-    cols: [{ key: "title", label: "Article" }, { key: "topic", label: "Topic" }, { key: "popular", label: "Popular", kind: "bool" }, { key: "updated_on", label: "Updated", kind: "date" }],
+    table: "help_articles", idCol: "id", select: "id, topic, title, popular, position, updated_on, status",
+    cols: [{ key: "title", label: "Article" }, { key: "topic", label: "Topic" }, { key: "status", label: "Status", kind: "status" }, { key: "popular", label: "Popular", kind: "bool" }, { key: "updated_on", label: "Updated", kind: "date" }],
+    status: { key: "status", options: ["published", "draft"] },
     search: ["title", "tags"], order: { key: "position", ascending: true },
     fields: [
       { key: "id", label: "Web address name", kind: "id", max: 80, required: true, hint: "Lowercase letters, numbers and dashes. It can't be changed later." },
@@ -191,7 +192,9 @@ export const CONTENT: ContentKind[] = [
       { key: "topic", label: "Topic", kind: "select", optionsFrom: { table: "help_topics", value: "id", label: "title" }, required: true },
       { key: "summary", label: "Summary", kind: "textarea", max: 400, required: true },
       { key: "tags", label: "Search words", kind: "text", max: 300 },
-      { key: "html", label: "Article (HTML)", kind: "html", max: 200000, required: true, hint: "Allowed: paragraphs, headings, lists, bold, links, tables and Hub pictures. Anything else is removed when you save." },
+      { key: "html", label: "Article", kind: "html", max: 200000, required: true },
+      // Dec 9 (SK): drafts are hidden from members; the editor's two Save buttons set this
+      { key: "status", label: "Status", kind: "select", options: [["published", "Published"], ["draft", "Draft"]], required: true },
       { key: "popular", label: "Show as popular", kind: "bool" },
       { key: "position", label: "Order (smaller first)", kind: "number", min: 0, max: 100000, required: true },
     ],

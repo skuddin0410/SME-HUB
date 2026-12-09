@@ -6,6 +6,7 @@ import { contentKind } from "@/lib/cms-content";
 import { Card, PageHeader } from "@/components/cms/ui";
 import { ContentForm } from "@/components/cms/content-form";
 import { loadOptions } from "@/lib/cms-content-server";
+import { HelpArticleEditor } from "@/components/cms/help-editor";
 
 export async function generateMetadata({ params }: { params: Promise<{ kind: string }> }) {
   const k = contentKind((await params).kind);
@@ -18,6 +19,15 @@ export default async function CmsContentNew({ params }: { params: Promise<{ kind
   const { supabase } = await requireCms();
   const options = await loadOptions(supabase, k);
   const start: Record<string, unknown> = Object.fromEntries(k.fields.filter((f) => f.kind === "bool").map((f) => [f.key, f.key === "active"]));
+  if (k.slug === "help-articles") {
+    return (
+      <>
+        <Link href={`/cms/content/${k.slug}`} className="flex items-center gap-1 text-[0.8438rem] text-zinc-500 hover:text-zinc-900"><ChevronLeft className="h-4 w-4" /> {k.title}</Link>
+        <PageHeader title="New help article" description="Save it as a draft while you work; members see it once you publish." />
+        <HelpArticleEditor id={null} row={{ status: "draft", position: 100, html: "<p></p>" }} topics={options.topic ?? []} />
+      </>
+    );
+  }
   return (
     <>
       <Link href={`/cms/content/${k.slug}`} className="flex items-center gap-1 text-[0.8438rem] text-zinc-500 hover:text-zinc-900"><ChevronLeft className="h-4 w-4" /> {k.title}</Link>

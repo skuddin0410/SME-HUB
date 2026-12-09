@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
-import { articleHtml, loadHelp, topicIcon, type HelpKb } from "@/lib/help";
+import { articleHtml, helpRedirect, loadHelp, topicIcon, type HelpKb } from "@/lib/help";
 import { HcBody, HcContact, HcFeedback, HcList, HcSearchBox, HcSearchLink } from "@/components/help/hub";
 import { Ic } from "@/components/zip/ic";
 import "@/styles/help.css";
@@ -63,7 +63,12 @@ export default async function HelpItem({ params }: { params: Promise<{ id: strin
   const kb = await loadHelp();
   const c = kb.topics.find((x) => x.id === id);
   const a = kb.articles.find((x) => x.id === id);
-  if (!c && !a) notFound();
+  if (!c && !a) {
+    // Dec 9 (SK): an address changed in the CMS keeps working
+    const moved = await helpRedirect(id);
+    if (moved) permanentRedirect(`/help/${moved}`);
+    notFound();
+  }
   let body: React.ReactNode;
   if (c) {
     const L = kb.articles.filter((x) => x.topic === c.id);

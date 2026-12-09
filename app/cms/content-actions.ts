@@ -135,3 +135,18 @@ export async function cmsContentStatus(slug: string, id: string, status: string)
   revalidatePath("/", "layout");
   return {};
 }
+
+/**
+ * Dec 9 (SK): change a help article's web address. The database copies it to the new address, moves its videos and
+ * votes, keeps the old address as a redirect and updates links in other articles.
+ */
+export async function cmsRenameHelpArticle(oldId: string, _prev: RowState, form: FormData): Promise<RowState> {
+  const next = String(form.get("new_id") ?? "").trim().toLowerCase();
+  if (!ID.test(next)) return { error: "Use lowercase letters, numbers and dashes only, e.g. about-smb-circle." };
+  const { supabase } = await requireCms();
+  const { error } = await supabase.rpc("cms_rename_help_article", { p_old: oldId, p_new: next });
+  if (error) return { error: /already uses|lowercase|could not be found/i.test(error.message) ? error.message : "Couldn't change the address. Try again." };
+  await supabase.rpc("cms_log", { p_action: "help.rename", p_entity: "help_articles", p_entity_id: next, p_data: { from: oldId, to: next } });
+  revalidatePath("/", "layout");
+  redirect(`/cms/content/help-articles/${encodeURIComponent(next)}?cmsok=${encodeURIComponent(`Address changed. /help/${oldId} now redirects here.`)}`);
+}
