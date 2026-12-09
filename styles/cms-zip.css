@@ -1,3 +1,20 @@
 /* The hub's team pages inside the CMS (app/cms/(console)/settings): the CMS supplies the page frame. */
 .cmszip .zip{background:transparent}
 .cmszip .zip .wrap{max-width:none;padding:0!important}
+
+/* CMS Phase 6e (Dec 10, SK): one visual style. The hub's team pages (Moderation, Maple, Settings…) take the CMS look
+   inside the CMS: black primary buttons, white cards with a light border, plain tabs. Only the colours and shapes
+   change; every page works the same. */
+.cmszip .zip{--accent:#18181b;--accent-ink:#ffffff;--brand:#18181b}
+html .cmszip .zip .btn{border-radius:8px!important;background:#18181b;border:1px solid #18181b;color:#ffffff;font-weight:600}
+html .cmszip .zip .btn:hover{background:#27272a;border-color:#27272a;color:#ffffff}
+html .cmszip .zip .btn.ghost,html .cmszip .zip .btn.light,html .cmszip .zip .btn.white,html .cmszip .zip .btn.line,html .cmszip .zip .btn.on{background:#ffffff;border-color:#d4d4d8;color:#27272a}
+html .cmszip .zip .btn.ghost:hover,html .cmszip .zip .btn.light:hover,html .cmszip .zip .btn.white:hover,html .cmszip .zip .btn.line:hover,html .cmszip .zip .btn.on:hover{background:#fafafa;border-color:#a1a1aa;color:#18181b}
+html .cmszip .zip .btn:disabled,html .cmszip .zip .btn[aria-disabled=true]{background:#e4e4e7;border-color:#e4e4e7;color:#71717a}
+.cmszip .zip .card{background:#ffffff;border:1px solid #e4e4e7;border-radius:16px;box-shadow:none}
+.cmszip .zip .autabs{gap:2px;border-bottom:1px solid #e4e4e7}
+.cmszip .zip .autabs .chip,.cmszip .zip .chip[role="tab"]{background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;color:#71717a;margin-bottom:-1px}
+.cmszip .zip .autabs .chip[aria-current="true"],.cmszip .zip .autabs .chip[aria-selected="true"],.cmszip .zip .chip[role="tab"][aria-selected="true"]{background:transparent;border-bottom-color:#18181b;color:#18181b;font-weight:600}
+.cmszip .zip .matabs [role=tab][aria-selected=true]{border-bottom-color:#18181b}
+.cmszip .zip .evtabs button[aria-selected="true"]{border-bottom-color:#18181b}
+.cmszip .zip .pill.on{background:#f4f4f5;color:#18181b;border-color:#e4e4e7}

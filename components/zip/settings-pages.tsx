@@ -319,46 +319,23 @@ export function StoriesBody({ stats = { live: 0, pending: 0, kept: 0 } }: { stat
 }
 
 /* ---------- Automations ---------- */
-// Dec 5: workflows moved to Admin → Workflows (they run there). Scheduled posts stay here.
-export function AutomationsBody({ publish }: { publish: (text: string) => Promise<{ error?: string; ok?: boolean }> }) {
-  const { v, edit } = useSettings();
-  const [tab, setTab] = useState("posts");
-  const [qtext, setQtext] = useState(""); const [qday, setQday] = useState("Mon, Jan 18"); const [qtime, setQtime] = useState("9:00 am ET");
-  const [note, setNote] = useState("");
-  const queue: { day: string; time: string; text: string }[] = v.queue;
-  const tabs: [string, string][] = [["posts", `Scheduled posts (${queue.length})`], ["flows", "Workflows"]];
-  const days = ["Mon, Jan 18", "Tue, Jan 19", "Wed, Jan 20", "Thu, Jan 21", "Fri, Jan 22", "Sat, Jan 23", "Sun, Jan 24"];
-  const times = ["7:30 am ET", "9:00 am ET", "12:00 pm ET", "4:00 pm ET", "7:00 pm ET"];
+// Dec 5: workflows moved to Admin → Workflows (they run there).
+// CMS Phase 6e (Dec 10): scheduled posts moved to Posts → Scheduled, where they go out on their own. The queue that
+// used to be here only saved text and fixed January dates, and nothing published it.
+export function AutomationsBody() {
   return (
-    <>
-      <p className="muted small" style={{ marginBottom: 12 }}>Scheduled posts are saved here. Workflows are in Admin → Workflows.</p>
-      <div className="autabs" role="tablist">{tabs.map(([k, l]) => <button key={k} type="button" role="tab" className="chip" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}</div>
-      {tab === "flows" && (
-        <section className="card" style={{ maxWidth: 640 }}>
-          <h2>Workflows have moved</h2>
-          <p className="muted">Workflows now run for real, with a history of what each one did. They live in Admin → Workflows. Your saved designs from this screen were copied there as drafts.</p>
-          <Link className="btn sm" href="/cms/workflows" style={{ alignSelf: "flex-start" }}>Open Workflows</Link>
-        </section>
-      )}
-      {tab === "posts" && (
-        <div className="auwrap" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(360px,100%),1fr))" }}>
-          <section className="card"><h2>Queue a post</h2>
-            <label className="sr" htmlFor="aq2">Post text</label><textarea className="field" id="aq2" placeholder="Write the post now, publish it at the right moment" value={qtext} onChange={(e) => setQtext(e.target.value)} />
-            <div className="row" style={{ flexWrap: "wrap" }}>
-              <label className="sr" htmlFor="aqd">Day</label><select id="aqd" className="field" style={{ flex: "1 1 140px", width: "auto" }} value={qday} onChange={(e) => setQday(e.target.value)}>{days.map((d) => <option key={d}>{d}</option>)}</select>
-              <label className="sr" htmlFor="aqt">Time</label><select id="aqt" className="field" style={{ flex: "1 1 140px", width: "auto" }} value={qtime} onChange={(e) => setQtime(e.target.value)}>{times.map((d) => <option key={d}>{d}</option>)}</select></div>
-            <div className="row"><button type="button" className="btn" onClick={() => { const t = qtext.trim(); if (!t) return; edit((d) => { d.queue.push({ day: qday, time: qtime, text: t }); }); setQtext(""); }}>Schedule post</button><span className="muted small">Posts from your account</span></div>
-            <p className="muted small">Tip: members are most active on weekday mornings and at lunch. Posts go out only when you press Publish now.</p></section>
-          <section className="card"><h2>Scheduled ({queue.length})</h2>
-            {note && <p role="status" className="small">{note}</p>}
-            {queue.length ? <div>{queue.map((q, i) => (
-              <div className="qrow" key={i}><span className="qwhen">{q.day}<br /><span className="muted" style={{ fontWeight: 400 }}>{q.time}</span></span><span className="grow small">{q.text}</span>
-                <span className="stack" style={{ gap: 4 }}>
-                  <button type="button" className="btn sm ghost" onClick={async () => { const r = await publish(q.text); if (r.ok) { edit((d) => { d.queue.splice(i, 1); }); setNote("Posted to the feed. Press Save changes to update the queue."); } else setNote(r.error ?? "Could not post."); }}>Publish now</button>
-                  <button type="button" className="linkbtn" onClick={() => edit((d) => { d.queue.splice(i, 1); })}>Remove</button></span></div>))}</div> : <p className="muted">Nothing scheduled.</p>}</section>
-        </div>
-      )}
-    </>
+    <div className="auwrap" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(360px,100%),1fr))" }}>
+      <section className="card">
+        <h2>Scheduled posts have moved to Posts</h2>
+        <p className="muted">Schedule from Posts → Scheduled. Pick a day (starting today) and a time, and the post goes out on its own at that time.</p>
+        <Link className="btn sm" href="/cms/posts/scheduled" style={{ alignSelf: "flex-start" }}>Open scheduled posts</Link>
+      </section>
+      <section className="card">
+        <h2>Workflows</h2>
+        <p className="muted">Welcomes, reminders, win-backs and other automated messages run in Admin → Workflows, with a checklist for turning on automated emails.</p>
+        <Link className="btn sm" href="/cms/workflows" style={{ alignSelf: "flex-start" }}>Open Workflows</Link>
+      </section>
+    </div>
   );
 }
 
