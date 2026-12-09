@@ -9,17 +9,24 @@ import { loadOptions } from "@/lib/cms-content-server";
 import { HelpArticleEditor } from "@/components/cms/help-editor";
 import { aAn } from "@/lib/cms-words";
 import { Badge } from "@/components/cms/ui";
+import { EventAdminPage } from "@/components/cms/event-admin";
+import { isUuid } from "@/lib/cms";
 
 export async function generateMetadata({ params }: { params: Promise<{ kind: string }> }) {
   const k = contentKind((await params).kind);
   return { title: k ? `Edit ${k.noun}` : "Content" };
 }
 
-export default async function CmsContentEdit({ params }: { params: Promise<{ kind: string; id: string }> }) {
+export default async function CmsContentEdit({ params, searchParams }: { params: Promise<{ kind: string; id: string }>; searchParams: Promise<{ tab?: string }> }) {
   const p = await params;
   const k = contentKind(p.kind);
   if (!k) notFound();
   const id = decodeURIComponent(p.id);
+  // CMS Phase 5a (Dec 9, SK): events get their own editor, registrations and status
+  if (k.slug === "events") {
+    if (!isUuid(id)) notFound();
+    return <EventAdminPage id={id} tab={(await searchParams).tab} />;
+  }
   if (!/^[a-z0-9-]{1,80}$/i.test(id)) notFound();
   const { supabase } = await requireCms();
   const cols = [...new Set([k.idCol, ...k.select.split(",").map((s) => s.trim()), ...k.fields.map((f) => f.key)])].join(", ");
