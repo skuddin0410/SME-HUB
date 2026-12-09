@@ -54,3 +54,16 @@ export async function cmsSetReviewStatus(companyId: string, authorId: string, st
   revalidatePath("/", "layout");
   return back(status === "hidden" ? "Review hidden. It no longer counts toward the rating." : "Review shown again.", "ok");
 }
+
+/** Business listings: change a misspelled city to the suggested spelling (after a confirm). */
+export async function cmsFixCity(companyId: string, city: string) {
+  const fix = city.trim().slice(0, 80);
+  if (!isUuid(companyId) || !fix) return back("That business could not be found.");
+  const { supabase } = await requireCms("business");
+  const { data, error } = await supabase.from("companies").update({ city: fix }).eq("id", companyId).select("name");
+  if (error) return back(friendlyDbError(error));
+  if (!data?.length) return back("Nothing changed. The page may be gone.");
+  await supabase.rpc("cms_log", { p_action: "business.update", p_entity: "companies", p_entity_id: companyId, p_data: { name: (data[0] as { name: string }).name, fields: ["city"], city: fix } });
+  revalidatePath("/", "layout");
+  return back(`City changed to ${fix}.`, "ok");
+}

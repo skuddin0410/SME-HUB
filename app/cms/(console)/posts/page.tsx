@@ -35,7 +35,7 @@ export default async function CmsPosts({ searchParams }: { searchParams: Promise
     kind: KINDS.includes(sp.kind ?? "") ? sp.kind : "",
     author: isUuid(sp.author) ? sp.author : "",
     group: isUuid(sp.group) ? sp.group : "",
-    pinned: sp.pinned === "yes" ? "yes" : "",
+    pinned: sp.pinned === "yes" || sp.pinned === "no" ? sp.pinned : "",
     hidden: sp.hidden === "yes" || sp.hidden === "no" ? sp.hidden : "",
     unanswered: sp.unanswered === "yes" ? "yes" : "",
   };
@@ -55,7 +55,8 @@ export default async function CmsPosts({ searchParams }: { searchParams: Promise
   if (params.kind) query = query.eq("kind", params.kind);
   if (params.author) query = query.eq("author_id", params.author);
   if (params.group) query = query.eq("group_id", params.group);
-  if (params.pinned) query = query.not("pinned_at", "is", null);
+  if (params.pinned === "yes") query = query.not("pinned_at", "is", null);
+  if (params.pinned === "no") query = query.is("pinned_at", null);
   if (params.hidden === "yes") query = query.not("hidden_at", "is", null);
   if (params.hidden === "no") query = query.is("hidden_at", null);
   if (unanswered) query = query.in("id", unanswered.length ? unanswered : ["00000000-0000-0000-0000-000000000000"]);
@@ -87,6 +88,7 @@ export default async function CmsPosts({ searchParams }: { searchParams: Promise
         <select name="pinned" defaultValue={params.pinned} aria-label="Pinned" className={SELECT}>
           <option value="">Pinned or not</option>
           <option value="yes">Pinned only</option>
+          <option value="no">Not pinned</option>
         </select>
         {/* Dec 3 (SK): hidden posts (kept, not deleted) */}
         <select name="hidden" defaultValue={params.hidden} aria-label="Hidden" className={SELECT}>

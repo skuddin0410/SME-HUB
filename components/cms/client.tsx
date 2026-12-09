@@ -14,9 +14,13 @@ import { createClient } from "@/lib/supabase/client";
  * cms_events (staff-only); this listens to that table over Supabase Realtime and re-renders the
  * page a moment after something happens, so lists, counts and the activity feed stay current.
  */
+// CMS review R2: the badge remembers the last state across pages, and says Offline only after two failures in a row
+let lastLive: "connecting" | "live" | "offline" = "connecting";
+
 export function LiveSync() {
   const router = useRouter();
-  const [state, setState] = useState<"connecting" | "live" | "offline">("connecting");
+  const [state, setState] = useState<"connecting" | "live" | "offline">(lastLive);
+  const failures = useRef(0);
   const [fresh, setFresh] = useState(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -33,7 +37,16 @@ export function LiveSync() {
           setTimeout(() => setFresh(0), 1500);
         }, 700);
       })
-      .subscribe((status) => setState(status === "SUBSCRIBED" ? "live" : status === "CLOSED" || status === "CHANNEL_ERROR" || status === "TIMED_OUT" ? "offline" : "connecting"));
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") {
+          failures.current = 0;
+          lastLive = "live";
+          setState("live");
+        } else if (status === "CLOSED" || status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+          failures.current += 1;
+          if (failures.current >= 2) { lastLive = "offline"; setState("offline"); }
+        }
+      });
     return () => {
       if (timer.current) clearTimeout(timer.current);
       supabase.removeChannel(channel);

@@ -5,7 +5,7 @@ import { requireCms, fmtDate, timeAgo, isUuid, type CmsEvent, type CmsUser } fro
 import { CMS_PLANS, planLabel } from "@/lib/cms-words";
 import { AvatarImg } from "@/components/hub-client";
 import { ConfirmSubmit } from "@/components/cms/client";
-import { ActivityList, peopleFor } from "@/components/cms/activity";
+import { ActivityList, liveNamesFor, peopleFor } from "@/components/cms/activity";
 import { Badge, BTN_OUTLINE, BTN_PRIMARY, Card, Empty, Facts, INPUT, PLAN_TONE, SELECT } from "@/components/cms/ui";
 import { cmsBulkMembers, cmsDeleteMember, cmsRemoveAvatar, cmsSendSetupEmail, cmsSetMemberStatus, cmsSuspendMembers, cmsUpdateMember } from "@/app/cms/actions";
 import { SuspendOne } from "@/components/cms/members-client";
@@ -39,7 +39,7 @@ export default async function CmsMember({ params }: { params: Promise<{ id: stri
   const { data: setupRows } = await supabase.rpc("cms_setup_status", { p_users: [id] });
   const setup = ((setupRows ?? []) as { state: "waiting" | "expired" | "done"; expires_at: string }[])[0];
   const events = (ev ?? []) as CmsEvent[];
-  const people = await peopleFor(supabase, events);
+  const [people, names] = await Promise.all([peopleFor(supabase, events), liveNamesFor(supabase, events)]);
   const accepted = (conns ?? []).filter((c) => c.status === "accepted").length;
   const pending = (conns ?? []).length - accepted;
   const self = m.id === me.id;
@@ -181,7 +181,7 @@ export default async function CmsMember({ params }: { params: Promise<{ id: stri
           </Card>
 
           <Card flush title="Recent activity" actions={<Link href={`/cms/audit?admin=${m.id}`} className="text-[0.8125rem] font-medium text-zinc-500 hover:text-zinc-900">Their team actions in the Audit log</Link>}>
-            <ActivityList events={events} people={people} compact />
+            <ActivityList events={events} people={people} names={names} compact />
           </Card>
         </div>
 

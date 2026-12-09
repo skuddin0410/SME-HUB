@@ -8,7 +8,7 @@ import { optionLabel } from "@/lib/cms-words";
 import { loadOptions } from "@/lib/cms-content-server";
 import { Badge, BTN_OUTLINE, BTN_PRIMARY, Card, Empty, Filters, INPUT, PageHeader, Pager, Person, SELECT, TABLE, TD, TH, type Tone, TH_ACT, TD_ACT, TR } from "@/components/cms/ui";
 
-type Sp = { q?: string; status?: string; page?: string; saved?: string; deleted?: string };
+type Sp = { q?: string; status?: string; pick?: string; page?: string; saved?: string; deleted?: string };
 const TONE: Record<string, Tone> = { published: "green", open: "green", live: "green", draft: "zinc", pending: "amber", review: "amber", held: "amber", paused: "amber", offer: "blue", scheduled: "blue", closed: "zinc", sold: "violet", removed: "rose", hidden: "rose", sent_back: "rose" };
 
 export async function generateMetadata({ params }: { params: Promise<{ kind: string }> }) {
@@ -53,15 +53,20 @@ export default async function CmsContentList({ params, searchParams }: { params:
   const q = cleanSearch(sp.q);
   const status = k.status?.options.includes(sp.status ?? "") ? sp.status! : "";
   const { supabase } = await requireCms("content");
+  const loaded = await loadOptions(supabase, k);
+  const labels: Record<string, [string, string][]> = Object.fromEntries(k.fields.map((f) => [f.key, f.options ?? loaded[f.key] ?? []]));
+  const filterOpts = k.filter ? labels[k.filter] ?? [] : [];
+  const pick = filterOpts.some(([v]) => v === sp.pick) ? sp.pick! : "";
 
   let query = supabase.from(k.table).select(k.select, { count: "exact" }).order(k.order.key, { ascending: k.order.ascending, nullsFirst: false }).range(...rangeOf(page, CMS_PAGE));
   if (q) query = query.or(k.search.map((c) => `${c}.ilike.*${q}*`).join(","));
   if (status && k.status) query = query.eq(k.status.key, status);
+  if (pick && k.filter) query = query.eq(k.filter, pick);
   const { data, error, count } = await query;
   if (error) throw new Error(error.message);
   const rows = (data ?? []) as unknown as Record<string, unknown>[];
-  const loaded = await loadOptions(supabase, k);
-  const labels: Record<string, [string, string][]> = Object.fromEntries(k.fields.map((f) => [f.key, f.options ?? loaded[f.key] ?? []]));
+  const statusWord = (s: string) => (k.status ? labels[k.status.key]?.find(([v]) => v === s)?.[1] : undefined) ?? s.replace(/_/g, " ");
+  const filterLabel = k.fields.find((f) => f.key === k.filter)?.label.toLowerCase() ?? "";
 
   const ownerIds = k.owner ? [...new Set(rows.map((r) => r[k.owner!]).filter((v): v is string => typeof v === "string"))] : [];
   const { data: people } = ownerIds.length ? await supabase.from("profiles").select("id, full_name, avatar_url").in("id", ownerIds) : { data: [] };
@@ -90,13 +95,19 @@ export default async function CmsContentList({ params, searchParams }: { params:
         {k.status && (
           <select name="status" defaultValue={status} aria-label="Status" className={SELECT}>
             <option value="">Any status</option>
-            {k.status.options.map((s) => <option key={s} value={s}>{s.replace(/_/g, " ")}</option>)}
+            {k.status.options.map((s) => <option key={s} value={s}>{statusWord(s)}</option>)}
+          </select>
+        )}
+        {filterOpts.length > 0 && (
+          <select name="pick" defaultValue={pick} aria-label={filterLabel} className={SELECT}>
+            <option value="">{`Any ${filterLabel} (${filterOpts.length})`}</option>
+            {filterOpts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
         )}
       </Filters>
       <Card flush>
         {rows.length === 0 ? (
-          <Empty>{q || status ? "Nothing matches." : `No ${k.noun}s yet.`}</Empty>
+          <Empty>{q || status || pick ? "Nothing matches." : `No ${k.noun}s yet.`}</Empty>
         ) : (
           <div className="overflow-x-auto">
             <table className={TABLE}>
@@ -114,11 +125,11 @@ export default async function CmsContentList({ params, searchParams }: { params:
                   return (
                     <tr key={id} className={TR}>
                       {k.cols.map((c, i) => (
-                        <td key={c.key} className={`${TD} ${i === 0 ? "max-w-[22rem] font-medium text-zinc-900" : "text-zinc-600"}`}>
+                        <td key={c.key} className={`${TD} ${i === 0 ? `${k.owner ? "max-w-[16rem]" : "max-w-[22rem]"} font-medium text-zinc-900` : "text-zinc-600"}`}>
                           {i === 0 ? <Link href={`/cms/content/${k.slug}/${encodeURIComponent(id)}`} className="block truncate hover:underline">{String(r[c.key] ?? "Untitled")}</Link> : cell(c, r[c.key], r, c.labels ?? labels[c.key])}
                         </td>
                       ))}
-                      {k.owner && <td className={`${TD} max-w-[12rem]`}><Person person={who.get(String(r[k.owner]))} size={24} /></td>}
+                      {k.owner && <td className={`${TD} max-w-[10rem] overflow-hidden`}><Person person={who.get(String(r[k.owner]))} size={24} /></td>}
                       <td className={TD_ACT}>
                         {view && <a href={view} target="_blank" rel="noreferrer" className="text-[0.8125rem] text-zinc-500 hover:text-zinc-900" aria-label={`View ${String(r[k.cols[0].key] ?? "")} on the hub`}><ExternalLink className="inline h-3.5 w-3.5" /></a>}
                       </td>
@@ -130,7 +141,7 @@ export default async function CmsContentList({ params, searchParams }: { params:
           </div>
         )}
       </Card>
-      <Pager page={page} size={CMS_PAGE} shown={rows.length} total={count} path={`/cms/content/${k.slug}`} params={{ q, status }} />
+      <Pager page={page} size={CMS_PAGE} shown={rows.length} total={count} path={`/cms/content/${k.slug}`} params={{ q, status, pick }} />
     </>
   );
 }

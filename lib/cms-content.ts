@@ -42,6 +42,8 @@ export type ContentKind = {
   rpcStatus?: { fn: string; idArg: string; statusArg: string; options: [string, string][] };
   /** shown above the list */
   note?: string;
+  /** a field whose options become a filter above the list (CMS review R2: the help topic) */
+  filter?: string;
 };
 
 const PROV: [string, string][] = ["AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "QC", "SK", "YT"].map((p) => [p, p]);
@@ -201,7 +203,7 @@ export const CONTENT: ContentKind[] = [
       { key: "popular", label: "Show as popular", kind: "bool" },
       { key: "position", label: "Order (smaller first)", kind: "number", min: 0, max: 100000, required: true },
     ],
-    create: true, remove: true, view: "/help/{id}",
+    create: true, remove: true, view: "/help/{id}", filter: "topic",
   },
   {
     slug: "help-topics", title: "Help topics", noun: "help topic", text: "The Help Centre's topics.",

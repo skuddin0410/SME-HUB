@@ -32,13 +32,14 @@ export default async function CmsMessages({ searchParams }: { searchParams: Prom
           <Empty>No direct messages yet.</Empty>
         ) : (
           <div className="overflow-x-auto">
-            <table className={TABLE}>
+            <table className={`${TABLE} table-fixed`}>
+              <colgroup><col /><col /><col className="w-[6.5rem]" /><col className="w-[6rem]" /><col className="w-[8.5rem]" /><col className="w-[9rem]" /></colgroup>
               <thead><tr><th className={TH}>Between</th><th className={TH}>And</th><th className={`${TH} text-right`}>Messages</th><th className={`${TH} text-right`}>Unread</th><th className={TH}>Started</th><th className={TH}>Last message</th></tr></thead>
               <tbody>
                 {rows.map((c) => (
                   <tr key={`${c.member_a}:${c.member_b}`}>
-                    <td className={`${TD} max-w-[15rem]`}><Person person={people.get(c.member_a)} size={28} /></td>
-                    <td className={`${TD} max-w-[15rem]`}><Person person={people.get(c.member_b)} size={28} /></td>
+                    <td className={`${TD} min-w-0 overflow-hidden`}><Person person={people.get(c.member_a)} size={28} /></td>
+                    <td className={`${TD} min-w-0 overflow-hidden`}><Person person={people.get(c.member_b)} size={28} /></td>
                     <td className={`${TD} text-right tabular-nums`}>{c.messages}</td>
                     <td className={`${TD} text-right`}>{c.unread ? <Badge tone="amber">{c.unread}</Badge> : <span className="text-zinc-400">0</span>}</td>
                     <td className={`${TD} whitespace-nowrap text-zinc-600`}>{fmtDate(c.first_at)}</td>
