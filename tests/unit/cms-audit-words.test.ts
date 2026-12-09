@@ -9,6 +9,8 @@ describe("audit log sentences", () => {
   it("names what was deleted, instead of showing an id", () => {
     expect(auditSentence(ev({ action: "group.delete", entity: "groups" }), "Toronto Food Founders")).toEqual({ verb: "Deleted the group", name: "Toronto Food Founders" });
     expect(auditSentence(ev({ action: "post.hide", entity: "posts" }), null)).toEqual({ verb: "Hid a post", name: null });
+    expect(auditSentence(ev({ action: "group.transfer", entity: "groups" }), "Toronto Food Founders")).toEqual({ verb: "Transferred ownership of the group", name: "Toronto Food Founders" });
+    expect(auditSentence(ev({ action: "group.add_member", entity: "group_members" }), "Toronto Food Founders")).toEqual({ verb: "Added a member to the group", name: "Toronto Food Founders" });
   });
   it("says what a status change did", () => {
     expect(auditSentence(ev({ action: "business.status", data: { status: "published" } }), "Cmarketing Inc.").verb).toBe("Published the business page");

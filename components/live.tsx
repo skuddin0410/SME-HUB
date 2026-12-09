@@ -76,7 +76,7 @@ export function LiveProvider({ me, children }: { me: string | null; children: Re
         .channel(`member:${me}`, { config: { private: true } })
         .on("broadcast", { event: "note" }, ({ payload }) => {
           const p = payload as { type?: string; actor?: string; note?: string | null };
-          const text = p.type === "deadline" ? `Reminder: ${p.note || "a deadline is coming up"}` : p.type === "group_question" ? p.note || "A question in your group is waiting for an answer" : p.type === "thread" ? p.note || "New replies in a weekly thread" : `${p.actor || "A member"} ${NOTE_TEXT[p.type ?? ""] ?? "sent you an update"}`;
+          const text = p.type === "deadline" ? `Reminder: ${p.note || "a deadline is coming up"}` : p.type === "group_question" ? p.note || "A question in your group is waiting for an answer" : p.type === "group" ? p.note || "An update about one of your groups" : p.type === "thread" ? p.note || "New replies in a weekly thread" : `${p.actor || "A member"} ${NOTE_TEXT[p.type ?? ""] ?? "sent you an update"}`;
           if (!pathRef.current.startsWith("/notifications")) toast(text);
           refresh();
         })

@@ -26,6 +26,12 @@ const VERB: Record<string, string> = {
   grant: "Gave CMS access to", revoke: "Took CMS access from", role: "Changed the role of", lesson_update: "Changed a lesson in",
   manual_add: "Added", flagship: "Made a flagship event:", unflagship: "Removed flagship from", registration_cancel: "Cancelled a registration for",
   enrolment_remove: "Removed someone from", instructor_order: "Reordered the instructors of", demo: "Marked as demo", undemo: "Marked as real",
+  // CMS Phase 6c: group tools
+  edit: "Changed", add_member: "Added a member to", remove_member: "Removed a member from", make_moderator: "Made a moderator in",
+  remove_moderator: "Took a moderator role away in", make_admin: "Made a group admin in", remove_admin: "Took a group admin role away in",
+  approve_request: "Let someone into", decline_request: "Declined a request to join", invite_email: "Sent email invitations for",
+  invite_resend: "Sent an invitation again for", invite_cancel: "Cancelled an invitation to", cancel_invite: "Cancelled an invitation to",
+  move_group: "Moved to another group:", transfer: "Transferred ownership of",
 };
 
 /** Actions whose wording is its own sentence. */
