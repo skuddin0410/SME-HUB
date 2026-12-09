@@ -33,11 +33,15 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const e = one?.events[0];
   if (!one || !e) notFound();
   const { supabase, userId } = await getViewer();
-  const [all, link, faces] = await Promise.all([
+  const [all, link, faces, spk] = await Promise.all([
     loadEvents(supabase, userId),
     userId && e.fmt === "online" ? supabase.rpc("event_link", { p_event: e.id }) : Promise.resolve({ data: null }),
     supabase.from("profiles").select("full_name, avatar_url").eq("status", "active").not("avatar_url", "is", null).limit(6),
+    // CMS Phase 5a: speakers (an empty list before migration 0131)
+    supabase.from("event_speakers").select("user_id, name, title, member:profiles!event_speakers_user_id_fkey(avatar_url)").eq("event_id", e.id).order("position"),
   ]);
+  const speakers = spk.error ? [] : ((spk.data ?? []) as unknown as { user_id: string | null; name: string; title: string; member: { avatar_url: string | null } | null }[])
+    .map((x) => ({ user_id: x.user_id, name: x.name, title: x.title, avatar: x.member?.avatar_url ?? null }));
   const similar = (all?.events ?? []).filter((x) => x.id !== e.id && !x.flagship && (x.topic === e.topic || x.type === e.type)).slice(0, 3);
   const going = one.mine.going.includes(e.id);
   // Update 36: an event on the host's own Zoom (read on its own, so the page still works before migration 0074)
@@ -70,6 +74,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           site={site()}
           hostCard={e.host_kind === "member" ? e.host : null}
           zoom={zoom}
+          speakers={speakers}
         />
       </div>
     </div>

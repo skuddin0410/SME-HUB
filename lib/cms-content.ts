@@ -72,7 +72,8 @@ export const CONTENT: ContentKind[] = [
       { key: "cap", label: "Capacity (empty = no limit)", kind: "number", min: 1, max: 100000 },
       { key: "flagship", label: "Flagship event", kind: "bool" },
     ],
-    create: "/events/host", remove: true, view: "/events/{slug}",
+    // CMS Phase 5a: events are made, edited and run in the CMS (components/cms/event-admin.tsx)
+    create: true, remove: true, view: "/events/{slug}",
   },
   {
     slug: "jobs", title: "Jobs", noun: "job", text: "Jobs posted by business pages.",

@@ -15,7 +15,9 @@ export async function loadEvents(supabase: SupabaseClient, userId: string | null
     return q.order("starts_at", { ascending: true, nullsFirst: false }).limit(300);
   };
   // Update 45 adds "recording" (migration 0080); before it runs, load without it
-  let { data, error } = await run(`${EV_SELECT}, recording`);
+  // CMS Phase 5a adds "cover_url" (migration 0131); before it runs, load without it
+  let { data, error } = await run(`${EV_SELECT}, recording, cover_url`);
+  if (error && /cover_url/.test(error.message)) ({ data, error } = await run(`${EV_SELECT}, recording`));
   if (error && /recording/.test(error.message)) ({ data, error } = await run(EV_SELECT));
   if (error) return null;
   const rows = (data ?? []) as unknown as Ev[];

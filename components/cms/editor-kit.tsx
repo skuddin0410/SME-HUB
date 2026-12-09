@@ -19,9 +19,10 @@ function fieldName(el: Element): string {
  * It sits at the bottom of the screen, names what changed ("Unsaved changes · Website"), offers Discard, and asks
  * before the page is left with unsaved changes.
  */
-export function SaveBar({ label = "Save", pending: busy, extra }: { label?: string; pending?: boolean; extra?: React.ReactNode }) {
+export function SaveBar({ label = "Save", pending: busy, extra, also = [] }: { label?: string; pending?: boolean; extra?: React.ReactNode; /** changes the form can't see itself (a picture, a list) */ also?: string[] }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [changed, setChanged] = useState<string[]>([]);
+  const [typed, setChanged] = useState<string[]>([]);
+  const changed = [...typed, ...also.filter((a) => !typed.includes(a))];
   const { pending: formPending } = useFormStatus();
   const pending = busy ?? formPending;
   useEffect(() => {

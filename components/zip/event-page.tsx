@@ -8,18 +8,21 @@ import { toast } from "@/components/toast";
 import { setEventReminder, cancelHostedEvent, retryEventZoom, askToTalk } from "@/app/(hub)/event-actions";
 import { ZoomMark } from "@/components/zip/zoom-x";
 import { evPrice, evWhen, evWhere, type EvHost } from "@/lib/events";
-import { EvCard, EvDate, EvGoBtn, EvHostIc, EvSaveBtn, EvTags, Scene, useEvActions, type EvItem, type EvMine } from "@/components/zip/events-x";
+import { EvArt, EvCard, EvDate, EvGoBtn, EvHostIc, EvSaveBtn, EvTags, useEvActions, type EvItem, type EvMine } from "@/components/zip/events-x";
 
 /** Update 35: one event's page: about, agenda, who's going, the host; time, place, price, Register and Save,
  *  Add to my calendar (Google, Outlook, .ics), Copy link, and per-event reminders. */
 /** Update 36: an event on the host's own Zoom. `host` only for the host; `talked` once they asked to talk after it. */
+export type EvSpeaker = { user_id: string | null; name: string; title: string; avatar: string | null };
 export type EvZoomView = { host: { meetingId: string | null; status: "" | "ok" | "pending"; wr: boolean; reg: boolean; rec: boolean } | null; talked: boolean };
 
 export function EventPage({
-  e, mine, signedIn, similar, faces, cal, link, site, hostCard, zoom,
+  e, mine, signedIn, similar, faces, cal, link, site, hostCard, zoom, speakers = [],
 }: {
   e: EvItem; mine: EvMine; signedIn: boolean; similar: EvItem[]; faces: { name: string; avatar: string | null }[];
   cal: { google: string; outlook: string } | null; link: string | null; site: string; hostCard: EvHost | null; zoom?: EvZoomView | null;
+  /** CMS Phase 5a: the people on stage, in order (members link to their profile) */
+  speakers?: EvSpeaker[];
 }) {
   const a = useEvActions(mine, signedIn);
   const [calOpen, setCalOpen] = useState(false);
@@ -49,7 +52,7 @@ export function EventPage({
       <Link className="evback" href="/events">← All events</Link>
       {e.cancelled_at && <div className="warnbox"><Ic n="flag" s={16} /><span>This event was cancelled.</span></div>}
       <div className="evdhero">
-        <div className="evdart" aria-hidden="true"><Scene n={e.img} h={220} /></div>
+        <div className="evdart" aria-hidden="true"><EvArt e={e} h={220} /></div>
         <div className="evdtop">
           <EvDate e={e} />
           <div>
@@ -83,6 +86,22 @@ export function EventPage({
               </>
             )}
           </section>
+          {speakers.length > 0 && (
+            <section className="evbox">
+              <h2>Speakers</h2>
+              <ul className="evspk">
+                {speakers.map((sp, i) => (
+                  <li key={i}>
+                    <ZipAv name={sp.name} src={sp.avatar} size="s" />
+                    <span>
+                      {sp.user_id ? <Link className="namebtn" href={`/members/${sp.user_id}`}>{sp.name}</Link> : <b>{sp.name}</b>}
+                      {sp.title && <small>{sp.title}</small>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           {e.going > 0 && e.starts_at && (
             <section className="evbox">
               <h2>Who’s going</h2>

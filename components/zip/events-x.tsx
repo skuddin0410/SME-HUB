@@ -21,6 +21,15 @@ export function Scene({ n, h }: { n: string; h: number }) {
   return <span style={{ display: "block", lineHeight: 0 }} dangerouslySetInnerHTML={{ __html: scene(n, h) }} />;
 }
 
+/** CMS Phase 5a: the event's uploaded cover photo, else its picture. */
+export function EvArt({ e, h }: { e: Pick<EvItem, "img" | "cover_url">; h: number }) {
+  if (e.cover_url) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={e.cover_url} alt="" style={{ display: "block", width: "100%", height: h, objectFit: "cover" }} />;
+  }
+  return <Scene n={e.img} h={h} />;
+}
+
 export function EvDate({ e }: { e: EvItem }) {
   const b = evDateBlock(e);
   if (!b) return <div className="evdate tba" aria-hidden="true"><b>TBA</b><span>{new Date().getFullYear() + 1}</span></div>;
@@ -131,7 +140,7 @@ export function EvCard({ e, a, extra }: { e: EvItem; a: ReturnType<typeof useEvA
   return (
     <article className="evcard" aria-labelledby={`evt-${e.id}`}>
       <EvDate e={e} />
-      <Link className="evthumb" href={`/events/${e.slug}`} tabIndex={-1} aria-hidden="true"><Scene n={e.img} h={120} /></Link>
+      <Link className="evthumb" href={`/events/${e.slug}`} tabIndex={-1} aria-hidden="true"><EvArt e={e} h={120} /></Link>
       <div className="evbody">
         <div className="evtags"><EvTags e={e} /></div>
         <h3 id={`evt-${e.id}`}><Link href={`/events/${e.slug}`}>{e.title}</Link></h3>

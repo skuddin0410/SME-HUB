@@ -994,3 +994,4 @@
 .zip .bcscanadd b{color:var(--ink);font-size:13.5px}
 .zip .bcscanadd small{font-size:12px}
 @media (max-width:520px){.zip .bcscans{grid-template-columns:1fr}}
+.zip .evspk{list-style:none;margin:0;padding:0;display:grid;gap:10px}.zip .evspk li{display:flex;align-items:center;gap:10px}.zip .evspk li>span{display:flex;flex-direction:column;min-width:0}.zip .evspk small{color:var(--muted);font-size:13px}
