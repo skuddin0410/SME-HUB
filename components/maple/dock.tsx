@@ -131,7 +131,7 @@ export function MapleSearchStrip({ q }: { q: string }) {
 /** The side card that replaced "Ask the Hub". */
 export function MapleBox() {
   const m = useMaple();
-  if (m && m.member && !m.settings.on) return null;
+  if (!m || (m.member && !m.settings.on)) return null;
   return (
     <div className="card mlbox">
       <div className="row">
@@ -159,4 +159,16 @@ export function MapleThreadLink() {
       </span>
     </Link>
   );
+}
+
+/** CMS review R1: an "Ask Maple" link that only shows while Maple is on the site. */
+export function MapleLink({ className, children }: { className?: string; children: React.ReactNode }) {
+  const m = useMaple();
+  if (!m) return null;
+  return <Link className={className} href="/ask" prefetch={false}>{children}</Link>;
+}
+
+/** CMS review R1: anything about Maple that should only show while Maple is on the site. */
+export function MapleOnly({ children }: { children: React.ReactNode }) {
+  return useMaple() ? <>{children}</> : null;
 }

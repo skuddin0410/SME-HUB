@@ -2151,3 +2151,38 @@ set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 select t.expect('emails: members see nothing', (select cms_email_setup() is null));
 reset role;
 select t.expect('emails: the job uses the same secret as the others', (select secret = 'abcdefghijklmnopqrstu' from cron_targets where url = 'https://test.example.ca/api/cron/workflows'));
+
+-- ===== CMS review R1: launch safety (0138) =====
+reset role; set request.jwt.claim.sub = '';
+insert into company_reviews (company_id, author_id, rating, body, status)
+  select id, '00000000-0000-0000-0000-0000000000e1', 5, 'demo praise', 'published' from companies where slug = 'alice-co'
+  on conflict do nothing;
+update hub_settings set value = '{"show": false}' where key = 'demo';
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select t.expect('demo reviews: hidden from members while demo is off', (select count(*) = 0 from company_reviews where body = 'demo praise'));
+select t.expect('demo inventory: members get nothing', (select cms_demo_inventory() is null));
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+select t.expect('demo reviews: the team still sees them', (select count(*) = 1 from company_reviews where body = 'demo praise'));
+select t.expect('demo inventory: admins see the counts', (select (cms_demo_inventory()->>'reviews')::int >= 1 and (cms_demo_inventory()->>'accounts')::int >= 1));
+reset role;
+update hub_settings set value = '{"show": true}' where key = 'demo';
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select t.expect('demo reviews: shown again with the switch', (select count(*) = 1 from company_reviews where body = 'demo praise'));
+reset role;
+insert into groups (id, slug, name, created_by, category) values ('7a000000-0000-4000-8000-000000000001', 'demo-club', 'Demo Club', '00000000-0000-0000-0000-0000000000e1', 'Topic');
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select t.expect_denied('handover: moderators cannot move demo groups', $$select cms_demo_handover('00000000-0000-0000-0000-00000000000d')$$);
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+select t.expect_denied('handover: the new owner must be a real account', $$select cms_demo_handover('00000000-0000-0000-0000-0000000000e1')$$);
+select t.expect('handover: an admin moves demo groups to a real owner', (select cms_demo_handover('00000000-0000-0000-0000-00000000000d') >= 1));
+reset role;
+select t.expect('handover: the group has the new owner as admin and no longer counts as demo', (select g.created_by = '00000000-0000-0000-0000-00000000000d' and not g.is_sample and m.role = 'admin' from groups g join group_members m on m.group_id = g.id and m.user_id = g.created_by where g.id = '7a000000-0000-4000-8000-000000000001'));
+select t.expect('scam words: "password" alone no longer holds a post', (select not ('password' = any (words)) and 'send me your password' = any (words) from safety_config where id = 1));
+select t.expect('scam words: the reason says how long the member had been here', (select prosrc like '%days before posting%' from pg_proc where proname = 'safety_check'));
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+update company_reviews set status = 'hidden' where body = 'demo praise';
+reset role;
+select t.expect('reviews: the team hides a review', (select status = 'hidden' from company_reviews where body = 'demo praise'));
+set role anon; set request.jwt.claim.sub = '';
+select t.expect('reviews: visitors no longer see a hidden review', (select count(*) = 0 from company_reviews where body = 'demo praise'));
+reset role;

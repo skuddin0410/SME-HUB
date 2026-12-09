@@ -49,6 +49,7 @@ import { MapleProvider } from "@/components/maple/provider";
 import { LiveProvider } from "@/components/live";
 import { MapleDockPanel, MapleTab } from "@/components/maple/dock";
 import { MapleCompanion } from "@/components/maple/companion";
+import { mapleOn } from "@/lib/maple-ready";
 import { ContentWarningHost } from "@/components/safety/content-warning";
 import { managerCfg } from "@/lib/maple-manager-server";
 import { mapleSettings } from "@/lib/maple-server";
@@ -90,6 +91,7 @@ export default async function HubShell({ children }: { children: React.ReactNode
   const { supabase, userId, profile, isStaff } = await getViewer();
 
   const none = Promise.resolve({ count: 0 });
+  const mapleLive = await mapleOn(); // CMS review R1: Maple only once its service is set up
   const [unread, requests, inbox, recentMsgs, ready, maple, bizOpen] = await Promise.all([
     userId
       ? supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).is("read_at", null)
@@ -147,7 +149,7 @@ export default async function HubShell({ children }: { children: React.ReactNode
   }
   // Update 75: in a new member's first week, Maple's welcome greets them first and offers the AI set-up itself
   let mapleFirst = false;
-  if (autoOpen && profile && maple?.on !== false && Date.now() - new Date(profile.created_at).getTime() < 7 * 86_400_000) {
+  if (mapleLive && autoOpen && profile && maple?.on !== false && Date.now() - new Date(profile.created_at).getTime() < 7 * 86_400_000) {
     const mc = await managerCfg(supabase).catch(() => null);
     mapleFirst = !!mc?.on && !!mc.welcome;
   }
@@ -267,7 +269,7 @@ export default async function HubShell({ children }: { children: React.ReactNode
     </div>
   );
   // Updates 46 to 48: Maple, the AI assistant, on every page
-  const withMaple = (
+  const withMaple = !mapleLive ? shell : (
     <MapleProvider
       member={!!(userId && profile)}
       first={(profile?.full_name ?? "").trim().split(/\s+/)[0] ?? ""}

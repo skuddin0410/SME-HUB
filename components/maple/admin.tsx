@@ -103,7 +103,17 @@ export function MapleAdmin({ answers: a0, repeated, report, setUp }: { answers: 
           <p className="muted">Approve an answer once and Maple reuses it for every member who asks, without paying for a new AI answer.</p>
         </div>
       </div>
-      {!setUp && <p className="card small muted">The Maple service (the maple-ask and maple-admin Edge Functions, and migration 0081) isn’t set up yet, so there’s nothing to show. Until it is, Maple answers with the Hub’s own rules.</p>}
+      {!setUp && (
+        <div className="card">
+          <h2>Maple (AI) is off</h2>
+          <p className="small muted">Members don’t see Maple anywhere until these two steps are done. It turns on by itself within about 10 minutes of the second one.</p>
+          <ol className="small" style={{ margin: "8px 0 0", paddingLeft: 18, display: "grid", gap: 4 }}>
+            <li><b>Add the AI key:</b> the developer adds the Anthropic key to Supabase (Edge Functions → Secrets).</li>
+            <li><b>Switch on the Maple service:</b> the developer publishes Maple’s two server functions (maple-ask and maple-admin).</li>
+          </ol>
+          <p className="small muted" style={{ marginTop: 8 }}>The answer library below fills in once the service is on.</p>
+        </div>
+      )}
       <div className="makpis">
         {([
           [`Questions in ${month}`, K.questions.toLocaleString("en-CA"), "Free 10 · Plus and Advisor 100 a month"],

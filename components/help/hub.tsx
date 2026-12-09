@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { MapleOnly } from "@/components/maple/dock";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Ic } from "@/components/zip/ic";
@@ -175,12 +176,14 @@ export function HelpHome({ popular, topics, chips, q0, hits0 }: { popular: PopIt
               ))}
             </section>
             <div className="axhelp">
+<MapleOnly>
               <div className="card axbox ai">
                 <span className="axbig"><Ic n="spark" s={22} /></span>
                 <b>Ask Maple</b>
                 <span className="small muted">Get an instant answer in plain language.</span>
                 <Link className="btn sm" href="/ask" prefetch={false}>Ask a question</Link>
               </div>
+              </MapleOnly>
               <div className="card axbox">
                 <span className="axbig"><Ic n="mail" s={22} /></span>
                 <b>Email the team</b>
