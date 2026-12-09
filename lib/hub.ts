@@ -15,7 +15,7 @@ export type Profile = {
   website: string;
   avatar_url: string | null;
   member_type: "owner" | "plus" | "elite" | "advisor";
-  role: "member" | "admin";
+  role: "member" | "admin" | "moderator" | "editor";
   status: "active" | "suspended";
   created_at: string;
 };

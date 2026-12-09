@@ -35,7 +35,7 @@ export default async function CmsContentEdit({ params, searchParams }: { params:
     return <CourseAdminPage id={id} tab={sp.tab} lesson={isUuid(sp.lesson) ? sp.lesson : undefined} />;
   }
   if (!/^[a-z0-9-]{1,80}$/i.test(id)) notFound();
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const cols = [...new Set([k.idCol, ...k.select.split(",").map((s) => s.trim()), ...k.fields.map((f) => f.key)])].join(", ");
   const [{ data: row }, options] = await Promise.all([supabase.from(k.table).select(cols).eq(k.idCol, id).maybeSingle(), loadOptions(supabase, k)]);
   if (!row) notFound();

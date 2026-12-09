@@ -34,7 +34,7 @@ export async function cmsNewCourse(_prev: CourseState, form: FormData): Promise<
   const title = String(form.get("title") ?? "").replace(/\s+/g, " ").trim();
   if (!title) return { error: "Add a title.", fields: { title: "Add a title." } };
   if (title.length > 80) return { error: "The title can be at most 80 characters.", fields: { title: "The title can be at most 80 characters." } };
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const made = await newCourse();
   if (made.error || !made.id) return { error: made.error ?? "The course couldn't be made. Try again." };
   const named = await saveCourseField(made.id, "title", title);
@@ -48,7 +48,7 @@ export async function cmsSaveCourse(courseId: string, _prev: CourseState, form: 
   if (!isUuid(courseId)) return { error: "That course could not be found. Reload the page." };
   const read = readCourseForm(form, courseId, mediaPrefix());
   if ("fields" in read) return { error: "Check the highlighted fields.", fields: read.fields };
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const { title, ...rest } = read.ok;
   // the title goes through the hub's own save, which keeps a draft's web address in step with it
   const t = await saveCourseField(courseId, "title", String(title));
@@ -65,7 +65,7 @@ export async function cmsSaveLesson(courseId: string, lessonId: string, type: Le
   if (!isUuid(courseId) || !isUuid(lessonId)) return { error: "That lesson could not be found. Reload the page." };
   const read = readLessonForm(form, type, courseId, lessonId);
   if ("fields" in read) return { error: "Check the highlighted fields.", fields: read.fields };
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const { lesson, content, assignment, quiz, questions } = read.ok;
   const l = await supabase.from("lessons").update(lesson).eq("id", lessonId).eq("course_id", courseId).eq("type", type).select("id");
   if (l.error) return { error: friendlyDbError(l.error) };
@@ -91,7 +91,7 @@ export async function cmsSaveLesson(courseId: string, lessonId: string, type: Le
 /** Moves an instructor up or down (the first one is shown as the lead). */
 export async function cmsMoveInstructor(courseId: string, memberId: string, dir: -1 | 1): Promise<{ error?: string }> {
   if (!isUuid(courseId) || !isUuid(memberId)) return { error: "Not found." };
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const { data } = await supabase.from("course_instructors").select("member_id").eq("course_id", courseId).order("position");
   const ids = ((data ?? []) as { member_id: string }[]).map((r) => r.member_id);
   const i = ids.indexOf(memberId);
@@ -109,7 +109,7 @@ export async function cmsMoveInstructor(courseId: string, memberId: string, dir:
 /** Takes a member off a course (their progress goes with it). */
 export async function cmsRemoveEnrolment(courseId: string, memberId: string) {
   if (!isUuid(courseId) || !isUuid(memberId)) return back("That enrolment could not be found. Reload the page.");
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const { data, error } = await supabase.from("enrolments").delete().eq("course_id", courseId).eq("member_id", memberId).select("member_id");
   if (error) return back(friendlyDbError(error));
   if (!data?.length) return back("Nothing changed. The member may already be off the course.");
@@ -119,7 +119,7 @@ export async function cmsRemoveEnrolment(courseId: string, memberId: string) {
 
 export async function cmsPublishCourse(courseId: string) {
   if (!isUuid(courseId)) return back("That course could not be found. Reload the page.");
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const r = await publishCourse(courseId);
   if (r.error) return back(r.error);
   await log(supabase, "course.publish", courseId);
@@ -127,7 +127,7 @@ export async function cmsPublishCourse(courseId: string) {
 }
 export async function cmsUnpublishCourse(courseId: string) {
   if (!isUuid(courseId)) return back("That course could not be found. Reload the page.");
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const r = await unpublishCourse(courseId);
   if (r.error) return back(r.error);
   await log(supabase, "course.unpublish", courseId);
@@ -135,7 +135,7 @@ export async function cmsUnpublishCourse(courseId: string) {
 }
 export async function cmsDeleteCourse(courseId: string) {
   if (!isUuid(courseId)) return back("That course could not be found. Reload the page.");
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const r = await deleteCourse(courseId);
   if (r.error) return back(r.error);
   await log(supabase, "course.delete", courseId);

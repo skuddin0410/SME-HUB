@@ -7,7 +7,7 @@ export const metadata = { title: "Content" };
 
 /** Every kind of Hub content the team can manage here, with how many there are. */
 export default async function CmsContent() {
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const counts = await Promise.all(CONTENT.map((k) => supabase.from(k.table).select(k.idCol, { count: "exact", head: true })));
   return (
     <>

@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 /** CMS › Businesses › Import from Excel: upload, check, import and share each owner's set-up link. Admins only. */
 export default async function CmsImport() {
-  const { supabase, userId } = await requireCms();
+  const { supabase, userId } = await requireCms("business");
   const back = (
     <Link href="/cms/businesses" className="inline-flex items-center gap-1 text-[0.8438rem] font-medium text-zinc-500 hover:text-zinc-900">
       <ArrowLeft className="h-3.5 w-3.5" /> Business listings

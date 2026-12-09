@@ -17,7 +17,8 @@ const FORM = "member-bulk";
 export default async function CmsMembers({ searchParams }: { searchParams: Promise<Params> }) {
   const sp = await searchParams;
   const page = pageOf(sp.page);
-  const { supabase } = await requireCms();
+  const { supabase, role } = await requireCms("members");
+  const admin = role === "admin";
   const pick = (v: string | undefined, ok: string[]) => (v && ok.includes(v) ? v : "");
   const params = {
     q: cleanSearch(sp.q),
@@ -61,14 +62,14 @@ export default async function CmsMembers({ searchParams }: { searchParams: Promi
             ? "Members see the demo accounts and everything they posted. Hide them when SMB Circle launches."
             : "Members don’t see demo accounts or anything they posted. The team still sees them here."}
         </p>
-        <form action={cmsSetDemoOnSite.bind(null, !demoOnSite)}>
+        {admin && <form action={cmsSetDemoOnSite.bind(null, !demoOnSite)}>
           <ConfirmSubmit
             className={BTN_OUTLINE}
             confirm={demoOnSite ? `Hide all ${demo ?? 0} demo accounts from the site? Their profiles, posts, comments, groups and businesses disappear for members straight away. You can show them again.` : `Show the ${demo ?? 0} demo accounts on the site again?`}
           >
             {demoOnSite ? "Hide demo accounts" : "Show demo accounts"}
           </ConfirmSubmit>
-        </form>
+        </form>}
       </div>
       {sp.deleted && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-[0.875rem] text-emerald-800">The account was deleted.</p>}
       <Filters reset="/cms/members">
@@ -102,7 +103,7 @@ export default async function CmsMembers({ searchParams }: { searchParams: Promi
         </select>
       </Filters>
 
-      <MemberBulkBar formId={FORM} bulk={cmsBulkMembers} suspend={cmsSuspendMembers} exportTo="/cms/members/export" demoView={params.demo === "only"} plans={CMS_PLANS} />
+      <MemberBulkBar formId={FORM} bulk={cmsBulkMembers} suspend={cmsSuspendMembers} exportTo="/cms/members/export" demoView={params.demo === "only"} plans={CMS_PLANS} admin={admin} />
 
       <Card flush>
         {rows.length === 0 ? (
@@ -152,7 +153,7 @@ export default async function CmsMembers({ searchParams }: { searchParams: Promi
                       <span className="flex flex-wrap gap-1">
                         {m.status === "suspended" ? <Badge tone="rose">Suspended</Badge> : <Badge tone="green">Active</Badge>}
                         {m.is_sample && <Badge tone="blue">Demo</Badge>}
-                        {m.role === "admin" && <Badge tone="violet">Admin</Badge>}
+                        {m.role !== "member" && <Badge tone="violet">{m.role === "admin" ? "Admin" : m.role === "moderator" ? "Moderator" : "Editor"}</Badge>}
                       </span>
                     </td>
                     <td className={`${TD} text-right tabular-nums`}>{m.posts}</td>

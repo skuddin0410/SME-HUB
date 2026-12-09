@@ -14,7 +14,7 @@ export default async function CmsComments({ searchParams }: { searchParams: Prom
   const sp = await searchParams;
   const page = pageOf(sp.page);
   const q = cleanSearch(sp.q);
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("posts");
   let query = supabase
     .from("comments")
     .select("id, body, created_at, post_id, hidden_at, author:profiles!comments_author_id_fkey(id, full_name, avatar_url), post:posts!comments_post_id_fkey(id, body)", { count: "exact" })

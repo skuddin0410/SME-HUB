@@ -206,7 +206,7 @@ export type CmsUser = {
   location: string;
   avatar_url: string | null;
   member_type: "owner" | "plus" | "elite" | "advisor";
-  role: "member" | "admin";
+  role: "member" | "admin" | "moderator" | "editor";
   status: "active" | "suspended";
   created_at: string;
   last_sign_in_at: string | null;
@@ -356,7 +356,7 @@ export function auditHref(e: CmsEvent): string | null {
   }
 }
 
-export type AuditSp = { page?: string; admin?: string; entity?: string; kind?: string; from?: string; to?: string };
+export type AuditSp = { page?: string; admin?: string; entity?: string; kind?: string; from?: string; to?: string; q?: string };
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** The Audit log's filters, cleaned: only values the page offers. Shared by the page and its CSV download. */
@@ -367,8 +367,14 @@ export function auditFilters(sp: AuditSp) {
     kind: ["insert", "update", "delete"].includes(sp.kind ?? "") ? sp.kind! : "",
     from: DAY.test(sp.from ?? "") ? sp.from! : "",
     to: DAY.test(sp.to ?? "") ? sp.to! : "",
+    // CMS Phase 6a: a name to look for (letters, digits, spaces and a few marks only, so it is safe in a filter)
+    q: (sp.q ?? "").replace(/[^\p{L}\p{N} .-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60),
   };
 }
+
+/** The search filter for a name in an audit entry (as stored by the team, or in the automatic entry's row). */
+export const auditNameFilter = (q: string) =>
+  ["data->>name", "data->>title", "data->>email", "data->row->>name", "data->row->>title", "data->row->>full_name"].map((c) => `${c}.ilike.*${q}*`).join(",");
 
 /** Start and end of a calendar day in Toronto, as UTC timestamps (handles daylight saving). */
 export function torontoDayBounds(day: string): { start: string; end: string } {

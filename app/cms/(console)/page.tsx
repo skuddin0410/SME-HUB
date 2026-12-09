@@ -54,7 +54,7 @@ function DailyBars({ title, data, field }: { title: string; data: Overview["seri
 }
 
 export default async function CmsDashboard() {
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("any");
   const [{ data: ov, error }, { data: ev }, { data: reports }, { data: newest }, held, contact, business, questions] = await Promise.all([
     supabase.rpc("cms_overview"),
     supabase.from("cms_events").select("*").order("at", { ascending: false }).limit(14),

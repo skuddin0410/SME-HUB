@@ -29,7 +29,7 @@ type Stats = { post_id: string; reactions: number; comments: number; reposts: nu
 export default async function CmsPosts({ searchParams }: { searchParams: Promise<Params> }) {
   const sp = await searchParams;
   const page = pageOf(sp.page);
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("posts");
   const params = {
     q: cleanSearch(sp.q),
     kind: KINDS.includes(sp.kind ?? "") ? sp.kind : "",

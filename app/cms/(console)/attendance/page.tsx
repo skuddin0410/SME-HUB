@@ -7,7 +7,7 @@ export const metadata = { title: "Attendance" };
 /** Tick who came to an event. Workflows use it (feedback for attendees, a replay for absentees, rewards). */
 export default async function Attendance({ searchParams }: { searchParams: Promise<{ event?: string }> }) {
   const { event } = await searchParams;
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const { data: evs } = await supabase.from("hub_events").select("id, title, starts_at").not("starts_at", "is", null).lte("starts_at", new Date(Date.now() + 86400_000).toISOString()).order("starts_at", { ascending: false }).limit(100);
   const events = (evs ?? []) as { id: string; title: string; starts_at: string }[];
   const cur = events.find((e) => e.id === event) ?? events[0];

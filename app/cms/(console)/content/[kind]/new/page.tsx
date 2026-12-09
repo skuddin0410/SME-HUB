@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ kind: str
 export default async function CmsContentNew({ params }: { params: Promise<{ kind: string }> }) {
   const k = contentKind((await params).kind);
   if (!k || k.create !== true) notFound();
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   if (k.slug === "events") return <NewEventPage />;
   if (k.slug === "courses") return <NewCoursePage />;
   const options = await loadOptions(supabase, k);

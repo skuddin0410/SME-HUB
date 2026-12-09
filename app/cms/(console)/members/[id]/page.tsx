@@ -17,7 +17,8 @@ export const metadata = { title: "Member" };
 export default async function CmsMember({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
-  const { supabase, profile: me } = await requireCms();
+  const { supabase, profile: me, role } = await requireCms("members");
+  const admin = role === "admin"; // CMS Phase 6a: Moderators see the member and can suspend; editing and deleting are for admins
 
   const [{ data: rows }, { data: posts }, { data: groups }, { data: companies }, { data: reportsAbout }, { data: conns }, { data: convs }, { data: ev }, { data: bio }] =
     await Promise.all([
@@ -60,7 +61,7 @@ export default async function CmsMember({ params }: { params: Promise<{ id: stri
           <div className="mt-2 flex flex-wrap gap-1.5">
             <Badge tone={PLAN_TONE[m.member_type]}>{planLabel(m.member_type)}</Badge>
             {m.status === "suspended" ? <Badge tone="rose">Suspended</Badge> : <Badge tone="green">Active</Badge>}
-            {m.role === "admin" && <Badge tone="violet">Admin</Badge>}
+            {m.role !== "member" && <Badge tone="violet">{m.role === "admin" ? "Admin" : m.role === "moderator" ? "Moderator" : "Editor"}</Badge>}
             {!m.email_confirmed_at && <Badge tone="amber">Email not confirmed</Badge>}
             {!m.last_sign_in_at && <Badge tone="amber">Never signed in</Badge>}
             {m.is_sample && <Badge tone="blue">Demo</Badge>}
@@ -99,7 +100,7 @@ export default async function CmsMember({ params }: { params: Promise<{ id: stri
                 </ConfirmSubmit>
               </form>
             ) : (
-              m.role !== "admin" && <SuspendOne id={m.id} name={m.full_name} action={cmsSuspendMembers} />
+              m.role === "member" && <SuspendOne id={m.id} name={m.full_name} action={cmsSuspendMembers} />
             ))}
         </div>
         {m.status === "suspended" && (
@@ -113,7 +114,7 @@ export default async function CmsMember({ params }: { params: Promise<{ id: stri
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_23.75rem]">
         <div className="flex min-w-0 flex-col gap-5">
-          <Card title="Edit profile">
+          {admin && <Card title="Edit profile">
             <form action={cmsUpdateMember.bind(null, m.id)} className="grid gap-3 sm:grid-cols-2">
               <label className="grid gap-1 text-[0.8438rem] font-medium text-zinc-700">
                 Full name
@@ -153,7 +154,7 @@ export default async function CmsMember({ params }: { params: Promise<{ id: stri
               {self && <p className="text-[0.8125rem] text-zinc-500 sm:col-span-2">You cannot change your own role.</p>}
               <div className="sm:col-span-2"><SaveBar /></div>
             </form>
-          </Card>
+          </Card>}
 
           <Card
             flush
@@ -247,7 +248,7 @@ export default async function CmsMember({ params }: { params: Promise<{ id: stri
             />
           </Card>
 
-          <Card title="Danger zone">
+          {admin && <Card title="Danger zone">
             <div className="flex flex-col gap-2">
               {m.avatar_url && (
                 <form action={cmsRemoveAvatar.bind(null, m.id)}>
@@ -262,7 +263,7 @@ export default async function CmsMember({ params }: { params: Promise<{ id: stri
                 <TypedDelete action={cmsDeleteMember.bind(null, m.id)} name={m.email} what="member's email" button="Delete account permanently" />
               )}
             </div>
-          </Card>
+          </Card>}
         </div>
       </div>
     </>

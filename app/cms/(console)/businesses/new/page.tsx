@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 /** CMS › Business listings › Add a business: one business and its owner, typed in by hand. Admins only. */
 export default async function CmsAddBusiness() {
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("business");
   const back = (
     <Link href="/cms/businesses" className="inline-flex items-center gap-1 text-[0.8438rem] font-medium text-zinc-500 hover:text-zinc-900">
       <ArrowLeft className="h-3.5 w-3.5" /> Business listings

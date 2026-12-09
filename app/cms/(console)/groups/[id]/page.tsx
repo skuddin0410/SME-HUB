@@ -14,7 +14,7 @@ type Who = { id: string; full_name: string; avatar_url: string | null; headline?
 export default async function CmsGroup({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
-  const { supabase } = await requireCms();
+  const { supabase, role } = await requireCms("posts");
   const [{ data: g }, { data: members }, { data: invites }, { count: posts }] = await Promise.all([
     supabase.from("groups").select("id, name, slug, description, is_private, status, created_at, creator:profiles!groups_created_by_fkey(id, full_name, avatar_url)").eq("id", id).maybeSingle(),
     supabase.from("group_members").select("role, created_at, user:profiles!group_members_user_id_fkey(id, full_name, avatar_url, headline)").eq("group_id", id).order("created_at"),
@@ -131,10 +131,10 @@ export default async function CmsGroup({ params }: { params: Promise<{ id: strin
                   </ConfirmSubmit>
                 </form>
               </div>
-              <div className="grid gap-2 border-t border-zinc-100 pt-4">
+              {role === "admin" && <div className="grid gap-2 border-t border-zinc-100 pt-4">
                 <p className="text-[0.8438rem] text-zinc-600"><b>Delete</b> removes the group, all its posts and memberships for good. This cannot be undone.</p>
                 <TypedDelete action={cmsDeleteGroup.bind(null, g.id)} name={g.name} what="group name" button="Delete group" />
-              </div>
+              </div>}
             </div>
           </Card>
         </div>

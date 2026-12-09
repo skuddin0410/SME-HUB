@@ -176,7 +176,7 @@ select t.expect_denied('visitor cannot ask for mutual connections', $$select mut
 
 -- ===== two roles only (0008) =====
 reset role;
-select t.expect_denied('moderator is no longer a valid role', $$update profiles set role = 'moderator' where id = '00000000-0000-0000-0000-00000000000b'$$);
+select t.expect_denied('an unknown role is not valid (0133 allows member, admin, moderator, editor)', $$update profiles set role = 'owner' where id = '00000000-0000-0000-0000-00000000000b'$$);
 
 -- ===== welcome email sent once (0009) =====
 set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
@@ -261,7 +261,7 @@ select t.expect('admin can open the CMS and manage roles', can('cms.access') and
 
 set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 select t.expect('a moderator is staff but not admin', is_staff() and not is_admin() and can('cms.access') and not can('cms.admin'));
-select t.expect('a moderator still shows as member in the old role column', (select role = 'member' from profiles where id = auth.uid()));
+select t.expect('a moderator shows as moderator in the role column (0133 mirrors the team role)', (select role = 'moderator' from profiles where id = auth.uid()));
 
 reset role;
 update profiles set status = 'suspended' where id = '00000000-0000-0000-0000-00000000000a';
@@ -1959,3 +1959,31 @@ select t.expect_denied('courses: members cannot list enrolments', $$select * fro
 update course_instructors set position = 9 where course_id = '5b000000-0000-4000-8000-000000000001';
 reset role;
 select t.expect('courses: instructors cannot reorder the instructor list', (select max(position) = 1 from course_instructors where course_id = '5b000000-0000-4000-8000-000000000001'));
+
+-- ===== CMS Phase 6a: team roles (0133) =====
+reset role;
+select t.expect('roles: a moderator now shows as a moderator on their profile', (select role = 'moderator' from profiles where id = '00000000-0000-0000-0000-00000000000b'));
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+insert into team_roles (user_id, role) values ('00000000-0000-0000-0000-0000000000e2', 'editor');
+select t.expect('roles: an admin makes someone an editor, and their profile says so', (select role = 'editor' from profiles where id = '00000000-0000-0000-0000-0000000000e2'));
+select t.expect('roles: admins see the team list', (select count(*) >= 3 from cms_team()));
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000e2';
+select t.expect('roles: an editor counts as team', (select is_staff()));
+select t.expect_denied('roles: editors cannot see the team list', $$select * from cms_team()$$);
+update team_roles set role = 'admin' where user_id = '00000000-0000-0000-0000-0000000000e2';
+update hub_settings set updated_by = auth.uid() where key = 'demo';
+reset role;
+select t.expect('roles: editors cannot make themselves admin', (select role = 'editor' from team_roles where user_id = '00000000-0000-0000-0000-0000000000e2'));
+select t.expect('roles: editors cannot change settings', (select updated_by is distinct from '00000000-0000-0000-0000-0000000000e2' from hub_settings where key = 'demo'));
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+update hub_settings set updated_by = auth.uid() where key = 'demo';
+reset role;
+select t.expect('roles: moderators cannot change settings either', (select updated_by is distinct from '00000000-0000-0000-0000-00000000000b' from hub_settings where key = 'demo'));
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+update hub_settings set updated_by = auth.uid() where key = 'demo';
+reset role;
+select t.expect('roles: admins can change settings', (select updated_by = '00000000-0000-0000-0000-00000000000d' from hub_settings where key = 'demo'));
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+delete from team_roles where user_id = '00000000-0000-0000-0000-0000000000e2';
+select t.expect('roles: taking the role away makes them a member again', (select role = 'member' from profiles where id = '00000000-0000-0000-0000-0000000000e2'));
+reset role;

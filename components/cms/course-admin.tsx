@@ -36,7 +36,7 @@ export function NewCoursePage() {
 /** CMS Phase 5b (Dec 9, SK): one course, with Details, Lessons, Instructors, Enrolments and Status tabs. */
 export async function CourseAdminPage({ id, tab: rawTab, lesson }: { id: string; tab?: string; lesson?: string }) {
   const tab: Tab = TABS.some(([k]) => k === rawTab) ? (rawTab as Tab) : "details";
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const c = (await loadCourses()).find((x) => x.id === id);
   if (!c) notFound();
   const [extra, content, qs, groups, enrolled, waiting, reviews, enrolRes] = await Promise.all([

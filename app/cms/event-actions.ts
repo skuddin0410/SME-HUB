@@ -35,7 +35,7 @@ export async function cmsSaveEvent(eventId: string | null, _prev: EventState, fo
   const read = readEventForm(form, mediaPrefix());
   if ("fields" in read) return { error: "Check the highlighted fields.", fields: read.fields };
   const { row, link, speakers } = read.ok;
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
 
   let id = eventId;
   if (id === null) {
@@ -68,7 +68,7 @@ export async function cmsSaveEvent(eventId: string | null, _prev: EventState, fo
 export async function cmsFindMembers(q: string): Promise<{ id: string; full_name: string; headline: string; avatar_url: string | null }[]> {
   const term = cleanSearch(q);
   if (term.length < 2) return [];
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const { data } = await supabase.from("profiles").select("id, full_name, headline, avatar_url").eq("status", "active").ilike("full_name", `%${term}%`).order("full_name").limit(8);
   return ((data ?? []) as { id: string; full_name: string; headline: string | null; avatar_url: string | null }[]).map((p) => ({ ...p, headline: p.headline ?? "" }));
 }
@@ -76,7 +76,7 @@ export async function cmsFindMembers(q: string): Promise<{ id: string; full_name
 /** "Duplicate for next month": a draft copy one month later, with the same speakers. */
 export async function cmsDuplicateEvent(eventId: string) {
   if (!isUuid(eventId)) return back("That event could not be found. Reload the page.");
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const { data, error } = await supabase.rpc("cms_duplicate_event", { p_event: eventId });
   if (error || !data) return back(error ? friendlyDbError(error) : "The copy couldn't be made. Try again.");
   await log(supabase, "event.duplicate", String(data), { from: eventId });
@@ -94,7 +94,7 @@ export type EventMove = keyof typeof STATUS_MOVES;
 /** Publish, back to draft, cancel or restore. */
 export async function cmsSetEventStatus(eventId: string, move: EventMove) {
   if (!isUuid(eventId) || !(move in STATUS_MOVES)) return back("That event could not be found. Reload the page.");
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const m = STATUS_MOVES[move];
   const update = m.update ?? { cancelled_at: new Date().toISOString() }; // cancelling stamps the time
   const { data, error } = await supabase.from("hub_events").update(update).eq("id", eventId).select("id");
@@ -107,7 +107,7 @@ export async function cmsSetEventStatus(eventId: string, move: EventMove) {
 /** A CanadianSME flagship event is featured at the top of the Events page. */
 export async function cmsSetEventFlagship(eventId: string, on: boolean) {
   if (!isUuid(eventId)) return back("That event could not be found. Reload the page.");
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const { data, error } = await supabase.from("hub_events").update({ flagship: on }).eq("id", eventId).select("id");
   if (error) return back(friendlyDbError(error));
   if (!data?.length) return back("Nothing changed. The event may already be gone.");
@@ -118,7 +118,7 @@ export async function cmsSetEventFlagship(eventId: string, on: boolean) {
 /** Deletes the event with its registrations. Can't be undone (the Status tab asks for the title first). */
 export async function cmsDeleteEvent(eventId: string) {
   if (!isUuid(eventId)) return back("That event could not be found. Reload the page.");
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const { data, error } = await supabase.from("hub_events").delete().eq("id", eventId).select("id, title");
   if (error) return back(friendlyDbError(error));
   if (!data?.length) return back("Nothing changed. The event may already be gone.");
@@ -129,7 +129,7 @@ export async function cmsDeleteEvent(eventId: string) {
 /** Takes one member off the list (and their check-in with it). */
 export async function cmsCancelRegistration(eventId: string, userId: string) {
   if (!isUuid(eventId) || !isUuid(userId)) return back("That registration could not be found. Reload the page.");
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   await supabase.from("event_attendance").delete().eq("event_id", eventId).eq("user_id", userId);
   const { data, error } = await supabase.from("event_rsvps").delete().eq("event_id", eventId).eq("user_id", userId).select("user_id");
   if (error) return back(friendlyDbError(error));

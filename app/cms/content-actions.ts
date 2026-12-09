@@ -79,7 +79,7 @@ function friendly(error: { code?: string; message: string }, k: ContentKind): st
 
 export async function cmsSaveContent(slug: string, id: string | null, _prev: RowState, form: FormData): Promise<RowState> {
   const k = kindOf(slug);
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const creating = id === null;
   if (creating && k.create !== true) return { error: `New ${k.noun}s are added on the hub.` };
   if (!creating && !k.fields.length) return { error: `${k.title} can't be edited here.` };
@@ -111,7 +111,7 @@ export async function cmsSaveContent(slug: string, id: string | null, _prev: Row
 export async function cmsDeleteContent(slug: string, id: string): Promise<RowState> {
   const k = kindOf(slug);
   if (!k.remove) return { error: `${k.title} can't be deleted here.` };
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   // a topic with articles would take them with it: refuse instead
   if (k.table === "help_topics") {
     const { count } = await supabase.from("help_articles").select("id", { count: "exact", head: true }).eq("topic", id);
@@ -130,7 +130,7 @@ export async function cmsContentStatus(slug: string, id: string, status: string)
   const k = kindOf(slug);
   const r = k.rpcStatus;
   if (!r || !r.options.some(([v]) => v === status)) return { error: "That change isn't available." };
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const { error } = await supabase.rpc(r.fn, { [r.idArg]: id, [r.statusArg]: status });
   if (error) return { error: friendly(error, k) };
   revalidatePath("/", "layout");
@@ -144,7 +144,7 @@ export async function cmsContentStatus(slug: string, id: string, status: string)
 export async function cmsRenameHelpArticle(oldId: string, _prev: RowState, form: FormData): Promise<RowState> {
   const next = String(form.get("new_id") ?? "").trim().toLowerCase();
   if (!ID.test(next)) return { error: "Use lowercase letters, numbers and dashes only, e.g. about-smb-circle." };
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("content");
   const { error } = await supabase.rpc("cms_rename_help_article", { p_old: oldId, p_new: next });
   if (error) return { error: /already uses|lowercase|could not be found/i.test(error.message) ? error.message : "Couldn't change the address. Try again." };
   await supabase.rpc("cms_log", { p_action: "help.rename", p_entity: "help_articles", p_entity_id: next, p_data: { from: oldId, to: next } });

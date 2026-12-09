@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { Download } from "lucide-react";
-import { requireCms, pageOf, rangeOf, fmtDate, withParams, auditChanges, auditFilters, auditHref, auditNoun, describeAudit, torontoDayBounds, type AuditSp, type CmsEvent } from "@/lib/cms";
+import { requireCms, pageOf, rangeOf, withParams, auditFilters, auditNameFilter, auditNoun, torontoDayBounds, type AuditSp, type CmsEvent } from "@/lib/cms";
+import { mergeAudit } from "@/lib/cms-audit-words";
+import { AuditRow } from "@/components/cms/audit-row";
+import { autoTwins, nameKey, resolveNames } from "@/lib/cms-audit-names";
 import { peopleFor } from "@/components/cms/activity";
-import { BTN_OUTLINE, Card, Empty, Filters, INPUT, PageHeader, Pager, Person, SELECT, TABLE, TD, TH } from "@/components/cms/ui";
+import { BTN_OUTLINE, Card, Empty, Filters, INPUT, PageHeader, Pager, SELECT, TABLE, TH } from "@/components/cms/ui";
 
 export const metadata = { title: "Audit log" };
 const SIZE = 50;
@@ -20,13 +23,20 @@ export default async function CmsAudit({ searchParams }: { searchParams: Promise
   // dates are the team's day in Toronto
   if (f.from) query = query.gte("at", torontoDayBounds(f.from).start);
   if (f.to) query = query.lte("at", torontoDayBounds(f.to).end);
+  if (f.q) query = query.or(auditNameFilter(f.q));
   const [{ data, error, count }, team, entities] = await Promise.all([
     query,
     supabase.from("team_roles").select("user_id, role"),
     supabase.rpc("cms_audit_entities"),
   ]);
   if (error) throw new Error(error.message);
-  const events = (data ?? []) as CmsEvent[];
+  const raw = (data ?? []) as CmsEvent[];
+  // CMS Phase 6a: one line per change, with the field changes the database recorded, and names instead of ids
+  const twins = await autoTwins(supabase, raw);
+  const shownIds = new Set(raw.map((e) => e.id));
+  const events = mergeAudit([...raw, ...twins.filter((t) => !shownIds.has(t.id))].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)), 30_000)
+    .filter((e) => shownIds.has(e.id));
+  const recNames = await resolveNames(supabase, events);
   const roles = (team.data ?? []) as { user_id: string; role: string }[];
   const [people, names] = await Promise.all([
     peopleFor(supabase, events),
@@ -35,7 +45,7 @@ export default async function CmsAudit({ searchParams }: { searchParams: Promise
   const nameOf = new Map(((names.data ?? []) as { id: string; full_name: string | null }[]).map((p) => [p.id, p.full_name]));
   const admins = roles.map((t) => ({ id: t.user_id, name: nameOf.get(t.user_id) || "Team member", role: t.role })).sort((a, b) => a.name.localeCompare(b.name));
   const tables = ((entities.data ?? []) as { entity: string }[]).map((r) => r.entity);
-  const params = { admin: f.admin, entity: f.entity, kind: f.kind, from: f.from, to: f.to };
+  const params = { admin: f.admin, entity: f.entity, kind: f.kind, from: f.from, to: f.to, q: f.q };
 
   return (
     <>
@@ -63,6 +73,7 @@ export default async function CmsAudit({ searchParams }: { searchParams: Promise
           <option value="update">Changed</option>
           <option value="delete">Deleted</option>
         </select>
+        <input name="q" defaultValue={f.q} placeholder="Search a name" aria-label="Search a name" className={`${INPUT} w-48`} />
         <label className="flex items-center gap-1.5 text-[0.8438rem] text-zinc-600">From <input type="date" name="from" defaultValue={f.from} className={INPUT} /></label>
         <label className="flex items-center gap-1.5 text-[0.8438rem] text-zinc-600">To <input type="date" name="to" defaultValue={f.to} className={INPUT} /></label>
       </Filters>
@@ -74,27 +85,7 @@ export default async function CmsAudit({ searchParams }: { searchParams: Promise
             <table className={TABLE}>
               <thead><tr><th className={TH}>Date and time</th><th className={TH}>Team member</th><th className={TH}>What they did</th><th className={TH}>Details</th></tr></thead>
               <tbody>
-                {events.map((e) => {
-                  const href = auditHref(e);
-                  const lines = auditChanges(e);
-                  return (
-                    <tr key={e.id}>
-                      <td className={`${TD} whitespace-nowrap text-zinc-600`}>
-                        <time dateTime={e.at}>{fmtDate(e.at, true)}</time>
-                      </td>
-                      <td className={`${TD} max-w-[12.5rem]`}><Person person={people.get(e.actor_id ?? "")} size={26} /></td>
-                      <td className={`${TD} font-medium text-zinc-900`}>
-                        {href ? <Link href={href} className="hover:underline">{describeAudit(e)}</Link> : describeAudit(e)}
-                        {e.entity_id && <code className="ml-1.5 text-[0.75rem] font-normal text-zinc-400">{e.entity_id.slice(0, 8)}</code>}
-                      </td>
-                      <td className={`${TD} max-w-[24rem] text-[0.8125rem] text-zinc-500`}>
-                        {lines.length ? (
-                          <ul className="space-y-0.5">{lines.map((l, i) => <li key={i} className="truncate" title={l}>{l}</li>)}</ul>
-                        ) : "—"}
-                      </td>
-                    </tr>
-                  );
-                })}
+                {events.map((e) => <AuditRow key={e.id} e={e} name={recNames.get(nameKey(e)) ?? null} person={people.get(e.actor_id ?? "")} />)}
               </tbody>
             </table>
           </div>

@@ -23,7 +23,7 @@ type Who = { id: string; full_name: string; avatar_url: string | null };
 export default async function CmsPost({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
-  const { supabase } = await requireCms();
+  const { supabase } = await requireCms("posts");
   const [{ data: post }, { data: comments }, { data: reactions }, { data: st }, { data: reports }] = await Promise.all([
     supabase
       .from("posts")
