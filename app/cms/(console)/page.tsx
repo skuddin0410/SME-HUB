@@ -3,6 +3,8 @@ import { requireCms, fmtDate, type CmsEvent } from "@/lib/cms";
 import { MEMBER_TYPES } from "@/lib/hub";
 import { Badge, Card, PageHeader, Person, PLAN_TONE, Stat } from "@/components/cms/ui";
 import { ActivityList, peopleFor } from "@/components/cms/activity";
+import { businessQueue, contactQueue, heldQueue, unansweredQuestions } from "@/lib/cms-inbox";
+import { AttentionCard } from "@/components/cms/attention";
 
 export const metadata = { title: { absolute: "Dashboard · SMB Circle CMS" } };
 
@@ -53,7 +55,7 @@ function DailyBars({ title, data, field }: { title: string; data: Overview["seri
 
 export default async function CmsDashboard() {
   const { supabase } = await requireCms();
-  const [{ data: ov, error }, { data: ev }, { data: reports }, { data: newest }] = await Promise.all([
+  const [{ data: ov, error }, { data: ev }, { data: reports }, { data: newest }, held, contact, business, questions] = await Promise.all([
     supabase.rpc("cms_overview"),
     supabase.from("cms_events").select("*").order("at", { ascending: false }).limit(14),
     supabase
@@ -63,7 +65,18 @@ export default async function CmsDashboard() {
       .order("created_at", { ascending: false })
       .limit(5),
     supabase.from("profiles").select("id, full_name, avatar_url, headline, member_type, created_at").order("created_at", { ascending: false }).limit(6),
+    heldQueue(supabase),
+    contactQueue(supabase),
+    businessQueue(supabase),
+    unansweredQuestions(supabase),
   ]);
+  // Dec 9 (SK): the queues that need a person, above the numbers; a card with nothing waiting is hidden
+  const attention = [
+    { key: "held", label: "Held for review", q: held, href: "/cms/settings/moderation?tab=held", action: "Review", age: (w: string) => `Oldest waiting ${w}` },
+    { key: "contact", label: "Contact messages", q: contact, href: "/cms/settings/contact", action: "Reply", age: (w: string) => `Oldest waiting ${w}` },
+    { key: "business", label: "Business pages waiting", q: business, href: "/cms/settings/businesses?tab=queues", action: "Review", age: (w: string) => `Oldest waiting ${w}` },
+    { key: "questions", label: "Unanswered questions", q: questions, href: "/cms/posts?kind=question&unanswered=yes", action: "Answer", age: (w: string) => `Oldest asked ${w} ago` },
+  ].filter((c) => c.q.n > 0);
   if (error) throw new Error(error.message);
   const o = ov as Overview;
   const events = (ev ?? []) as CmsEvent[];
@@ -72,6 +85,19 @@ export default async function CmsDashboard() {
   return (
     <>
       <PageHeader title="Dashboard" description="Everything happening on SMB Circle, updated live." />
+
+      {attention.length > 0 && (
+        <section aria-labelledby="needs-attention">
+          <h2 id="needs-attention" className="mb-2 font-jakarta text-[0.9375rem] font-bold text-zinc-900">
+            Needs attention
+          </h2>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {attention.map(({ key, ...c }) => (
+              <AttentionCard key={key} {...c} />
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-6">
         <Stat label="Members" value={o.members} hint={`${o.signed_in_7d} signed in this week`} href="/cms/members" />

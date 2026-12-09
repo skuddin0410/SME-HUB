@@ -22,7 +22,7 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
   const sp = await searchParams;
   const { supabase, gate } = await teamViewer("Moderation");
   if (gate) return gate;
-  const tab = ["content", "stories", "members", "log", "settings", "held", "signups", "links", "safety"].includes(first(sp.tab)) ? first(sp.tab) : "content";
+  const asked = ["content", "stories", "members", "log", "settings", "held", "signups", "links", "safety"].includes(first(sp.tab)) ? first(sp.tab) : "";
   const lf = ["auto", "undoable"].includes(first(sp.lf)) ? first(sp.lf) : "";
   const cf = first(sp.cf);
   const mf = first(sp.mf);
@@ -73,6 +73,14 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
   mem.sort((a, b) => b.blocks + b.n - (a.blocks + a.n));
 
   const totalContent = postIds.length + crIds.length;
+  const totalMembers = memIds.length;
+  const [pendStories, repStories] = await Promise.all([
+    supabase.from("stories").select("id", { count: "exact", head: true }).eq("status", "pending"),
+    supabase.from("reports").select("story_id").not("story_id", "is", null).eq("status", "open").limit(1000),
+  ]);
+  const storyCount = (pendStories.count ?? 0) + new Set(((repStories.data ?? []) as { story_id: string }[]).map((r) => r.story_id)).size;
+  // Dec 9 (SK): with no tab asked for, open on the first tab that has something waiting
+  const tab = asked || ((overview?.held ?? 0) > 0 ? "held" : totalContent > 0 ? "content" : totalMembers > 0 ? "members" : storyCount > 0 ? "stories" : "content");
   // Update 42: offers to host a group
   const [{ data: hr }, { data: hg }] = tab === "members"
     ? await Promise.all([
@@ -82,12 +90,6 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
     : [{ data: [] }, { data: [] }];
   const hostReqs = (hr ?? []) as unknown as { id: string; created_at: string; who: { id: string; full_name: string | null; headline: string | null; avatar_url: string | null } | null }[];
   const hostGroups = (hg ?? []) as { id: string; name: string }[];
-  const totalMembers = memIds.length;
-  const [pendStories, repStories] = await Promise.all([
-    supabase.from("stories").select("id", { count: "exact", head: true }).eq("status", "pending"),
-    supabase.from("reports").select("story_id").not("story_id", "is", null).eq("status", "open").limit(1000),
-  ]);
-  const storyCount = (pendStories.count ?? 0) + new Set(((repStories.data ?? []) as { story_id: string }[]).map((r) => r.story_id)).size;
   const tabs: [string, string][] = [["content", `Reported content (${totalContent})`], ["stories", `Stories (${storyCount})`], ["members", `Flagged members (${totalMembers})`], ["log", "Log"], ["settings", "Settings"]];
   const s = settingsRes.data as { types: TypeSet; member_report: boolean; blocking: boolean; sus_blocks: { on: boolean; n: number }; sus_reports: { on: boolean; n: number }; email_on: boolean; email_subject: string; email_body: string } | null;
   const cats = (catsRes.data ?? []) as { id: string; name: string; description: string; show: string }[];
@@ -105,7 +107,7 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
 
   return (
     <TeamWrap>
-      <TeamHead title="Moderation" text="Members block and report. The Hub hides and suspends at the limits you set. You review everything here and can reverse any of it." />
+      <TeamHead title="Moderation" text="Members block and report. SMB Circle hides and suspends at the limits you set. You review everything here and can reverse any of it." />
       <SafetyKpis o={overview} reports={totalContent} />
       <nav className="autabs" aria-label="Moderation sections">
         {tabs.map(([k, l]) => <Link key={k} className="chip" href={`?tab=${k}`} aria-current={tab === k ? "true" : undefined}>{l}</Link>)}

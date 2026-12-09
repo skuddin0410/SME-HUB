@@ -5,7 +5,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { Loader2 } from "lucide-react";
+import { ChevronRight, Loader2 } from "lucide-react";
+import { navGroupOpen, navMatches } from "@/lib/cms-nav";
 import { createClient } from "@/lib/supabase/client";
 
 /**
@@ -55,43 +56,85 @@ export function LiveSync() {
 }
 
 export type NavItem = { href: string; label: string; badge?: number; icon: React.ReactNode };
+export type NavGroup = { title: string; items: NavItem[]; pinned?: boolean; bottom?: boolean };
 
-export function CmsNav({ groups }: { groups: { title: string; items: NavItem[] }[] }) {
+function NavLink({ i, on }: { i: NavItem; on: boolean }) {
+  return (
+    <li>
+      <Link
+        href={i.href}
+        aria-current={on ? "page" : undefined}
+        className={`flex h-[1.875rem] items-center gap-2.5 rounded-lg px-3 text-[0.875rem] transition-colors ${
+          on ? "bg-zinc-900 font-semibold text-white" : "text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950"
+        }`}
+      >
+        <span className={on ? "text-white" : "text-zinc-500"}>{i.icon}</span>
+        <span className="flex-1 truncate">{i.label}</span>
+        {!!i.badge && (
+          <span className={`rounded-full px-1.5 text-[0.6875rem] font-bold leading-[1.125rem] ${on ? "bg-white text-zinc-900" : "bg-rose-600 text-white"}`}>{i.badge}</span>
+        )}
+      </Link>
+    </li>
+  );
+}
+
+/** One sidebar group. Unpinned groups fold, and open by themselves when they hold the current page. */
+function Group({ g, here, best }: { g: NavGroup; here: string; best: string | undefined }) {
+  const auto = navGroupOpen(g, here);
+  const [open, setOpen] = useState(auto);
+  // moving to a page inside a folded group opens it
+  useEffect(() => {
+    if (auto) setOpen(true);
+  }, [auto]);
+  const list = (
+    <ul className="grid gap-0.5">
+      {g.items.map((i) => (
+        <NavLink key={i.href} i={i} on={i.href === best} />
+      ))}
+    </ul>
+  );
+  if (g.bottom) return <div className="mt-auto border-t border-zinc-100 pt-3">{list}</div>;
+  if (g.pinned)
+    return (
+      <div>
+        <p className="px-3 pb-1 text-[0.6875rem] font-bold uppercase tracking-wider text-zinc-400">{g.title}</p>
+        {list}
+      </div>
+    );
+  const waiting = g.items.reduce((a, i) => a + (i.badge ?? 0), 0);
+  const id = `cmsnav-${g.title.toLowerCase().replace(/\W+/g, "-")}`;
+  return (
+    <div>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((v) => !v)}
+        className="flex w-full items-center justify-between rounded-lg px-3 py-1 text-[0.6875rem] font-bold uppercase tracking-wider text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800"
+      >
+        <span>{g.title}</span>
+        <span className="flex items-center gap-1.5">
+          {!open && waiting > 0 && <span className="rounded-full bg-rose-600 px-1.5 text-[0.6875rem] font-bold normal-case leading-[1.125rem] tracking-normal text-white">{waiting}</span>}
+          <ChevronRight aria-hidden className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-90" : ""}`} />
+        </span>
+      </button>
+      <div id={id} hidden={!open} className="pt-0.5">
+        {list}
+      </div>
+    </div>
+  );
+}
+
+export function CmsNav({ groups }: { groups: NavGroup[] }) {
   const path = usePathname();
   // on cms.smbhub.ca the address has no /cms prefix; links still use it and the middleware maps them
   const here = path.startsWith("/cms") ? path : `/cms${path === "/" ? "" : path}`;
-  const matches = (href: string) => (href === "/cms" ? here === "/cms" : here === href || here.startsWith(href + "/"));
-  // the most specific item wins (Settings › Moderation, not also All settings)
-  const best = groups.flatMap((g) => g.items.map((i) => i.href)).filter(matches).sort((a, b) => b.length - a.length)[0];
-  const active = (href: string) => href === best;
+  // the most specific item wins (Content › Events, not also More content)
+  const best = groups.flatMap((g) => g.items.map((i) => i.href)).filter((h) => navMatches(h, here)).sort((a, b) => b.length - a.length)[0];
   return (
-    <nav aria-label="CMS" className="flex flex-col gap-4">
+    <nav aria-label="CMS" className="flex flex-1 flex-col gap-2">
       {groups.map((g) => (
-        <div key={g.title}>
-          <p className="px-3 pb-1 text-[0.6875rem] font-bold uppercase tracking-wider text-zinc-400">{g.title}</p>
-          <ul className="grid gap-0.5">
-            {g.items.map((i) => {
-              const on = active(i.href);
-              return (
-                <li key={i.href}>
-                  <Link
-                    href={i.href}
-                    aria-current={on ? "page" : undefined}
-                    className={`flex h-8 items-center gap-2.5 rounded-lg px-3 text-[0.875rem] transition-colors ${
-                      on ? "bg-zinc-900 font-semibold text-white" : "text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950"
-                    }`}
-                  >
-                    <span className={on ? "text-white" : "text-zinc-500"}>{i.icon}</span>
-                    <span className="flex-1 truncate">{i.label}</span>
-                    {!!i.badge && (
-                      <span className={`rounded-full px-1.5 text-[0.6875rem] font-bold leading-[1.125rem] ${on ? "bg-white text-zinc-900" : "bg-rose-600 text-white"}`}>{i.badge}</span>
-                    )}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+        <Group key={g.title} g={g} here={here} best={best} />
       ))}
     </nav>
   );
