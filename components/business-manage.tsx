@@ -308,11 +308,13 @@ function ContactEditor({ v }: { v: DetailsValues }) {
 }
 
 /** Hours, contact details with a "who sees it" choice for each, and the main button on the page. */
-export function DetailsForm({ v }: { v: DetailsValues }) {
+export function DetailsForm({ v, bare = false }: { v: DetailsValues; bare?: boolean }) {
   const [state, action] = useActionState<BizState, FormData>(saveBusinessDetails, {});
+  // CMS Phase 4b: "bare" gives just the fields, for the CMS editor's one form and one Save bar
+  const Shell = bare ? "div" : "form";
   return (
-    <form action={action} className="flex flex-col gap-5">
-      <input type="hidden" name="id" value={v.id} />
+    <Shell {...(bare ? {} : { action })} className="flex flex-col gap-5">
+      {!bare && <input type="hidden" name="id" value={v.id} />}
       <label className={label}>
         About
         <textarea name="about" rows={4} maxLength={2000} defaultValue={v.about} className="field font-normal" />
@@ -344,9 +346,9 @@ export function DetailsForm({ v }: { v: DetailsValues }) {
           </label>
         ))}
       </fieldset>
-      <Notice state={state} />
-      <SubmitButton className="self-start">Save details</SubmitButton>
-    </form>
+      {!bare && <Notice state={state} />}
+      {!bare && <SubmitButton className="self-start">Save details</SubmitButton>}
+    </Shell>
   );
 }
 

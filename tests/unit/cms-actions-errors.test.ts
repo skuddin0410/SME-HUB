@@ -50,7 +50,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-import { cmsDeletePost, cmsSetMemberStatus, cmsUpdatePost } from "@/app/cms/actions";
+import { cmsArchiveGroup, cmsDeletePost, cmsSetMemberStatus, cmsUpdatePost } from "@/app/cms/actions";
 
 /** Where the action sent the admin (null: it finished without redirecting). */
 async function landing(run: () => Promise<unknown>): Promise<string | null> {
@@ -125,6 +125,17 @@ describe("older CMS actions report problems instead of throwing", () => {
   it("shows our own messages as written", async () => {
     expect(message(await landing(() => cmsSetMemberStatus(ME, "suspended")))).toBe("You cannot suspend your own account.");
     expect(st.writes).toBe(0);
+  });
+  it("archiving a group (Dec 9) writes once and is logged", async () => {
+    const to = await landing(() => cmsArchiveGroup(OTHER, true));
+    expect(message(to)).toBeNull();
+    expect(st.writes).toBe(1);
+    expect(st.logs).toContain("cms_log");
+  });
+  it("archiving a group that no longer exists says so", async () => {
+    st.result = { data: [], error: null };
+    expect(message(await landing(() => cmsArchiveGroup(OTHER, true)))).toMatch(/group/i);
+    expect(st.logs).not.toContain("cms_log");
   });
   it("a bad id is a message, not a crash", async () => {
     expect(message(await landing(() => cmsDeletePost("nope")))).toMatch(/could not be found/);

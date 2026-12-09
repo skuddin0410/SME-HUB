@@ -42,7 +42,7 @@ export function Notice({ state, saved = "Details saved successfully" }: { state:
 }
 
 /** Five quick details to start a page; everything else lives on the manage screen. */
-export function BusinessForm({ values = {}, categories, specs = {}, back }: { values?: BusinessValues; categories: string[]; specs?: Record<string, string[]>; back?: string }) {
+export function BusinessForm({ values = {}, categories, specs = {}, back, bare = false }: { values?: BusinessValues; categories: string[]; specs?: Record<string, string[]>; back?: string; bare?: boolean }) {
   const [state, action] = useActionState<BizState, FormData>(saveBusiness, {});
   const [cat, setCat] = useState(values.category ?? "");
   const subs = specs[cat] ?? [];
@@ -50,9 +50,11 @@ export function BusinessForm({ values = {}, categories, specs = {}, back }: { va
   const cover = useImageUpload("cover", values.cover_url ?? null);
   const [crop, setCrop] = useState<{ kind: BizImageKind; file: File } | null>(null);
   const [name, setName] = useState(values.name ?? "");
+  // CMS Phase 4b: "bare" gives just the fields, for the CMS editor's one form and one Save bar
+  const Shell = bare ? "div" : "form";
   return (
-    <form action={action} className="card bzform">
-      {values.id && <input type="hidden" name="id" value={values.id} />}
+    <Shell {...(bare ? {} : { action })} className={bare ? "bzform" : "card bzform"}>
+      {values.id && !bare && <input type="hidden" name="id" value={values.id} />}
       {/* the CMS edit page: saving stays there */}
       {back && <input type="hidden" name="back" value={back} />}
       <label>
@@ -145,10 +147,10 @@ export function BusinessForm({ values = {}, categories, specs = {}, back }: { va
       )}
       <input type="hidden" name="cover_fade_was" value={values.cover_fade ?? "medium"} />
       {(logo.error || cover.error) && <p className="small sterr" role="alert">{logo.error || cover.error}</p>}
-      {state.error && <p role="alert" className="small sterr">{state.error}</p>}
-      {state.ok && <p role="status" className="small" style={{ color: "#15803D" }}>Saved.</p>}
-      <p className="muted small">{values.id ? "" : "You choose later whether your street address is shown."}</p>
-      <div className="row" style={{ flexWrap: "wrap" }}>
+      {!bare && state.error && <p role="alert" className="small sterr">{state.error}</p>}
+      {!bare && state.ok && <p role="status" className="small" style={{ color: "#15803D" }}>Saved.</p>}
+      {!bare && <p className="muted small">{values.id ? "" : "You choose later whether your street address is shown."}</p>}
+      {!bare && <div className="row" style={{ flexWrap: "wrap" }}>
         {values.id ? (
           <ZipSubmit disabled={logo.busy || cover.busy}>Save changes</ZipSubmit>
         ) : (
@@ -157,8 +159,8 @@ export function BusinessForm({ values = {}, categories, specs = {}, back }: { va
             <ZipSubmit disabled={logo.busy || cover.busy}>Save draft and add more details</ZipSubmit>
           </>
         )}
-      </div>
-    </form>
+      </div>}
+    </Shell>
   );
 }
 

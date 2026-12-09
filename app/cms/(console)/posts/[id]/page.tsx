@@ -10,9 +10,10 @@ const REACTIONS = [
   { kind: "celebrate", emoji: "🎉", label: "Celebrate" },
 ] as const;
 import { ConfirmSubmit } from "@/components/cms/client";
-import { Badge, BTN_DANGER, BTN_OUTLINE, BTN_PRIMARY, Card, Empty, Facts, INPUT, Person, SELECT } from "@/components/cms/ui";
+import { Badge, BTN_DANGER, BTN_OUTLINE, Card, Empty, Facts, INPUT, Person, SELECT } from "@/components/cms/ui";
 import { cmsDeleteComment, cmsDeletePost, cmsHideComment, cmsHidePost, cmsPinPost, cmsSetPostComments, cmsUpdatePost } from "@/app/cms/actions";
 import { MenuAction, RowMenu } from "@/components/cms/list-kit";
+import { SaveBar } from "@/components/cms/editor-kit";
 import { plural } from "@/lib/cms-words";
 
 export const metadata = { title: "Post" };
@@ -91,8 +92,8 @@ export default async function CmsPost({ params }: { params: Promise<{ id: string
                     <option value="private">Only the author</option>
                   </select>
                 </label>
-                <ConfirmSubmit className={BTN_PRIMARY}>Save changes</ConfirmSubmit>
               </div>
+              <SaveBar />
             </form>
           </Card>
 
