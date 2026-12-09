@@ -2056,3 +2056,70 @@ reset role; set request.jwt.claim.sub = '';
 insert into auth.users (id, email) values ('6c000000-0000-4000-8000-0000000000f1', 'New.Owner@shop.ca');
 select t.expect('groups: signing up with an invited address joins the group', (select count(*) = 1 from group_members where group_id = '6c000000-0000-4000-8000-000000000001' and user_id = '6c000000-0000-4000-8000-0000000000f1'));
 select t.expect('groups: the email invitation is used up', (select count(*) = 0 from group_email_invites where email = 'new.owner@shop.ca'));
+
+-- ===== CMS Phase 6d: clean-up tools (0136) =====
+reset role; set request.jwt.claim.sub = '';
+insert into companies (id, owner_id, slug, name, city, province, website) values
+  ('6d000000-0000-4000-8000-0000000000c1', '00000000-0000-0000-0000-00000000000a', 'dup-co', 'Dup Co', 'Toronto', 'ON', ''),
+  ('6d000000-0000-4000-8000-0000000000c2', '00000000-0000-0000-0000-00000000000a', 'dup-co-2', 'Dup Co.', '', 'ON', 'https://dupco.ca');
+update companies set description = 'From the second page' where id = '6d000000-0000-4000-8000-0000000000c2';
+insert into business_follows (company_id, user_id) values
+  ('6d000000-0000-4000-8000-0000000000c1', '00000000-0000-0000-0000-0000000000e2'),
+  ('6d000000-0000-4000-8000-0000000000c2', '00000000-0000-0000-0000-0000000000e2'),
+  ('6d000000-0000-4000-8000-0000000000c2', '00000000-0000-0000-0000-00000000000b');
+insert into posts (id, author_id, body, business_id) values ('6d000000-0000-4000-8000-0000000000a1', '00000000-0000-0000-0000-00000000000a', 'from the second page', '6d000000-0000-4000-8000-0000000000c2');
+
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select t.expect_denied('official: an owner cannot mark their own page official', $$update companies set official = true where id = '6d000000-0000-4000-8000-0000000000c1'$$);
+select t.expect('official: members cannot run the checks', (select count(*) = 0 from cms_business_checks()));
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select t.expect_denied('official: moderators cannot set the mark', $$update companies set official = true where id = '6d000000-0000-4000-8000-0000000000c1'$$);
+select t.expect('checks: a page with no website needs fixing', (select 'No website' = any (issues) from cms_business_checks() where id = '6d000000-0000-4000-8000-0000000000c1'));
+select t.expect('checks: a page with no city needs fixing', (select 'No city' = any (issues) from cms_business_checks() where id = '6d000000-0000-4000-8000-0000000000c2'));
+select t.expect('checks: pages with the same name are possible duplicates', (select bool_and(dup_count = 2 and dup_key = 'name:dupco') from cms_business_checks() where id in ('6d000000-0000-4000-8000-0000000000c1', '6d000000-0000-4000-8000-0000000000c2')));
+select t.expect('merge: the preview counts what would move', (select (cms_merge_preview('company', '6d000000-0000-4000-8000-0000000000c2')->>'business_follows.company_id')::int = 2));
+select t.expect('merge: the team merges two business pages', (select cms_merge_companies('6d000000-0000-4000-8000-0000000000c1', '6d000000-0000-4000-8000-0000000000c2') >= 1));
+reset role;
+select t.expect('merge: the other page is gone', (select count(*) = 0 from companies where id = '6d000000-0000-4000-8000-0000000000c2'));
+select t.expect('merge: followers move, and someone who followed both counts once', (select count(*) = 2 from business_follows where company_id = '6d000000-0000-4000-8000-0000000000c1'));
+select t.expect('merge: posts move to the kept page', (select business_id = '6d000000-0000-4000-8000-0000000000c1' from posts where id = '6d000000-0000-4000-8000-0000000000a1'));
+select t.expect('merge: empty fields are filled from the other page', (select website = 'https://dupco.ca' and description = 'From the second page' and city = 'Toronto' from companies where id = '6d000000-0000-4000-8000-0000000000c1'));
+select t.expect('merge: the old address sends visitors to the kept page', (select company_id = '6d000000-0000-4000-8000-0000000000c1' from company_redirects where old_slug = 'dup-co-2'));
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+update companies set official = true where id = '6d000000-0000-4000-8000-0000000000c1';
+select t.expect('official: an admin marks a page official', (select official from companies where id = '6d000000-0000-4000-8000-0000000000c1'));
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+update companies set name = 'Dup Co Ltd' where id = '6d000000-0000-4000-8000-0000000000c1';
+reset role;
+select t.expect('official: the owner can still edit an official page', (select name = 'Dup Co Ltd' and official from companies where id = '6d000000-0000-4000-8000-0000000000c1'));
+
+-- members
+insert into auth.users (id, email) values ('6d000000-0000-4000-8000-0000000000f1', 'dana@x.ca'), ('6d000000-0000-4000-8000-0000000000f2', 'dana.two@x.ca');
+update profiles set full_name = 'Dana Dup', status = 'active' where id in ('6d000000-0000-4000-8000-0000000000f1', '6d000000-0000-4000-8000-0000000000f2');
+insert into follows (follower_id, followee_id) values
+  ('6d000000-0000-4000-8000-0000000000f1', '00000000-0000-0000-0000-00000000000a'),
+  ('6d000000-0000-4000-8000-0000000000f2', '00000000-0000-0000-0000-00000000000a'),
+  ('6d000000-0000-4000-8000-0000000000f2', '6d000000-0000-4000-8000-0000000000f1');
+insert into posts (id, author_id, body) values ('6d000000-0000-4000-8000-0000000000a2', '6d000000-0000-4000-8000-0000000000f2', 'written on the second account');
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select t.expect_denied('members merge: moderators cannot merge accounts', $$select cms_merge_members('6d000000-0000-4000-8000-0000000000f1', '6d000000-0000-4000-8000-0000000000f2')$$);
+select t.expect('members merge: moderators cannot list duplicate accounts', (select count(*) = 0 from cms_member_duplicates()));
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+select t.expect('members merge: admins see possible duplicate accounts', (select count(*) = 2 from cms_member_duplicates() where dup_key = 'dana dup'));
+select t.expect('members merge: an admin merges two accounts', (select cms_merge_members('6d000000-0000-4000-8000-0000000000f1', '6d000000-0000-4000-8000-0000000000f2') >= 1));
+select t.expect_denied('members merge: an admin cannot close their own account', $$select cms_merge_members('6d000000-0000-4000-8000-0000000000f1', '00000000-0000-0000-0000-00000000000d')$$);
+reset role;
+select t.expect('members merge: posts move to the kept account', (select author_id = '6d000000-0000-4000-8000-0000000000f1' from posts where id = '6d000000-0000-4000-8000-0000000000a2'));
+select t.expect('members merge: a follow both had stays once, and no one follows themselves', (select count(*) = 1 from follows where follower_id = '6d000000-0000-4000-8000-0000000000f1'));
+select t.expect('members merge: the other account is suspended with a note', (select status = 'suspended' and suspend_note = 'Merged into Dana Dup' from profiles where id = '6d000000-0000-4000-8000-0000000000f2'));
+select t.expect('members merge: the post rules still stop authors being changed', (select count(*) = 0 from pg_trigger where not tgisinternal and tgenabled = 'D' and tgrelid in ('posts'::regclass, 'follows'::regclass, 'companies'::regclass, 'business_follows'::regclass)));
+
+-- post edit history
+insert into post_edits (id, post_id, editor_id, old_kind, old_body) values ('6d000000-0000-4000-8000-0000000000e1', '6d000000-0000-4000-8000-0000000000a1', '00000000-0000-0000-0000-00000000000a', 'update', 'the first words');
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select t.expect_denied('history: members cannot restore versions', $$select cms_restore_post_version('6d000000-0000-4000-8000-0000000000e1')$$);
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select cms_restore_post_version('6d000000-0000-4000-8000-0000000000e1');
+reset role;
+select t.expect('history: the team restores an earlier version', (select body = 'the first words' from posts where id = '6d000000-0000-4000-8000-0000000000a1'));
+select t.expect('history: the restore is kept in the history', (select count(*) = 2 and bool_or(old_body = 'from the second page') from post_edits where post_id = '6d000000-0000-4000-8000-0000000000a1'));

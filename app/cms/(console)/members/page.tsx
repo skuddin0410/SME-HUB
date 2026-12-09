@@ -54,6 +54,7 @@ export default async function CmsMembers({ searchParams }: { searchParams: Promi
       <PageHeader
         title="Members"
         description={`${(real ?? 0).toLocaleString("en-CA")} real ${real === 1 ? "member" : "members"} · ${(demo ?? 0).toLocaleString("en-CA")} demo ${demo === 1 ? "account" : "accounts"}${params.demo ? "" : " hidden from this list"}`}
+        actions={role === "admin" ? <Link href="/cms/members/duplicates" className={BTN_OUTLINE}>Possible duplicates</Link> : undefined}
       />
       <div className={`flex flex-wrap items-center gap-3 rounded-2xl border px-4 py-3 text-[0.875rem] ${demoOnSite ? "border-amber-200 bg-amber-50 text-amber-900" : "border-zinc-200 bg-white text-zinc-700"}`}>
         <p className="min-w-0 flex-1">

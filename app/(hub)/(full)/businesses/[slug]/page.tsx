@@ -3,9 +3,10 @@ import { PAUSED } from "@/lib/paused";
 import { absolute, jsonLd, pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { payText } from "@/lib/jobs-shared";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Ic } from "@/components/zip/ic";
 import { ZipAv } from "@/components/zip/bits";
+import { OfficialMark } from "@/components/zip/official";
 import { Scene } from "@/components/zip/scene";
 import { ShareBtn, ZipFollow, ZipStars } from "@/components/zip/biz-client";
 import { ReportBizButton } from "@/components/zip/biz-reports";
@@ -89,7 +90,13 @@ export default async function BusinessPage({ params, searchParams }: { params: P
 
   const { data } = await supabase.from("companies").select("*").eq("slug", slug).maybeSingle();
   const company = data as unknown as Company | null;
-  if (!company) notFound();
+  if (!company) {
+    // CMS Phase 6d: a page merged into another keeps its old address
+    const { data: moved } = await supabase.from("company_redirects").select("company:companies(slug)").eq("old_slug", slug).maybeSingle();
+    const to = (moved as unknown as { company: { slug: string } | null } | null)?.company?.slug;
+    if (to) redirect(`/businesses/${to}${rawTab ? `?tab=${encodeURIComponent(rawTab)}` : ""}`);
+    notFound();
+  }
 
   const [roleRes, contactRes, followers, openRes, servicesRes, reviewRes, replyRes, claimRes, followRes] = await Promise.all([
     userId ? supabase.from("business_team").select("role").eq("company_id", company.id).eq("user_id", userId).maybeSingle() : Promise.resolve({ data: null }),
@@ -227,6 +234,7 @@ export default async function BusinessPage({ params, searchParams }: { params: P
               <div className="bzgbanid">
                 {company.logo_url ? <span className="bzglogo"><img src={company.logo_url} alt={`${company.name} logo`} /></span> : <span className="bzglogo" aria-hidden="true">{company.name.charAt(0).toUpperCase()}</span>}
                 <h1 className="bzgname">{company.name}</h1>
+                {(company as { official?: boolean }).official && <OfficialMark />}
               </div>
             </div>
           ) : (
@@ -243,6 +251,7 @@ export default async function BusinessPage({ params, searchParams }: { params: P
                   <div className="stack" style={{ gap: 6, minWidth: 0 }}>
                     {/* Dec 3 (SK): the category and type moved out of the header, to "Business details" in the left column */}
                     <h1 className="bzgname">{company.name}</h1>
+                {(company as { official?: boolean }).official && <OfficialMark />}
                   </div>
                 </div>
               )}

@@ -11,6 +11,7 @@ import { cmsBulkMembers, cmsDeleteMember, cmsRemoveAvatar, cmsSendSetupEmail, cm
 import { SuspendOne } from "@/components/cms/members-client";
 import { SaveBar, TypedDelete } from "@/components/cms/editor-kit";
 import { NewSetupLink } from "@/components/cms/import-client";
+import { MergePicker } from "@/components/cms/merge-kit";
 
 export const metadata = { title: "Member" };
 
@@ -247,6 +248,11 @@ export default async function CmsMember({ params }: { params: Promise<{ id: stri
               ]}
             />
           </Card>
+
+          {admin && !self && <Card title="Merge with another account">
+            <p className="mb-2 text-[0.8438rem] text-zinc-600">Same person, two sign-ups? Find the other account to compare them side by side. Nothing changes until you confirm.</p>
+            <MergePicker kind="member" from={m.id} placeholder="Search members by name" />
+          </Card>}
 
           {admin && <Card title="Danger zone">
             <div className="flex flex-col gap-2">

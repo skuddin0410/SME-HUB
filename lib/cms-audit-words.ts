@@ -32,6 +32,8 @@ const VERB: Record<string, string> = {
   approve_request: "Let someone into", decline_request: "Declined a request to join", invite_email: "Sent email invitations for",
   invite_resend: "Sent an invitation again for", invite_cancel: "Cancelled an invitation to", cancel_invite: "Cancelled an invitation to",
   move_group: "Moved to another group:", transfer: "Transferred ownership of",
+  // CMS Phase 6d: clean-up
+  official: "Marked as official:", unofficial: "Took the official mark off", merge: "Merged a duplicate into",
 };
 
 /** Actions whose wording is its own sentence. */

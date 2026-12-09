@@ -48,6 +48,8 @@ const PATHS: [string, Area][] = [
   ["/cms/settings", "admin"],
   ["/cms/reports", "inbox"],
   ["/cms/members/export", "admin"],
+  ["/cms/members/merge", "admin"],
+  ["/cms/members/duplicates", "admin"],
   ["/cms/members", "members"],
   ["/cms/posts", "posts"],
   ["/cms/comments", "posts"],
