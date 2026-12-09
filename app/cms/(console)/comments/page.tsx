@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireCms, pageOf, rangeOf, cleanSearch, fmtDate, CMS_PAGE } from "@/lib/cms";
-import { Badge, Card, Empty, Filters, INPUT, PageHeader, Pager, Person, TABLE, TD, TH, TR } from "@/components/cms/ui";
+import { Badge, Card, Empty, Filters, INPUT, SELECT, PageHeader, Pager, Person, TABLE, TD, TH, TR } from "@/components/cms/ui";
 import { cmsBulkComments, cmsDeleteComment, cmsHideComment } from "@/app/cms/actions";
 import { AllCheck, BulkBar, MenuAction, MenuLink, RowCheck, RowMenu } from "@/components/cms/list-kit";
 import { plural } from "@/lib/cms-words";
@@ -10,10 +10,11 @@ const FORM = "comment-bulk";
 type Who = { id: string; full_name: string; avatar_url: string | null };
 type Row = { id: string; body: string; created_at: string; post_id: string; hidden_at: string | null; author: Who | null; post: { id: string; body: string } | null };
 
-export default async function CmsComments({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
+export default async function CmsComments({ searchParams }: { searchParams: Promise<{ q?: string; show?: string; page?: string }> }) {
   const sp = await searchParams;
   const page = pageOf(sp.page);
   const q = cleanSearch(sp.q);
+  const show = sp.show === "shown" || sp.show === "hidden" ? sp.show : "";
   const { supabase } = await requireCms("posts");
   let query = supabase
     .from("comments")
@@ -21,7 +22,13 @@ export default async function CmsComments({ searchParams }: { searchParams: Prom
     .order("created_at", { ascending: false })
     .range(...rangeOf(page));
   if (q) query = query.ilike("body", `%${q}%`);
-  const { data, count, error } = await query;
+  if (show === "shown") query = query.is("hidden_at", null);
+  if (show === "hidden") query = query.not("hidden_at", "is", null);
+  // CMS review R2: comments the automatic checks stopped never reach this table; they wait in Held for review
+  const [{ data, count, error }, { count: held }] = await Promise.all([
+    query,
+    supabase.from("held_items").select("id", { count: "exact", head: true }).eq("kind", "comment").is("decision", null),
+  ]);
   if (error) throw new Error(error.message);
   const rows = (data ?? []) as unknown as Row[];
 
@@ -30,7 +37,20 @@ export default async function CmsComments({ searchParams }: { searchParams: Prom
       <PageHeader title="Comments" description={`${plural(count ?? 0, "comment")} on posts, newest first.`} />
       <Filters reset="/cms/comments">
         <input name="q" defaultValue={q} placeholder="Words in the comment" aria-label="Search comments" className={`${INPUT} min-w-[15rem] flex-1`} />
+        <select name="show" defaultValue={show} aria-label="Shown or hidden" className={SELECT}>
+          <option value="">Shown and hidden</option>
+          <option value="shown">Shown only</option>
+          <option value="hidden">Hidden only</option>
+        </select>
       </Filters>
+      <p className="mb-3 text-[0.8125rem] text-zinc-600">
+        {held ? (
+          <Link href="/cms/settings/moderation?tab=held" className="font-semibold text-zinc-900 underline">{plural(held, "comment")} held for review</Link>
+        ) : (
+          "No comments held for review."
+        )}{" "}
+        The automatic checks hold a comment before anyone sees it.
+      </p>
       <BulkBar
         formId={FORM}
         action={cmsBulkComments}
@@ -82,7 +102,7 @@ export default async function CmsComments({ searchParams }: { searchParams: Prom
           </table>
         )}
       </Card>
-      <Pager page={page} size={CMS_PAGE} shown={rows.length} total={count} path="/cms/comments" params={{ q }} />
+      <Pager page={page} size={CMS_PAGE} shown={rows.length} total={count} path="/cms/comments" params={{ q, show }} />
     </>
   );
 }

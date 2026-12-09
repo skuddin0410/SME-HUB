@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { cmsFindAccounts, cmsFindBusinesses, type Pick } from "@/app/cms/cleanup-actions";
 import { businessIssues } from "@/lib/cms-cleanup";
+import { categoryCheck, cityCheck } from "@/lib/cms-cities";
 import { BTN_OUTLINE, BTN_PRIMARY, INPUT } from "@/components/cms/ui";
 
 /** CMS Phase 6d (Dec 9, SK): find the other business page or account to merge with, then open the comparison. */
@@ -61,7 +62,13 @@ export function FieldChecks() {
       const val = (n: string) => (form.elements.namedItem(n) as HTMLInputElement | HTMLSelectElement | null)?.value ?? "";
       if (!form.elements.namedItem("city") && !form.elements.namedItem("website")) return;
       const w = val("website").trim();
-      setIssues(businessIssues({ city: val("city"), province: val("province"), website: w && !/^https?:\/\//i.test(w) ? `https://${w}` : w }));
+      const cc = cityCheck(val("city"));
+      const cat = categoryCheck(val("category"));
+      setIssues([
+        ...businessIssues({ city: val("city"), province: val("province"), website: w && !/^https?:\/\//i.test(w) ? `https://${w}` : w }),
+        ...(cc ? [cc.fix ? `${cc.issue} (did you mean ${cc.fix}?)` : cc.issue] : []),
+        ...(cat ? [cat] : []),
+      ]);
     };
     read();
     form.addEventListener("input", read);

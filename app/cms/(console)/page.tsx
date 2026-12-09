@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireCms, fmtDate, type CmsEvent } from "@/lib/cms";
 import { CMS_PLANS, planLabel, plural } from "@/lib/cms-words";
 import { Badge, Card, PageHeader, Person, PLAN_TONE, Stat } from "@/components/cms/ui";
-import { ActivityList, peopleFor } from "@/components/cms/activity";
+import { ActivityList, liveNamesFor, peopleFor } from "@/components/cms/activity";
 import { businessQueue, contactQueue, heldQueue, unansweredQuestions } from "@/lib/cms-inbox";
 import { AttentionCard } from "@/components/cms/attention";
 
@@ -80,7 +80,7 @@ export default async function CmsDashboard() {
   if (error) throw new Error(error.message);
   const o = ov as Overview;
   const events = (ev ?? []) as CmsEvent[];
-  const people = await peopleFor(supabase, events);
+  const [people, names] = await Promise.all([peopleFor(supabase, events), liveNamesFor(supabase, events)]);
 
   return (
     <>
@@ -133,7 +133,7 @@ export default async function CmsDashboard() {
             </Link>
           }
         >
-          <ActivityList events={events} people={people} />
+          <ActivityList events={events} people={people} names={names} />
         </Card>
 
         <div className="flex flex-col gap-5">

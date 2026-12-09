@@ -8,6 +8,8 @@ import { cmsBulkCompanyStatus, cmsDeleteCompany, cmsPublishAllDrafts, cmsPublish
 import { BulkBar } from "@/components/cms/bulk-bar";
 import { MenuAction, MenuLink, RowMenu } from "@/components/cms/list-kit";
 import { isImportAdmin } from "@/lib/import/guard";
+import { categoryCheck, cityCheck } from "@/lib/cms-cities";
+import { cmsFixCity } from "@/app/cms/launch-actions";
 
 export const metadata = { title: "Business listings" };
 
@@ -38,6 +40,16 @@ export default async function CmsBusinesses({ searchParams }: { searchParams: Pr
   // CMS Phase 6d: what needs fixing on each page, and pages that may be the same business
   const { data: checkRows } = await supabase.rpc("cms_business_checks");
   const checks = new Map(((checkRows ?? []) as Check[]).map((c) => [c.id, c]));
+  // CMS review R2: city spelling and the catch-all category, checked here against the Canadian city list
+  const { data: places } = await supabase.from("companies").select("id, city, category").neq("status", "deleted").limit(5000);
+  const cityFix = new Map<string, { issue: string; fix: string | null }>();
+  for (const c of (places ?? []) as { id: string; city: string | null; category: string | null }[]) {
+    const cc = cityCheck(c.city);
+    if (cc) cityFix.set(c.id, cc);
+    const cat = categoryCheck(c.category);
+    const cur = checks.get(c.id) ?? { id: c.id, issues: [], dup_key: null, dup_count: 0 };
+    checks.set(c.id, { ...cur, issues: [...cur.issues, ...(cc ? [cc.issue] : []), ...(cat ? [cat] : [])] });
+  }
   const fixCount = [...checks.values()].filter((c) => c.issues.length).length;
   const dupeIds = [...checks.values()].filter((c) => c.dup_count > 1).sort((x, y) => (x.dup_key ?? "").localeCompare(y.dup_key ?? "")).map((c) => c.id);
   let query = supabase
@@ -142,6 +154,13 @@ export default async function CmsBusinesses({ searchParams }: { searchParams: Pr
                       <td className="px-3 py-3 align-middle text-zinc-700">
                         <span className="whitespace-nowrap">{[c.city, c.province].filter(Boolean).join(", ") || "—"}</span>
                         {(checks.get(c.id)?.issues ?? []).map((i) => <span key={i} className="mt-1 block w-fit rounded-md bg-amber-50 px-1.5 text-[0.75rem] text-amber-800">{i}</span>)}
+                        {cityFix.get(c.id)?.fix && (
+                          <form action={cmsFixCity.bind(null, c.id, cityFix.get(c.id)!.fix!)} className="mt-1">
+                            <ConfirmSubmit className="rounded-md border border-zinc-300 bg-white px-1.5 text-[0.75rem] font-semibold text-zinc-800 hover:bg-zinc-50" confirm={`Change the city of ${c.name} from “${c.city}” to “${cityFix.get(c.id)!.fix}”?`}>
+                              Change to {cityFix.get(c.id)!.fix}
+                            </ConfirmSubmit>
+                          </form>
+                        )}
                         {(checks.get(c.id)?.dup_count ?? 0) > 1 && <span className="mt-1 block w-fit rounded-md bg-amber-50 px-1.5 text-[0.75rem] text-amber-800">Possible duplicate ({(checks.get(c.id)?.dup_count ?? 1) - 1} more)</span>}
                       </td>
                       <td className="px-3 py-3 align-middle"><Person person={c.owner} size={24} /></td>
