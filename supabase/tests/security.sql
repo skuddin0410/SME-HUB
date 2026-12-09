@@ -1987,3 +1987,23 @@ set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-000
 delete from team_roles where user_id = '00000000-0000-0000-0000-0000000000e2';
 select t.expect('roles: taking the role away makes them a member again', (select role = 'member' from profiles where id = '00000000-0000-0000-0000-0000000000e2'));
 reset role;
+
+-- ===== CMS Phase 6b: inbox teamwork (0134) =====
+reset role;
+insert into contact_messages (id, name, email, message, topic) values ('6b000000-0000-4000-8000-000000000001', 'Hana Kim', 'hana@example.ca', 'The code never arrives', 'account');
+insert into team_roles (user_id, role) values ('00000000-0000-0000-0000-0000000000e2', 'moderator') on conflict (user_id) do update set role = 'moderator';
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+update contact_messages set assigned_to = '00000000-0000-0000-0000-0000000000e2' where id = '6b000000-0000-4000-8000-000000000001';
+select t.expect('inbox: the team gives a message to a team member, with the time', (select assigned_to = '00000000-0000-0000-0000-0000000000e2' and assigned_at is not null from contact_messages where id = '6b000000-0000-4000-8000-000000000001'));
+select t.expect_denied('inbox: a message cannot be given to someone off the team', $$update contact_messages set assigned_to = '00000000-0000-0000-0000-00000000000a' where id = '6b000000-0000-4000-8000-000000000001'$$);
+insert into contact_events (message_id, actor_id, kind, body) values ('6b000000-0000-4000-8000-000000000001', '00000000-0000-0000-0000-00000000000d', 'note', 'Checked her email');
+select t.expect('inbox: the team keeps notes on a message', (select count(*) = 1 from contact_events where message_id = '6b000000-0000-4000-8000-000000000001'));
+select t.expect_denied('inbox: notes are written in your own name', $$insert into contact_events (message_id, actor_id, kind) values ('6b000000-0000-4000-8000-000000000001', '00000000-0000-0000-0000-0000000000e2', 'note')$$);
+select t.expect('inbox: five saved replies to start with', (select count(*) = 5 from saved_replies));
+select t.expect('inbox: team_ids tells which people are on the team', (select array_agg(x order by x) = array['00000000-0000-0000-0000-00000000000d'::uuid, '00000000-0000-0000-0000-0000000000e2'::uuid] from team_ids(array['00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-0000000000e2']::uuid[]) x));
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select t.expect('inbox: members cannot read saved replies', (select count(*) = 0 from saved_replies));
+select t.expect('inbox: members cannot read message history', (select count(*) = 0 from contact_events));
+select t.expect('inbox: members can ask which senders are on the team', (select count(*) = 1 from team_ids(array['00000000-0000-0000-0000-00000000000d']::uuid[])));
+reset role;
+delete from team_roles where user_id = '00000000-0000-0000-0000-0000000000e2';

@@ -39,14 +39,16 @@ function why(h: string[]) {
   return `It ${o.length > 1 ? `${o.slice(0, -1).join(", ")} and ${o[o.length - 1]}` : o[0]}. `;
 }
 
-export function ScamWarning({ body, words, from }: { body: string; words: string[]; from: string }) {
-  const hits = scamHits(body, words);
+export function ScamWarning({ body, words, from, team = false }: { body: string; words: string[]; from: string; /** CMS Phase 6b: the sender is on the SMB Circle team (checked by the server) */ team?: boolean }) {
+  const hits = team ? [] : scamHits(body, words);
+  const teamHits = team ? scamHits(body, words) : [];
   const domains = [...new Set((body.match(LINKS) ?? []).map(domainOf).filter((d) => d.includes(".") && !OWN.test(d)))].slice(0, 5);
   const [bad, setBad] = useState<{ d: string; look: boolean } | null>(null);
   const [done, setDone] = useState<"" | "reported" | "blocked">("");
   const key = domains.join(",");
 
   useEffect(() => {
+    if (team) return;
     let live = true;
     (async () => {
       for (const d of key ? key.split(",") : []) {
@@ -56,8 +58,17 @@ export function ScamWarning({ body, words, from }: { body: string; words: string
       }
     })();
     return () => { live = false; };
-  }, [key]);
+  }, [key, team]);
 
+  // a team message that mentions a password or a code is the team's own help, not a scam
+  if (team) {
+    if (!teamHits.length) return null;
+    return (
+      <div className="sfteam" role="note">
+        <Ic n="check" s={14} /><span><b>From the SMB Circle team.</b> This account is on our team list.</span>
+      </div>
+    );
+  }
   if (!hits.length && !bad) return null;
   return (
     <div className="sfwarn" role="note">

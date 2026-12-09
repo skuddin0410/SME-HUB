@@ -3,6 +3,8 @@ import { ZipAv } from "@/components/zip/bits";
 import { Ic } from "@/components/zip/ic";
 import { CFG_DEFAULT } from "@/lib/safety/server";
 import { BlockSiteForm, HeldActions, JobTeamActions, SafetyRules, UnblockSite, WatchActions } from "./team-client";
+import { teamPeople } from "@/lib/cms-team";
+import { AssignPicker } from "@/components/cms/assign-picker";
 
 /** Update 41: the team's safety tools inside Moderation (overview row and four tabs), all from the database. */
 
@@ -40,14 +42,18 @@ function WhoLine({ m }: { m: Who }) {
   );
 }
 
-export async function HeldPanel({ supabase }: { supabase: DB }) {
-  const { data } = await supabase
+export async function HeldPanel({ supabase, who = "", me = null }: { supabase: DB; who?: string; me?: string | null }) {
+  // CMS Phase 6b: each held item can be given to a team member; "Mine" and "Unassigned" narrow the list
+  let q = supabase
     .from("held_items")
-    .select("id, kind, body, where_label, reasons, created_at, author:profiles!held_items_author_id_fkey(id, full_name, headline, avatar_url)")
+    .select("id, kind, body, where_label, reasons, created_at, assigned_to, author:profiles!held_items_author_id_fkey(id, full_name, headline, avatar_url)")
     .is("decided_at", null)
     .order("created_at", { ascending: false })
     .limit(100);
-  const H = (data ?? []) as { id: string; kind: string; body: string; where_label: string; reasons: string[]; created_at: string; author: Who }[];
+  if (who === "mine" && me) q = q.eq("assigned_to", me);
+  if (who === "unassigned") q = q.is("assigned_to", null);
+  const [{ data }, team] = await Promise.all([q, me ? teamPeople(supabase as never) : Promise.resolve([])]);
+  const H = (data ?? []) as { id: string; kind: string; body: string; where_label: string; reasons: string[]; created_at: string; assigned_to: string | null; author: Who }[];
   // Update 43: a new business page's first job waits here too
   const { data: hj } = await supabase.from("jobs").select("id, title, description, created_at, company:companies!jobs_company_id_fkey(name, created_at), poster:profiles!jobs_posted_by_fkey(id, full_name, headline, avatar_url)").eq("status", "held").order("created_at").limit(50);
   const J = (hj ?? []) as { id: string; title: string; description: string; created_at: string; company: { name: string; created_at: string } | null; poster: Who }[];
@@ -63,6 +69,13 @@ export async function HeldPanel({ supabase }: { supabase: DB }) {
   return (
     <div className="sfpanel">
       <p className="sfmut">The automatic checks stopped these before members saw them. Nothing is published until you approve it.</p>
+      {me && (
+        <div className="row" style={{ flexWrap: "wrap", gap: 6 }}>
+          {([["", "Anyone"], ["mine", "Mine"], ["unassigned", "Unassigned"]] as const).map(([v, l]) => (
+            <a key={v} className="chip" href={`?tab=held${v ? `&who=${v}` : ""}`} aria-current={who === v ? "true" : undefined}>{l}</a>
+          ))}
+        </div>
+      )}
       <div className="sflist">
         {J.map((j) => (
           <article className="sfitem" key={j.id}>
@@ -81,6 +94,7 @@ export async function HeldPanel({ supabase }: { supabase: DB }) {
             </div>
             <p className="sftext">{h.body}</p>
             <div className="sfwhy">{h.reasons.map((w) => <span key={w}><Ic n="flag" s={12} />{w}</span>)}</div>
+            {me && <div style={{ marginBottom: 6 }}><AssignPicker kind="held" id={h.id} current={h.assigned_to} team={team} me={me} label={`held ${h.kind}`} /></div>}
             <HeldActions id={h.id} />
           </article>
         ))}

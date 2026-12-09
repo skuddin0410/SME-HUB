@@ -20,7 +20,7 @@ const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v
 
 export default async function ModerationPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
-  const { supabase, gate } = await teamViewer("Moderation");
+  const { supabase, gate, userId } = await teamViewer("Moderation");
   if (gate) return gate;
   const asked = ["content", "stories", "members", "log", "settings", "held", "signups", "links", "safety"].includes(first(sp.tab)) ? first(sp.tab) : "";
   const lf = ["auto", "undoable"].includes(first(sp.lf)) ? first(sp.lf) : "";
@@ -118,7 +118,7 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
         ))}
       </nav>
 
-      {tab === "held" && <HeldPanel supabase={supabase} />}
+      {tab === "held" && <HeldPanel supabase={supabase} who={first(sp.who)} me={userId} />}
       {tab === "signups" && <SignupsPanel supabase={supabase} o={overview} />}
       {tab === "links" && <LinksPanel supabase={supabase} />}
       {tab === "safety" && <RulesPanel supabase={supabase} />}

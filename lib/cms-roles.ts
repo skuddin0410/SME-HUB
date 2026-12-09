@@ -43,6 +43,7 @@ export function canUse(role: unknown, area: Area): boolean {
 const PATHS: [string, Area][] = [
   ["/cms/settings/moderation", "inbox"],
   ["/cms/settings/contact", "inbox"],
+  ["/cms/settings/saved-replies", "inbox"],
   ["/cms/settings/businesses", "business"],
   ["/cms/settings", "admin"],
   ["/cms/reports", "inbox"],

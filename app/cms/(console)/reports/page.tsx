@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { requireCms, pageOf, rangeOf, fmtDate, CMS_PAGE } from "@/lib/cms";
+import { teamPeople } from "@/lib/cms-team";
+import { AssignPicker } from "@/components/cms/assign-picker";
 import { ConfirmSubmit } from "@/components/cms/client";
 import { Badge, BTN_DANGER, BTN_OUTLINE, Card, Empty, PageHeader, Pager, Person } from "@/components/cms/ui";
 import { cmsActOnReport, cmsSetReport } from "@/app/cms/actions";
@@ -10,6 +12,7 @@ type Row = {
   id: string;
   reason: string;
   status: "open" | "resolved";
+  assigned_to: string | null;
   created_at: string;
   post_id: string | null;
   profile_id: string | null;
@@ -18,21 +21,25 @@ type Row = {
   profile: Who | null;
 };
 
-export default async function CmsReports({ searchParams }: { searchParams: Promise<{ status?: string; page?: string }> }) {
+export default async function CmsReports({ searchParams }: { searchParams: Promise<{ status?: string; page?: string; who?: string }> }) {
   const sp = await searchParams;
   const page = pageOf(sp.page);
   const status = sp.status === "resolved" || sp.status === "all" ? sp.status : "open";
-  const { supabase } = await requireCms("inbox");
+  const { supabase, userId } = await requireCms("inbox");
+  // CMS Phase 6b: open reports can be given to a team member ("Mine", "Unassigned")
+  const who = sp.who === "mine" || sp.who === "unassigned" ? sp.who : "";
   let query = supabase
     .from("reports")
     .select(
-      "id, reason, status, created_at, post_id, profile_id, reporter:profiles!reports_reporter_id_fkey(id, full_name, avatar_url), post:posts!reports_post_id_fkey(id, body, author:profiles!posts_author_id_fkey(id, full_name, avatar_url)), profile:profiles!reports_profile_id_fkey(id, full_name, avatar_url)",
+      "id, reason, status, created_at, post_id, profile_id, assigned_to, reporter:profiles!reports_reporter_id_fkey(id, full_name, avatar_url), post:posts!reports_post_id_fkey(id, body, author:profiles!posts_author_id_fkey(id, full_name, avatar_url)), profile:profiles!reports_profile_id_fkey(id, full_name, avatar_url)",
       { count: "exact" },
     )
     .order("created_at", { ascending: false })
     .range(...rangeOf(page));
   if (status !== "all") query = query.eq("status", status);
-  const { data, count, error } = await query;
+  if (who === "mine") query = query.eq("assigned_to", userId);
+  if (who === "unassigned") query = query.is("assigned_to", null);
+  const [{ data, count, error }, team] = await Promise.all([query, teamPeople(supabase)]);
   if (error) throw new Error(error.message);
   const rows = (data ?? []) as unknown as Row[];
 
@@ -49,7 +56,19 @@ export default async function CmsReports({ searchParams }: { searchParams: Promi
   return (
     <>
       <PageHeader title="Reports" description="Posts and members flagged by the community. Decide on each one." />
-      <nav aria-label="Report status" className="flex gap-1">{tab("open", "Open")}{tab("resolved", "Resolved")}{tab("all", "All")}</nav>
+      <div className="flex flex-wrap items-center gap-3">
+        <nav aria-label="Report status" className="flex gap-1">{tab("open", "Open")}{tab("resolved", "Resolved")}{tab("all", "All")}</nav>
+        <span className="h-5 w-px bg-zinc-200" aria-hidden />
+        <nav aria-label="Who has it" className="flex gap-1">
+          {([["", "Anyone"], ["mine", "Mine"], ["unassigned", "Unassigned"]] as const).map(([v, l]) => {
+            const p = new URLSearchParams();
+            if (status !== "open") p.set("status", status);
+            if (v) p.set("who", v);
+            return <Link key={v} href={`/cms/reports${p.toString() ? `?${p}` : ""}`} aria-current={who === v ? "page" : undefined}
+              className={`rounded-lg px-3 py-1.5 text-[0.875rem] font-semibold ${who === v ? "bg-zinc-900 text-white" : "text-zinc-600 hover:bg-zinc-100"}`}>{l}</Link>;
+          })}
+        </nav>
+      </div>
       {rows.length === 0 ? (
         <Card><Empty>{status === "open" ? "Nothing to review. New reports appear here as soon as they are made." : "No reports."}</Empty></Card>
       ) : (
@@ -78,6 +97,7 @@ export default async function CmsReports({ searchParams }: { searchParams: Promi
                     )}
                   </div>
                   <div className="flex flex-col items-stretch gap-2">
+                    {r.status === "open" && <AssignPicker kind="report" id={r.id} current={r.assigned_to} team={team} me={userId} label={`report ${r.reason}`} />}
                     {r.status === "open" ? (
                       <>
                         {r.post && (
@@ -106,7 +126,7 @@ export default async function CmsReports({ searchParams }: { searchParams: Promi
           })}
         </div>
       )}
-      <Pager page={page} size={CMS_PAGE} shown={rows.length} total={count} path="/cms/reports" params={{ status: status === "open" ? "" : status }} />
+      <Pager page={page} size={CMS_PAGE} shown={rows.length} total={count} path="/cms/reports" params={{ status: status === "open" ? "" : status, who }} />
     </>
   );
 }
