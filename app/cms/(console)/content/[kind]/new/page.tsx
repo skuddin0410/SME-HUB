@@ -8,6 +8,7 @@ import { ContentForm } from "@/components/cms/content-form";
 import { loadOptions } from "@/lib/cms-content-server";
 import { HelpArticleEditor } from "@/components/cms/help-editor";
 import { NewEventPage } from "@/components/cms/event-admin";
+import { NewCoursePage } from "@/components/cms/course-admin";
 
 export async function generateMetadata({ params }: { params: Promise<{ kind: string }> }) {
   const k = contentKind((await params).kind);
@@ -19,6 +20,7 @@ export default async function CmsContentNew({ params }: { params: Promise<{ kind
   if (!k || k.create !== true) notFound();
   const { supabase } = await requireCms();
   if (k.slug === "events") return <NewEventPage />;
+  if (k.slug === "courses") return <NewCoursePage />;
   const options = await loadOptions(supabase, k);
   const start: Record<string, unknown> = Object.fromEntries(k.fields.filter((f) => f.kind === "bool").map((f) => [f.key, f.key === "active"]));
   if (k.slug === "help-articles") {

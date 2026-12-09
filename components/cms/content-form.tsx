@@ -1,7 +1,7 @@
 "use client";
 
 import { askConfirm } from "@/components/cms/confirm";
-import { useActionState, useState, useTransition } from "react";
+import { startTransition, useActionState, useState, useTransition } from "react";
 import { Loader2 } from "lucide-react";
 import { cmsContentStatus, cmsDeleteContent, cmsSaveContent, type RowState } from "@/app/cms/content-actions";
 import { SaveBar } from "@/components/cms/editor-kit";
@@ -22,7 +22,8 @@ function value(f: Field, row: Record<string, unknown> | null): string {
 export function ContentForm({ slug, id, fields, row, options }: { slug: string; id: string | null; fields: Field[]; row: Record<string, unknown> | null; options: Record<string, [string, string][]> }) {
   const [state, action, pending] = useActionState<RowState, FormData>(cmsSaveContent.bind(null, slug, id), {});
   return (
-    <form action={action} className="flex flex-col gap-4" noValidate>
+    // submitted by hand (not <form action>), so React doesn't clear what was typed when the server sends back a message
+    <form onSubmit={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); startTransition(() => action(fd)); }} className="flex flex-col gap-4" noValidate>
       {state.error && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[0.875rem] text-rose-800">{state.error}</p>}
       {fields.map((f) => {
         const err = state.fields?.[f.key];
