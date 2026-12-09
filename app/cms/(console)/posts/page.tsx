@@ -4,11 +4,12 @@ import { requireCms, pageOf, rangeOf, cleanSearch, fmtDate, isUuid, CMS_PAGE } f
 import { ConfirmSubmit } from "@/components/cms/client";
 import { Badge, BTN_DANGER, BTN_OUTLINE, Card, Empty, Filters, INPUT, PageHeader, Pager, Person, SELECT, TABLE, TD, TH, TH_ACT, TD_ACT, TR } from "@/components/cms/ui";
 import { cmsDeletePost, cmsHidePost, cmsPinPost } from "@/app/cms/actions";
+import { unansweredQuestions } from "@/lib/cms-inbox";
 
 export const metadata = { title: "Posts" };
 
 const KINDS = ["update", "question", "win", "offer", "hiring", "intro"];
-type Params = { q?: string; kind?: string; author?: string; group?: string; pinned?: string; hidden?: string; page?: string };
+type Params = { q?: string; kind?: string; author?: string; group?: string; pinned?: string; hidden?: string; unanswered?: string; page?: string };
 type Row = {
   id: string;
   body: string;
@@ -34,7 +35,10 @@ export default async function CmsPosts({ searchParams }: { searchParams: Promise
     group: isUuid(sp.group) ? sp.group : "",
     pinned: sp.pinned === "yes" ? "yes" : "",
     hidden: sp.hidden === "yes" || sp.hidden === "no" ? sp.hidden : "",
+    unanswered: sp.unanswered === "yes" ? "yes" : "",
   };
+  // Dec 9 (SK): from the dashboard's "Unanswered questions" card — questions over 48 hours old with no reply from anyone else
+  const unanswered = params.unanswered ? (await unansweredQuestions(supabase)).ids : null;
 
   let query = supabase
     .from("posts")
@@ -51,6 +55,7 @@ export default async function CmsPosts({ searchParams }: { searchParams: Promise
   if (params.pinned) query = query.not("pinned_at", "is", null);
   if (params.hidden === "yes") query = query.not("hidden_at", "is", null);
   if (params.hidden === "no") query = query.is("hidden_at", null);
+  if (unanswered) query = query.in("id", unanswered.length ? unanswered : ["00000000-0000-0000-0000-000000000000"]);
   const { data, count, error } = await query;
   if (error) throw new Error(error.message);
   const rows = (data ?? []) as unknown as Row[];
@@ -77,6 +82,10 @@ export default async function CmsPosts({ searchParams }: { searchParams: Promise
           <option value="">Shown or hidden</option>
           <option value="no">Shown only</option>
           <option value="yes">Hidden only</option>
+        </select>
+        <select name="unanswered" defaultValue={params.unanswered} aria-label="Answered" className={SELECT}>
+          <option value="">Answered or not</option>
+          <option value="yes">Unanswered over 48 h</option>
         </select>
         {params.author && <input type="hidden" name="author" value={params.author} />}
         {params.group && <input type="hidden" name="group" value={params.group} />}
