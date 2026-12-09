@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
+import { MapleLink } from "@/components/maple/dock";
 import { GUIDES, RESOURCE_PAGES } from "@/lib/content";
 import { findFull, type FullPage } from "@/lib/smehub";
 import { GPROVS, RES, checklist } from "@/lib/zip/centres";
@@ -104,7 +105,7 @@ export function ZipCentrePage({ page }: { page: FullPage }) {
         <div className="row" style={{ flexWrap: "wrap" }}>
           <Link className="btn" href="/groups">Join a group</Link>
           <Link className="btn ghost" href="/smb-advisor">Find an advisor</Link>
-          <Link className="btn ghost" href="/ask" prefetch={false}>Ask Maple about funding</Link>
+          <MapleLink className="btn ghost">Ask Maple about funding</MapleLink>
         </div>
         <Orgs page={page} />
       </div>
@@ -130,7 +131,7 @@ export function ZipGuidePage({ page }: { page: FullPage }) {
         <Faq items={[...page.left, ...page.right]} />
         <div className="row" style={{ flexWrap: "wrap" }}>
           <Link className="btn" href="/members">Find owners in {n}</Link>
-          <Link className="btn ghost" href="/ask" prefetch={false}>Ask Maple</Link>
+          <MapleLink className="btn ghost">Ask Maple</MapleLink>
         </div>
         <Orgs page={page} />
       </div>

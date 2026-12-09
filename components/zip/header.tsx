@@ -9,6 +9,7 @@ import { CommandPalette, PALETTE_EVENT, type NavNote } from "@/components/site-n
 import { ZipAv } from "@/components/zip/bits";
 import { SignOutButton } from "@/components/hub-client";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { useMaple } from "@/components/maple/provider";
 import type { NavItem } from "@/lib/site";
 
 type Me = { id: string; full_name: string; avatar_url: string | null; headline?: string | null; plan?: string | null } | null;
@@ -100,6 +101,7 @@ export function ZipHeader({
   // Speed: while a page is opening, its tab lights up straight away
   const pending = usePendingPath();
   const current = usePathname();
+  const maple = useMaple(); // CMS review R1: "Ask Maple" only while Maple is on the site
   const pathname = pending ?? current;
   const [open, setOpen] = useState<null | "explore" | "team" | "notes" | "me">(null);
   const [palette, setPalette] = useState(false);
@@ -305,7 +307,7 @@ export function ZipHeader({
           <div className="mega mega3">
             <Col title="Community" items={COMMUNITY_MENU} />
             <Col title="Learn" items={LEARN_MENU} />
-            <Col title="Tools" items={TOOLS_MENU} />
+            <Col title="Tools" items={maple ? TOOLS_MENU : TOOLS_MENU.filter((l) => l.href !== "/ask")} />
             <p className="mabout">
               {ABOUT_LINKS.map((l) => (
                 <Link key={l.href} href={l.href}>{l.label}</Link>

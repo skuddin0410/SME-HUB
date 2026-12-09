@@ -1,4 +1,5 @@
 import { timeAgo } from "@/lib/hub";
+import { reasonText } from "@/lib/cms-launch";
 import { ZipAv } from "@/components/zip/bits";
 import { Ic } from "@/components/zip/ic";
 import { CFG_DEFAULT } from "@/lib/safety/server";
@@ -93,7 +94,7 @@ export async function HeldPanel({ supabase, who = "", me = null }: { supabase: D
               <small>{h.where_label ? `${h.where_label} · ` : ""}{timeAgo(h.created_at)}</small>
             </div>
             <p className="sftext">{h.body}</p>
-            <div className="sfwhy">{h.reasons.map((w) => <span key={w}><Ic n="flag" s={12} />{w}</span>)}</div>
+            <div className="sfwhy">{h.reasons.map((w) => <span key={w}><Ic n="flag" s={12} />{reasonText(w)}</span>)}</div>
             {me && <div style={{ marginBottom: 6 }}><AssignPicker kind="held" id={h.id} current={h.assigned_to} team={team} me={me} label={`held ${h.kind}`} /></div>}
             <HeldActions id={h.id} />
           </article>
