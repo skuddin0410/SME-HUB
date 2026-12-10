@@ -58,7 +58,7 @@ describe("offline progress", () => {
 
 describe("links between the website and the app", () => {
   it("opens website paths as the same screens", () => {
-    expect(toAppTarget("https://smehub.ca/posts/" + L1)?.pathname).toBe("/posts/" + L1);
+    expect(toAppTarget("https://smbcircle.com/posts/" + L1)?.pathname).toBe("/posts/" + L1);
     expect(toAppTarget("/businesses/maple-bakery")?.pathname).toBe("/businesses/maple-bakery");
     expect(toAppTarget(`/courses/cash-flow/learn/${L2}`)?.pathname).toBe(`/courses/cash-flow/learn/${L2}`);
     expect(toAppTarget("/messages?with=" + L3)?.pathname).toBe("/messages/" + L3);
@@ -66,11 +66,11 @@ describe("links between the website and the app", () => {
     expect(toAppTarget("/courses/my-learning")?.pathname).toBe("/learn");
     expect(toAppTarget("/notifications")?.pathname).toBe("/notifications");
     expect(toAppTarget("/network/connections")?.pathname).toBe("/network");
-    expect(toAppTarget("https://smehub.ca/profile/edit")?.pathname).toBe("/profile/edit");
-    expect(toAppTarget("https://smehub.ca/c/priya-raman?s=qr")?.pathname).toBe("/c/priya-raman");
+    expect(toAppTarget("https://smbcircle.com/profile/edit")?.pathname).toBe("/profile/edit");
+    expect(toAppTarget("https://smbcircle.com/c/priya-raman?s=qr")?.pathname).toBe("/c/priya-raman");
     expect(toAppTarget("/mycard")?.pathname).toBe("/card");
-    expect(toAppTarget("https://smehub.ca/leads")?.pathname).toBe("/leads");
-    expect(toAppTarget("https://smehub.ca/c/priya-raman/contact.vcf")).toEqual({ pathname: "/c/priya-raman", params: { save: "1" } });
+    expect(toAppTarget("https://smbcircle.com/leads")?.pathname).toBe("/leads");
+    expect(toAppTarget("https://smbcircle.com/c/priya-raman/contact.vcf")).toEqual({ pathname: "/c/priya-raman", params: { save: "1" } });
   });
   it("refuses other hosts and unknown paths", () => {
     expect(toAppTarget("https://evil.example/posts/" + L1)).toBeNull();
@@ -163,16 +163,16 @@ describe("a new post (the website's rules)", () => {
 import { cardUrl, checkCardPatch, handleFromScan, qrModules } from "../src/lib/card";
 describe("business card", () => {
   it("opens only SMB Circle card links from a scan", () => {
-    expect(handleFromScan("https://smehub.ca/c/priya-raman?s=qr", "https://smehub.ca")).toBe("priya-raman");
-    expect(handleFromScan("https://www.smehub.ca/c/Alex-Morgan", "https://smehub.ca")).toBe("alex-morgan");
-    expect(handleFromScan("https://test.smehub.ca/c/sara-h/", "https://test.smehub.ca")).toBe("sara-h");
-    expect(handleFromScan("https://evil.example/c/priya", "https://smehub.ca")).toBeNull();
-    expect(handleFromScan("https://smehub.ca.evil.example/c/priya", "https://smehub.ca")).toBeNull();
-    expect(handleFromScan("WIFI:S:cafe;;", "https://smehub.ca")).toBeNull();
+    expect(handleFromScan("https://smbcircle.com/c/priya-raman?s=qr", "https://smbcircle.com")).toBe("priya-raman");
+    expect(handleFromScan("https://www.smbcircle.com/c/Alex-Morgan", "https://smbcircle.com")).toBe("alex-morgan");
+    expect(handleFromScan("https://test.smbcircle.com/c/sara-h/", "https://test.smbcircle.com")).toBe("sara-h");
+    expect(handleFromScan("https://evil.example/c/priya", "https://smbcircle.com")).toBeNull();
+    expect(handleFromScan("https://smbcircle.com.evil.example/c/priya", "https://smbcircle.com")).toBeNull();
+    expect(handleFromScan("WIFI:S:cafe;;", "https://smbcircle.com")).toBeNull();
   });
   it("makes a QR code for the card link only, and checks card details like the website", () => {
-    expect(cardUrl("alex-morgan", "https://smehub.ca", "qr")).toBe("https://smehub.ca/c/alex-morgan?s=qr");
-    expect(qrModules(cardUrl("alex-morgan", "https://smehub.ca", "qr")).length).toBeGreaterThan(20);
+    expect(cardUrl("alex-morgan", "https://smbcircle.com", "qr")).toBe("https://smbcircle.com/c/alex-morgan?s=qr");
+    expect(qrModules(cardUrl("alex-morgan", "https://smbcircle.com", "qr")).length).toBeGreaterThan(20);
     expect(checkCardPatch({ phone: "call me" })).toBe("That phone number doesn’t look right.");
     expect(checkCardPatch({ email: "a@b.ca", website: "morganreno.ca" })).toBeNull();
   });

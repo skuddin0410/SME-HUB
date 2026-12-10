@@ -5,7 +5,7 @@ import { MAGAZINE, SECTIONS } from "@/lib/content";
 export const revalidate = 600;
 
 export async function GET() {
-  const base = (process.env.NEXT_PUBLIC_SITE_URL || "https://smehub.ca").replace(/\/$/, "");
+  const base = (process.env.NEXT_PUBLIC_SITE_URL || "https://smbcircle.com").replace(/\/$/, "");
   const pack = (key: keyof typeof SECTIONS) =>
     SECTIONS[key].items.slice(0, 40).map((s) => ({ title: s.title, url: `${base}${SECTIONS[key].path}/${s.slug}`, image: s.image }));
   return NextResponse.json(

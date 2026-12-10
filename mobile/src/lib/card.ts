@@ -45,7 +45,7 @@ export function qrPath(m: boolean[][], quiet = 2) {
 }
 
 /**
- * Reads a scanned QR code. Only SMB Circle card links are opened inside the app (smehub.ca or this build's own site,
+ * Reads a scanned QR code. Only SMB Circle card links are opened inside the app (smbcircle.com or this build's own site,
  * any www. or test. in front), so a code that points somewhere else is never followed blindly.
  */
 export function handleFromScan(text: string, site: string): string | null {

@@ -82,6 +82,6 @@ export const EVENTS: NavItem[] = [
 export const CONTACT = {
   address: "6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6",
   phones: ["+1 437 778 4446", "+1 416 655 0205"],
-  emails: ["support@smehub.ca", "info@canadiansme.ca"],
+  emails: ["notifications@smbcircle.com", "info@canadiansme.ca"],
 };
 

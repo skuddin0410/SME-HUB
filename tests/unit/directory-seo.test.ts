@@ -34,21 +34,21 @@ describe("robots.txt", () => {
     expect(BLOCKED_BOTS).toEqual(expect.arrayContaining(["GPTBot", "CCBot", "ClaudeBot", "Google-Extended", "Bytespider", "ChatGPT-User"]));
     expect(BLOCKED_BOTS).not.toEqual(expect.arrayContaining(["Googlebot", "Bingbot", "OAI-SearchBot"]));
   });
-  it("on smehub.ca: AI crawlers blocked, everyone else allowed except private pages, with the sitemap", async () => {
+  it("on smbcircle.com: AI crawlers blocked, everyone else allowed except private pages, with the sitemap", async () => {
     vi.resetModules();
-    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://smehub.ca");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://smbcircle.com");
     const r = (await import("@/app/robots")).default();
     const rules = r.rules as { userAgent: string | string[]; allow?: string; disallow?: string | string[] }[];
     expect(rules[0].userAgent).toContain("GPTBot");
     expect(rules[0].disallow).toBe("/");
     expect(rules[1]).toMatchObject({ userAgent: "*", allow: "/" });
     expect(rules[1].disallow).toEqual(expect.arrayContaining(["/admin", "/cms", "/messages"]));
-    expect(r.sitemap).toBe("https://smehub.ca/sitemap.xml");
+    expect(r.sitemap).toBe("https://smbcircle.com/sitemap.xml");
     vi.unstubAllEnvs();
   });
-  it("on test.smehub.ca: crawlable only so pages marked noindex drop out of Google, and no sitemap", async () => {
+  it("on test.smbcircle.com: crawlable only so pages marked noindex drop out of Google, and no sitemap", async () => {
     vi.resetModules();
-    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://test.smehub.ca");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://test.smbcircle.com");
     const seo = await import("@/lib/seo");
     expect(seo.IS_TEST_SITE).toBe(true);
     expect(seo.INDEXABLE).toBe(false);

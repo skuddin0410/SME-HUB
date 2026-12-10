@@ -116,7 +116,7 @@ export function AboutPage({ member }: { member: boolean }) {
       </section>
       <section className="xabcontact">
         <div><h3>Published by Cmarketing Inc.</h3><p>6345 Dixie Rd, Unit 202, Mississauga, ON L5T 2E6</p><p>+1 437 778 4446 · +1 416 655 0205</p></div>
-        <div className="row" style={{ gap: 10, flexWrap: "wrap" }}><a className="btn ghost" href="mailto:support@smehub.ca">support@smehub.ca</a><a className="btn" href="mailto:info@canadiansme.ca">Contact the team →</a></div>
+        <div className="row" style={{ gap: 10, flexWrap: "wrap" }}><a className="btn ghost" href="mailto:notifications@smbcircle.com">notifications@smbcircle.com</a><a className="btn" href="mailto:info@canadiansme.ca">Contact the team →</a></div>
       </section>
     </div></div></div>
   );

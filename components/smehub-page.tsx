@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Facebook, Instagram, Linkedin, Plus, Twitter } from "lucide-react";
 import type { FullPage, Org } from "@/lib/smehub";
 
-// The resource-centre and business-guide pages from smehub.ca, with the same content, laid out in the
+// The resource-centre and business-guide pages from smbcircle.com, with the same content, laid out in the
 // hub's design: a white hero card, the key points as accordions, then one card per organisation,
 // with the other pages of the same menu group in a sticky side card.
 

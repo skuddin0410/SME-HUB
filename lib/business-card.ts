@@ -37,8 +37,8 @@ export type CardData = {
   website?: string;
 };
 
-/** The site the card links point to: NEXT_PUBLIC_SITE_URL when set (for example https://test.smehub.ca), else smehub.ca. */
-export const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://smehub.ca").replace(/^https?:\/\//, "").replace(/\/$/, "");
+/** The site the card links point to: NEXT_PUBLIC_SITE_URL when set (for example https://test.smbcircle.com), else smbcircle.com. */
+export const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://smbcircle.com").replace(/^https?:\/\//, "").replace(/\/$/, "");
 export const cardLink = (handle: string) => `${SITE}/c/${handle}`;
 export const cardUrl = (handle: string, src?: "qr" | "link") => `https://${cardLink(handle)}${src ? `?s=${src}` : ""}`;
 export const bizLine = (d: Pick<CardData, "business" | "city">) => [d.business, d.city].filter(Boolean).join(" · ");

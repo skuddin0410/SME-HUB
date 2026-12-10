@@ -13,8 +13,8 @@
       "buildNumber": "1",
       "supportsTablet": false,
       "associatedDomains": [
-        "applinks:smehub.ca",
-        "applinks:smehub.ca"
+        "applinks:smbcircle.com",
+        "applinks:smbcircle.com"
       ],
       "infoPlist": {
         "CFBundleLocalizations": [
@@ -114,72 +114,72 @@
           "data": [
             {
               "scheme": "https",
-              "host": "smehub.ca",
+              "host": "smbcircle.com",
               "pathPrefix": "/posts/"
             },
             {
               "scheme": "https",
-              "host": "smehub.ca",
+              "host": "smbcircle.com",
               "pathPrefix": "/businesses/"
             },
             {
               "scheme": "https",
-              "host": "smehub.ca",
+              "host": "smbcircle.com",
               "pathPrefix": "/members/"
             },
             {
               "scheme": "https",
-              "host": "smehub.ca",
+              "host": "smbcircle.com",
               "pathPrefix": "/groups/"
             },
             {
               "scheme": "https",
-              "host": "smehub.ca",
+              "host": "smbcircle.com",
               "pathPrefix": "/events"
             },
             {
               "scheme": "https",
-              "host": "smehub.ca",
+              "host": "smbcircle.com",
               "pathPrefix": "/courses/"
             },
             {
               "scheme": "https",
-              "host": "smehub.ca",
+              "host": "smbcircle.com",
               "pathPrefix": "/messages"
             },
             {
               "scheme": "https",
-              "host": "smehub.ca",
+              "host": "smbcircle.com",
               "pathPrefix": "/jobs"
             },
             {
               "scheme": "https",
-              "host": "smehub.ca",
+              "host": "smbcircle.com",
               "pathPrefix": "/c/"
             },
             {
               "scheme": "https",
-              "host": "smehub.ca",
+              "host": "smbcircle.com",
               "pathPrefix": "/mycard"
             },
             {
               "scheme": "https",
-              "host": "smehub.ca",
+              "host": "smbcircle.com",
               "pathPrefix": "/notifications"
             },
             {
               "scheme": "https",
-              "host": "smehub.ca",
+              "host": "smbcircle.com",
               "pathPrefix": "/network"
             },
             {
               "scheme": "https",
-              "host": "smehub.ca",
+              "host": "smbcircle.com",
               "pathPrefix": "/profile/edit"
             },
             {
               "scheme": "https",
-              "host": "smehub.ca",
+              "host": "smbcircle.com",
               "pathPrefix": "/leads"
             }
           ],
@@ -194,72 +194,72 @@
           "data": [
             {
               "scheme": "https",
-              "host": "smehub.ca",
+              "host": "smbcircle.com",
               "pathPrefix": "/posts/"
             },
             {
               "scheme": "https",
-              "host": "smehub.ca",
+              "host": "smbcircle.com",
               "pathPrefix": "/businesses/"
             },
             {
               "scheme": "https",
-              "host": "smehub.ca",
+              "host": "smbcircle.com",
               "pathPrefix": "/members/"
             },
             {
               "scheme": "https",
-              "host": "smehub.ca",
+              "host": "smbcircle.com",
               "pathPrefix": "/groups/"
             },
             {
               "scheme": "https",
-              "host": "smehub.ca",
+              "host": "smbcircle.com",
               "pathPrefix": "/events"
             },
             {
               "scheme": "https",
-              "host": "smehub.ca",
+              "host": "smbcircle.com",
               "pathPrefix": "/courses/"
             },
             {
               "scheme": "https",
-              "host": "smehub.ca",
+              "host": "smbcircle.com",
               "pathPrefix": "/messages"
             },
             {
               "scheme": "https",
-              "host": "smehub.ca",
+              "host": "smbcircle.com",
               "pathPrefix": "/jobs"
             },
             {
               "scheme": "https",
-              "host": "smehub.ca",
+              "host": "smbcircle.com",
               "pathPrefix": "/c/"
             },
             {
               "scheme": "https",
-              "host": "smehub.ca",
+              "host": "smbcircle.com",
               "pathPrefix": "/mycard"
             },
             {
               "scheme": "https",
-              "host": "smehub.ca",
+              "host": "smbcircle.com",
               "pathPrefix": "/notifications"
             },
             {
               "scheme": "https",
-              "host": "smehub.ca",
+              "host": "smbcircle.com",
               "pathPrefix": "/network"
             },
             {
               "scheme": "https",
-              "host": "smehub.ca",
+              "host": "smbcircle.com",
               "pathPrefix": "/profile/edit"
             },
             {
               "scheme": "https",
-              "host": "smehub.ca",
+              "host": "smbcircle.com",
               "pathPrefix": "/leads"
             }
           ],

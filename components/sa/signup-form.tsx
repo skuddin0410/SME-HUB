@@ -159,7 +159,7 @@ export function SignUpForm({ proof, human = false }: { proof: Proof; human?: boo
                 <h1 id="h">We couldn’t confirm you’re a person</h1>
                 <p>{blocked}</p>
                 <p>
-                  If you keep seeing this, email <a href="mailto:support@smehub.ca">support@smehub.ca</a> and we’ll help.
+                  If you keep seeing this, email <a href="mailto:notifications@smbcircle.com">notifications@smbcircle.com</a> and we’ll help.
                 </p>
               </div>
             </div>

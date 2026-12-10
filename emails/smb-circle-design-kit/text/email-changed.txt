@@ -8,7 +8,7 @@ New email: {{new_email}}
 When: {{changed_at}}
 
 [DIDN’T MAKE THIS CHANGE?]
-Contact support@smehub.ca within 30 days and we’ll restore your account to this address.
+Contact notifications@smbcircle.com within 30 days and we’ll restore your account to this address.
 
 Review account security: {{secure_url}}
 

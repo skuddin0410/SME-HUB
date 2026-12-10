@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 
 /**
- * The public address of the hub. Set NEXT_PUBLIC_SITE_URL (for example https://smehub.ca) when the
+ * The public address of the hub. Set NEXT_PUBLIC_SITE_URL (for example https://smbcircle.com) when the
  * site goes live on its real domain. Until then search engines are told to stay out, so the
  * preview address and the demo members are not indexed.
  */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
-/** A test or preview address (test.smehub.ca): kept out of search results, so it never competes with smehub.ca. */
+/** A test or preview address (test.smbcircle.com): kept out of search results, so it never competes with smbcircle.com. */
 export const IS_TEST_SITE = /^https?:\/\/(test|staging|stage|dev|preview|qa|uat)[.-]/i.test(SITE_URL);
 export const INDEXABLE = SITE_URL !== "" && !IS_TEST_SITE;
 

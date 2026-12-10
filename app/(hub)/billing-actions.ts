@@ -98,7 +98,7 @@ export async function cancelPlan(): Promise<Done> {
     await stripe.subscriptions.update(sub.stripe_subscription_id, { cancel_at_period_end: true });
     return { ok: true };
   } catch {
-    return { ok: false, error: "Could not cancel right now. Please try again, or email billing@smehub.ca." };
+    return { ok: false, error: "Could not cancel right now. Please try again, or email billing@smbcircle.com." };
   }
 }
 

@@ -10,11 +10,11 @@ function timed<T extends NextResponse>(res: T, t0: number): T {
 
 export async function middleware(request: NextRequest) {
   const t0 = performance.now();
-  // on cms.smehub.ca, links to hub pages go to the hub itself
+  // on cms.smbcircle.com, links to hub pages go to the hub itself
   const hub = cmsHubRedirect(request.headers.get("host"), request.nextUrl.pathname, request.nextUrl.search, process.env.NEXT_PUBLIC_SITE_URL);
   if (hub) return NextResponse.redirect(hub, 307);
   const response = await updateSession(request);
-  // cms.smehub.ca (any cms.* host) serves the CMS (app/cms) at its root; the session cookies refreshed above carry over
+  // cms.smbcircle.com (any cms.* host) serves the CMS (app/cms) at its root; the session cookies refreshed above carry over
   const target = cmsRewrite(request.headers.get("host"), request.nextUrl.pathname);
   if (!target || response.headers.get("location")) return timed(response, t0);
   const url = request.nextUrl.clone();

@@ -7,21 +7,24 @@ import { EmailError, sendEmail } from "@/lib/email/send";
 
 describe("senders", () => {
   afterEach(() => vi.unstubAllEnvs());
-  it("uses smehub.ca by default", () => {
-    expect(senderAddress("security")).toBe("support@smehub.ca");
-    expect(fromHeader("hello")).toBe("SMB Circle <support@smehub.ca>");
-    expect(fromHeader("community")).toBe("SMB Circle Community Team <support@smehub.ca>");
+  it("uses smbcircle.com by default", () => {
+    expect(senderAddress("security")).toBe("support@smbcircle.com");
+    expect(senderAddress("billing")).toBe("billing@smbcircle.com");
+    expect(fromHeader("hello")).toBe("SMB Circle <support@smbcircle.com>");
+    expect(fromHeader("billing")).toBe("SMB Circle Billing <billing@smbcircle.com>");
   });
   it("can switch domain", () => {
-    vi.stubEnv("EMAIL_DOMAIN", "Staging.SMEHub.ca");
-    expect(senderAddress("billing")).toBe("support@staging.smehub.ca");
+    vi.stubEnv("EMAIL_DOMAIN", "Staging.SMBCircle.com");
+    expect(senderAddress("hello")).toBe("support@staging.smbcircle.com");
   });
-  it("sends replies to support@", () => {
-    expect(replyTo()).toBe("support@smehub.ca");
+  it("sends replies to notifications@, and billing replies to billing@", () => {
+    expect(replyTo()).toBe("notifications@smbcircle.com");
+    expect(replyTo("security")).toBe("notifications@smbcircle.com");
+    expect(replyTo("billing")).toBe("billing@smbcircle.com");
   });
   it("reads the sender out of a catalogue line", () => {
-    expect(senderFromCatalogue("SMB Circle Security <security@smehub.ca>")).toBe("security");
-    expect(() => senderFromCatalogue("Someone <who@smehub.ca>")).toThrow(/Unknown sender/);
+    expect(senderFromCatalogue("SMB Circle Security <support@smbcircle.com>")).toBe("security");
+    expect(() => senderFromCatalogue("Someone <notifications@smbcircle.com>")).toThrow(/Unknown sender/);
   });
 });
 
@@ -35,7 +38,7 @@ describe("the email catalogue (Update 1)", () => {
   });
   it("renders every email with its own variables, with no placeholder left and no old name", async () => {
     for (const e of CATALOGUE) {
-      const vars: Record<string, unknown> = { ...commonVars("https://smehub.ca", "Alex") };
+      const vars: Record<string, unknown> = { ...commonVars("https://smbcircle.com", "Alex") };
       for (const v of e.variables) vars[v] = `v_${v}`;
       for (const l of e.lists) vars[l] = [{ photo_url: "https://x/p.jpg", name: "N", role: "R", why: "W", url: "https://x" }];
       // true/false switches show their block
@@ -49,18 +52,18 @@ describe("the email catalogue (Update 1)", () => {
     }
   });
   it("escapes a member's name so nobody can inject markup", async () => {
-    const m = await renderEmail("welcome", { ...commonVars("https://smehub.ca", '<img src=x onerror="hack()">'), welcome_faces: [] });
+    const m = await renderEmail("welcome", { ...commonVars("https://smbcircle.com", '<img src=x onerror="hack()">'), welcome_faces: [] });
     expect(m.html).not.toContain("<img src=x");
     expect(m.html).toContain("&lt;img");
   });
   it("greets by first name only, with a safe default", () => {
-    expect(commonVars("https://smehub.ca", "Syed Abdur Rahman").first_name).toBe("Syed");
-    expect(commonVars("https://smehub.ca", "  ").first_name).toBe("there");
-    expect(commonVars("https://smehub.ca/", null).first_name).toBe("there");
-    expect(commonVars("https://smehub.ca/").hub_url).toBe("https://smehub.ca");
+    expect(commonVars("https://smbcircle.com", "Syed Abdur Rahman").first_name).toBe("Syed");
+    expect(commonVars("https://smbcircle.com", "  ").first_name).toBe("there");
+    expect(commonVars("https://smbcircle.com/", null).first_name).toBe("there");
+    expect(commonVars("https://smbcircle.com/").hub_url).toBe("https://smbcircle.com");
   });
   it("shows the Founding Member note only when asked", async () => {
-    const base = { ...commonVars("https://smehub.ca", "Alex"), welcome_faces: [], member_count: 12 };
+    const base = { ...commonVars("https://smbcircle.com", "Alex"), welcome_faces: [], member_count: 12 };
     expect((await renderEmail("welcome", { ...base, founding_member: true })).html).toContain("Founding Member");
     expect((await renderEmail("welcome", { ...base, founding_member: false })).html).not.toContain("Founding Member");
   });
@@ -88,14 +91,14 @@ describe("sendEmail", () => {
     expect(init.headers.Authorization).toBe("Bearer re_test");
     expect(init.headers["Idempotency-Key"]).toBe("welcome-1");
     const body = JSON.parse(init.body);
-    expect(body.from).toBe("SMB Circle <support@smehub.ca>");
-    expect(body.reply_to).toBe("support@smehub.ca");
+    expect(body.from).toBe("SMB Circle <support@smbcircle.com>");
+    expect(body.reply_to).toBe("notifications@smbcircle.com");
     expect(body.to).toEqual(["ana@example.com"]);
   });
   it("security emails send from security@", async () => {
     const f = vi.fn().mockResolvedValue(ok());
     await sendEmail(msg, f);
-    expect(JSON.parse(f.mock.calls[0][1].body).from).toBe("SMB Circle Security <support@smehub.ca>");
+    expect(JSON.parse(f.mock.calls[0][1].body).from).toBe("SMB Circle Security <support@smbcircle.com>");
   });
   it("retries once on a provider error, then succeeds", async () => {
     const f = vi.fn().mockResolvedValueOnce(new Response("down", { status: 503 })).mockResolvedValueOnce(ok());

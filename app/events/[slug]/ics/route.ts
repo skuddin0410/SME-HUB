@@ -21,7 +21,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
     if (r.data) rem = r.data as typeof rem;
     link = typeof l.data === "string" && l.data ? l.data : null;
   }
-  const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://smehub.ca").replace(/\/$/, "");
+  const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://smbcircle.com").replace(/\/$/, "");
   return new NextResponse(evIcs(e, site, rem, link), {
     headers: { "content-type": "text/calendar; charset=utf-8", "content-disposition": `attachment; filename="${slug}.ics"`, "cache-control": "private, no-store" },
   });

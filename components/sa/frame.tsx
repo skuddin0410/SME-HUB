@@ -32,7 +32,7 @@ export function SiteFoot() {
       © 2026 CanadianSME · <Link href="/policies/terms">Terms</Link>
       <Link href="/policies/privacy-policy">Privacy</Link>
       <Link href="/help">Help Centre</Link>
-      <a href="mailto:support@smehub.ca">support@smehub.ca</a>
+      <a href="mailto:notifications@smbcircle.com">notifications@smbcircle.com</a>
     </footer>
   );
 }

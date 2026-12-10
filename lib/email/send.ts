@@ -55,7 +55,7 @@ export async function sendEmail(input: SendInput, fetchImpl: typeof fetch = fetc
       ? { attachments: input.attachments.map((a) => ({ filename: a.filename, content: Buffer.from(a.content, "utf8").toString("base64"), ...(a.contentType ? { content_type: a.contentType } : {}) })) }
       : {}),
     // a message can name its own reply address (the contact inbox replies straight to the sender)
-    ...(input.replyTo ? { reply_to: input.replyTo } : replyTo() ? { reply_to: replyTo() } : {}),
+    ...{ reply_to: input.replyTo ?? replyTo(input.from) },
   });
   const headers: Record<string, string> = {
     Authorization: `Bearer ${key}`,

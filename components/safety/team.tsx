@@ -179,7 +179,7 @@ export async function LinksPanel({ supabase }: { supabase: DB }) {
             <span role="cell"><UnblockSite domain={x.domain} /></span>
           </div>
         ))}
-        {!B.length && <div className="sftr" role="row"><span role="cell" style={{ gridColumn: "1 / -1" }}>No sites blocked yet. Look-alikes of smehub.ca and canadiansme.ca are always blocked.</span></div>}
+        {!B.length && <div className="sftr" role="row"><span role="cell" style={{ gridColumn: "1 / -1" }}>No sites blocked yet. Look-alikes of smbcircle.com and canadiansme.ca are always blocked.</span></div>}
       </div>
       <BlockSiteForm />
       <h3 className="sfh3">Always allowed</h3>

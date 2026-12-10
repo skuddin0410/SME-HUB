@@ -188,7 +188,7 @@ export function BillingX({ d }: { d: BlData }) {
             </section>
 
             <section className="blcard" aria-labelledby="blh-rec">
-              <header className="blhd"><h2 id="blh-rec"><Ic n="receipt" s={16} />Receipts</h2>{d.receipts.length > 0 && <span className="small muted">Emailed from billing@smehub.ca</span>}</header>
+              <header className="blhd"><h2 id="blh-rec"><Ic n="receipt" s={16} />Receipts</h2>{d.receipts.length > 0 && <span className="small muted">Emailed from billing@smbcircle.com</span>}</header>
               {d.receipts.length ? (
                 <div className="bltable" role="table" aria-label="Receipts">
                   <div className="bltr th" role="row">
@@ -309,7 +309,7 @@ export function BillingX({ d }: { d: BlData }) {
             <section className="blcard blhelp">
               <b>Questions about billing?</b>
               <small>Charged twice, or after you cancelled? Email us your receipt number and we’ll fix it. See <Link href="/policies/membership-terms">Membership, cancellation and refund terms</Link>.</small>
-              <small>Email <a href="mailto:billing@smehub.ca">billing@smehub.ca</a> or see <Link href="/help">Upgrade, change or cancel</Link>. Prices are in Canadian dollars. HST is added based on your province.</small>
+              <small>Email <a href="mailto:billing@smbcircle.com">billing@smbcircle.com</a> or see <Link href="/help">Upgrade, change or cancel</Link>. Prices are in Canadian dollars. HST is added based on your province.</small>
             </section>
             {!d.configured && <p className="small muted">Payments are being set up. Upgrading opens very soon.</p>}
           </div>

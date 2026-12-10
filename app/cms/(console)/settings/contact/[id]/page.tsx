@@ -71,9 +71,9 @@ export default async function CmsContactMessage({ params }: { params: Promise<{ 
               <p className="whitespace-pre-wrap text-[0.9063rem] leading-relaxed text-zinc-900">{e.body}</p>
             </article>
           ))}
-          <ContactReply messageId={m.id} to={m.email} from="support@smehub.ca" sender={m.name} me={profile.full_name ?? ""} topic={m.topic} replies={replies} handled={!!m.handled_at} />
+          <ContactReply messageId={m.id} to={m.email} from="notifications@smbcircle.com" sender={m.name} me={profile.full_name ?? ""} topic={m.topic} replies={replies} handled={!!m.handled_at} />
           <p className="text-[0.8125rem] text-zinc-500">
-            Replies go from support@smehub.ca. If {m.name.split(" ")[0] || "they"} write back, it arrives at {topicInbox(m.topic)}. <Link href="/cms/settings/saved-replies" className="font-medium text-zinc-700 underline">Manage saved replies</Link>
+            Replies go from notifications@smbcircle.com. If {m.name.split(" ")[0] || "they"} write back, it arrives at {topicInbox(m.topic)}. <Link href="/cms/settings/saved-replies" className="font-medium text-zinc-700 underline">Manage saved replies</Link>
           </p>
         </div>
         <div className="grid gap-3">

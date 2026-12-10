@@ -65,7 +65,7 @@ export function CopyProfileLink({ path }: { path: string }) {
   return (
     <button type="button" className="linkbtn" style={{ color: "var(--accent)", fontWeight: 600 }}
       onClick={async () => { try { await navigator.clipboard.writeText(location.origin + path); setDone(true); } catch { /* the link is in the address bar */ } }}>
-      {`smehub.ca${path}`}{done && <span className="muted small" role="status"> · Copied</span>}
+      {`smbcircle.com${path}`}{done && <span className="muted small" role="status"> · Copied</span>}
     </button>
   );
 }

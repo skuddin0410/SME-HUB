@@ -47,7 +47,7 @@ async function fetchPage(start: URL, signal: AbortSignal): Promise<string> {
   let url = start;
   for (let hop = 0; hop < 4; hop++) {
     await assertPublicUrl(url.toString());
-    const res = await fetch(url, { redirect: "manual", signal, headers: { "user-agent": "SMEHubProfileReader/1.0 (+https://smehub.ca)", accept: "text/html,application/xhtml+xml" } });
+    const res = await fetch(url, { redirect: "manual", signal, headers: { "user-agent": "SMEHubProfileReader/1.0 (+https://smbcircle.com)", accept: "text/html,application/xhtml+xml" } });
     if (res.status >= 300 && res.status < 400) {
       const loc = res.headers.get("location");
       if (!loc) throw new Error("redirect");

@@ -1,5 +1,5 @@
 # Update 4: the daily course emails (drip lessons, reminders, instructor digest).
-# Needs two repository secrets: SITE_URL (for example https://smehub.ca) and CRON_SECRET (the same value as the
+# Needs two repository secrets: SITE_URL (for example https://smbcircle.com) and CRON_SECRET (the same value as the
 # CRON_SECRET server setting in AWS Amplify). Until both are set, the job skips quietly.
 name: Course emails
 on:

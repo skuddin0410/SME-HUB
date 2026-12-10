@@ -22,7 +22,7 @@ export default async function Image({ params }: { params: Promise<{ handle: stri
         <div style={{ fontSize: 76, fontWeight: 800, marginTop: 18 }}>{c?.name ?? "SMB Circle"}</div>
         {c?.title && <div style={{ fontSize: 36, color: t.sub, marginTop: 8 }}>{c.title}</div>}
         {c && bizLine(c) && <div style={{ fontSize: 36, fontWeight: 700, marginTop: 6 }}>{bizLine(c)}</div>}
-        <div style={{ fontSize: 28, color: t.sub, marginTop: 40 }}>{c ? cardLink(c.handle) : "smehub.ca"}</div>
+        <div style={{ fontSize: 28, color: t.sub, marginTop: 40 }}>{c ? cardLink(c.handle) : "smbcircle.com"}</div>
       </div>
     ),
     size,

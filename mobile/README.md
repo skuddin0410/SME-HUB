@@ -55,14 +55,14 @@ Nothing is submitted to the stores without SK's approval.
 2. **Apple** (Apple Developer Program, CanadianSME as the organization, D-U-N-S number needed):
    - Create the app record `ca.canadiansme.smehub` in App Store Connect.
    - Make an App Store Connect API key for EAS, plus an In-App Purchase key (Issuer ID, Key ID, .p8) for the website's `/api/store/verify` (Amplify settings).
-   - Turn on Associated Domains. Set `APPLE_TEAM_ID` on the website (Amplify) so `https://smehub.ca/.well-known/apple-app-site-association` answers.
+   - Turn on Associated Domains. Set `APPLE_TEAM_ID` on the website (Amplify) so `https://smbcircle.com/.well-known/apple-app-site-association` answers.
 3. **Google** (Play Console, organization account):
    - Create the app `ca.canadiansme.smehub`.
    - Make a service account with "View financial data" and "Manage orders" for the website's `/api/store/verify`.
    - Copy the app signing SHA-256 into `ANDROID_CERT_SHA256` on the website.
-   - For renewals, create a Pub/Sub topic with a push subscription to `https://smehub.ca/api/store/notify?src=google&key=<GOOGLE_RTDN_KEY>`.
+   - For renewals, create a Pub/Sub topic with a push subscription to `https://smbcircle.com/api/store/notify?src=google&key=<GOOGLE_RTDN_KEY>`.
 4. **Test builds:** `npx eas-cli@latest build --profile preview --platform all`. This gives an Android APK to install and an iPhone build for registered test devices. For TestFlight, use `--profile production` then `eas submit --platform ios`.
-5. **Store listings** (only after SK approves): screenshots, privacy answers (the app collects name, email, photos and messages, all linked to the account; no tracking), and the support URL `https://smehub.ca/help`. Then `npx eas-cli@latest submit --profile production`.
+5. **Store listings** (only after SK approves): screenshots, privacy answers (the app collects name, email, photos and messages, all linked to the account; no tracking), and the support URL `https://smbcircle.com/help`. Then `npx eas-cli@latest submit --profile production`.
 
 Before the store versions: the app icon here is upscaled from the website's 243 px mark. Supply a 1024×1024 master of the SMB Circle mark.
 

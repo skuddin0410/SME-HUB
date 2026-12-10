@@ -13,7 +13,7 @@ const TAB: Record<string, string> = { "/": "/", "/feed": "/", "/courses/my-learn
 export type AppTarget = { pathname: string; params: Record<string, string> };
 
 /** A website path or URL -> the app screen to open, or null to open it in the browser instead. */
-export function toAppTarget(input: string, host = "smehub.ca"): AppTarget | null {
+export function toAppTarget(input: string, host = "smbcircle.com"): AppTarget | null {
   let path = input.trim();
   const m = /^https?:\/\/([^/?#]+)(.*)$/i.exec(path);
   if (m) {
@@ -42,6 +42,6 @@ export function toAppTarget(input: string, host = "smehub.ca"): AppTarget | null
 }
 
 /** The website address of an app screen, for Share and "Open on the website". */
-export function toWebUrl(pathname: string, site = "https://smehub.ca") {
+export function toWebUrl(pathname: string, site = "https://smbcircle.com") {
   return site.replace(/\/$/, "") + (pathname.startsWith("/") ? pathname : `/${pathname}`);
 }

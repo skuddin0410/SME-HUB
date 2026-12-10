@@ -7,7 +7,7 @@ Hi {{first_name}}, we tried to charge {{fail_amount}} to your {{card}} for SMB C
 We’ll try again on {{retry_date}}. If it fails again, your account moves to the Free plan. You keep your profile, connections and posts.
 
 Update my card: {{update_card_url}}
-Common reasons: an expired card, a new card number, or your bank blocking an online payment. Questions? billing@smehub.ca
+Common reasons: an expired card, a new card number, or your bank blocking an online payment. Questions? billing@smbcircle.com
 
 --
 This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.

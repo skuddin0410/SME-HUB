@@ -141,7 +141,7 @@ export async function cmsSuspendMembers(form: FormData) {
           mail(
             "account-suspended",
             who.get(m),
-            { suspend_until: "the team reactivates it", suspend_reason: why, guidelines_url: `${site}/policies/community-guidelines`, appeal_url: "mailto:support@smehub.ca?subject=Please%20review%20my%20account" },
+            { suspend_until: "the team reactivates it", suspend_reason: why, guidelines_url: `${site}/policies/community-guidelines`, appeal_url: "mailto:notifications@smbcircle.com?subject=Please%20review%20my%20account" },
             { once: `cms-suspended-${m}-${new Date().toISOString().slice(0, 16)}` },
           ),
         ),

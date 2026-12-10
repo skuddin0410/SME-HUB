@@ -12,7 +12,7 @@ Be careful with emails that ask you to sign in or pay. SMB Circle will never ask
 
 Read the full notice: {{breach_url}}
 Security settings: {{secure_url}}
-We’ve reported this to the Office of the Privacy Commissioner of Canada. You can contact them at priv.gc.ca. Questions? Email privacy@smehub.ca.
+We’ve reported this to the Office of the Privacy Commissioner of Canada. You can contact them at priv.gc.ca. Questions? Email notifications@smbcircle.com.
 
 --
 This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.

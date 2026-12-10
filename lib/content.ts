@@ -1,6 +1,6 @@
 // Reference content for the pages behind the About and Explore menus. Every page here lives on this
 // site. The organisations listed on a page are outside bodies, so their own website links leave the hub.
-// Wording is our own summary of what the current smehub.ca pages cover.
+// Wording is our own summary of what the current smbcircle.com pages cover.
 
 export type Org = { name: string; about: string; url: string };
 
@@ -301,7 +301,7 @@ export const POLICIES: Policy[] = [
         "Try to break the site: no hacking, viruses or harmful files.",
       ] },
       { heading: "How we enforce this", text: "Our team may review content. Depending on how serious the problem is, we may remove a post, send a warning, suspend an account or remove a member for good. This list is not complete, and we may act on other behaviour that harms the community." },
-      { heading: "Report a problem", text: "Use Report in the menu on any post, or email support@smehub.ca with a link or screenshot. Reports are reviewed by our team." },
+      { heading: "Report a problem", text: "Use Report in the menu on any post, or email notifications@smbcircle.com with a link or screenshot. Reports are reviewed by our team." },
       { heading: "Changes", text: "We may update these guidelines. Continuing to use SMB Circle means you accept the current version." },
     ],
   },
@@ -319,7 +319,7 @@ export const POLICIES: Policy[] = [
       { heading: "Raising a concern", text: "Tell our team. Concerns are handled in confidence. Where we find the policy was broken, we may take disciplinary action, up to ending a membership." },
       { heading: "Prevention and education", text: "We share education and resources on diversity and inclusion, and encourage members, staff and volunteers to take part in training." },
       { heading: "Review", text: "We review this policy regularly and tell members promptly when it changes." },
-      { heading: "Contact", text: "Questions about this policy: call 416 655 0205 or email support@smehub.ca." },
+      { heading: "Contact", text: "Questions about this policy: call 416 655 0205 or email notifications@smbcircle.com." },
     ],
   },
   {
@@ -380,7 +380,7 @@ export const POLICIES: Policy[] = [
       { heading: "Sharing", points: ["We do not sell your personal information.", "We share it with service providers who help us run the site, under contract.", "We may disclose it when the law requires."] },
       { heading: "Your choices", points: ["You can see, correct or delete your information by contacting us.", "You can unsubscribe from marketing emails at any time.", "You can close your account at any time."] },
       { heading: "Storage and security", text: "[CONFIRM: where data is stored and how long it is kept.]" },
-      { heading: "Contact", text: "Privacy questions: support@smehub.ca or 416 655 0205." },
+      { heading: "Contact", text: "Privacy questions: notifications@smbcircle.com or 416 655 0205." },
     ],
   }
 ];

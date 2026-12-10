@@ -14,12 +14,12 @@ describe("safeNext", () => {
 });
 
 describe("nextFromRedirect", () => {
-  const site = "https://smehub.ca";
-  it("takes the path from a same-site address", () => expect(nextFromRedirect("https://smehub.ca/groups?x=1", site)).toBe("/groups?x=1"));
+  const site = "https://smbcircle.com";
+  it("takes the path from a same-site address", () => expect(nextFromRedirect("https://smbcircle.com/groups?x=1", site)).toBe("/groups?x=1"));
   it("ignores other sites", () => expect(nextFromRedirect("https://evil.com/feed", site)).toBe("/feed"));
   it("survives junk", () => expect(nextFromRedirect("http://[::1", site)).toBe("/feed"));
-  it("unwraps the code-exchange route", () => expect(nextFromRedirect("https://smehub.ca/auth/callback?next=/groups", site)).toBe("/groups"));
-  it("unwraps safely", () => expect(nextFromRedirect("https://smehub.ca/auth/callback?next=//evil.com", site)).toBe("/feed"));
+  it("unwraps the code-exchange route", () => expect(nextFromRedirect("https://smbcircle.com/auth/callback?next=/groups", site)).toBe("/groups"));
+  it("unwraps safely", () => expect(nextFromRedirect("https://smbcircle.com/auth/callback?next=//evil.com", site)).toBe("/feed"));
   it("falls back when empty", () => expect(nextFromRedirect("", site)).toBe("/feed"));
 });
 

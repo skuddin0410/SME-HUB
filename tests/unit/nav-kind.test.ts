@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { navKind } from "@/lib/nav-kind";
 
-const at = "https://test.smehub.ca/businesses/asante-legal?tab=feed";
+const at = "https://test.smbcircle.com/businesses/asante-legal?tab=feed";
 
 describe("navKind: what a click on a link does while the next page loads", () => {
   it("another page: the loading shape (as before)", () => {
     expect(navKind("/businesses", at)).toBe("page");
-    expect(navKind("https://test.smehub.ca/members/3f2b6c1e-1a2b-4c3d-8e9f-0a1b2c3d4e5f", at)).toBe("page");
+    expect(navKind("https://test.smbcircle.com/members/3f2b6c1e-1a2b-4c3d-8e9f-0a1b2c3d4e5f", at)).toBe("page");
   });
   it("a tab or filter on the same page: the page stays and only the tapped link reacts", () => {
     expect(navKind("/businesses/asante-legal?tab=reviews", at)).toBe("same");

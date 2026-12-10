@@ -170,14 +170,14 @@ const S = {
   "nt.other": ["sent you an update", "vous a envoyé une mise à jour"],
   // sign in
   "signin.title": ["Sign in to SMB Circle", "Connexion à SMB Circle"],
-  "signin.lead": ["Use the same email and password as on smehub.ca.", "Utilisez le même courriel et mot de passe que sur smehub.ca."],
+  "signin.lead": ["Use the same email and password as on smbcircle.com.", "Utilisez le même courriel et mot de passe que sur smbcircle.com."],
   "signin.email": ["Email", "Courriel"], "signin.password": ["Password", "Mot de passe"], "signin.go": ["Sign in", "Se connecter"],
-  "signin.forgot": ["Forgot your password?", "Mot de passe oublié?"], "signin.join": ["New here? Join free on smehub.ca", "Nouveau? Inscrivez-vous gratuitement sur smehub.ca"],
+  "signin.forgot": ["Forgot your password?", "Mot de passe oublié?"], "signin.join": ["New here? Join free on smbcircle.com", "Nouveau? Inscrivez-vous gratuitement sur smbcircle.com"],
   "signin.bad": ["That email and password don’t match. Check for a typo.", "Ce courriel et ce mot de passe ne correspondent pas."],
   "signin.or": ["or", "ou"],
   "signin.google": ["Continue with Google", "Continuer avec Google"], "signin.linkedin": ["Continue with LinkedIn", "Continuer avec LinkedIn"],
   "signin.socialFail": ["That sign-in didn’t work. Try again, or use your email and password.", "Cette connexion n’a pas fonctionné. Réessayez ou utilisez votre courriel et mot de passe."],
-  "signin.leadSocial": ["Use Google, LinkedIn or the same email and password as on smehub.ca.", "Utilisez Google, LinkedIn ou le même courriel et mot de passe que sur smehub.ca."],
+  "signin.leadSocial": ["Use Google, LinkedIn or the same email and password as on smbcircle.com.", "Utilisez Google, LinkedIn ou le même courriel et mot de passe que sur smbcircle.com."],
   // finish your profile (Google, LinkedIn and Apple members, once)
   "finish.title": ["Finish your profile", "Complétez votre profil"],
   "finish.lead": ["You’re signed in with {via} as {email}. A few details so other owners know who you are.", "Vous êtes connecté avec {via} ({email}). Quelques détails pour que les autres propriétaires sachent qui vous êtes."],

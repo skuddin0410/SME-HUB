@@ -88,9 +88,9 @@ export function ContentWarningHost({ me }: { me: string | null }) {
             )}
             <p>{warningLine(w.outcome, w.strike_no, w.strikes)}</p>
             {suspended ? (
-              <p className="sfmut sm">Your profile, posts and comments are hidden while your account is suspended. If you think this is a mistake, email <a href="mailto:support@smehub.ca?subject=Please%20review%20my%20account">support@smehub.ca</a>.</p>
+              <p className="sfmut sm">Your profile, posts and comments are hidden while your account is suspended. If you think this is a mistake, email <a href="mailto:notifications@smbcircle.com?subject=Please%20review%20my%20account">notifications@smbcircle.com</a>.</p>
             ) : (
-              <p className="sfmut sm">Everyone gets the same two warnings, whatever their plan or role. Think it’s a mistake? Email <a href="mailto:support@smehub.ca?subject=Please%20review%20my%20warning">support@smehub.ca</a> and the team will look again.</p>
+              <p className="sfmut sm">Everyone gets the same two warnings, whatever their plan or role. Think it’s a mistake? Email <a href="mailto:notifications@smbcircle.com?subject=Please%20review%20my%20warning">notifications@smbcircle.com</a> and the team will look again.</p>
             )}
             <div className="sfjf" style={{ gap: 8, flexWrap: "wrap" }}>
               <Link className="btn ghost" href="/policies/community-guidelines" onClick={ok}>Read the rules</Link>
