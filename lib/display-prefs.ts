@@ -7,15 +7,15 @@ export type ThemeChoice = "light" | "dark" | "device";
 export function readTheme(): ThemeChoice {
   try {
     const t = localStorage.getItem(THEME_KEY);
-    return t === "dark" || t === "light" ? t : "device";
+    // light unless the member chose dark or "match my device" on this device (Dec 10: light by default)
+    return t === "dark" || t === "device" ? t : "light";
   } catch {
-    return "device";
+    return "light";
   }
 }
 export function applyTheme(t: ThemeChoice) {
   try {
-    if (t === "device") localStorage.removeItem(THEME_KEY);
-    else localStorage.setItem(THEME_KEY, t);
+    localStorage.setItem(THEME_KEY, t);
   } catch {}
   const dark = t === "dark" || (t === "device" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.classList.toggle("dark", dark);
