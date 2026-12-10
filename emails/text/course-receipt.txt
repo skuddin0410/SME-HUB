@@ -14,7 +14,7 @@ GST/HST number: {{gst_no}}
 
 Start the course: {{start_url}}
 Download PDF receipt: {{invoice_url}}
-Not what you expected? Email billing@smbcircle.com within 14 days for a full refund if you’ve completed less than a quarter of the course.
+Not what you expected? Email support@smbcircle.com within 14 days for a full refund if you’ve completed less than a quarter of the course.
 
 --
 This email was intended for {{full_name}}{{#if headline}} ({{headline}}){{/if}}.

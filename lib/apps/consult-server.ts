@@ -12,7 +12,7 @@ export type Booking = {
   id: string; advisor_id: string; member_id: string; starts_at: string; minutes: number; biz: string; topic: string; web: string;
   status: "booked" | "cancelled"; seq: number; meeting_id: string | null; join_url: string | null; cancelled_by: string | null;
 };
-const SENDER = "notifications@smbcircle.com";
+const SENDER = "support@smbcircle.com";
 
 /** The calendar's open days and times for one Advisor (Google busy times removed when the Advisor switched that on). */
 export async function consultTimes(supabase: SupabaseClient, advisorId: string, ignoreStart?: string): Promise<{ pub: ConsultPublic; days: [string, Slot[]][] }> {

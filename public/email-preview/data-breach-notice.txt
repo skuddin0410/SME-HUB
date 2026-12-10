@@ -12,7 +12,7 @@ Be careful with emails that ask you to sign in or pay. SMB Circle will never ask
 
 Read the full notice: https://smbcircle.com/security-notice
 Security settings: https://smbcircle.com/account/security
-We’ve reported this to the Office of the Privacy Commissioner of Canada. You can contact them at priv.gc.ca. Questions? Email notifications@smbcircle.com.
+We’ve reported this to the Office of the Privacy Commissioner of Canada. You can contact them at priv.gc.ca. Questions? Email support@smbcircle.com.
 
 --
 This email was intended for Alex Morgan (Owner, Morgan Home Renovations).

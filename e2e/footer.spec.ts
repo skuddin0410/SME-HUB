@@ -15,7 +15,7 @@ test("the footer is dark navy, keeps every link, and visitors get Join free", as
   }
   await expect(f.getByRole("button", { name: "Cookie settings" })).toBeVisible();
   await expect(f.getByRole("link", { name: /Small Business Show/ })).toHaveAttribute("target", "_blank");
-  await expect(f.getByRole("link", { name: "notifications@smbcircle.com" })).toHaveAttribute("href", "mailto:notifications@smbcircle.com");
+  await expect(f.getByRole("link", { name: "support@smbcircle.com" })).toHaveAttribute("href", "mailto:support@smbcircle.com");
   await expect(f.getByRole("link", { name: "+1 437 778 4446" })).toHaveAttribute("href", "tel:+14377784446");
   await expect(f.getByRole("link", { name: "Join free" })).toHaveAttribute("href", "/auth/sign-up");
   await expect(f).toContainText(`© ${new Date().getFullYear()} Cmarketing Inc. All rights reserved.`);

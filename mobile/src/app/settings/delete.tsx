@@ -9,7 +9,7 @@ import { forgetThisPhone } from "@/lib/push";
 import { showNotice } from "@/lib/sheet";
 import { FONT, useColors } from "@/lib/theme";
 
-const SUPPORT = "notifications@smbcircle.com";
+const SUPPORT = "support@smbcircle.com";
 /** Where a member cancels a plan bought in the app (the store's own subscription page). */
 const STORE_SUBS = Platform.OS === "ios" ? "https://apps.apple.com/account/subscriptions" : "https://play.google.com/store/account/subscriptions";
 

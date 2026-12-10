@@ -34,8 +34,8 @@ const day = (unix: number | null | undefined) =>
 const today = () => day(Math.floor(Date.now() / 1000));
 const id = (v: unknown): string | null => (typeof v === "string" ? v : v && typeof v === "object" && "id" in v ? String((v as { id: string }).id) : null);
 
-/** The Hub team's billing inbox (a server setting; billing@smbcircle.com until it is set). */
-export const billingTeam = (): Person => ({ id: "billing-team", email: process.env.BILLING_TEAM_EMAIL || "billing@smbcircle.com", name: "SMB Circle team", first: "SMB Circle team", headline: "", avatar: null });
+/** The Hub team's billing inbox (a server setting; support@smbcircle.com until it is set). */
+export const billingTeam = (): Person => ({ id: "billing-team", email: process.env.BILLING_TEAM_EMAIL || "support@smbcircle.com", name: "SMB Circle team", first: "SMB Circle team", headline: "", avatar: null });
 
 /** The member behind a Stripe customer or subscription. */
 async function memberFor(db: SupabaseClient, customer: string | null, meta?: Record<string, string> | null): Promise<Person | null> {

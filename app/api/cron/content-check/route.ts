@@ -25,7 +25,7 @@ async function notify(db: SupabaseClient, strikes: number, job: Job): Promise<st
   const site = siteUrl();
   const what = ({ post: "post", comment: "comment", message: "message", story: "story", blog: "blog post", review: "review", thread: "reply" } as Record<string, string>)[v.surface] ?? "post";
   const quote = v.excerpt.length > 140 ? `“${v.excerpt.slice(0, 140)}…”` : `“${v.excerpt}”`;
-  const links = { guidelines_url: `${site}/policies/community-guidelines`, appeal_url: "mailto:notifications@smbcircle.com?subject=Please%20review%20my%20warning" };
+  const links = { guidelines_url: `${site}/policies/community-guidelines`, appeal_url: "mailto:support@smbcircle.com?subject=Please%20review%20my%20warning" };
   const why = whyText(v.source, v.hit);
   const sent = v.outcome === "suspended"
     ? await mail("account-suspended", p, { ...links, suspend_until: "our team reviews your account", suspend_reason: `Your ${what} ${quote} broke SMB Circle’s community rules: ${why}. You had already been warned.` }, { once: `cs-${v.id}` })

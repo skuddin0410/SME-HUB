@@ -11,7 +11,7 @@ You can: Read the community and log in
 You can’t: Post, comment, message or send connection requests
 
 Read the guidelines: https://smbcircle.com/help/community-guidelines
-Ask for a review: mailto:notifications@smbcircle.com?subject=Appeal
+Ask for a review: mailto:support@smbcircle.com?subject=Appeal
 If you think we got this wrong, ask for a review. A person on our team will look at it within 2 business days.
 
 --

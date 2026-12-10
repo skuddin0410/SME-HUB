@@ -68,7 +68,7 @@ export async function decideHeld(id: string, decision: "approve" | "remove" | "l
       const site = siteUrl();
       const what = h.kind === "message" ? "message" : h.kind === "comment" ? "comment" : "post";
       const quote = h.body.length > 140 ? `${h.body.slice(0, 140)}…` : h.body;
-      const links = { guidelines_url: `${site}/policies/community-guidelines`, appeal_url: "mailto:notifications@smbcircle.com?subject=Please%20review%20my%20account" };
+      const links = { guidelines_url: `${site}/policies/community-guidelines`, appeal_url: "mailto:support@smbcircle.com?subject=Please%20review%20my%20account" };
       const rule = brokenRule(h.reasons ?? []);
       if (decision === "suspend") {
         await mail("account-suspended", p, { ...links, suspend_until: "our team finishes its review", suspend_reason: `Your ${what} “${quote}” broke this guideline: ${rule}.` }, { once: `safety-suspended-${id}` });

@@ -42,7 +42,7 @@ test("Help home is the support desk: banner, popular searches, 15 topics, most a
   // the 3 help boxes
   await expect(page.locator(".axbox")).toHaveCount(3);
   await expect(page.locator(".axbox.ai").getByRole("link", { name: "Ask a question" })).toHaveAttribute("href", "/ask");
-  await expect(page.locator(".axbox").nth(1)).toContainText("notifications@smbcircle.com · reply within 1 working day");
+  await expect(page.locator(".axbox").nth(1)).toContainText("support@smbcircle.com · reply within 1 working day");
   await expect(page.locator(".axbox").nth(1).getByRole("link", { name: "Contact us" })).toHaveAttribute("href", "/contact");
   await expect(page.getByRole("link", { name: "Go to safety" })).toHaveAttribute("href", "/help/safety");
   await expect(page.locator("header .tbtn", { hasText: "Help" })).toBeVisible(); // the site's own header
