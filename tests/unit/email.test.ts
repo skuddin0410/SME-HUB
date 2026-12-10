@@ -7,24 +7,23 @@ import { EmailError, sendEmail } from "@/lib/email/send";
 
 describe("senders", () => {
   afterEach(() => vi.unstubAllEnvs());
-  it("uses smbcircle.com by default", () => {
+  it("sends everything from support@smbcircle.com by default", () => {
     expect(senderAddress("security")).toBe("support@smbcircle.com");
-    expect(senderAddress("billing")).toBe("billing@smbcircle.com");
+    expect(senderAddress("billing")).toBe("support@smbcircle.com");
     expect(fromHeader("hello")).toBe("SMB Circle <support@smbcircle.com>");
-    expect(fromHeader("billing")).toBe("SMB Circle Billing <billing@smbcircle.com>");
+    expect(fromHeader("billing")).toBe("SMB Circle Billing <support@smbcircle.com>");
   });
   it("can switch domain", () => {
     vi.stubEnv("EMAIL_DOMAIN", "Staging.SMBCircle.com");
     expect(senderAddress("hello")).toBe("support@staging.smbcircle.com");
   });
-  it("sends replies to notifications@, and billing replies to billing@", () => {
-    expect(replyTo()).toBe("notifications@smbcircle.com");
-    expect(replyTo("security")).toBe("notifications@smbcircle.com");
-    expect(replyTo("billing")).toBe("billing@smbcircle.com");
+  it("sends every reply to support@", () => {
+    expect(replyTo()).toBe("support@smbcircle.com");
+    expect(replyTo("billing")).toBe("support@smbcircle.com");
   });
   it("reads the sender out of a catalogue line", () => {
     expect(senderFromCatalogue("SMB Circle Security <support@smbcircle.com>")).toBe("security");
-    expect(() => senderFromCatalogue("Someone <notifications@smbcircle.com>")).toThrow(/Unknown sender/);
+    expect(() => senderFromCatalogue("Someone <support@smbcircle.com>")).toThrow(/Unknown sender/);
   });
 });
 
@@ -92,7 +91,7 @@ describe("sendEmail", () => {
     expect(init.headers["Idempotency-Key"]).toBe("welcome-1");
     const body = JSON.parse(init.body);
     expect(body.from).toBe("SMB Circle <support@smbcircle.com>");
-    expect(body.reply_to).toBe("notifications@smbcircle.com");
+    expect(body.reply_to).toBe("support@smbcircle.com");
     expect(body.to).toEqual(["ana@example.com"]);
   });
   it("security emails send from security@", async () => {

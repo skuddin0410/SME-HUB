@@ -24,17 +24,16 @@ export const SENDERS = Object.keys(DISPLAY) as Sender[];
 
 /** The sending domain. Override with EMAIL_DOMAIN (for a staging domain, say). */
 export function emailDomain() {
-  return (process.env.EMAIL_DOMAIN ?? "smbcircle.com").trim().toLowerCase();
+  return (process.env.EMAIL_DOMAIN || "smbcircle.com").trim().toLowerCase();
 }
 
 /**
- * Three addresses (Dec 10, SMB Circle on smbcircle.com):
- * - billing@: receipts, failed payments, renewals, cancellations; replies come back to billing@
- * - support@: sign-up, passwords, codes, notifications and every other email members get
- * - notifications@: the inbox the team reads, where replies, contact messages and team alerts land
+ * One address for now (Dec 10): support@ sends every email and receives every reply. Each sender keeps its own
+ * display name, so billing@ or another address can come back later by changing these two functions.
  */
-export function senderAddress(sender: Sender) {
-  return `${sender === "billing" ? "billing" : "support"}@${emailDomain()}`;
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- callers still say which sender
+export function senderAddress(_sender: Sender) {
+  return `support@${emailDomain()}`;
 }
 
 /** "SMB Circle Security <support@smbcircle.com>" */
@@ -42,9 +41,10 @@ export function fromHeader(sender: Sender) {
   return `${DISPLAY[sender]} <${senderAddress(sender)}>`;
 }
 
-/** Where a reply should land: billing@ for billing emails, otherwise notifications@, the inbox the team reads. */
-export function replyTo(sender?: Sender) {
-  return `${sender === "billing" ? "billing" : "notifications"}@${emailDomain()}`;
+/** Where a reply should land: support@, the inbox the team reads. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept so a sender can have its own reply address later
+export function replyTo(_sender?: Sender) {
+  return `support@${emailDomain()}`;
 }
 
 /** The sender key for a catalogue line such as "SMB Circle Security <support@smbcircle.com>". */

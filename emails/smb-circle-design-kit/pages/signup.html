@@ -25,7 +25,7 @@
 <button class="btn p" type="submit" id="go">Create my free account</button>
 </form>
 <p class="foot">Already a member? <a href="login.html">Log in</a></p></div>
-</section></div></main><footer class="sitefoot">© 2026 CanadianSME · <a href="https://smbcircle.com/terms">Terms</a><a href="https://smbcircle.com/privacy">Privacy</a><a href="https://smbcircle.com/help">Help Centre</a><a href="mailto:notifications@smbcircle.com">notifications@smbcircle.com</a></footer><script src="auth.js"></script>
+</section></div></main><footer class="sitefoot">© 2026 CanadianSME · <a href="https://smbcircle.com/terms">Terms</a><a href="https://smbcircle.com/privacy">Privacy</a><a href="https://smbcircle.com/help">Help Centre</a><a href="mailto:support@smbcircle.com">support@smbcircle.com</a></footer><script src="auth.js"></script>
 <script>
 (function(){var H=HUB;
 H.$$('[data-sso]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();alertBox('i','In the live site this opens '+a.getAttribute('data-sso')+' sign-in. We then ask only for your business name and province.');});});
@@ -34,7 +34,7 @@ H.$('#fm').addEventListener('submit',function(e){e.preventDefault();var bad=null
  function c(id,ok,msg){H.err(id,ok?'':msg);if(!ok&&!bad)bad=id;}
  c('fn',H.$('#fn').value.trim(),'Enter your first name.');c('ln',H.$('#ln').value.trim(),'Enter your last name.');c('bn',H.$('#bn').value.trim(),'Enter your business name.');
  c('em',H.email(em),em?'Check your email address. It should look like name@business.ca.':'Enter your email address.');
- if(em.toLowerCase()==='notifications@smbcircle.com')c('em',false,'There’s already an account with this email. <a href="login.html">Log in</a> or <a href="forgot.html">reset your password</a>.');
+ if(em.toLowerCase()==='support@smbcircle.com')c('em',false,'There’s already an account with this email. <a href="login.html">Log in</a> or <a href="forgot.html">reset your password</a>.');
  c('pw',H.okPw(pw,em),pw?'Choose a stronger password. Follow the tips below.':'Create a password.');c('pr',H.$('#pr').value,'Choose your province or territory.');c('tm',H.$('#tm').checked,'Please agree to the terms to continue.');
  H.$$('.er').forEach(function(x){if(x.textContent.indexOf('<a')>=0)x.innerHTML=x.textContent;});
  if(bad){document.getElementById(bad).focus();return;}

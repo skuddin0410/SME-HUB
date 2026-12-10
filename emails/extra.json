@@ -84,7 +84,7 @@
   "id": "contact-inbox",
   "category": "Contact",
   "name": "New contact message (to the topic's inbox)",
-  "trigger": "When someone sends a message from the Contact us page (Update 24); goes to notifications@smbcircle.com or info@canadiansme.ca by topic",
+  "trigger": "When someone sends a message from the Contact us page (Update 24); goes to support@smbcircle.com or info@canadiansme.ca by topic",
   "sender": "SMB Circle Community Team <support@smbcircle.com>",
   "subject": "New contact message: {{ct_topic}}",
   "preheader": "{{ct_name}} wrote from the contact page.",

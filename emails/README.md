@@ -70,9 +70,9 @@ Use these addresses. Set up SPF, DKIM and DMARC for smbcircle.com first.
 
 | Sender | Used for |
 |---|---|
-| `SMB Circle <support@smbcircle.com>` | Welcome, community, network, digests, events. Reply-to: notifications@smbcircle.com |
+| `SMB Circle <support@smbcircle.com>` | Welcome, community, network, digests, events. Reply-to: support@smbcircle.com |
 | `SMB Circle Security <support@smbcircle.com>` | Password reset, password changed, new sign-in, email changed |
-| `SMB Circle Billing <billing@smbcircle.com>` | Receipts, failed payments, renewals, cancellations |
+| `SMB Circle Billing <support@smbcircle.com>` | Receipts, failed payments, renewals, cancellations |
 | `SMB Circle Business <support@smbcircle.com>` | Business page reviews, approvals, quote requests, reviews |
 | `SMB Circle Community Team <support@smbcircle.com>` | Group approvals, blog approvals, report outcomes, content removal, internal Hub team alerts |
 
@@ -122,7 +122,7 @@ Rules for the new ones:
 - Hub team emails go only to staff accounts with the admin role, never to members.
 - "Terms or privacy policy updated" must go out at least 30 days before the change takes effect.
 - "Security incident notice" is sent only if there's a real risk of significant harm (PIPEDA rule). Have a lawyer approve the wording and report to the Office of the Privacy Commissioner first. Legal notices go to every member, even if they've turned off other emails.
-- Set up notifications@smbcircle.com as an inbox; the legal emails point members to it.
+- Set up support@smbcircle.com as an inbox; the legal emails point members to it.
 
 ## Conditional parts (added in the Nov 22 review)
 

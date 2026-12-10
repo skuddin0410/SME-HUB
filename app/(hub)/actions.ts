@@ -747,7 +747,7 @@ export async function sendContactMessage(_prev: FormState, form: FormData): Prom
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   const { error } = await supabase.from("contact_messages").insert({ name, email, message, user_id: data.user?.id ?? null });
-  if (error) return { error: "Your message could not be sent. Please email notifications@smbcircle.com." };
+  if (error) return { error: "Your message could not be sent. Please email support@smbcircle.com." };
   return { ok: Date.now() };
 }
 

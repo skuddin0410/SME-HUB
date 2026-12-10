@@ -102,7 +102,7 @@ export async function cancelRegistration(id: string): Promise<Result> {
   if (!UUID.test(id)) return { ok: false, error: "Unknown event." };
   const { supabase, userId } = await requireUser();
   const { data: r } = await supabase.from("event_rsvps").select("payment_id").eq("event_id", id).eq("user_id", userId).maybeSingle();
-  if (r?.payment_id) return { ok: false, error: "This was a paid ticket. Email billing@smbcircle.com to cancel it." };
+  if (r?.payment_id) return { ok: false, error: "This was a paid ticket. Email support@smbcircle.com to cancel it." };
   const { error } = await supabase.from("event_rsvps").delete().eq("event_id", id).eq("user_id", userId);
   if (error) return { ok: false, error: why(error.message) };
   await afterUnregistered(id, userId);

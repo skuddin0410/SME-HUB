@@ -39,7 +39,7 @@ export function ContactPage({ name: myName, human = false }: { name: string; hum
           <p>Questions about your account, a membership plan, your business listing or working with CanadianSME? Send us a message, email or call. A real person on our Mississauga team answers every message.</p>
         </section>
         <div className="xctquick">
-          <a href="mailto:notifications@smbcircle.com"><Ic n="mail" s={20} /><span><b>Email support</b><small>notifications@smbcircle.com</small></span></a>
+          <a href="mailto:support@smbcircle.com"><Ic n="mail" s={20} /><span><b>Email support</b><small>support@smbcircle.com</small></span></a>
           <a href="tel:+14377784446"><Ic n="msg" s={20} /><span><b>Call us</b><small>+1 437 778 4446</small></span></a>
           <Link href="/help"><Ic n="help" s={20} /><span><b>Quick answers</b><small>Help and FAQs</small></span></Link>
         </div>
@@ -77,7 +77,7 @@ export function ContactPage({ name: myName, human = false }: { name: string; hum
             )}
           </section>
           <aside className="xctside">
-            <div className="xctcard"><h3>Who to contact</h3><ul className="xcttopics">{CTOPICS.map((t) => <li key={t[0]}><Ic n={t[3]} s={16} /><span><b>{t[1]}</b><a href={`mailto:${t[2]}`}>{t[2]}</a></span></li>)}<li><Ic n="hand" s={16} /><span><b>Accessibility help or a discrimination concern</b><a href="mailto:notifications@smbcircle.com">notifications@smbcircle.com</a></span></li></ul></div>
+            <div className="xctcard"><h3>Who to contact</h3><ul className="xcttopics">{CTOPICS.map((t) => <li key={t[0]}><Ic n={t[3]} s={16} /><span><b>{t[1]}</b><a href={`mailto:${t[2]}`}>{t[2]}</a></span></li>)}<li><Ic n="hand" s={16} /><span><b>Accessibility help or a discrimination concern</b><a href="mailto:support@smbcircle.com">support@smbcircle.com</a></span></li></ul></div>
             <div className="xctcard">
               <h3>Phone</h3><p><a href="tel:+14377784446">+1 437 778 4446</a><br /><a href="tel:+14166550205">+1 416 655 0205</a></p>
               <p className="small muted">Need help taking part, or a document in another format? Call <a href="tel:+14166550205">416-655-0205</a>. See <Link href="/policies/accessibility">Accessibility</Link>.</p>
