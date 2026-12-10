@@ -116,7 +116,7 @@ export function SettingsX({ data, initial, extra }: { data: SxData; initial: str
   const [delOk, setDelOk] = useState(false);
   const [closing, setClosing] = useState(false);
   // Update 61: Display (saved on this device) and Verifications
-  const [theme, setTheme] = useState<ThemeChoice>("device");
+  const [theme, setTheme] = useState<ThemeChoice>("light");
   const [autoplay, setAutoplay] = useState(true);
   const [sounds, setSounds] = useState(true);
   useEffect(() => { setTheme(readTheme()); setAutoplay(readAutoplay()); setSounds(soundOn()); }, []);
