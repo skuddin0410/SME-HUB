@@ -5,7 +5,7 @@ import { serviceClient } from "@/lib/supabase/service";
 import { heldForImport } from "@/lib/email/hold";
 
 export function siteUrl() {
-  return (process.env.NEXT_PUBLIC_SITE_URL ?? "https://smehub.ca").replace(/\/$/, "");
+  return (process.env.NEXT_PUBLIC_SITE_URL ?? "https://smbcircle.com").replace(/\/$/, "");
 }
 
 /** A member's email address. Only the server can look it up, with the service key; without it, nothing is sent. */
@@ -34,4 +34,4 @@ export async function courseMail(id: string, to: { email: string; name?: string 
 }
 
 /** The Hub team's inbox for team alerts (a server setting, with the hand-off's address as the default). */
-export const teamInbox = () => ({ email: process.env.HUB_TEAM_EMAIL || "support@smehub.ca", name: "SMB Circle team" });
+export const teamInbox = () => ({ email: process.env.HUB_TEAM_EMAIL || "notifications@smbcircle.com", name: "SMB Circle team" });

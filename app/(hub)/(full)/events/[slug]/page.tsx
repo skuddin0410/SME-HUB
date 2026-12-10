@@ -11,7 +11,7 @@ import "@/styles/zip-extra.css";
 import "@/styles/u31-40.css";
 
 export const dynamic = "force-dynamic";
-const site = () => (process.env.NEXT_PUBLIC_SITE_URL ?? "https://smehub.ca").replace(/\/$/, "");
+const site = () => (process.env.NEXT_PUBLIC_SITE_URL ?? "https://smbcircle.com").replace(/\/$/, "");
 
 const getOne = cache(async (slug: string) => {
   if (!/^[a-z0-9-]{1,80}$/.test(slug)) return null;
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title: e.title, description: `${evWhen(e, true)} · ${evWhere(e)}. ${e.description}`.slice(0, 300) };
 }
 
-/** Update 35: one event's page (smehub.ca/events/<id>). */
+/** Update 35: one event's page (smbcircle.com/events/<id>). */
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const one = await getOne(slug);

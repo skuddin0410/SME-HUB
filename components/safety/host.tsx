@@ -126,7 +126,7 @@ export function SafetyHost({ leave, member }: { leave: boolean; member: boolean 
         <p><b className="sfdom">{v.domain}</b></p>
         <p>
           {v.lookalike
-            ? "This site pretends to be SMB Circle. Our only website is smehub.ca, and we never ask for your password or a code in a message."
+            ? "This site pretends to be SMB Circle. Our only website is smbcircle.com, and we never ask for your password or a code in a message."
             : `This site is on a list of sites known for ${/phishing/i.test(v.why) ? "phishing (stealing passwords)" : "spam or scams"}.`}
         </p>
         <p className="sfmut sm">If someone sent you this, please report the message so we can stop it reaching others.</p>

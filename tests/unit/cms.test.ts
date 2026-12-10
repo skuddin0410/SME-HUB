@@ -90,19 +90,19 @@ describe("CMS subdomain: hub links go to the hub", () => {
   const M = "00000000-0000-4000-8000-000000000001";
   it("keeps CMS pages on the CMS", () => {
     for (const p of ["/", "/members", `/members/${M}`, "/settings", "/settings/feed", "/content/events", "/content/grants/new", "/content/help-articles/getting-started", "/audit", "/audit/export", "/login", "/businesses", "/businesses/import", "/businesses/new", `/businesses/${M}`]) {
-      expect(cmsHubRedirect("cms.smehub.ca", p)).toBeNull();
+      expect(cmsHubRedirect("cms.smbcircle.com", p)).toBeNull();
     }
   });
   it("sends hub pages to the hub", () => {
-    expect(cmsHubRedirect("cms.smehub.ca", "/feed")).toBe("https://smehub.ca/feed");
-    expect(cmsHubRedirect("cms.smehub.ca", "/businesses/maple-bakery", "?x=1")).toBe("https://smehub.ca/businesses/maple-bakery?x=1");
-    expect(cmsHubRedirect("cms.smehub.ca", "/groups/toronto-owners", "", "https://test.smehub.ca/")).toBe("https://test.smehub.ca/groups/toronto-owners");
+    expect(cmsHubRedirect("cms.smbcircle.com", "/feed")).toBe("https://smbcircle.com/feed");
+    expect(cmsHubRedirect("cms.smbcircle.com", "/businesses/maple-bakery", "?x=1")).toBe("https://smbcircle.com/businesses/maple-bakery?x=1");
+    expect(cmsHubRedirect("cms.smbcircle.com", "/groups/toronto-owners", "", "https://test.smbcircle.com/")).toBe("https://test.smbcircle.com/groups/toronto-owners");
   });
   it("leaves shared paths, files and other hosts alone", () => {
-    expect(cmsHubRedirect("cms.smehub.ca", "/cms/members")).toBeNull();
-    expect(cmsHubRedirect("cms.smehub.ca", "/api/version")).toBeNull();
-    expect(cmsHubRedirect("cms.smehub.ca", "/auth/callback")).toBeNull();
-    expect(cmsHubRedirect("cms.smehub.ca", "/brand/logo.png")).toBeNull();
-    expect(cmsHubRedirect("test.smehub.ca", "/feed")).toBeNull();
+    expect(cmsHubRedirect("cms.smbcircle.com", "/cms/members")).toBeNull();
+    expect(cmsHubRedirect("cms.smbcircle.com", "/api/version")).toBeNull();
+    expect(cmsHubRedirect("cms.smbcircle.com", "/auth/callback")).toBeNull();
+    expect(cmsHubRedirect("cms.smbcircle.com", "/brand/logo.png")).toBeNull();
+    expect(cmsHubRedirect("test.smbcircle.com", "/feed")).toBeNull();
   });
 });

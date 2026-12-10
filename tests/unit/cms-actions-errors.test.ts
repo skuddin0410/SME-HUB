@@ -43,7 +43,7 @@ vi.mock("@/lib/cms", () => ({
 }));
 vi.mock("@/lib/hub", () => ({ slugify: (s: string) => s }));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
-vi.mock("next/headers", () => ({ headers: async () => new Headers({ referer: "https://cms.smehub.ca/cms/posts?q=a", host: "cms.smehub.ca" }) }));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ referer: "https://cms.smbcircle.com/cms/posts?q=a", host: "cms.smbcircle.com" }) }));
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
     throw Object.assign(new Error("NEXT_REDIRECT"), { digest: `NEXT_REDIRECT;replace;${url};307;` });
@@ -67,18 +67,18 @@ const message = (url: string | null) => new URL(url ?? "/", "http://x").searchPa
 
 describe("CMS flash messages", () => {
   it("goes back to the same page with the message, keeping the search", () => {
-    expect(flashUrl("https://cms.smehub.ca/cms/posts?q=a", "cms.smehub.ca", "Nope")).toBe("/cms/posts?q=a&cmserr=Nope");
+    expect(flashUrl("https://cms.smbcircle.com/cms/posts?q=a", "cms.smbcircle.com", "Nope")).toBe("/cms/posts?q=a&cmserr=Nope");
   });
   it("replaces an older message instead of stacking them", () => {
-    expect(flashUrl("https://cms.smehub.ca/cms/posts?cmserr=Old", "cms.smehub.ca", "New")).toBe("/cms/posts?cmserr=New");
+    expect(flashUrl("https://cms.smbcircle.com/cms/posts?cmserr=Old", "cms.smbcircle.com", "New")).toBe("/cms/posts?cmserr=New");
   });
   it("puts a done message in cmsok and drops an older error", () => {
-    expect(flashUrl("https://cms.smehub.ca/cms/members?cmserr=Old", "cms.smehub.ca", "3 members suspended.", "ok")).toBe("/cms/members?cmsok=3+members+suspended.");
+    expect(flashUrl("https://cms.smbcircle.com/cms/members?cmserr=Old", "cms.smbcircle.com", "3 members suspended.", "ok")).toBe("/cms/members?cmsok=3+members+suspended.");
   });
   it("never sends the admin to another site", () => {
-    expect(flashUrl("https://evil.example/steal", "cms.smehub.ca", "x")).toBe("/cms?cmserr=x");
-    expect(flashUrl(null, "cms.smehub.ca", "x")).toBe("/cms?cmserr=x");
-    expect(flashUrl("not a url", "cms.smehub.ca", "x")).toBe("/cms?cmserr=x");
+    expect(flashUrl("https://evil.example/steal", "cms.smbcircle.com", "x")).toBe("/cms?cmserr=x");
+    expect(flashUrl(null, "cms.smbcircle.com", "x")).toBe("/cms?cmserr=x");
+    expect(flashUrl("not a url", "cms.smbcircle.com", "x")).toBe("/cms?cmserr=x");
   });
   it("keeps the message to one short line", () => {
     const u = flashUrl(null, null, `a\n\n  b ${"z".repeat(500)}`);

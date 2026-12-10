@@ -23,7 +23,7 @@ function Action({ icon, label, onPress, solid }: { icon: IconName; label: string
 }
 
 /**
- * A member's business card, opened by scanning its QR code or tapping its link (smehub.ca/c/…). The same card and
+ * A member's business card, opened by scanning its QR code or tapping its link (smbcircle.com/c/…). The same card and
  * rules as the website's card page: only what they switched on shows. Save contact, connect, message, see their
  * profile or business. Opening and saving count toward the owner's monthly totals; nothing about the viewer is kept.
  */

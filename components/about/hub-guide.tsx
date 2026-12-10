@@ -36,7 +36,7 @@ const FAQS = [
   ["Who can join?", "Small business owners, founders and self-employed people in Canada, plus the advisors and suppliers who serve them."],
   ["Who runs SMB Circle?", "Cmarketing Inc., the company behind CanadianSME Small Business Magazine, the Small Business Show, the Small Business Summit and the Small Business Awards."],
   ["Will you sell my data or spam me?", "No. You choose who sees your details, and you control which emails you get."],
-  ["How do I get help?", "See Help for quick answers, or email support@smehub.ca. The team replies within one business day."],
+  ["How do I get help?", "See Help for quick answers, or email notifications@smbcircle.com. The team replies within one business day."],
 ];
 
 /** Update 23: How SMB Circle works (replaces the CanadianSME Magazine page). */
@@ -90,7 +90,7 @@ export function HubGuide({ member }: { member: boolean }) {
           <Link className="xhgmore" href="/help">All questions and answers <Ic n="right" s={14} /></Link>
         </section>
         <section className="xhgend">
-          <div><h2>Still have a question?</h2><p>Email support@smehub.ca or visit the contact page. We answer every message, usually within one business day.</p></div>
+          <div><h2>Still have a question?</h2><p>Email notifications@smbcircle.com or visit the contact page. We answer every message, usually within one business day.</p></div>
           <Link className="btn light" href="/contact">Contact us</Link>
         </section>
       </div>

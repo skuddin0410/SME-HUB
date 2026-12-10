@@ -12,7 +12,7 @@ test("about page has the hero, the magazine, the six ways to grow and the briefi
 
 test("help centre shows the contact details", async ({ page }) => {
   await page.goto("/help/contact-support", { waitUntil: "domcontentloaded" });
-  await expect(page.getByText("support@smehub.ca").first()).toBeVisible();
+  await expect(page.getByText("notifications@smbcircle.com").first()).toBeVisible();
 });
 
 test("contact form asks for a message and sends it", async ({ page }) => {

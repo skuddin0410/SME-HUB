@@ -7,15 +7,15 @@ const left = (s: string) => /%%|__RECIPIENT__|__(APP|PLAY)_STORE_URL__|<!--\/?(T
 
 describe("email footer (Update 60)", () => {
   it("says who the email was intended for, with their headline, and why we sent it", async () => {
-    const m = await renderEmail("new-message", { ...commonVars("https://smehub.ca", "Alex", { fullName: "Alex Morgan", headline: "Owner, Morgan Home" }) });
+    const m = await renderEmail("new-message", { ...commonVars("https://smbcircle.com", "Alex", { fullName: "Alex Morgan", headline: "Owner, Morgan Home" }) });
     const r = finishFooter(m.html, m.text, { to: "alex@example.ca" });
     expect(r.text).toContain("This email was intended for Alex Morgan (Owner, Morgan Home).");
-    expect(r.html).toContain("https://smehub.ca/help/why-emails");
+    expect(r.html).toContain("https://smbcircle.com/help/why-emails");
     expect(r.html).toContain(String(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric" }).format(new Date())));
     expect(left(r.html + r.text)).toBe(false);
   });
   it("falls back to the address it was sent to when there is no name, escaped", async () => {
-    const m = await renderEmail("new-message", { ...commonVars("https://smehub.ca", null) });
+    const m = await renderEmail("new-message", { ...commonVars("https://smbcircle.com", null) });
     const r = finishFooter(m.html, m.text, { to: "alex@example.ca" });
     expect(r.text).toContain("This email was intended for alex@example.ca.");
     expect(left(r.html + r.text)).toBe(false);
@@ -27,7 +27,7 @@ describe("email footer (Update 60)", () => {
 
 describe("billing emails (Update 60)", () => {
   it("renders every billing email with no variable left unfilled", async () => {
-    const team = { member_name: "Alex Morgan", member_email: "a@b.ca", member_role: "Owner · Toronto, ON", member_photo_url: "https://smehub.ca/x.png", member_admin_url: "https://smehub.ca/cms/members/1", stripe_url: "https://dashboard.stripe.com/test/invoices/in_1" };
+    const team = { member_name: "Alex Morgan", member_email: "a@b.ca", member_role: "Owner · Toronto, ON", member_photo_url: "https://smbcircle.com/x.png", member_admin_url: "https://smbcircle.com/cms/members/1", stripe_url: "https://dashboard.stripe.com/test/invoices/in_1" };
     const all: [string, Record<string, unknown>][] = [
       ["upgrade-receipt", { plan_name: "Plus", plan_period: "Yearly", plan_price: "$240.00", tax: "$31.20", tax_label: "GST/HST", total: "$271.20", invoice_no: "SME-1", card: "Visa ending 4242", paid_date: "November 29, 2026", renew_date: "November 29, 2027", gst_no: "1", invoice_url: "https://x", billing_url: "https://x", digest_url: "https://x", group_url: "https://x", viewers_url: "https://x" }],
       ["renewal-receipt", { plan_name: "Plus", card: "Visa ending 4242", tax_label: "GST/HST", gst_no: "1", invoice_url: "https://x", billing_url: "https://x", month_invoice: "SME-2", month_paid: "November 29, 2026", month_period: "Monthly", month_price: "$25.00", month_tax: "$3.25", month_total: "$28.25", next_charge: "December 29, 2026" }],
@@ -40,7 +40,7 @@ describe("billing emails (Update 60)", () => {
       ["payment-failed", { plan_name: "Plus", card: "Visa ending 4242", fail_amount: "$28.25", retry_date: "December 2, 2026", update_card_url: "https://x" }],
     ];
     for (const [id, vars] of all) {
-      const m = await renderEmail(id, { ...commonVars("https://smehub.ca", "Alex", { fullName: "Alex Morgan" }), ...vars });
+      const m = await renderEmail(id, { ...commonVars("https://smbcircle.com", "Alex", { fullName: "Alex Morgan" }), ...vars });
       const r = finishFooter(m.html, m.text, { to: "a@b.ca" });
       expect(left(r.html + r.text + m.subject), id).toBe(false);
       expect(m.subject.length, id).toBeGreaterThan(0);

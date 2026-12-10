@@ -191,7 +191,7 @@ export function Editor({ course, groups, members, initialTab }: { course: EdCour
                 </div>
               </div>
             </div>
-            <p className="small muted">Course link: smehub.ca/courses/{c.slug}</p>
+            <p className="small muted">Course link: smbcircle.com/courses/{c.slug}</p>
           </>
         )}
         {tab === "content" && (

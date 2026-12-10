@@ -14,7 +14,7 @@ import { useAppPrefs } from "@/lib/prefs";
 import { afterSignIn, enabledProviders, needsFinish, signInWithApple, signInWithBrowser, type Provider, type SocialResult } from "@/lib/social";
 
 /**
- * The same account as smehub.ca: email and password, or Google, LinkedIn and (on iPhone) Apple. A new Google, LinkedIn
+ * The same account as smbcircle.com: email and password, or Google, LinkedIn and (on iPhone) Apple. A new Google, LinkedIn
  * or Apple member gives the sign-up form's details once on "Finish your profile"; email sign-up stays on the website
  * (its checks and welcome emails run there).
  */

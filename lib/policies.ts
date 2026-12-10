@@ -24,7 +24,7 @@ export const POLICIES_V2: Policy[] = [
   "b": [
    [
     "p",
-    "Cmarketing Inc. operates the CanadianSME Small Business Hub (\"Hub\", \"we\", \"us\"). These terms apply to smehub.ca and to the community services we provide there. When you create an account, we ask you to agree to these terms and the Community Guidelines. Additional terms shown when you purchase, teach or host apply to that activity. The Privacy Policy explains our information practices and the choices available to you."
+    "Cmarketing Inc. operates the CanadianSME Small Business Hub (\"Hub\", \"we\", \"us\"). These terms apply to smbcircle.com and to the community services we provide there. When you create an account, we ask you to agree to these terms and the Community Guidelines. Additional terms shown when you purchase, teach or host apply to that activity. The Privacy Policy explains our information practices and the choices available to you."
    ],
    [
     "h",
@@ -32,7 +32,7 @@ export const POLICIES_V2: Policy[] = [
    ],
    [
     "p",
-    "Create an account with accurate information and an email address you control. You must have reached the age of majority where you live to open a new account under these terms. If you manage a company page, buy a plan or make an offer on behalf of an organization, you confirm you have authority to do so. Keep your credentials private and tell support@smehub.ca promptly if someone gains access. Tell us if authority over a company page changes. We may verify a change with an authorized representative before transferring control."
+    "Create an account with accurate information and an email address you control. You must have reached the age of majority where you live to open a new account under these terms. If you manage a company page, buy a plan or make an offer on behalf of an organization, you confirm you have authority to do so. Keep your credentials private and tell notifications@smbcircle.com promptly if someone gains access. Tell us if authority over a company page changes. We may verify a change with an authorized representative before transferring control."
    ],
    [
     "h",
@@ -80,7 +80,7 @@ export const POLICIES_V2: Policy[] = [
    ],
    [
     "p",
-    "We may restrict content or an account to address abuse, fraud, risks to members or repeated breaches. The Community Guidelines explain how we assess reports and how to appeal by email. You may request account closure at support@smehub.ca. If a paid plan is active, we will stop future renewals when we process closure and confirm the effective date. You can also cancel the plan directly under the Membership Terms. The Privacy Policy explains what information may remain."
+    "We may restrict content or an account to address abuse, fraud, risks to members or repeated breaches. The Community Guidelines explain how we assess reports and how to appeal by email. You may request account closure at notifications@smbcircle.com. If a paid plan is active, we will stop future renewals when we process closure and confirm the effective date. You can also cancel the plan directly under the Membership Terms. The Privacy Policy explains what information may remain."
    ],
    [
     "h",
@@ -92,7 +92,7 @@ export const POLICIES_V2: Policy[] = [
    ],
    [
     "p",
-    "Ontario law and applicable federal Canadian law govern these terms, subject to mandatory protections where you live. You may raise a dispute at support@smehub.ca or use a court or complaint process available to you by law. If a court finds one provision unenforceable, the remaining provisions continue where they can operate independently."
+    "Ontario law and applicable federal Canadian law govern these terms, subject to mandatory protections where you live. You may raise a dispute at notifications@smbcircle.com or use a court or complaint process available to you by law. If a court finds one provision unenforceable, the remaining provisions continue where they can operate independently."
    ],
    [
     "h",
@@ -100,7 +100,7 @@ export const POLICIES_V2: Policy[] = [
    ],
    [
     "p",
-    "We will date revised terms, give reasonable advance notice of material changes where practicable, and obtain fresh agreement where required. A later version does not remove an entitlement already purchased. Contact Cmarketing Inc., 6345 Dixie Road, Unit 202, Mississauga, Ontario L5T 2E6, Canada, or support@smehub.ca."
+    "We will date revised terms, give reasonable advance notice of material changes where practicable, and obtain fresh agreement where required. A later version does not remove an entitlement already purchased. Contact Cmarketing Inc., 6345 Dixie Road, Unit 202, Mississauga, Ontario L5T 2E6, Canada, or notifications@smbcircle.com."
    ]
   ],
   "slug": "terms"
@@ -287,7 +287,7 @@ export const POLICIES_V2: Policy[] = [
    ],
    [
     "p",
-    "Cancel in your account's membership settings or email support@smehub.ca with the account email and plan name. To stop the next renewal, submit the request before the renewal date. Keep the confirmation. We will use the time we received your request if we process an emailed cancellation later. Cancellation stops future renewals. You retain paid access through the period you have paid for unless you request account closure or a restriction applies under the Community Guidelines."
+    "Cancel in your account's membership settings or email notifications@smbcircle.com with the account email and plan name. To stop the next renewal, submit the request before the renewal date. Keep the confirmation. We will use the time we received your request if we process an emailed cancellation later. Cancellation stops future renewals. You retain paid access through the period you have paid for unless you request account closure or a restriction applies under the Community Guidelines."
    ],
    [
     "h",
@@ -395,7 +395,7 @@ export const POLICIES_V2: Policy[] = [
    ],
    [
     "p",
-    "Send the link, placement or recording timestamp to support@smehub.ca. Identify the relationship or claim in question and include any supporting source. We may add a label, seek substantiation, correct the placement or remove it. Sponsors and advertisers are subject to the Community Guidelines, including the restrictions on unsolicited messages and harvesting member data."
+    "Send the link, placement or recording timestamp to notifications@smbcircle.com. Identify the relationship or claim in question and include any supporting source. We may add a label, seek substantiation, correct the placement or remove it. Sponsors and advertisers are subject to the Community Guidelines, including the restrictions on unsolicited messages and harvesting member data."
    ]
   ],
   "slug": "advertising-policy"
@@ -409,7 +409,7 @@ export const POLICIES_V2: Policy[] = [
   "b": [
    [
     "p",
-    "You can request help signing up, navigating the directory, reading content, taking a course, attending an event or using a reporting channel. Email support@smehub.ca or call 416-655-0205. Give the page or event name, the barrier you encountered, your preferred format and how we can contact you. You may ask someone else to submit a request on your behalf."
+    "You can request help signing up, navigating the directory, reading content, taking a course, attending an event or using a reporting channel. Email notifications@smbcircle.com or call 416-655-0205. Give the page or event name, the barrier you encountered, your preferred format and how we can contact you. You may ask someone else to submit a request on your behalf."
    ],
    [
     "h",
@@ -451,7 +451,7 @@ export const POLICIES_V2: Policy[] = [
    ],
    [
     "p",
-    "Email support@smehub.ca with the page link, account or event name, approximate date, and a brief explanation. Identify the exact passage, image, claim or behaviour and the action you are requesting. For a correction, include a reliable source. For a privacy concern, describe what was exposed without repeating the sensitive data. For harmful imagery, send the location only. Avoid downloading or forwarding it."
+    "Email notifications@smbcircle.com with the page link, account or event name, approximate date, and a brief explanation. Identify the exact passage, image, claim or behaviour and the action you are requesting. For a correction, include a reliable source. For a privacy concern, describe what was exposed without repeating the sensitive data. For harmful imagery, send the location only. Avoid downloading or forwarding it."
    ],
    [
     "p",
@@ -475,7 +475,7 @@ export const POLICIES_V2: Policy[] = [
    ],
    [
     "p",
-    "Email support@smehub.ca with the subject \"Community appeal\". Identify the decision and explain which evidence, permission or context we should reconsider. You may use this route after losing account access. Knowingly false reports and retaliation are prohibited. An honest report that cannot be substantiated is welcome."
+    "Email notifications@smbcircle.com with the subject \"Community appeal\". Identify the decision and explain which evidence, permission or context we should reconsider. You may use this route after losing account access. Knowingly false reports and retaliation are prohibited. An honest report that cannot be substantiated is welcome."
    ]
   ],
   "slug": "content-complaints"
@@ -497,7 +497,7 @@ export const POLICIES_V2: Policy[] = [
    ],
    [
     "p",
-    "You may join the Hub or purchase a membership without subscribing to optional promotional email. Use the unsubscribe link in a marketing email or write to support@smehub.ca. We process marketing unsubscribe requests without charge and within 10 business days. Essential messages about your account or order may continue. We do not use a receipt or security alert as a substitute for a marketing campaign."
+    "You may join the Hub or purchase a membership without subscribing to optional promotional email. Use the unsubscribe link in a marketing email or write to notifications@smbcircle.com. We process marketing unsubscribe requests without charge and within 10 business days. Essential messages about your account or order may continue. We do not use a receipt or security alert as a substitute for a marketing campaign."
    ],
    [
     "p",
@@ -509,7 +509,7 @@ export const POLICIES_V2: Policy[] = [
    ],
    [
     "p",
-    "A connection, group membership, directory entry, badge scan or event attendance does not by itself give a member permission to add someone to a mailing list. Ask before sending a private pitch. If a member invites one proposal, use that invitation for the requested proposal. Do not sell, export or scrape Hub contact lists. Report unwanted outreach to support@smehub.ca with the sender, approximate date and a short description."
+    "A connection, group membership, directory entry, badge scan or event attendance does not by itself give a member permission to add someone to a mailing list. Ask before sending a private pitch. If a member invites one proposal, use that invitation for the requested proposal. Do not sell, export or scrape Hub contact lists. Report unwanted outreach to notifications@smbcircle.com with the sender, approximate date and a short description."
    ]
   ],
   "slug": "email-preferences"
@@ -655,7 +655,7 @@ export const POLICIES_V2: Policy[] = [
    ],
    [
     "p",
-    "To request a correction or removal, email support@smehub.ca with the page link, the passage or image at issue, the reason for your request and any supporting source. If the issue concerns ownership, identify the original work and your relationship to it. For sensitive or exploitative imagery, send the location and a brief description only. Please do not download or forward the material."
+    "To request a correction or removal, email notifications@smbcircle.com with the page link, the passage or image at issue, the reason for your request and any supporting source. If the issue concerns ownership, identify the original work and your relationship to it. For sensitive or exploitative imagery, send the location and a brief description only. Please do not download or forward the material."
    ],
    [
     "p",
@@ -667,7 +667,7 @@ export const POLICIES_V2: Policy[] = [
    ],
    [
     "p",
-    "Email support@smehub.ca with the subject \"Community concern\". You can report conduct you experienced or witnessed, including a private message, a business listing, a moderator's conduct or an incident at a Hub event. For a discrimination concern, you may also contact info@canadiansme.ca or call 416-655-0205."
+    "Email notifications@smbcircle.com with the subject \"Community concern\". You can report conduct you experienced or witnessed, including a private message, a business listing, a moderator's conduct or an incident at a Hub event. For a discrimination concern, you may also contact info@canadiansme.ca or call 416-655-0205."
    ],
    [
     "p",
@@ -687,11 +687,11 @@ export const POLICIES_V2: Policy[] = [
    ],
    [
     "p",
-    "Where practical, we explain the rule involved and what the member can do next. We may limit the details we share to protect the people involved. If you believe we made a mistake, email support@smehub.ca with the subject \"Community appeal\". Identify the decision, explain what you believe we missed and include any relevant context. You can use email even if you cannot sign in. We may uphold, change or reverse the decision after review."
+    "Where practical, we explain the rule involved and what the member can do next. We may limit the details we share to protect the people involved. If you believe we made a mistake, email notifications@smbcircle.com with the subject \"Community appeal\". Identify the decision, explain what you believe we missed and include any relevant context. You can use email even if you cannot sign in. We may uphold, change or reverse the decision after review."
    ],
    [
     "p",
-    "These guidelines work alongside the Hub's General Terms & Conditions and SMB Hub Discrimination Policy. Updates will appear on this page. Questions about participating or applying these guidelines in your group are welcome at support@smehub.ca."
+    "These guidelines work alongside the Hub's General Terms & Conditions and SMB Hub Discrimination Policy. Updates will appear on this page. Questions about participating or applying these guidelines in your group are welcome at notifications@smbcircle.com."
    ]
   ],
   "slug": "community-guidelines"

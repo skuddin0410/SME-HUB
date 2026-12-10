@@ -31,7 +31,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 
 
 /**
- * The SMB Circle logo from smehub.ca: the red maple roundel and the SMB CIRCLE wordmark
+ * The SMB Circle logo from smbcircle.com: the red maple roundel and the SMB CIRCLE wordmark
  * (public/brand, transparent PNGs at twice the size they are shown, so they stay sharp on retina screens).
  * On small phones only the roundel shows; onDark swaps in the white-lettered version.
  */
@@ -196,7 +196,7 @@ export function SiteNav({
           </nav>
         )}
 
-        {/* right: the smehub.ca menus (About, Explore, Help), then notifications, me, upgrade */}
+        {/* right: the smbcircle.com menus (About, Explore, Help), then notifications, me, upgrade */}
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           <div className="relative hidden lg:block shrink-0">
             <button type="button" onClick={() => toggle("about")} aria-label="About" aria-expanded={open === "about"} className={open === "about" ? MENU_BTN_ON : MENU_BTN}>

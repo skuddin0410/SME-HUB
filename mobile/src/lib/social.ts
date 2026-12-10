@@ -8,7 +8,7 @@ import { SITE_URL, SUPABASE_KEY, SUPABASE_URL } from "./config";
 import { supabase } from "./supabase";
 
 /**
- * Google, LinkedIn and Apple sign-in, on the same Supabase account as smehub.ca.
+ * Google, LinkedIn and Apple sign-in, on the same Supabase account as smbcircle.com.
  * - Google and LinkedIn open in the phone's secure sign-in sheet and come back to smehub://auth/callback with a
  *   one-time code (PKCE), which is traded for a session here. No secret is ever in the app.
  * - Apple uses the iPhone's own Sign in with Apple, then Supabase checks Apple's signed token (with a one-time nonce).

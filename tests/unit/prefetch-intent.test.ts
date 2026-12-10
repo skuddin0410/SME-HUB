@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { prefetchable } from "@/lib/prefetch-intent";
 
-const at = "https://test.smehub.ca/feed";
+const at = "https://test.smbcircle.com/feed";
 
 describe("prefetchable: which links may load before the click", () => {
   it("allows the Hub's own pages", () => {
-    expect(prefetchable("https://test.smehub.ca/members", at)).toBe("/members");
+    expect(prefetchable("https://test.smbcircle.com/members", at)).toBe("/members");
     expect(prefetchable("/businesses/maple-bakery", at)).toBe("/businesses/maple-bakery");
     expect(prefetchable("/unstuck/forum?topic=money", at)).toBe("/unstuck/forum?topic=money");
   });

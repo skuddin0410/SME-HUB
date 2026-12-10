@@ -27,7 +27,7 @@ function Shell({ current, children }: { current: string; children: React.ReactNo
           <div className="card">
             <h2>Questions?</h2>
             <p className="muted small">The CanadianSME team answers every message, usually within one business day.</p>
-            <span className="small">support@smehub.ca</span>
+            <span className="small">notifications@smbcircle.com</span>
             <Link className="small" href="/contact">All contact details</Link>
           </div>
         </aside>
@@ -108,7 +108,7 @@ export function PolicyView({ p }: { p: Policy }) {
           })}
         </div>
         <footer className="polfoot">
-          <span>Questions about this policy? Email <a href="mailto:support@smehub.ca">support@smehub.ca</a>.<br />Cmarketing Inc., 6345 Dixie Road, Unit 202, Mississauga, ON L5T 2E6</span>
+          <span>Questions about this policy? Email <a href="mailto:notifications@smbcircle.com">notifications@smbcircle.com</a>.<br />Cmarketing Inc., 6345 Dixie Road, Unit 202, Mississauga, ON L5T 2E6</span>
           <span className="row"><PrintButton /><Link className="btn sm ghost" href="/policies">All policies</Link></span>
         </footer>
       </article>
@@ -141,7 +141,7 @@ export function PolicyIndex() {
           );
         })}
         <div className="polhelp">
-          <div><b>Need help reading a policy?</b><span>Email <a href="mailto:support@smehub.ca">support@smehub.ca</a> or call <a href="tel:+14166550205">416-655-0205</a>. We can send it in another format.</span></div>
+          <div><b>Need help reading a policy?</b><span>Email <a href="mailto:notifications@smbcircle.com">notifications@smbcircle.com</a> or call <a href="tel:+14166550205">416-655-0205</a>. We can send it in another format.</span></div>
           <CookieButton className="btn sm ghost" />
         </div>
       </div>

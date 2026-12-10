@@ -25,7 +25,7 @@ test("a member sees another member's Details in groups, with what is not shown t
   await expect(row("Past businesses and roles")).toContainText("Hotel Le Germain · 2008 to 2014");
   await expect(card.locator(".frow .fv")).toHaveCount(0); // the audience labels are for the member themself
   await expect(card.getByText("Not shown to you: Email (my connections), Phone (my connections).")).toBeVisible();
-  await expect(card.getByRole("button", { name: "smehub.ca/members/00000000-0000-4000-8000-000000000011" })).toBeVisible();
+  await expect(card.getByRole("button", { name: "smbcircle.com/members/00000000-0000-4000-8000-000000000011" })).toBeVisible();
   await expect(card.getByRole("link", { name: "Who can see this" })).toHaveCount(0);
   // Details sits after Recommendations, and the old "Find me online" card is part of it now
   await expect(page.getByRole("heading", { name: "Find me online" })).toHaveCount(0);

@@ -50,7 +50,7 @@ export async function startWorkVerification(email: string): Promise<R> {
   );
   if (error) return NOT_READY;
   const h = await headers();
-  const site = siteOrigin(h, `https://${h.get("host") ?? "smehub.ca"}/`);
+  const site = siteOrigin(h, `https://${h.get("host") ?? "smbcircle.com"}/`);
   try {
     const first = String((u?.user_metadata as Record<string, unknown> | undefined)?.first_name ?? "") || null;
     const message = await renderEmail("verify-work-email", { ...commonVars(site, first), email: e, verify_code: spaced(code), work_email: e, work_domain: domain });

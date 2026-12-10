@@ -10,7 +10,7 @@ export type ContactInput = { name: string; email: string; business: string; topi
 
 /**
  * Update 24: a message from the Contact us page. Saved in the database (only the team can read it), sent to the inbox
- * for its topic (support@smehub.ca or info@canadiansme.ca, replying goes straight to the sender) and a copy is
+ * for its topic (notifications@smbcircle.com or info@canadiansme.ca, replying goes straight to the sender) and a copy is
  * emailed to the sender.
  */
 export async function sendContact(input: ContactInput): Promise<{ ok?: boolean; error?: string }> {
@@ -32,7 +32,7 @@ export async function sendContact(input: ContactInput): Promise<{ ok?: boolean; 
   const { data } = await supabase.auth.getClaims();
   const userId = (data?.claims?.sub as string | undefined) ?? null;
   const { error } = await supabase.from("contact_messages").insert({ name, email, business, topic, message, user_id: userId });
-  if (error) return { error: error.message.includes("too many") ? "You’ve sent a few messages already. Please wait an hour, or email support@smehub.ca." : "Your message could not be sent. Please email support@smehub.ca." };
+  if (error) return { error: error.message.includes("too many") ? "You’ve sent a few messages already. Please wait an hour, or email notifications@smbcircle.com." : "Your message could not be sent. Please email notifications@smbcircle.com." };
 
   const label = topicLabel(topic);
   const key = `contact-${email}-${Date.now()}`;

@@ -4,7 +4,7 @@ import { siteUrl } from "@/lib/courses-mail";
 
 export const dynamic = "force-dynamic";
 
-/** Update 36: an Advisor's booking page link, smehub.ca/advisors/<handle>: their profile, at the booking calendar. */
+/** Update 36: an Advisor's booking page link, smbcircle.com/advisors/<handle>: their profile, at the booking calendar. */
 export async function GET(_req: Request, { params }: { params: Promise<{ handle: string }> }) {
   const { handle } = await params;
   const site = siteUrl();

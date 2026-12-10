@@ -6,7 +6,7 @@ describe("short links", () => {
   it("shows the domain plus the start of the path", () => {
     expect(shortLink("https://www.yealink.com/en/product-list/video-conferencing?utm_source=x")).toBe("yealink.com/en/product-list/vi…");
     expect(shortLink("www.canadiansme.ca")).toBe("canadiansme.ca");
-    expect(shortLink("https://smehub.ca/help")).toBe("smehub.ca/help");
+    expect(shortLink("https://smbcircle.com/help")).toBe("smbcircle.com/help");
   });
   it("opens the full address with tracking removed, https only for www links", () => {
     expect(linkHref("https://shop.ca/a?utm_source=news&id=4&fbclid=1")).toBe("https://shop.ca/a?id=4");

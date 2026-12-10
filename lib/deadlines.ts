@@ -147,7 +147,7 @@ export function dxHow(o: DlItem, s: DlSetup | null): string[] {
 
 const icsEsc = (t: string) => String(t || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
 /** A calendar file: each date an all-day event, with an alarm for each reminder the member chose (14, 7 or 1 day). */
-export function deadlinesIcs(list: DlItem[], rem: DlRem, site = "https://smehub.ca", name = "My deadlines (SMB Circle)") {
+export function deadlinesIcs(list: DlItem[], rem: DlRem, site = "https://smbcircle.com", name = "My deadlines (SMB Circle)") {
   const host = site.replace(/^https?:\/\//, "");
   const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SMB Circle//My deadlines//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", `X-WR-CALNAME:${icsEsc(name)}`, "REFRESH-INTERVAL;VALUE=DURATION:PT12H"];
   const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";

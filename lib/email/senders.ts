@@ -24,28 +24,34 @@ export const SENDERS = Object.keys(DISPLAY) as Sender[];
 
 /** The sending domain. Override with EMAIL_DOMAIN (for a staging domain, say). */
 export function emailDomain() {
-  return (process.env.EMAIL_DOMAIN ?? "smehub.ca").trim().toLowerCase();
+  return (process.env.EMAIL_DOMAIN ?? "smbcircle.com").trim().toLowerCase();
 }
 
-/** Every email goes out from the one inbox the team reads, support@ (each sender keeps its own name). */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept so callers still say which sender
-export function senderAddress(_sender: Sender) {
-  return `support@${emailDomain()}`;
+/**
+ * Three addresses (Dec 10, SMB Circle on smbcircle.com):
+ * - billing@: receipts, failed payments, renewals, cancellations; replies come back to billing@
+ * - support@: sign-up, passwords, codes, notifications and every other email members get
+ * - notifications@: the inbox the team reads, where replies, contact messages and team alerts land
+ */
+export function senderAddress(sender: Sender) {
+  return `${sender === "billing" ? "billing" : "support"}@${emailDomain()}`;
 }
 
-/** "SMB Circle Security <support@smehub.ca>" */
+/** "SMB Circle Security <support@smbcircle.com>" */
 export function fromHeader(sender: Sender) {
   return `${DISPLAY[sender]} <${senderAddress(sender)}>`;
 }
 
-/** Where a reply should land: support@, the inbox people read. */
-export function replyTo() {
-  return `support@${emailDomain()}`;
+/** Where a reply should land: billing@ for billing emails, otherwise notifications@, the inbox the team reads. */
+export function replyTo(sender?: Sender) {
+  return `${sender === "billing" ? "billing" : "notifications"}@${emailDomain()}`;
 }
 
-/** The sender key for a catalogue line such as "SMB Circle Security <security@smehub.ca>". */
+/** The sender key for a catalogue line such as "SMB Circle Security <support@smbcircle.com>". */
 export function senderFromCatalogue(line: string): Sender {
-  const local = /<([a-z]+)@/.exec(line)?.[1] as Sender | undefined;
-  if (!local || !(local in DISPLAY)) throw new Error(`Unknown sender in catalogue: ${line}`);
-  return local;
+  // the display name decides ("SMB Circle Billing <billing@…>"); the address no longer names the sender
+  const name = line.replace(/\s*<[^>]*>\s*$/, "").trim();
+  const found = (Object.keys(DISPLAY) as Sender[]).find((k) => DISPLAY[k] === name);
+  if (!found) throw new Error(`Unknown sender in catalogue: ${line}`);
+  return found;
 }

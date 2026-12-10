@@ -68,7 +68,7 @@ export function HcContact() {
       <span className="sq big"><Ic n="msg" s={22} /></span>
       <div className="stack grow" style={{ gap: 3 }}>
         <strong>Still need help?</strong>
-        <span className="muted small">Email support@smehub.ca or send us a message. A person on the SMB Circle team replies within one working day.</span>
+        <span className="muted small">Email notifications@smbcircle.com or send us a message. A person on the SMB Circle team replies within one working day.</span>
       </div>
       <Link className="btn" href="/contact">Contact us</Link>
     </section>
@@ -187,7 +187,7 @@ export function HelpHome({ popular, topics, chips, q0, hits0 }: { popular: PopIt
               <div className="card axbox">
                 <span className="axbig"><Ic n="mail" s={22} /></span>
                 <b>Email the team</b>
-                <span className="small muted">support@smehub.ca · reply within 1 working day</span>
+                <span className="small muted">notifications@smbcircle.com · reply within 1 working day</span>
                 <Link className="btn sm ghost" href="/contact">Contact us</Link>
               </div>
               <div className="card axbox">

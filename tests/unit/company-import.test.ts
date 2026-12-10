@@ -248,7 +248,7 @@ describe("set-up links", () => {
     }
     expect(seen.size).toBe(1000);
     expect(SETUP_DAYS).toBe(14);
-    expect(setupUrl("https://test.smehub.ca/", "abc")).toBe("https://test.smehub.ca/auth/setup?t=abc");
+    expect(setupUrl("https://test.smbcircle.com/", "abc")).toBe("https://test.smbcircle.com/auth/setup?t=abc");
   });
   it("hashSetupToken refuses wrong lengths and characters", async () => {
     const { hashSetupToken } = await import("@/lib/import/setup-token");

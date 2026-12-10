@@ -51,7 +51,7 @@ The pages show the design and behaviour. The checks in `auth.js` are for the pre
 
 ## How to send
 
-1. **Host the assets** on a public HTTPS URL, for example `https://smehub.ca/email-assets/`, and pass it as `assets_url`. Use no trailing slash; the templates add `/logo.png`.
+1. **Host the assets** on a public HTTPS URL, for example `https://smbcircle.com/email-assets/`, and pass it as `assets_url`. Use no trailing slash; the templates add `/logo.png`.
 2. **Render with Handlebars** (works as-is in Postmark, SendGrid dynamic templates, Mailgun or `handlebars` in Node):
    - Plain variables use double braces: `{{first_name}}`.
    - Lists use `{{#each people}}…{{/each}}`. Each item needs the fields in the catalogue's `list_fields`, for example `name`, `role`, `why`, `photo_url` and `url`.
@@ -66,15 +66,15 @@ The pages show the design and behaviour. The checks in `auth.js` are for the pre
 
 ## Senders to set up
 
-Use these addresses. Set up SPF, DKIM and DMARC for smehub.ca first.
+Use these addresses. Set up SPF, DKIM and DMARC for smbcircle.com first.
 
 | Sender | Used for |
 |---|---|
-| `SMB Circle <hello@smehub.ca>` | Welcome, community, network, digests, events. Reply-to: support@smehub.ca |
-| `SMB Circle Security <security@smehub.ca>` | Password reset, password changed, new sign-in, email changed |
-| `SMB Circle Billing <billing@smehub.ca>` | Receipts, failed payments, renewals, cancellations |
-| `SMB Circle Business <business@smehub.ca>` | Business page reviews, approvals, quote requests, reviews |
-| `SMB Circle Community Team <community@smehub.ca>` | Group approvals, blog approvals, report outcomes, content removal, internal Hub team alerts |
+| `SMB Circle <support@smbcircle.com>` | Welcome, community, network, digests, events. Reply-to: notifications@smbcircle.com |
+| `SMB Circle Security <support@smbcircle.com>` | Password reset, password changed, new sign-in, email changed |
+| `SMB Circle Billing <billing@smbcircle.com>` | Receipts, failed payments, renewals, cancellations |
+| `SMB Circle Business <support@smbcircle.com>` | Business page reviews, approvals, quote requests, reviews |
+| `SMB Circle Community Team <support@smbcircle.com>` | Group approvals, blog approvals, report outcomes, content removal, internal Hub team alerts |
 
 ## Rules
 
@@ -122,7 +122,7 @@ Rules for the new ones:
 - Hub team emails go only to staff accounts with the admin role, never to members.
 - "Terms or privacy policy updated" must go out at least 30 days before the change takes effect.
 - "Security incident notice" is sent only if there's a real risk of significant harm (PIPEDA rule). Have a lawyer approve the wording and report to the Office of the Privacy Commissioner first. Legal notices go to every member, even if they've turned off other emails.
-- Set up privacy@smehub.ca as an inbox; the legal emails point members to it.
+- Set up notifications@smbcircle.com as an inbox; the legal emails point members to it.
 
 ## Conditional parts (added in the Nov 22 review)
 
@@ -168,7 +168,7 @@ Rules:
 - **sale-new-enquiry** goes to the seller when a buyer contacts them. It shows how the buyer will pay and when they want to buy.
 - **sale-enquiry-sent** goes to the buyer as a confirmation, with safety tips.
 - **sale-saved-update** goes to members who saved a listing when its price or status changes.
-- Sender: SMB Circle Business <business@smehub.ca>. Members can turn all four off.
+- Sender: SMB Circle Business <support@smbcircle.com>. Members can turn all four off.
 
 ## Billing emails: who gets what (Update 60)
 
@@ -186,7 +186,7 @@ Every payment or plan change sends one email to the member **and** one to the Hu
 | 14 days before a yearly renewal | `renewal-reminder` | – |
 | 30 days before the card expires | `card-expiring` | – |
 
-- Send the Hub team emails to one address set in settings, `BILLING_TEAM_EMAIL` (start with `billing@smehub.ca`). Don't hard-code it.
+- Send the Hub team emails to one address set in settings, `BILLING_TEAM_EMAIL` (start with `billing@smbcircle.com`). Don't hard-code it.
 - Trigger them from the Stripe webhooks: `invoice.paid` (receipts and payment received), `invoice.payment_failed`, `customer.subscription.updated` (upgrade or lower plan) and `customer.subscription.deleted` (cancelled or moved to Free). Use the Stripe event id so a repeated webhook never sends the same email twice.
 - Schedule a lower plan for the end of the paid period; the member keeps the higher plan until `change_date`.
 
@@ -213,7 +213,7 @@ New variables used on every email: `full_name`, `headline` (optional), `why_url`
 - Brand colours: navy `#0D1759` for headings, blue `#2F2CF9` for buttons, links and the top stripe, `#4A5072` for body text and `#F4F6FF` for the background. Red is no longer used, except in the password-strength meter.
 - Buttons are rectangles with 6px corners, the same as the website.
 - The name SME Hub is now SMB Circle in every subject line, preview text, body and footer, including the trademark line.
-- Not changed: web addresses and email addresses still use smehub.ca (for example support@smehub.ca). Change these when the new domain is ready.
+- Not changed: web addresses and email addresses still use smbcircle.com (for example notifications@smbcircle.com). Change these when the new domain is ready.
 
 ## 31 emails added (5 December 2026)
 

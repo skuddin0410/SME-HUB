@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { buildAuthEmails, confirmLink, type HookPayload } from "@/lib/auth/hook-emails";
 
-const site = "https://smehub.ca";
+const site = "https://smbcircle.com";
 const payload = (type: string, extra: Partial<HookPayload["email_data"]> = {}, user: Partial<HookPayload["user"]> = {}): HookPayload => ({
   user: { email: "ana@example.com", ...user },
-  email_data: { token: "123456", token_hash: "hash-a", redirect_to: "https://smehub.ca/feed", email_action_type: type, site_url: "x", token_new: "", token_hash_new: "", ...extra },
+  email_data: { token: "123456", token_hash: "hash-a", redirect_to: "https://smbcircle.com/feed", email_action_type: type, site_url: "x", token_new: "", token_hash_new: "", ...extra },
 });
 /** every address the email links to, decoded */
 const links = (html: string) => [...html.matchAll(/href="([^"]+)"/g)].map((m) => decodeURIComponent(m[1].replace(/&amp;/g, "&").replace(/&#x3D;/g, "=")));
@@ -13,7 +13,7 @@ const confirm = (html: string) => links(html).find((l) => l.includes("/auth/conf
 describe("confirmLink", () => {
   it("points to our confirm page with the token", () => {
     const u = new URL(confirmLink(site, "abc", "email", "/feed"));
-    expect(u.origin + u.pathname).toBe("https://smehub.ca/auth/confirm");
+    expect(u.origin + u.pathname).toBe("https://smbcircle.com/auth/confirm");
     expect(u.searchParams.get("token_hash")).toBe("abc");
     expect(u.searchParams.get("type")).toBe("email");
     expect(u.searchParams.get("next")).toBe("/feed");
@@ -33,7 +33,7 @@ describe("buildAuthEmails", () => {
     expect(m.message.html).toContain("60 minutes");
   });
   it("recovery: sent from security@, always lands on the new password page", async () => {
-    const [m] = await buildAuthEmails(payload("recovery", { redirect_to: "https://smehub.ca/groups" }), site);
+    const [m] = await buildAuthEmails(payload("recovery", { redirect_to: "https://smbcircle.com/groups" }), site);
     expect(m.message.from).toBe("security");
     expect(m.message.subject).toBe("Reset your SMB Circle password");
     expect(confirm(m.message.html)).toContain("type=recovery&next=/auth/update-password");

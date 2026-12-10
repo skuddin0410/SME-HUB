@@ -7,8 +7,8 @@ export const dynamic = "force-dynamic";
 
 /**
  * Update 49: renewals, expiries, refunds and revokes that happen in the stores, with no app open.
- *   Apple: App Store Server Notifications V2 -> https://smehub.ca/api/store/notify?src=apple
- *   Google: Real-time developer notifications (Pub/Sub push) -> https://smehub.ca/api/store/notify?src=google&key=<GOOGLE_RTDN_KEY>
+ *   Apple: App Store Server Notifications V2 -> https://smbcircle.com/api/store/notify?src=apple
+ *   Google: Real-time developer notifications (Pub/Sub push) -> https://smbcircle.com/api/store/notify?src=google&key=<GOOGLE_RTDN_KEY>
  * Each notification is looked up again with the store before anything changes.
  */
 type Admin = NonNullable<ReturnType<typeof serviceClient>>;

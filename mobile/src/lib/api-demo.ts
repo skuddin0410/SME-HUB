@@ -434,9 +434,9 @@ export const demoApi: Partial<Record<keyof typeof L, unknown>> = {
   mobileSettingsRaw: async () => null,
   siteContent: async () => ({
     blog: [
-      { title: "How a Toronto bakery landed a national grocer", url: "https://smehub.ca/blog", image: IMG("post-grants.jpg") },
-      { title: "Five ways to win local customers on $200", url: "https://smehub.ca/blog", image: IMG("course-marketing200.jpg") },
+      { title: "How a Toronto bakery landed a national grocer", url: "https://smbcircle.com/blog", image: IMG("post-grants.jpg") },
+      { title: "Five ways to win local customers on $200", url: "https://smbcircle.com/blog", image: IMG("course-marketing200.jpg") },
     ],
-    news: [], podcast: [{ title: "AI tools that save five hours a week", url: "https://smehub.ca/podcast", image: IMG("course-ai5.jpg") }],
+    news: [], podcast: [{ title: "AI tools that save five hours a week", url: "https://smbcircle.com/podcast", image: IMG("course-ai5.jpg") }],
   }),
 };

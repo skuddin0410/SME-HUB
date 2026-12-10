@@ -51,10 +51,10 @@ describe("CMS group invitations by email", () => {
     expect(parseEmails("  ")).toEqual({ ok: [], bad: [] });
   });
   it("writes an invitation email with the sign-up link and no raw HTML from the group", () => {
-    const m = groupInviteEmail({ group: "Food & <Friends>", description: "Swap suppliers.", inviter: "Priya Raman", url: "https://smehub.ca/auth/sign-up?email=a%40b.ca" });
+    const m = groupInviteEmail({ group: "Food & <Friends>", description: "Swap suppliers.", inviter: "Priya Raman", url: "https://smbcircle.com/auth/sign-up?email=a%40b.ca" });
     expect(m.subject).toBe("Priya Raman invited you to Food & <Friends> on SMB Circle");
     expect(m.html).toContain("Food &amp; &lt;Friends&gt;");
     expect(m.html).not.toContain("<Friends>");
-    expect(m.text).toContain("https://smehub.ca/auth/sign-up?email=a%40b.ca");
+    expect(m.text).toContain("https://smbcircle.com/auth/sign-up?email=a%40b.ca");
   });
 });

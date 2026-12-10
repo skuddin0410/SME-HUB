@@ -71,6 +71,6 @@ export async function deadlineFeed(reset = false): Promise<R & { url?: string }>
     const { error } = await supabase.from("deadline_settings").update({ feed_token: token }).eq("user_id", userId);
     if (error) return { error: "The calendar link isn’t ready yet. Please try again later." };
   }
-  const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://smehub.ca").replace(/\/$/, "");
+  const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://smbcircle.com").replace(/\/$/, "");
   return { ok: true, url: `${site.replace(/^https?:\/\//, "webcal://")}/deadlines/${token}.ics` };
 }
