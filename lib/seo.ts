@@ -27,6 +27,8 @@ export const BLOCKED_BOTS = [
   "DataForSeoBot", "SemrushBot-BA", "Scrapy", "magpie-crawler", "Seekr", "Sidetrade indexer bot", "TurnitinBot",
 ];
 export const SITE_NAME = "SMB Circle";
+/** The default link-preview picture (1200 × 630). */
+export const SHARE_CARD = { url: "/brand/share-card.png", width: 1200, height: 630, alt: "SMB Circle: Canada's small business community" };
 export const SITE_DESCRIPTION = "Canada's small business network. Connect, learn and grow with entrepreneurs, professionals and business leaders across Canada.";
 
 /** One or two sentences for a search result, cut at a word. */
@@ -44,8 +46,9 @@ export function pageMeta({ title, description, path, image, type = "website", in
     description: text,
     alternates: { canonical: path },
     robots: index ? undefined : { index: false, follow: false },
-    openGraph: { title, description: text, url: path, type, siteName: SITE_NAME, images: image ? [{ url: image }] : undefined },
-    twitter: { card: image ? "summary_large_image" : "summary", title, description: text },
+    // a page without its own picture shares the SMB Circle card, so link previews (WhatsApp, LinkedIn, Slack) always show one
+    openGraph: { title, description: text, url: path, type, siteName: SITE_NAME, images: [image ? { url: image } : SHARE_CARD] },
+    twitter: { card: "summary_large_image", title, description: text, images: [image ?? SHARE_CARD.url] },
   };
 }
 

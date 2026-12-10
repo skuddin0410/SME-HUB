@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { INDEXABLE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo";
+import { INDEXABLE, SHARE_CARD, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
@@ -16,7 +16,8 @@ export const metadata: Metadata = {
   title: { default: `${SITE_NAME}: Canada's small business network`, template: `%s | ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  openGraph: { siteName: SITE_NAME, type: "website", locale: "en_CA", images: [{ url: "/brand/smb-circle-logo.png" }] },
+  openGraph: { siteName: SITE_NAME, type: "website", locale: "en_CA", images: [SHARE_CARD] },
+  twitter: { card: "summary_large_image", images: [SHARE_CARD.url] },
   // closed to search engines until the real domain is set (see lib/seo.ts)
   robots: INDEXABLE ? { index: true, follow: true } : { index: false, follow: false },
 };
