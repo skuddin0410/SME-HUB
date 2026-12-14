@@ -6,6 +6,7 @@ import { AskBox, GfProvider, ProgramButtons, ReadyCard } from "@/components/gran
 import { getGrant, getGrantMe } from "@/lib/grants-server";
 import { PROV_NAMES } from "@/lib/grants";
 import { pageMeta } from "@/lib/seo";
+import { SredShortcut } from "@/components/tools/sred";
 import "@/styles/tools.css";
 import "@/styles/grants.css";
 
@@ -36,6 +37,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         <div className="gfpage">
           <nav className="crumbs small" aria-label="Breadcrumb"><Link href="/grants">Grant Finder</Link> › {p.name}</nav>
           <GfNote all={[p]} />
+          {p.id === "sred" && <SredShortcut />}
           <div className="gfgrid">
             <div className="stack" style={{ gap: 16 }}>
               <section className="card gfhead">
