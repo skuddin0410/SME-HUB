@@ -1,0 +1,74 @@
+/* Dec 13 (SK): SR&ED Refund Calculator (components/tools/sred.tsx), as approved in the version 2 preview. */
+html .zip .srloc{padding:0!important;overflow:hidden;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+html .zip .srleft{padding:22px 22px 18px;border-right:1px solid var(--line)}
+html .zip .srh{font:800 19px var(--display);margin:0 0 4px}
+html .zip .srsub{margin:0 0 12px}
+html .zip .srlist{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+html .zip .srgrp{display:flex;flex-direction:column;gap:2px;min-width:0}
+html .zip .srgh{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+html .zip .srrow{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;border-left:3px solid transparent;font-size:14px}
+html .zip .srrow input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+html .zip .srrow:hover{background:var(--surface-2)}
+html .zip .srrow:focus-within{box-shadow:0 0 0 2px var(--accent)}
+html .zip .srrow.on{background:#E6F2FA;border-left-color:var(--accent);font-weight:700}
+html .zip .srnm{min-width:0;line-height:1.3}
+html .zip .srrt{font-size:12px;font-weight:700;color:#0068A8;font-variant-numeric:tabular-nums;white-space:nowrap}
+html .zip .srrt.no{color:var(--muted);font-weight:500}
+html .zip .srright{position:relative;background:#E6F2FA;display:flex;flex-direction:column}
+html .zip .srmapbox{flex:1;display:flex;align-items:center;padding:6px 8px 0}
+html .zip .srmapbox svg{width:100%;height:auto;display:block}
+html .zip .srsea{fill:#E6F2FA}
+html .zip .srusa{fill:#F4F6F9;stroke:#DCE3EA;stroke-width:.6}
+html .zip .srlake{fill:#E6F2FA;stroke:#CFE0EC;stroke-width:.4;pointer-events:none}
+html .zip .srpv{fill:#FFFFFF;stroke:#B9CCDB;stroke-width:.8;stroke-linejoin:round;cursor:pointer;transition:fill .2s}
+html .zip .srpv.nocr{fill:#F1F4F7}
+html .zip .srpv:hover{fill:#CFE6F6}
+html .zip .srpv.on{fill:#0079C4;stroke:#04316D;stroke-width:1.2}
+html .zip .srpl{font:700 10px var(--body);letter-spacing:.06em;fill:#8FA3B4;text-anchor:middle;pointer-events:none}
+html .zip .srpin{pointer-events:none}
+html .zip .srpin circle{fill:#F5A524;stroke:#fff;stroke-width:2}
+html .zip .srpin .srpulse{fill:#F5A524;opacity:.35;stroke:none;animation:srpulse 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+html .zip .srpin text{font:800 12px var(--display);fill:#04316D;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:3px}
+@keyframes srpulse{0%{transform:scale(.6);opacity:.5}100%{transform:scale(1.8);opacity:0}}
+@media (prefers-reduced-motion:reduce){html .zip .srpin .srpulse{animation:none}}
+html .zip .srinfo{margin:0 16px 16px;background:var(--surface);border-radius:12px;padding:12px 14px;box-shadow:0 6px 20px rgba(4,49,109,.14);display:flex;flex-direction:column;gap:3px}
+html .zip .srinfo b{font:800 17px var(--display)}
+html .zip .srinfo .small{color:var(--muted);line-height:1.45}
+html .zip .srflag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0068A8}
+html .zip .srcomb{font-size:13px;margin-top:4px;padding-top:6px;border-top:1px solid var(--line)}
+html .zip .srcomb em{font-style:normal;font:800 16px var(--display);color:#04316D;margin-right:4px}
+html .zip .srchk{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+html .zip .srchk input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--accent)}
+html .zip .srchk span{display:flex;flex-direction:column;gap:3px;font-size:14px}
+html .zip .srchk small{color:var(--muted);font-size:12.5px}
+html .zip .tlfs{min-width:0}
+html .zip .srbig{background:linear-gradient(135deg,#E6F2FA,var(--surface));border-color:transparent}
+html .zip .srsplit{display:flex;flex-direction:column;gap:2px;position:relative}
+html .zip .srsplit p{margin:0}
+html .zip .srn{font:800 24px var(--display);font-variant-numeric:tabular-nums}
+html .zip .srdot{width:10px;height:10px;border-radius:50%;position:absolute;top:18px;right:18px}
+html .zip .srdot.cash{background:#1F9D55}
+html .zip .srdot.cut{background:#F5A524}
+html .zip .srhow summary,html .zip .srfaq summary{cursor:pointer;font-weight:700;font-size:14.5px}
+html .zip .srhow p{margin:8px 0 0}
+html .zip .srcta{display:flex;flex-direction:row;gap:14px;align-items:flex-start;border-color:var(--accent)}
+html .zip .srfaq{display:flex;flex-direction:column}
+html .zip .srfaq h2{font:800 16px var(--display);margin:0 0 6px}
+html .zip .srfaq details{border-top:1px solid var(--line);padding:12px 0}
+html .zip .srfaq details p{margin:8px 0 0;font-size:14.5px;line-height:1.6;color:var(--muted)}
+html .zip .srgf{display:flex;flex-direction:row;align-items:center;gap:14px;text-decoration:none;color:inherit;border-color:var(--accent)}
+html .zip .srgf:hover{background:#E6F2FA}
+html.dark .zip .srright,html.dark .zip .srsea,html.dark .zip .srlake,.dark .zip .srright{background:#0E1A24}
+.dark .zip .srsea,.dark .zip .srlake{fill:#0E1A24}
+.dark .zip .srlake{stroke:#1E3344}
+.dark .zip .srusa{fill:#18222C;stroke:#22303C}
+.dark .zip .srpv{fill:#1F2D3A;stroke:#33475A}
+.dark .zip .srpv.nocr{fill:#18232E}
+.dark .zip .srpv:hover{fill:#26425C}
+.dark .zip .srpv.on{fill:#0079C4;stroke:#7CC4F0}
+.dark .zip .srrt,.dark .zip .srflag{color:#7CC4F0}
+.dark .zip .srcomb em{color:#7CC4F0}
+.dark .zip .srrow.on,.dark .zip .srgf:hover{background:#1B2750}
+.dark .zip .srbig{background:linear-gradient(135deg,#1B2750,var(--surface))}
+@media (max-width:860px){html .zip .srloc{grid-template-columns:1fr}html .zip .srleft{border-right:0;border-top:1px solid var(--line);order:2}html .zip .srright{order:1}html .zip .srinfo{margin:0 12px 12px}}
+@media (max-width:420px){html .zip .srlist{grid-template-columns:1fr}}
