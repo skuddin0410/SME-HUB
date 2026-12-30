@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import "@/styles/select-enhancer.css";
 
 /**
  * Dec 3 (SK): every drop-down on the Hub opens a clean, light list of our own instead of the browser's grey one.
