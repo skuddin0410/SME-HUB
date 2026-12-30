@@ -11,6 +11,7 @@ import { SignOutButton } from "@/components/hub-client";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useMaple } from "@/components/maple/provider";
 import type { NavItem } from "@/lib/site";
+import { PREVIEW } from "@/lib/preview";
 import "@/styles/today.css";
 
 type Me = { id: string; full_name: string; avatar_url: string | null; headline?: string | null; plan?: string | null } | null;
@@ -84,7 +85,7 @@ function Col({ title, items }: { title: string; items: NavItem[] }) {
 }
 
 /**
- * The header: logo, search pill, then one bar with Today · Money · Customers · Directory · Community · Explore,
+ * The header: logo, search pill, then one bar with Today · Money · Customers · Suppliers · Community · Explore,
  * then Help, messages, notifications, Me and Upgrade. About and Resources now live inside Explore.
  */
 export function ZipHeader({
@@ -147,8 +148,9 @@ export function ZipHeader({
         { href: "/feed", label: "Today", icon: "home", on: pathname === "/feed" },
         { href: "/grants", label: "Money", icon: "coin", on: seg("/grants") || seg("/deadlines") || seg("/tools") },
         { href: "/leads", label: "Customers", icon: "msg", on: seg("/leads") || seg("/businesses/mine") },
-        { href: "/businesses", label: "Directory", icon: "building", on: seg("/businesses") && !seg("/businesses/mine") },
+        { href: "/businesses", label: "Suppliers", icon: "building", on: seg("/businesses") && !seg("/businesses/mine") },
         { href: "/network", label: "Community", icon: "users", on: seg("/network") || seg("/members") || seg("/groups") },
+        ...(PREVIEW ? [{ href: "/helpers", label: "AI helpers", icon: "spark", on: seg("/helpers") }] : []),
       ]
     : [
         { href: "/", label: "Home", icon: "home", on: pathname === "/" || pathname === "/feed" },

@@ -1,16 +1,21 @@
-/** Home, "Today": the one task shown first. Order: people waiting, a tax date within two weeks, set-up, then funding. */
-export type TodayTask = { title: string; text: string; cta: string; href: string };
-export type TodayFacts = { waiting: number | null; next: { t: string; days: number } | null; hasDates: boolean; grants: number };
+/** Home: up to three things worth doing now, most urgent first, after anything already done (so the list never starts at zero). */
+export type TodayItem = { key: string; title: string; text: string; cta: string; href: string; done?: boolean };
+export type TodayFacts = { profileDone: boolean; waiting: number | null; next: { t: string; days: number } | null; hasDates: boolean; grants: number; hasBusiness: boolean };
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 export const whenText = (days: number) => (days < 0 ? `${plural(-days, "day")} late` : days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`);
 
-export function todayTask(f: TodayFacts): TodayTask {
-  if (f.waiting) return { title: `Reply to ${plural(f.waiting, "customer")}`, text: "They contacted you through SMB Circle and are waiting for an answer.", cta: "Reply now", href: "/leads" };
-  if (f.next && f.next.days <= 14) return { title: `Get ready: ${f.next.t}`, text: `Due ${whenText(f.next.days)}.`, cta: "See this deadline", href: "/deadlines" };
-  if (!f.hasDates) return { title: "Add your tax dates", text: "Answer five quick questions and we’ll remind you before each one.", cta: "Set up my dates", href: "/deadlines" };
-  if (f.grants) return { title: `Check ${plural(f.grants, "funding program")}`, text: "Our team has checked these, and they are open to businesses where you are.", cta: "See my matches", href: "/grants" };
-  return { title: "Ask other owners a question", text: "Get answers from people who have been there.", cta: "Ask a question", href: "/feed?compose=question" };
+export function todayList(f: TodayFacts): TodayItem[] {
+  const open: TodayItem[] = [];
+  if (f.waiting) open.push({ key: "reply", title: `Reply to ${plural(f.waiting, "customer")}`, text: "They are waiting for your answer.", cta: "Reply", href: "/leads" });
+  if (f.next && f.next.days <= 45) open.push({ key: "date", title: f.next.t, text: `Due ${whenText(f.next.days)}.`, cta: "See date", href: "/deadlines" });
+  if (!f.hasDates) open.push({ key: "setup", title: "Add your tax dates", text: "Five quick questions. We remind you after that.", cta: "Set up", href: "/deadlines" });
+  if (!f.profileDone) open.push({ key: "profile", title: "Finish your profile", text: "Complete profiles show up in search.", cta: "Finish", href: "/profile/edit" });
+  if (f.grants) open.push({ key: "grants", title: `Check ${plural(f.grants, "funding program")}`, text: "Checked by our team and open where you are.", cta: "Check", href: "/grants" });
+  if (!f.hasBusiness) open.push({ key: "business", title: "List your business", text: "Free, and buyers can find you.", cta: "List it", href: "/businesses/new" });
+  open.push({ key: "ask", title: "Ask other owners a question", text: "Get answers from people who have been there.", cta: "Ask", href: "/feed?compose=question" });
+  const done: TodayItem[] = f.profileDone ? [{ key: "profile", title: "Your profile is complete", text: "", cta: "", href: "/profile/edit", done: true }] : [];
+  return [...done, ...open.slice(0, 3)];
 }
 
 /** "Good morning" by Toronto time, as the rest of the site uses. */
