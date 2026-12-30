@@ -4,6 +4,8 @@ import { ViewTracker } from "@/components/zip/view-tracker";
 import { SelectEnhancer } from "@/components/zip/select-enhancer";
 import { TaskToastHost } from "@/components/task-toast";
 import { AUTHOR_FIELDS, getViewer, type Author } from "@/lib/hub";
+import { redirect } from "next/navigation";
+import { needsFinishMeta } from "@/lib/auth/needs-finish";
 import { CONTACT, EVENTS } from "@/lib/site";
 import { ZipHeader } from "@/components/zip/header";
 import { NavPending } from "@/components/nav-pending";
@@ -88,7 +90,13 @@ function shortAgo(iso: string) {
 
 /** Shell shared by every hub page: top navigation, footer, mobile tab bar. */
 export default async function HubShell({ children }: { children: React.ReactNode }) {
-  const { supabase, userId, profile, isStaff } = await getViewer();
+  const { supabase, userId, profile, isStaff, claims } = await getViewer();
+  // Dec 30: a Google, LinkedIn or Apple account that hasn't finished "Finish your profile" can't use the Hub yet.
+  // The access token can lag a minute behind a just-finished profile, so the account itself is asked before sending anyone back.
+  if (userId && needsFinishMeta(claims?.app_metadata, claims?.user_metadata)) {
+    const { data: fresh } = await supabase.auth.getUser();
+    if (fresh.user && needsFinishMeta(fresh.user.app_metadata, fresh.user.user_metadata)) redirect("/auth/finish");
+  }
 
   const none = Promise.resolve({ count: 0 });
   const mapleLive = await mapleOn(); // CMS review R1: Maple only once its service is set up

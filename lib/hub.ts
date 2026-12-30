@@ -113,7 +113,8 @@ export const getViewer = cache(async () => {
     const res = await supabase.from("profiles").select("*").eq("id", userId).maybeSingle();
     profile = res.data as Profile | null;
   }
-  return { supabase, userId, profile, isStaff: !!profile && profile.role !== "member" };
+  const claims = (data?.claims ?? null) as { app_metadata?: Record<string, unknown>; user_metadata?: Record<string, unknown> } | null;
+  return { supabase, userId, profile, isStaff: !!profile && profile.role !== "member", claims };
 });
 
 /** The viewer's connection state with every member they have a link to. */

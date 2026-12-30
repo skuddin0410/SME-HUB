@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
+import { needsFinishMeta } from "@/lib/auth/needs-finish";
 
 /** Sign-in providers whose members skip the sign-up form (Apple: the mobile app's Sign in with Apple). */
 const SOCIAL = ["google", "linkedin_oidc", "apple"];
@@ -22,8 +23,7 @@ export function providerLabel(user: User): string {
 
 /** True until a Google or LinkedIn member has given what the sign-up form asks for. */
 export function needsFinish(user: User): boolean {
-  const m = user.user_metadata ?? {};
-  return isSocial(user) && !(m.business_name && m.province && m.terms_at);
+  return needsFinishMeta(user.app_metadata, user.user_metadata);
 }
 
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");

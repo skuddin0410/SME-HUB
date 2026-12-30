@@ -464,7 +464,10 @@ export async function finishProfile(input: FinishInput): Promise<{ ok: true } | 
   const user = auth.user;
   if (!user) return { ok: false, form: "Your session has ended. Log in again." };
   // the same checks and saving as the mobile app (lib/auth/finish.ts)
-  return finishFor(supabase, user.id, input, async (data) => !(await supabase.auth.updateUser({ data })).error);
+  const res = await finishFor(supabase, user.id, input, async (data) => !(await supabase.auth.updateUser({ data })).error);
+  // the session's token still carries the old details until it is refreshed; refresh now so the Hub lets them straight in
+  if (res.ok) await supabase.auth.refreshSession().catch(() => null);
+  return res;
 }
 
 // ---------------------------------------------------------------- set-up link (owners added by a bulk import)
