@@ -16,15 +16,15 @@ section{display:flex;flex-direction:column;min-height:0;border-radius:10px;overf
 <header><h1>SMB Circle: now and new</h1>
 <label for="pg">Page <select id="pg"></select></label>
 <span id="dv" role="group" aria-label="Screen size" style="display:flex;gap:8px"><button type="button" data-w="1440" aria-pressed="true">Desktop</button><button type="button" data-w="390" aria-pressed="false">Phone</button></span></header>
-<p>Test copy with sample data. Click around freely: menus and calculators work. Sign-in, search, posting and saving are off, and nothing here reaches the real site.</p>
-<main><section><div class="h"><h2>Now</h2><a class="o" id="oa" target="_blank" rel="noopener">Open full screen</a></div><div class="f"><iframe id="a" title="Current version"></iframe></div></section>
+<p>Test copy with sample data. Click around freely: menus, calculators and the AI helper demos work. Sign-in, search, posting and saving are off, and nothing here reaches the real site.</p>
+<main><section><div class="h"><h2 id="hn">Now</h2><a class="o" id="oa" target="_blank" rel="noopener">Open full screen</a></div><div class="f"><iframe id="a" title="Current version"></iframe></div></section>
 <section><div class="h"><h2>New</h2><a class="o" id="ob" target="_blank" rel="noopener">Open full screen</a></div><div class="f"><iframe id="b" title="New version"></iframe></div></section></main>
 <script>{
-const P=[['feed','Home'],['tools/cashflow','Cash-flow chart'],['tools/gst','GST/HST calculator'],['tools/loan','Loan calculator'],['tools/pricing','Pricing calculator'],['grants','Grant Finder'],['deadlines','Deadlines'],['leads','My leads'],['businesses','Business Directory'],['network','Network'],['groups','Groups'],['events','Events'],['membership-plans','Membership plans'],['help','Help']];
+const P=[['feed','Home'],['helpers','AI helpers (all eight)'],['helpers/quotes','AI: get 3 quotes'],['helpers/inbox','AI: lead inbox'],['helpers/followups','AI: follow-ups'],['helpers/calls','AI: missed-call text'],['helpers/billing','AI: quote and reminders'],['helpers/suppliers','AI: Buy Canadian'],['helpers/savings','AI: member savings'],['helpers/reviews','AI: reviews'],['tools/cashflow','Cash-flow chart'],['tools/gst','GST/HST calculator'],['tools/loan','Loan calculator'],['tools/pricing','Pricing calculator'],['grants','Grant Finder'],['deadlines','Deadlines'],['leads','My leads'],['businesses','Business Directory'],['network','Network'],['groups','Groups'],['events','Events'],['membership-plans','Membership plans'],['help','Help']];
 const $=i=>document.getElementById(i),base=location.pathname.replace(/[^/]*$/,'');let w=1440;
 $('pg').innerHTML=P.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('');
 const size=()=>{for(const i of['a','b']){const f=$(i),r=f.parentNode.getBoundingClientRect(),k=w===390?Math.min(1,r.width/390):r.width/w;f.style.width=w+'px';f.style.height=r.height/k+'px';f.style.transform=`scale(${k})`;f.style.left=Math.max(0,(r.width-w*k)/2)+'px'}};
-const go=()=>{for(const[i,o,v]of[['a','oa','now'],['b','ob','new']]){const u=`${base}${v}/${$('pg').value}/`;$(i).src=u;$(o).href=u}};
+const go=()=>{for(const[i,o,v]of[['a','oa','now'],['b','ob','new']]){const x=$('pg').value,no=v==='now'&&x.startsWith('helpers'),u=`${base}${v}/${no?'feed':x}/`;if(v==='now')$('hn').textContent=no?'Now (no AI helpers, so this is Home)':'Now';$(i).src=u;$(o).href=u}};
 $('pg').onchange=go;$('dv').onclick=e=>{const b=e.target.closest('button');if(!b)return;w=+b.dataset.w;for(const x of $('dv').children)x.setAttribute('aria-pressed',x===b);size()};
 addEventListener('resize',size);size();go();
 }</script></body></html>
