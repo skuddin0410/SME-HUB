@@ -6,10 +6,6 @@ import { THREAD_DAYS, torontoDow, type ThreadKey } from "@/lib/threads-shared";
 import { evWhen } from "@/lib/events";
 import { RsvpBtn } from "@/components/zip/rsvp-btn";
 import { BLOG } from "@/lib/content";
-import { getMyDeadlines } from "@/lib/deadlines-server";
-import { dlWhen } from "@/lib/deadlines";
-import { getGrantMe, getGrants } from "@/lib/grants-server";
-import { matchesFor } from "@/lib/grants";
 import { getMemberOfTheDay } from "@/lib/motd";
 import { getBusinessOfTheDay } from "@/lib/botd";
 import { MemberOfTheDay } from "@/components/zip/motd";
@@ -18,8 +14,8 @@ import "@/styles/home-declutter.css";
 
 /*
  * Dec 7 (SK): the decluttered Home page (approved in the version 3 preview).
- * Merged: This week's threads and the live session into one short card; the tax deadline and funding into one
- * "For your business" card; Entrepreneur and Business of the Day into one daily spotlight.
+ * Merged: This week's threads and the live session into one short card; the tax deadline and funding are in
+ * Today (components/home/today.tsx); Entrepreneur and Business of the Day into one daily spotlight.
  * Moved into the feed: one CanadianSME Magazine article a day and "Can you help?" member questions.
  */
 
@@ -35,6 +31,12 @@ const ART: Record<ThreadKey, React.ReactNode> = {
   mon: <svg className="hdart2" viewBox="0 0 80 80" fill="none" aria-hidden="true"><circle cx="40" cy="40" r="34" stroke="#fff" strokeOpacity=".9" strokeWidth="5" /><circle cx="40" cy="40" r="22" stroke="#F5A524" strokeWidth="5" /><circle cx="40" cy="40" r="9" fill="#F5A524" /><path d="M40 40 68 12" stroke="#fff" strokeWidth="4" strokeLinecap="round" /></svg>,
   wed: <svg className="hdart2" viewBox="0 0 24 24" fill="none" stroke="#0079C4" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7" /></svg>,
   fri: <svg className="hdart2" viewBox="0 0 80 80" fill="none" aria-hidden="true"><path d="M24 14h32v18a16 16 0 0 1-32 0V14Z" fill="#F5A524" /><path d="M24 20H12c0 10 4 16 13 17M56 20h12c0 10-4 16-13 17" stroke="#F5A524" strokeWidth="4" fill="none" /><rect x="35" y="48" width="10" height="12" fill="#D98A00" /><rect x="26" y="60" width="28" height="7" rx="2" fill="#B26A00" /></svg>,
+};
+
+/** "Live" only while the session is running; before that the strip says "Next session". */
+const liveNow = (e: { starts_at?: string | null; ends_at?: string | null }, now = Date.now()) => {
+  const s = Date.parse(e.starts_at ?? ""), f = Date.parse(e.ends_at ?? "");
+  return Number.isFinite(s) && now >= s && now <= (Number.isFinite(f) ? f : s + 3_600_000);
 };
 
 /** "This week on SMB Circle": three day cards (Monday, Wednesday, Friday; today's is navy), plus this week's live session with Save my seat. */
@@ -88,7 +90,7 @@ export async function HomeWeek() {
       )}
       {event && (
         <div className="hdlive2">
-          <span className="hdlv">Live</span>
+          <span className={`hdlv${liveNow(event) ? "" : " next"}`}>{liveNow(event) ? "Live" : "Next session"}</span>
           <span className="hdlt"><b>{event.title}</b><span>{event.when_label || evWhen(event as unknown as { starts_at: string | null; ends_at: string | null; tz: string })}</span></span>
           <RsvpBtn eventId={event.id} saved={saved} signedIn={!!userId} />
         </div>
@@ -161,56 +163,6 @@ export async function CanYouHelp() {
         );
       })}
     </article>
-  );
-}
-
-const day = (iso: string) => Number(iso.slice(8, 10));
-
-/** "For your business": the next tax deadline (or set them up) and how many funding programs match. Members only. */
-export async function ForYourBusiness() {
-  const [D, me] = await Promise.all([getMyDeadlines(), getGrantMe()]);
-  if (!D && !me) return null;
-  let deadline: React.ReactNode = null;
-  if (D) {
-    if (!D.setup) {
-      deadline = (
-        <div className="hdfb">
-          <span className="hdn" aria-hidden="true">31</span>
-          <span className="stack" style={{ gap: 4 }}>
-            <b>Never miss a tax deadline</b>
-            <small className="muted">Add your GST/HST, payroll and tax dates and we’ll remind you before each one.</small>
-            <Link className="btn sm ghost" href="/deadlines" style={{ alignSelf: "flex-start" }}>Set up my deadlines</Link>
-          </span>
-        </div>
-      );
-    } else {
-      const next = D.list.find((o) => !D.done[o.key]);
-      deadline = next ? (
-        <Link className="hdfb" href="/deadlines">
-          <span className="hdn" aria-hidden="true">{day(next.iso)}</span>
-          <span className="stack" style={{ gap: 1 }}><b>Next deadline: {next.t}</b><small className="muted">{dlWhen(next.iso, D.today)}</small></span>
-        </Link>
-      ) : (
-        <p className="small muted hdfb" style={{ margin: 0 }}>No deadlines due. You’re all caught up.</p>
-      );
-    }
-  }
-  const n = me ? matchesFor(await getGrants(), me.prov).length : 0;
-  return (
-    <div className="card hdbiz">
-      <h2>For your business</h2>
-      {deadline}
-      {me && (
-        <div className="hdfb">
-          <span className="hdn" aria-hidden="true">$</span>
-          <span className="stack" style={{ gap: 2 }}>
-            <b>{n} funding {n === 1 ? "program matches" : "programs match"}</b>
-            <small className="muted">Grants and loans for your business.</small>
-            <Link className="small" style={{ fontWeight: 600 }} href="/grants">Open Grant Finder ›</Link>
-          </span>
-        </div>
-      )}
-    </div>
   );
 }
 

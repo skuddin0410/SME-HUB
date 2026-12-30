@@ -37,6 +37,9 @@ function Calc({ inputs, result }: { inputs: React.ReactNode; result: React.React
   );
 }
 
+/** Shown in place of a result when a number can't be right (a negative price, a loan of 0 years). */
+const Fix = ({ children }: { children: React.ReactNode }) => <div className="card tlwarn"><b>Check your numbers</b><p>{children}</p></div>;
+
 export function GstTool() {
   const [G, set] = useForm({ prov: "ON", amt: "1000", mode: "add" });
   const add = G.mode !== "remove";
@@ -50,7 +53,7 @@ export function GstTool() {
           <Sel id="tg-m" label="What do you want to do?" k="mode" v={G.mode} set={set} opts={[["add", "Add tax to a price"], ["remove", "Find the tax inside a total"]]} />
           <F id="tg-a" label={add ? "Price before tax" : "Total including tax"} k="amt" v={G.amt} set={set} pre="$" />
         </>}
-        result={<>
+        result={tlN(G.amt) < 0 ? <Fix>Enter an amount of $0 or more.</Fix> : <>
           <div className="card tlbig"><p className="tlk">{add ? "Total with tax" : "Price before tax"}</p><p className="tlv">{tlM(add ? x.tot : x.base)}</p><p className="tls">{r[1]}: {txLabel(r[0])}{r[0] === "QC" ? " · QST is filed with Revenu Québec" : ""}</p></div>
           <div className="card tlbreak">
             <Row l="Price before tax" v={tlM(x.base)} />
@@ -80,6 +83,7 @@ export function LoanTool() {
   const fl = ({ "12": "month", "26": "2 weeks", "52": "week" } as Record<string, string>)[L.freq] ?? "month";
   const sc = (a: string, r: string, y: string) => { const P = tlN(a), pay = loanPay(P, tlN(r), tlN(y), f), tot = pay * tlN(y) * f; return { pay, int: tot - P, tot }; };
   const A = sc(L.amt, L.rate, L.yrs), B = sc(L.amt2, L.rate2, L.yrs2);
+  const bad = [[L.amt, L.rate, L.yrs], [L.amt2, L.rate2, L.yrs2]].some(([a, r, y]) => tlN(a) <= 0 || tlN(r) < 0 || tlN(y) <= 0);
   const col = (n: string, s: typeof A) => (
     <div className="card tlbig"><p className="tlk">Option {n}: payment every {fl}</p><p className="tlv">{tlM(s.pay)}</p><div className="tlbreak flat"><Row l="Total interest" v={tlM(s.int, 0)} /><Row l="Total paid" v={tlM(s.tot, 0)} b /></div></div>
   );
@@ -94,7 +98,7 @@ export function LoanTool() {
         </fieldset>
         <Sel id="tl-f" label="Pay every" k="freq" v={L.freq} set={set} opts={[["12", "Month"], ["26", "2 weeks"], ["52", "Week"]]} />
       </>}
-      result={<>
+      result={bad ? <Fix>Each loan needs an amount above $0, a length above 0 years and a rate of 0% or more.</Fix> : <>
         <div className="tl2">{col("A", A)}{col("B", B)}</div>
         <div className="card tlnext"><b>Option {A.int <= B.int ? "A" : "B"} costs {tlM(Math.abs(A.int - B.int), 0)} less in interest.</b><span className="small muted">A shorter loan usually costs less overall but has higher payments. Check your cash flow before you choose.</span><Link className="btn sm ghost" href="/tools/cashflow">Check my cash flow</Link></div>
       </>}
@@ -114,7 +118,7 @@ export function PricingTool() {
         <F id="tp-p" label="Your selling price per unit" k="price" v={R.price} set={set} pre="$" />
         <F id="tp-i" label="If your unit cost goes up by" k="inc" v={R.inc} set={set} suf="%" />
       </>}
-      result={cm <= 0 ? (
+      result={Fx < 0 || V < 0 || P <= 0 || I < 0 ? <Fix>Costs can’t be negative, and your selling price must be above $0.</Fix> : cm <= 0 ? (
         <div className="card tlwarn"><b>Your price is below your unit cost.</b><p>You lose money on every sale. Raise the price above {tlM(V)}.</p></div>
       ) : <>
         <div className="card tlbig"><p className="tlk">Break-even each month</p><p className="tlv">{beU.toLocaleString("en-CA")} units</p><p className="tls">That’s {tlM(beU * P, 0)} in sales before you make a profit.</p></div>
@@ -128,6 +132,7 @@ export function PricingTool() {
 export function ImportTool() {
   const [M, set] = useForm({ cost: "20", fx: "1.37", units: "500", freight: "1200", duty: "6.5", broker: "250", tax: "5", margin: "40" });
   const c = tlN(M.cost), fx = tlN(M.fx), u = Math.max(1, tlN(M.units)), fr = tlN(M.freight), du = tlN(M.duty), br = tlN(M.broker), tx = tlN(M.tax), mg = tlN(M.margin);
+  const bad = [c, fr, du, br, tx, mg].some((n) => n < 0) || fx <= 0 || tlN(M.units) < 1 || mg >= 100;
   const goods = c * fx * u, duty = (goods * du) / 100, tax = ((goods + duty) * tx) / 100, land = goods + fr + duty + br, per = land / u, price = mg < 100 ? per / (1 - mg / 100) : 0;
   return (
     <Calc
@@ -141,7 +146,7 @@ export function ImportTool() {
         <F id="ti-t" label="Sales tax paid at the border" k="tax" v={M.tax} set={set} suf="%" help="Usually GST. If you’re registered, you can normally claim it back" />
         <F id="ti-m" label="Target gross margin" k="margin" v={M.margin} set={set} suf="%" />
       </>}
-      result={<>
+      result={bad ? <Fix>Use an exchange rate above 0, at least 1 unit, a margin under 100%, and no negative numbers.</Fix> : <>
         <div className="card tlbig"><p className="tlk">Landed cost per unit</p><p className="tlv">{tlM(per)}</p><p className="tls">Total landed cost {tlM(land, 0)} for {u.toLocaleString("en-CA")} units</p></div>
         <div className="card tlbreak">
           <Row l="Goods in Canadian dollars" v={tlM(goods, 0)} /><Row l="Freight and insurance" v={tlM(fr, 0)} /><Row l={`Duty (${du}%)`} v={tlM(duty, 0)} />
@@ -189,7 +194,7 @@ export function CashTool() {
           <p className="tls">{low < 0 ? "Plan now: move a payment, chase a client or arrange a line of credit." : `Week ${lowW || "—"}. Ending balance after 13 weeks: ${tlM(bal, 0)}.`}</p>
         </div>
         <div className="card tlbars" role="img" aria-label="Bank balance for each of the next 13 weeks">
-          {rows.map((r) => <div key={r.w} className="tlbar"><span className={`tlbv${r.bal < 0 ? " neg" : ""}`} style={{ height: `${Math.max(4, Math.round((Math.abs(r.bal) / max) * 100))}%` }} /><small>{r.w}</small></div>)}
+          {rows.map((r) => <div key={r.w} className="tlbar"><span className={`tlbv${r.bal < 0 ? " neg" : ""}`} style={{ height: `calc((100% - 22px) * ${Math.max(0.04, Math.abs(r.bal) / max).toFixed(3)})` }} /><small>{r.w}</small></div>)}
         </div>
         <div className="card tltable"><div className="tlscroll"><table>
           <thead><tr><th scope="col">Week</th><th scope="col" className="num">In</th><th scope="col" className="num">Out</th><th scope="col" className="num">One-off</th><th scope="col" className="num">Balance</th></tr></thead>

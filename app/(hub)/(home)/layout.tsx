@@ -1,24 +1,26 @@
 import { Suspense } from "react";
-import { ZipLeftRail, ZipRightRail } from "@/components/zip/rails";
-import { RailScroll } from "@/components/zip/rail-scroll";
+import { Today } from "@/components/home/today";
+import { ZipRightRail } from "@/components/zip/rails";
 import { SkRail } from "@/components/zip/skeletons";
 import "@/styles/zip.css";
 import "@/styles/zip-extra.css";
 
 /**
- * Dec 7 (SK): Home (/feed) has its own copy of the three-column layout so its side columns can be decluttered
- * (see `home` in components/zip/rails.tsx) without changing the other pages that use (rails)/layout.tsx.
+ * Home (/feed): "Today" across the top (deadline, funding, customers, buying), then the community feed with one short
+ * helper column. The left menu is gone here; its links are the shortcuts under the Today cards. Other pages keep
+ * (rails)/layout.tsx and its three columns.
  */
 export default function HomeLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="zip">
       <div className="wrap" style={{ paddingTop: 20, paddingBottom: 40 }}>
-        <div className="cols feedcols">
-          <RailScroll label="Your shortcuts">
-            <Suspense fallback={<SkRail cards={1} />}><ZipLeftRail home /></Suspense>
-          </RailScroll>
-          <section className="mid pgmid" style={{ display: "flex", flexDirection: "column" }}>{children}</section>
-          <aside className="rail" aria-label="Your account">
+        <div className="todaywrap"><Suspense fallback={<SkRail cards={1} />}><Today /></Suspense></div>
+        <div className="cols feedcols two">
+          <section className="mid pgmid" style={{ display: "flex", flexDirection: "column" }}>
+            <h2 className="comhead">From the community</h2>
+            {children}
+          </section>
+          <aside className="rail" aria-label="Your business and groups">
             <Suspense fallback={<SkRail />}><ZipRightRail home /></Suspense>
           </aside>
         </div>

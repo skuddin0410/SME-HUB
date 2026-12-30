@@ -1,10 +1,12 @@
-import { TAXO } from "@/lib/categories";
+import { CATSYN, TAXO } from "@/lib/categories";
 
 /**
  * Update 65 (review item 14): help when a business search finds nothing: a spelling suggestion ("Did you mean
  * bookkeeping?") from the category words, and related categories.
  */
-const WORDS = [...new Set(TAXO.flatMap(([main, , subs]) => [main, ...subs]).flatMap((t) => t.toLowerCase().split(/[^a-zà-ÿ]+/)).filter((w) => w.length > 3))];
+const LISTED = TAXO.flatMap(([main, , subs]) => [main, ...subs]).flatMap((t) => t.toLowerCase().split(/[^a-zà-ÿ]+/));
+// one of each too ("bakery" beside "bakeries"), and the everyday words such as "lawyer"
+const WORDS = [...new Set([...LISTED, ...LISTED.map((w) => w.replace(/ies$/, "y").replace(/([^s])s$/, "$1")), ...Object.keys(CATSYN)])].filter((w) => w.length > 3);
 
 function distance(a: string, b: string): number {
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
@@ -18,7 +20,7 @@ export function didYouMean(q: string): string | null {
   let changed = false;
   const out = q.toLowerCase().split(/\s+/).map((w) => {
     if (w.length < 4 || WORDS.includes(w)) return w;
-    let best = w, bd = Math.max(2, Math.floor(w.length / 4));
+    let best = w, bd = w.length < 6 ? 1 : Math.max(2, Math.floor(w.length / 4)); // a short word may be one letter out
     for (const c of WORDS) {
       if (Math.abs(c.length - w.length) > bd) continue;
       const dd = distance(w, c);

@@ -25,14 +25,20 @@ export const TLX: Record<string, string> = { payroll: "https://canadiansme.ca/to
 export const tlN = (v: string | number) => { const n = parseFloat(String(v).replace(/[^0-9.\-]/g, "")); return Number.isFinite(n) ? n : 0; };
 export const tlM = (n: number, dp = 2) => { const neg = n < 0; const s = Math.abs(n).toLocaleString("en-CA", { minimumFractionDigits: dp, maximumFractionDigits: dp }); return `${neg ? "−" : ""}$${s}`; };
 
+/** Rounds to the cent, half up (162.565 is 162.57, whatever the computer's decimals say). */
+export const cents = (n: number) => (Math.sign(n) * Math.round(Number((Math.abs(n) * 100).toFixed(6)))) / 100;
+
 /** GST/HST: add tax to a price, or find the tax inside a total. */
 export function gst(prov: string, amount: number, mode: "add" | "remove") {
   const r = txr(prov);
   const rate = (r[2] + r[3]) / 100;
-  const base = mode === "remove" ? amount / (1 + rate) : amount;
-  const tot = mode === "remove" ? amount : amount * (1 + rate);
+  // each tax is rounded to the cent first, so the lines always add up to the total
+  const net = mode === "remove" ? amount / (1 + rate) : amount;
   const hst = r[4] === "HST";
-  return { r, base, tot, gst: hst ? (base * (r[2] + r[3])) / 100 : (base * r[2]) / 100, pv: hst ? 0 : (base * r[3]) / 100 };
+  const fed = cents((net * (hst ? r[2] + r[3] : r[2])) / 100);
+  const pv = hst ? 0 : cents((net * r[3]) / 100);
+  const base = mode === "remove" ? cents(amount - fed - pv) : cents(amount);
+  return { r, base, tot: cents(base + fed + pv), gst: fed, pv };
 }
 export const loanPay = (P: number, r: number, y: number, f: number) => { const n = y * f, i = r / 100 / f; return i ? (P * i) / (1 - Math.pow(1 + i, -n)) : n ? P / n : 0; };
 

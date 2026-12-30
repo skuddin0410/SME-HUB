@@ -23,7 +23,7 @@ import { evWhen } from "@/lib/events";
 import "@/styles/leads.css";
 import { LeftNav, type NavGroup } from "@/components/zip/left-nav";
 import { BusinessPageShortcut, myBusinessPages } from "@/components/business/page-shortcut";
-import { DailySpotlight, ForYourBusiness } from "@/components/home/home-cards";
+import { DailySpotlight } from "@/components/home/home-cards";
 
 const ART_SCENES = ["laptop", "nodes", "solar", "bars", "law", "ship"];
 
@@ -104,8 +104,8 @@ function ZipArticles() {
 
 /** Right rail: the member's card, Ask Maple, the pavilion, this week's session and groups to explore. */
 /**
- * Dec 7 (SK): on Home (`home`) the column is: welcome-week rules, the member's card (no "Profile ready" bar and no repeated
- * numbers), Ask Maple, For your business (deadline and funding in one card) and Groups to explore. Good morning, the
+ * On Home (`home`) the column is: welcome-week rules, the business page, Ask Maple, the daily spotlight and Groups to
+ * explore. Deadlines and funding are in Today (components/home/today.tsx). Good morning, the
  * pavilion, Can you help (now in the feed), trending hashtags, the live session (now in This week) and How the week runs
  * are left out there. Other pages that use this column are unchanged.
  */
@@ -133,6 +133,10 @@ export async function ZipRightRail({ home = false }: { home?: boolean } = {}) {
     <>
       <Suspense fallback={null}><WelcomeWeekCard /></Suspense>
       {!home && <Suspense fallback={null}><DeadlineCard where="top" /></Suspense>}
+      {home ? (
+        // Home shows the business, not the member's photo card; the profile stays under "Me" in the header
+        bizPages.length > 0 && <div className="card"><h2>Your business page</h2><BusinessPageShortcut list={bizPages} /></div>
+      ) : (
       <div className="card pcard">
         {/* the member's own header (photo or colour), as on their profile; the standard dark band until they choose one */}
         {(() => {
@@ -153,9 +157,9 @@ export async function ZipRightRail({ home = false }: { home?: boolean } = {}) {
             {profile.headline ? <span className="muted small">{profile.headline}</span> : <Link className="linkbtn" href="/profile/edit">+ Add a headline</Link>}
           </div>
           <BusinessPageShortcut list={bizPages} />
-          {!home && ready && <ReadyStrength items={ready.items} />}
+          {ready && <ReadyStrength items={ready.items} />}
           <Link className="linkbtn pbcta" href="/profile/edit"><Ic n="spark" s={14} />Build my profile with AI</Link>
-          {!home && <div className="pstats">
+          <div className="pstats">
             <div>
               <span className="muted small">Connections</span>
               <span className="r"><span className="n" style={{ color: "var(--link)" }}>{nConn}</span><Link className="small" href="/members" style={{ color: "#A1A1AA", textDecoration: "none" }}>Grow</Link></span>
@@ -164,13 +168,14 @@ export async function ZipRightRail({ home = false }: { home?: boolean } = {}) {
               <span className="muted small">Potential customers</span>
               <span className="r" style={{ paddingRight: 0 }}><span className="n">–</span><Link className="small" href="/profile/edit" style={{ color: "#A1A1AA", textDecoration: "none" }}>Set up</Link></span>
             </div>
-          </div>}
+          </div>
           <Link className="pvrow" href="/profile/views"><Ic n="eye" s={15} /><span className="grow">Who viewed my profile</span><Ic n="right" s={14} /></Link>
         </div>
       </div>
+      )}
 
       <MapleBox />
-      {home && <Suspense fallback={null}><ForYourBusiness /></Suspense>}
+      {home && <Suspense fallback={null}><DailySpotlight /></Suspense>}
       {!home && <>
       <Suspense fallback={null}><GoodMorning /></Suspense>
 

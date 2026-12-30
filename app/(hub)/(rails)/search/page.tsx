@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AUTHOR_FIELDS, cleanTerm, fetchPosts, ftsQuery, getDegrees, getViewer, type Author } from "@/lib/hub";
 import { Empty, GroupLine, PageTitle, PersonLine, PostCard } from "@/components/hub";
 import { Search } from "lucide-react";
+import { didYouMean } from "@/lib/search-help";
 import { MapleSearchStrip } from "@/components/maple/dock";
 
 export const metadata = { title: "Search", robots: { index: false } };
@@ -27,6 +28,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const groupRows = (groups.data ?? []) as unknown as GroupRow[];
   const companies = (businesses.data ?? []) as { slug: string; name: string; category: string; official?: boolean }[];
   const degrees = await getDegrees(supabase, userId, members.map((m) => m.id));
+  const maybe = term ? didYouMean(term) : null;
   const nothing = term && members.length + groupRows.length + companies.length + posts.length === 0;
 
   return (
@@ -39,7 +41,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       </form>
 
       {!term && <Empty title="What are you looking for?">Try a name, a city, an industry or a topic.</Empty>}
-      {nothing && <Empty title={`Nothing found for "${term}"`}>Check the spelling or try a broader word.</Empty>}
+      {nothing && <Empty title={`Nothing found for "${term}"`}>{maybe && <>Did you mean <Link href={`/search?q=${encodeURIComponent(maybe)}`} className="font-semibold text-primary hover:underline">{maybe}</Link>? </>}Check the spelling, or <Link href={`/businesses?q=${encodeURIComponent(maybe ?? term)}`} className="font-semibold text-primary hover:underline">search the Business Directory</Link>.</Empty>}
 
       {members.length > 0 && (
         <section className="panel p-4">

@@ -11,11 +11,13 @@ import { SignOutButton } from "@/components/hub-client";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useMaple } from "@/components/maple/provider";
 import type { NavItem } from "@/lib/site";
+import "@/styles/today.css";
 
 type Me = { id: string; full_name: string; avatar_url: string | null; headline?: string | null; plan?: string | null } | null;
 
 /** Phase 2 (review, 8 Dec): Explore is about 12 links under 3 headings. Members, Business Directory and the left-menu tools are not repeated here. */
 const COMMUNITY_MENU: NavItem[] = [
+  { label: "Members", href: "/members" },
   { label: "Groups", href: "/groups" },
   { label: "Your network, live", href: "/network/live" },
   { label: "Member Spotlight", href: "/spotlight" },
@@ -33,6 +35,7 @@ const TOOLS_MENU: NavItem[] = [
   { label: "Ask Maple (AI)", href: "/ask" },
   { label: "Grant Finder", href: "/grants" },
   { label: "Business tools", href: "/tools" },
+  { label: "My deadlines", href: "/deadlines" },
 ];
 const ABOUT_LINKS: NavItem[] = [
   { label: "About SMB Circle", href: "/about" },
@@ -81,8 +84,8 @@ function Col({ title, items }: { title: string; items: NavItem[] }) {
 }
 
 /**
- * The header: logo, search pill, then one bar with Home · Network · Directory · Messages · Explore (6 Dec, SK),
- * then Help, notifications, Me and Upgrade. About and Resources now live inside Explore.
+ * The header: logo, search pill, then one bar with Today · Money · Customers · Directory · Community · Explore,
+ * then Help, messages, notifications, Me and Upgrade. About and Resources now live inside Explore.
  */
 export function ZipHeader({
   me,
@@ -141,10 +144,11 @@ export function ZipHeader({
   const seg = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
   const links = me
     ? [
-        { href: "/feed", label: "Home", icon: "home", on: pathname === "/feed" },
-        { href: "/network", label: "Network", icon: "users", on: seg("/network") || seg("/members") },
-        { href: "/businesses", label: "Directory", icon: "building", on: seg("/businesses") },
-        { href: "/messages", label: "Messages", icon: "msg", on: seg("/messages") },
+        { href: "/feed", label: "Today", icon: "home", on: pathname === "/feed" },
+        { href: "/grants", label: "Money", icon: "coin", on: seg("/grants") || seg("/deadlines") || seg("/tools") },
+        { href: "/leads", label: "Customers", icon: "msg", on: seg("/leads") || seg("/businesses/mine") },
+        { href: "/businesses", label: "Directory", icon: "building", on: seg("/businesses") && !seg("/businesses/mine") },
+        { href: "/network", label: "Community", icon: "users", on: seg("/network") || seg("/members") || seg("/groups") },
       ]
     : [
         { href: "/", label: "Home", icon: "home", on: pathname === "/" || pathname === "/feed" },
@@ -192,11 +196,10 @@ export function ZipHeader({
         <nav className="pillnav" aria-label="Main" ref={pills}>
           <i className="pillind" aria-hidden="true" />
           {links.map((l) => (
-            <Link key={l.href} href={l.href} aria-current={l.on ? "page" : undefined} aria-label={l.href === "/messages" && messages > 0 ? `${l.label}, ${messages} unread` : l.href === "/network" && requests > 0 ? `${l.label}, ${requests} invitations` : l.label} title={l.label}>
+            <Link key={l.href} href={l.href} aria-current={l.on ? "page" : undefined} aria-label={l.href === "/network" && requests > 0 ? `${l.label}, ${requests} invitations` : l.label} title={l.label}>
               <Ic n={l.icon} />
               <span className="plab">{l.label}</span>
               {l.href === "/network" && requests > 0 && <span className="dot" style={{ position: "static", marginLeft: 2 }}>{requests > 99 ? "99+" : requests}</span>}
-              {l.href === "/messages" && messages > 0 && <span className="dot" aria-hidden="true" style={{ position: "static", marginLeft: 2 }}>{messages > 99 ? "99+" : messages}</span>}
             </Link>
           ))}
           <button type="button" className="pillx" aria-label="Explore" aria-expanded={open === "explore"} onClick={() => toggle("explore")}>
@@ -221,6 +224,10 @@ export function ZipHeader({
           </Link>
           {me ? (
             <>
+              <Link href="/messages" className="iconbtn" aria-label={messages > 0 ? `Messages, ${messages} unread` : "Messages"} aria-current={seg("/messages") ? "page" : undefined}>
+                <Ic n="mail" s={18} />
+                {messages > 0 && <span className="dot">{messages > 99 ? "99+" : messages}</span>}
+              </Link>
               {/* Update 57 (SK): the bell opens the full Notifications page, like LinkedIn, instead of a small drop-down */}
               <Link
                 href="/notifications"
@@ -277,10 +284,10 @@ export function ZipHeader({
                   </div>
                 )}
               </div>
-              {me.plan === "advisor" ? (
+              {me.plan === "advisor" || me.plan === "plus" ? (
                 <Link className="tbtn planchip" href="/billing">
                   <Ic n="crown" />
-                  Plan: Advisor
+                  Plan: {me.plan === "advisor" ? "Advisor" : "Plus"}
                 </Link>
               ) : (
                 <Link className="tbtn up" href="/membership-plans">

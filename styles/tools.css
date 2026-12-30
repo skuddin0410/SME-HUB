@@ -43,6 +43,8 @@
 .zip .tltable table{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}
 .zip .tltable th{text-align:left;font-size:12.5px;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
 .zip .tltable td{padding:9px 10px;border-bottom:1px solid var(--line)}.zip .tltable .num{text-align:right;white-space:nowrap}.zip .tltable tr.on td{background:var(--q-bg);font-weight:700}.zip .tltable .neg{color:var(--brand)}
+/* .card is a column; the chart is a row */
+.zip .card.tlbars{flex-direction:row}
 .zip .tlbars{display:flex;align-items:flex-end;gap:6px;height:170px;padding-bottom:10px!important}
 .zip .tlbar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}.zip .tlbar small{font-size:11px;color:var(--muted)}
 .zip .tlbv{width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:var(--accent)}.zip .tlbv.neg{background:var(--brand)}
